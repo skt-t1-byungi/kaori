@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { createReviewServer } from './review-workbench.mjs';
+
+test('review-workbench handles keep, edited_keep, reject, undo, hygiene, duplicates, CSRF origin, and 413 cap in isolation', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-review-test-'));
+  const inboxPath = path.join(tmp, 'inbox.jsonl');
+  const memoryPath = path.join(tmp, 'taste_memory.jsonl');
+  fs.writeFileSync(
+    inboxPath,
+    [
+      JSON.stringify({ ts: '2026-12-10T00:00:00Z', source: 'raycast', query: 'warm cat', text: '(=´ω`*=)♥' }),
+      JSON.stringify({ ts: '2026-12-10T00:01:00Z', source: 'raycast', query: 'broken mark', text: '( ´͈ ᵕ `͈ )◞♡' }),
+      JSON.stringify({ ts: '2026-12-10T00:02:00Z', source: 'raycast', query: 'custom smirk', text: '(￣ω￣)✧' }),
+    ].join('\n') + '\n',
+  );
+  fs.writeFileSync(memoryPath, JSON.stringify({ seed: 'historical-wave0a' }) + '\n');
+
+  const server = createReviewServer({ inboxPath, memoryPath });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const { port } = server.address();
+  const base = `http://127.0.0.1:${port}`;
+
+  try {
+    const html = await (await fetch(base)).text();
+    assert.match(html, /Slack Light/);
+    assert.match(html, /Mobile Chat Bubble/);
+
+    const s0 = await (await fetch(`${base}/api/state`)).json();
+    assert.equal(s0.queue.length, 3);
+    assert.equal(s0.queue[0].diag.exactDupId !== null, true, 'existing catalog item flagged as duplicate');
+    assert.equal(s0.queue[1].diag.hygiene.length > 0, true, 'U+0348 item flagged by hygiene');
+
+    // Cross-origin POST blocked
+    const csrf = await fetch(`${base}/api/undo`, { method: 'POST', headers: { Origin: 'https://evil.example' } });
+    assert.equal(csrf.status, 403);
+
+    // Body limit 413
+    const big = await fetch(`${base}/api/decide`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: s0.queue[0].uid, decision: 'keep', text: 'x'.repeat(10000) }),
+    });
+    assert.equal(big.status, 413);
+
+    // Reject duplicate (item 0)
+    const s1 = await (
+      await fetch(`${base}/api/decide`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: s0.queue[0].uid, decision: 'reject', reason: 'duplicate', measuredPx: 90 }),
+      })
+    ).json();
+    assert.equal(s1.stats.rejected, 1);
+    assert.equal(s1.queue.length, 2);
+
+    // Reject non-string edited_keep and whitespace-only keep
+    const badEdit = await fetch(`${base}/api/decide`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: s1.queue[0].uid, decision: 'edited_keep', text: { bad: true } }),
+    });
+    assert.equal(badEdit.status, 400);
+
+    // Concurrent external append (e.g. Raycast Cmd+I) must survive a decide/save cycle
+    fs.appendFileSync(inboxPath, JSON.stringify({ ts: '2026-12-10T00:03:00Z', source: 'raycast', query: 'concurrent', text: '   ' }) + '\n');
+
+    // Edited keep (item 1)
+    const s2 = await (
+      await fetch(`${base}/api/decide`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: s1.queue[0].uid, decision: 'edited_keep', text: '( ´ ᵕ ` )♡', measuredPx: 88 }),
+      })
+    ).json();
+    assert.equal(s2.stats.edited, 1);
+    assert.equal(s2.queue.length, 2, 'concurrent Raycast entry preserved');
+    const wsKeep = await fetch(`${base}/api/decide`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: s2.queue[1].uid, decision: 'keep' }),
+    });
+    assert.equal(wsKeep.status, 400);
+
+    // Keep (item 2)
+    const s3 = await (
+      await fetch(`${base}/api/decide`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: s2.queue[0].uid, decision: 'keep', measuredPx: 82 }),
+      })
+    ).json();
+    assert.equal(s3.stats.kept, 1);
+    assert.equal(s3.queue.length, 1);
+
+    // Undo restores item 2 ahead of concurrent entry and leaves historical Wave 0A row untouched
+    const s4 = await (await fetch(`${base}/api/undo`, { method: 'POST' })).json();
+    assert.equal(s4.stats.kept, 0);
+    assert.equal(s4.queue.length, 2);
+    assert.equal(s4.queue[0].text, '(￣ω￣)✧');
+
+    const memLines = fs.readFileSync(memoryPath, 'utf8').trim().split('\n').map(JSON.parse);
+    assert.equal(memLines.length, 3);
+    assert.equal(memLines[0].seed, 'historical-wave0a');
+    assert.equal(memLines[1].reason, 'duplicate');
+    assert.equal(memLines[2].decision, 'edited_keep');
+    assert.equal(memLines[2].text, '( ´ ᵕ ` )♡');
+
+    // Seed preview endpoint uses real int8 cosine neighbors
+    const seed = await (await fetch(`${base}/api/seed?limit=2`)).json();
+    assert.equal(seed.total, 500);
+    assert.equal(seed.items[0].diag.neighbors[0].metric, 'cosine');
+  } finally {
+    await new Promise((r) => server.close(r));
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

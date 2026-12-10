@@ -1,8 +1,8 @@
 /**
  * tools/factory/eval-bundle.mjs
  *
- * Scores the published bundle (`data/published/`) using PURE `int8` cosine similarity
- * (zero hardcoded lexical boosts) against `data/factory/eval_golden.jsonl`.
+ * Scores the published bundle (`data/published/`) using `int8` cosine similarity plus
+ * `manifest.embedding.exact_tag_boost` (override with `--boost=0` for pure cosine) against `data/factory/eval_golden.jsonl`.
  * Optionally writes the verified `eval_scores` JSON (`--out=path.json`) or updates
  * `data/published/manifest.json` in place (`--stamp`).
  *

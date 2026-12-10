@@ -37,7 +37,9 @@ export interface SearchViewState {
 const isSearchMode = (v: string | null | undefined): v is SearchMode =>
   v === 'semantic' || v === 'lexical-fallback' || v === 'default';
 const isAbort = (err: unknown): boolean => err instanceof DOMException && err.name === 'AbortError';
-const clampQuery = (raw: string): string => [...raw].slice(0, MAX_QUERY_LENGTH).join('');
+// Preserve sensitivity (e.g. >64 chars, control/format chars, secrets beyond index 64) before forwarding to Worker.
+const clampWire = (raw: string): string =>
+  scrubTelemetryQuery(raw) === null ? [...raw].slice(0, MAX_QUERY_LENGTH + 1).join('') : normalizeQuery(raw);
 
 function parseItems(raw: unknown): DisplayItem[] {
   if (!Array.isArray(raw)) return [];
@@ -115,7 +117,7 @@ export class KaoriSearchClient {
   }
 
   onInput(rawValue: string, eventComposing = false): void {
-    const query = clampQuery(rawValue);
+    const query = rawValue;
     this.currentQuery = query;
     this.cancelPending();
 
@@ -151,7 +153,7 @@ export class KaoriSearchClient {
   searchImmediate(rawValue: string, limit = SEARCH_LIMIT): void {
     this.isComposing = false;
     this.cancelPending();
-    const query = clampQuery(rawValue);
+    const query = rawValue;
     this.currentQuery = query;
     const q = normalizeQuery(query);
     if (!q) return this.resetToDefault();
@@ -251,8 +253,7 @@ export class KaoriSearchClient {
     this.activeAbort?.abort();
     const { seq, controller, startedAt } = this.beginRequest();
     try {
-      const wireQuery = scrubTelemetryQuery(rawQuery) === null ? rawQuery : q;
-      const res = await fetch(`/v1/search?q=${encodeURIComponent(wireQuery)}&limit=${limit}`, { signal: controller.signal });
+      const res = await fetch(`/v1/search?q=${encodeURIComponent(clampWire(rawQuery))}&limit=${limit}`, { signal: controller.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as Partial<SearchResponse>;
       if (seq !== this.requestSeq || this.isComposing) return;

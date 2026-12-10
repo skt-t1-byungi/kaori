@@ -20,16 +20,17 @@ pnpm factory:bundle -- --bundle-version=YYYY.MM.DD
 pnpm factory:bundle -- --model=bge-m3 --bundle-version=YYYY.MM.DD
 pnpm factory:bundle -- --model=embeddinggemma-2 --dims=512
 
-# 3언어 168쿼리(KO 120 + EN 24 + JA 24) 순수 벡터(boost=0) 평가 및 manifest 기록
+# 3언어 168쿼리(KO 120 + EN 24 + JA 24) 평가 및 manifest 기록 (--boost=0으로 순수 코사인 비교 가능)
 pnpm factory:eval -- --stamp
 pnpm validate:bundle
 ```
 
-## 3. 로컬 4화면 키보드 워크벤치 (`pnpm review`, Wave 1B)
+## 3. 로컬 4화면 키보드 워크벤치 (`pnpm review`)
 
-- **동시 미리보기 4화면:** ① Slack Light(`15px`) ② Slack Dark ③ 좁은 모바일 말풍선(`14px / 220px`) ④ 고정폭 Terminal(`14px`)
-- **자동 진단 바:** 표시 폭(셀·px) · 줄 수 · 위생 필터 · 최인접 코사인 유사도(중복 경고)
-- **이진 판정 단축키:** `K` 채택 · `1`~`5` 탈락 사유 · `E` 수정 채택 · `Z` 되돌리기 · `Space` 복사
+- **실행:** `pnpm review` (`127.0.0.1:4174`, `--candidates=<path>` · `--port=<n>` · `--open` 지원). 인박스가 비어 있어도 읽기 전용 **Seed 500 미리보기** 탭에서 즉시 확인 가능하다.
+- **동시 미리보기 4화면:** ① Slack Light(`15px`) ② Slack Dark ③ 좁은 모바일 말풍선(`14px / 220px`, 실측 px 표시) ④ 고정폭 Terminal(`14px`)
+- **자동 진단 바:** 표시 폭(셀·실측 px) · 줄 수 · 위생 필터 · 중복 여부 · 최인접 유사 항목(Seed 항목은 `int8` `cosine`, 미임베딩 후보는 `lexical`)
+- **이진 판정 단축키 (IME 가드):** `K` 채택 · `1`~`5` 탈락 사유 · `E` 수정 채택 · `Z` 세션 되돌리기 · `Space` 복사. 판정은 `taste_memory.jsonl`에 먼저 기록한 뒤 큐 파일(`inbox.jsonl`)의 외부 추가 항목을 보존하며 원자적으로 갱신한다(`seed_500.json`은 직접 건드리지 않는다).
 
 ## 4. 월간 `$0` 취향 플라이휠
 

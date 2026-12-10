@@ -66,9 +66,8 @@ const SearchToolArgsSchema = z
   .object({
     query: z
       .string()
-      .trim()
-      .min(1, 'query must be a non-empty string')
-      .refine((v) => [...v].length <= MAX_QUERY_LENGTH, {
+      .refine((v) => v.trim().length > 0, { message: 'query must be a non-empty string' })
+      .refine((v) => [...v.trim()].length <= MAX_QUERY_LENGTH, {
         message: `query must be at most ${MAX_QUERY_LENGTH} characters`,
       }),
     limit: z.number().int().min(1).max(10).optional().default(5),

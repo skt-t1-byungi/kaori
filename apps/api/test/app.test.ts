@@ -390,6 +390,11 @@ describe('@kaori/api', () => {
     expect(httpHit.headers.get('X-Cache')).toBe('HIT');
     expect(aiRun).toHaveBeenCalledTimes(1);
 
+    // Leading BOM/VT in MCP search_kaomoji short-circuits identically to REST (0 AI calls)
+    const mcpBom = (await (await post({ jsonrpc: '2.0', id: 31, method: 'tools/call', params: { name: 'search_kaomoji', arguments: { query: '\ufeffhello' } } })).json()) as { result: { structuredContent: { mode: string } } };
+    expect(mcpBom.result.structuredContent.mode).toBe('lexical-fallback');
+    expect(aiRun).toHaveBeenCalledTimes(1);
+
     // Random with dynamic category & invalid category
     const randOk = (await (await post({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'random_kaomoji', arguments: { category: 'cozy', limit: 1 } } })).json()) as { result: { structuredContent: unknown } };
     expect(RandomResponseSchema.parse(randOk.result.structuredContent).results[0]?.id).toBe('custom-cozy-6');

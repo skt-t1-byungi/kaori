@@ -96,10 +96,10 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 | `POST /mcp` | 무상태 Streamable HTTP JSON-RPC 2.0 — 툴 `search_kaomoji`, `random_kaomoji` (최대 `64KB`, 배치 `20건`) |
 
 - **응답 헤더:** `X-Cache: HIT | MISS`, `X-Kaori-Mode: semantic | lexical-fallback | default`, `X-Kaori-Bundle: <version>`, `X-Content-Type-Options: nosniff` (`OPTIONS` 포함)
-- **쿼리 정규화:** Unicode `NFC` → C0/DEL 제어문자(`[\x00-\x1f\x7f]`) 공백 치환 → `trim` → 연속 공백 축약 → 영문 소문자 → 최대 `64` 코드포인트 절단.
+- **쿼리 정규화:** Unicode `NFC` → C0/DEL 제어문자(`[\x00-\x1f\x7f]`) 공백 치환 → `trim` → 연속 공백 축약 → Unicode 소문자(`.toLowerCase()`) → 최대 `64` 코드포인트 절단.
 
 ## 3. Zero-PII 텔레메트리
 
 - **1순위:** Workers Analytics Engine Free(일 `10만` 쓰기 · `90일` 보관 · `0ms`). `indexes: [status_bucket]`(`zero_hit` | `low_score` | `ok`, 임계치는 `manifest.embedding.score_thresholds`).
 - **무카드 대안:** Cloudflare D1 Free.
-- **프라이버시 정제 (쓰기·캐시·AI 호출 전 수행):** IP·쿠키·인증 헤더·전체 UA 미수집. `64` 코드포인트 초과, 비공백 제어문자·제로폭 문자(`[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200d\ufeff]`, `trim` 전 검사), 개행·탭 분할 시크릿 포함 이메일, URL(`http`/`https`/`ftp`), 전화번호(`02-`·`010-`·`+82-`·10~11자리), 토큰(`sk-`/`pk-`/`rk-`, `sk_live_`/`pk_live_`/`rk_live_`, `gh[pousr]_`, `github_pat_`, `xox[a-z]-`, `AKIA`, `AIza`, JWT — 대소문자 무관, `_` 접두 포함) 즉시 폐기 + `env.AI.run` 미호출 + `Cache-Control: no-store`.
+- **프라이버시 정제 (쓰기·캐시·AI 호출 전 수행):** IP·쿠키·인증 헤더·전체 UA 미수집. `64` 코드포인트 초과, 비공백 제어문자·제로폭/서식 문자(`[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u034f\p{Cf}]`, `trim` 전 검사), 개행·탭 분할 시크릿 포함 이메일, URL(`http`/`https`/`ftp`), 전화번호(`02-`·`010-`·`+82-`·10~11자리), 토큰(`sk-`/`pk-`/`rk-`, `(?:sk|pk|rk)_(?:live|test)_`, `gh[pousr]_`, `github_pat_`, `xox[a-z]-`, `AKIA`, `AIza`, JWT — 대소문자 무관, `_` 접두 포함) 즉시 폐기 + `env.AI.run` 미호출 + `Cache-Control: no-store`.

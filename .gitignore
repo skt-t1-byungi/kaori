@@ -8,3 +8,4 @@ dist/
 *.log
 tools/factory/.cache/
 coverage/
+raycast-env.d.ts

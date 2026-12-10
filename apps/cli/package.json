@@ -1,0 +1,27 @@
+{
+  "name": "kaori-cli",
+  "version": "0.1.0",
+  "description": "Multilingual semantic kaomoji search CLI and stateless MCP stdio bridge for kaori",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kaori": "./dist/cli.js",
+    "kao": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}

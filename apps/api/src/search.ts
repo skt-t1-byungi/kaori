@@ -103,7 +103,7 @@ function topK(
   return scored.slice(0, limit).map(({ item, score }) => ({
     id: item.id,
     text: item.text,
-    score,
+    score: roundScore(score),
     category: item.category,
     tags: selectLocalizedTags(item, lang),
   }));
@@ -133,7 +133,7 @@ export function rankSemantic(
   return topK(
     bundle.catalog.map((item, i) => ({
       item,
-      score: roundScore((rawScores[i] ?? 0) + (boost > 0 && hasExactTag(normalizedQuery, item.tags) ? boost : 0)),
+      score: (rawScores[i] ?? 0) + (boost > 0 && hasExactTag(normalizedQuery, item.tags) ? boost : 0),
     })),
     limit,
     lang,

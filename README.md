@@ -14,7 +14,7 @@ $ kaori "smiling politely while screaming inside" -1
 ```
 
 > [!NOTE]
-> **상태: Wave 1A 구현 완료 (로컬 검증 · 배포 전).**
+> **상태: Wave 1A 배포 완료 ([kaori.spanby.workers.dev](https://kaori.spanby.workers.dev)) · Wave 1B 로컬 구현 완료 (GitHub 푸시 · npm/Raycast 스토어 배포 전).**
 > 벡터 DB 없이 `@cf/google/embeddinggemma-2` **`768d int8`** 바이너리(`375KB`)를 Cloudflare Worker 메모리에 통째로 얹어, 코드 내 언어별 사전·조사 정규식 `0줄` · 코사인 내적(`exact_tag_boost: 0.05` 타이브레이커)으로 Web · `/mcp` · CLI · Raycast 4종 접점을 런타임 `$0`에 돌린다.
 
 ## 설계 철학
@@ -27,10 +27,10 @@ $ kaori "smiling politely while screaming inside" -1
 
 | 접점 | 방식 | 상태 | 역할 |
 | :--- | :--- | :---: | :--- |
-| **Web** | Static Assets + `/v1/search` | Wave 1A | 커맨드 팔레트 검색, 바이브 칩, IME 디바운스, 1클릭 복사, `light-dark()` |
-| **MCP** | 원격 `/mcp` (Streamable HTTP) | Wave 1A | Claude Code · Cursor · Codex · Antigravity URL 한 줄 연동 |
-| **CLI** | `kaori` *(별칭 `kao`, npm `kaori-cli`)* | Wave 1B | 파이프 친화 터미널 검색 + `kaori mcp` stdio 브리지 |
-| **Raycast** | `@raycast/api` 얇은 래퍼 | Wave 1B | 한글 디바운스 검색, `Action.Paste`, 1키 인박스 수집 |
+| **Web** | Static Assets + `/v1/search` | 배포 완료 | 커맨드 팔레트 검색, 바이브 칩, IME 디바운스, 1클릭 복사, `light-dark()` |
+| **MCP** | 원격 `/mcp` (Streamable HTTP) | 배포 완료 | Claude Code · Cursor · Codex · Antigravity URL 한 줄 연동 (`https://kaori.spanby.workers.dev/mcp`) |
+| **CLI** | `kaori` *(별칭 `kao`, npm `kaori-cli`)* | 로컬 완료 | 파이프 친화 터미널 검색 + `kaori mcp` 무상태 stdio 브리지 (무의존 Node 22) |
+| **Raycast** | `@raycast/api` 얇은 래퍼 | 로컬 완료 | `250ms` 디바운스, `24h` 캐시, `Action.Paste`, 1키 인박스(`⌘I`) 수집 |
 
 ```mermaid
 flowchart TD
@@ -50,6 +50,8 @@ pnpm validate:bundle
 pnpm test
 pnpm build
 pnpm dev:api
+pnpm review     # 로컬 4화면 키보드 검수 워크벤치 (http://127.0.0.1:4174)
+node apps/cli/dist/cli.js "겉으론 웃는데 속으론 빡침" -1
 ```
 
 ## 설계 문서

@@ -63,6 +63,7 @@ describe('quantization contract', () => {
 describe('text normalization, hygiene, PII scrubbing, and loose contracts', () => {
   it('normalizes whitespace, control chars, case, and NFC and truncates at 64 chars', () => {
     expect(normalizeQuery('  LGTM\t\n  Nice!  ')).toBe('lgtm nice!');
+    expect(normalizeQuery('CAFÉ')).toBe('café');
     expect(normalizeQuery('hello\x00\x07\x1bworld\x7f!')).toBe('hello world !');
     expect(normalizeQuery('\x00\x1f\x7f')).toBe('');
     expect([...normalizeQuery('가'.repeat(100))].length).toBe(64);
@@ -90,6 +91,8 @@ describe('text normalization, hygiene, PII scrubbing, and loose contracts', () =
       'key_sk-1234567890abcdef',
       'foo\x00sk-\x001234567890abcdef',
       'sk-\u200b1234567890abcdef1234',
+      'sk-\u20601234567890abcdef1234',
+      'sk-\u00ad1234567890abcdef1234',
       'sk-\n1234567890abcdef1234',
       'sk-\t1234567890abcdef1234',
       '\x0bhello',
@@ -159,6 +162,7 @@ describe('text normalization, hygiene, PII scrubbing, and loose contracts', () =
     expect(m.embedding.exact_tag_boost).toBe(0);
     expect(hasExactTag('ㄱㅅ', sampleItem.tags)).toBe(true);
     expect(hasExactTag('あざす', sampleItem.tags)).toBe(true);
+    expect(hasExactTag(normalizeQuery('CAFÉ'), { fr: ['café'] })).toBe(true);
     expect(hasExactTag('감사합니다', sampleItem.tags)).toBe(false);
     expect(hasExactTag('', sampleItem.tags)).toBe(false);
   });

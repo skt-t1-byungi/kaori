@@ -8,7 +8,7 @@
 - **0B → 0B-bis (KO·EN·JA 168쿼리 재검증):** `embeddinggemma-300m`은 공식 프롬프트 시 1위(`H@5 87.5%`)였으나 Cloudflare `2026-11-20` deprecated 확인 → 현행 공식 후속 **`@cf/google/embeddinggemma-2` (`768d int8`, 공식 task prompt) + 언어 중립 `buildDocText` + 순수 코사인(`boost=0`)** 확정.
 - **철학 전환:** 코드 내 언어별 사전·조사 정규식·고정 enum을 모두 걷어내고, **고유 다국어 캡션 데이터 + 느슨한 번들 계약**으로 일원화.
 
-## Wave 1A · 코어 수직 슬라이스 — **구현 완료 (로컬 검증 · 배포 전)**
+## Wave 1A · 코어 수직 슬라이스 — **배포 완료 (`https://kaori.spanby.workers.dev`)**
 
 - `pnpm` 모노레포 + `@kaori/contract` (`v1.0.0`, `./text` 무의존 서브패스, 캡션 고유성 게이트 포함)
 - **Seed 500** 전 항목 `500/500` 고유 이중언어(`<KO>. <EN>.`) 캡션 · 은어 태그 + 실 `@cf/google/embeddinggemma-2` `768d int8` 번들(`vectors_int8.bin`, `375KB`)
@@ -16,11 +16,11 @@
 - `apps/api`: `int8` 코사인 + 선언형 `exact_tag_boost: 0.05` `/v1/search` · 동적 카테고리 `/v1/random` · `/v1/health` · `/v1/events/copy` · `/mcp` · PII `AI.run` 단락 · Zero-PII 텔레메트리
 - `apps/web`: 얇은 커맨드 팔레트 UI · 바이브 칩 · IME `compositionend` + `250ms` 디바운스 · 디밍 전환(`catalog-lite.json` 제거) · 1클릭 복사 · CSS `light-dark()`
 
-## Wave 1B · 래퍼 · 로컬 워크벤치
+## Wave 1B · 래퍼 · 로컬 워크벤치 — **구현 완료 (로컬 검증 · 스토어/npm 배포 전)**
 
-- `apps/cli` (`kaori` / 별칭 `kao` + `kaori mcp` stdio 브리지) 파이프 stdout 검증
-- `apps/raycast` (`250ms` IME 디바운스 · `24h` 캐시 · `Action.Paste` · 1키 인박스) 빌드·린트 경고 0
-- `tools/factory` 로컬 4화면 스와이프 워크벤치(`pnpm review`) + 5접점 `blind-verify`
+- `apps/cli` (`kaori` / 별칭 `kao`, npm `kaori-cli` + `kaori mcp` 무상태 stdio 브리지) 파이프 무ANSI stdout · stdio 브리지 검증
+- `apps/raycast` (`250ms` 디바운스 · `24h` 캐시 · `Action.Paste` · `⌘I` 1키 `inbox.jsonl`) 타입체크 · 번들 · 단위 테스트 완료 *(스토어 제출은 Wave 3)*
+- `tools/factory/review-workbench.mjs` 로컬 4화면 키보드 스와이프 워크벤치(`pnpm review`, `127.0.0.1:4174`) + 독립 `blind-verify`
 
 ## Wave 2 · 실사용 · 커스텀 도메인 전환
 
@@ -38,6 +38,6 @@
 
 | 항목 | 선택지 | 결정 시점 |
 | :--- | :--- | :--- |
-| **텔레메트리 저장소** | Workers Analytics Engine vs D1 Free(계정에서 WAE 카드 요구 시) | Wave 1A 원격 배포 시 |
+| **텔레메트리 저장소** | Workers Analytics Engine vs D1 Free *(현재 미연결, `wrangler.jsonc` 주석 보관)* | Wave 2 실사용 로그 수집 시작 시 |
 | **커스텀 도메인** | 도메인 선정 및 Cloudflare DNS 연결 | Wave 2 공개 전환 전 |
 | **월간 트렌드 검색** | Tavily Free / Exa / 초기 미사용 | Wave 3 공개 전 |

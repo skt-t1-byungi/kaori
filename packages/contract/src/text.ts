@@ -13,11 +13,11 @@ export function normalizeQuery(raw: string): string {
     .replace(/[\x00-\x1f\x7f]+/g, ' ')
     .trim()
     .replace(/\s+/g, ' ')
-    .replace(/[A-Z]/g, (c) => c.toLowerCase());
+    .toLowerCase();
   return [...cleaned].slice(0, MAX_QUERY_LENGTH).join('').trim();
 }
 
-const CONTROL_OBFUSCATION_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200d\ufeff]/;
+const CONTROL_OBFUSCATION_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u034f\p{Cf}]/u;
 const SECRET_OR_PII_PATTERNS: readonly RegExp[] = [
   /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i, // email
   /(?:https?|ftp):\/\/\S+/i, // URL

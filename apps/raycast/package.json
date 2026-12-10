@@ -1,0 +1,69 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "kaori",
+  "title": "Kaori",
+  "description": "Multilingual semantic kaomoji search by nuance ($0 Workers AI backend)",
+  "icon": "command-icon.png",
+  "author": "byungi",
+  "categories": ["Communication", "Productivity"],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "search",
+      "title": "Search Kaomoji",
+      "subtitle": "kaori",
+      "description": "Search multilingual kaomoji by mood, slang, or situation",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "apiUrl",
+      "title": "API Base URL",
+      "description": "kaori Worker endpoint URL",
+      "type": "textfield",
+      "required": false,
+      "default": "https://kaori.spanby.workers.dev"
+    },
+    {
+      "name": "lang",
+      "title": "Preferred Tag Locale",
+      "description": "Locale prioritized in tag chips",
+      "type": "dropdown",
+      "required": false,
+      "default": "auto",
+      "data": [
+        { "title": "Auto (KO + EN)", "value": "auto" },
+        { "title": "Korean", "value": "ko" },
+        { "title": "English", "value": "en" },
+        { "title": "Japanese", "value": "ja" }
+      ]
+    },
+    {
+      "name": "inboxPath",
+      "title": "Local Inbox File",
+      "description": "JSONL path for 1-key candidate capture (Cmd+I)",
+      "type": "textfield",
+      "required": false,
+      "default": "~/github/kaori/data/factory/inbox.jsonl"
+    }
+  ],
+  "scripts": {
+    "build": "ray build -e dist -o dist",
+    "dev": "ray develop",
+    "lint": "ray lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kaori/contract": "workspace:*",
+    "@raycast/api": "^1.93.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
