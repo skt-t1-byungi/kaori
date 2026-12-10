@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import type { Writable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import stringWidth from 'string-width';
 
 export const DEFAULT_API_URL = 'https://kaori.spanby.workers.dev';
 export const CLI_VERSION = '0.1.0';
@@ -53,12 +54,15 @@ const dim = (s: string) => `\x1b[2m${s}\x1b[0m`;
 function formatItems(items: readonly CliItem[], raw: boolean): string {
   if (items.length === 0) return '';
   if (raw) return items.map((it) => it.text).join('\n') + '\n';
+  // Pad by terminal display width (CJK/emoji = 2 cells) so the meta column lines up.
+  const widths = items.map((it) => stringWidth(it.text));
+  const column = Math.max(...widths);
   return (
     items
       .map((it, i) => {
         const idx = dim(`${String(i + 1).padStart(2)}.`);
         const meta = dim(`[${it.category}] ${it.tags.slice(0, 3).join(' · ')}`.trim());
-        return `${idx} ${it.text}  ${meta}`;
+        return `${idx} ${it.text}${' '.repeat(column - widths[i]!)}  ${meta}`;
       })
       .join('\n') + '\n'
   );

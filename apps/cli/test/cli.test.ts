@@ -3,6 +3,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
+import stringWidth from 'string-width';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runCli } from '../src/cli.js';
 
@@ -70,6 +71,12 @@ describe('kaori-cli', () => {
     expect(await runCli(['hello', '-n', '2', '-l', 'en'], tty.io)).toBe(0);
     expect(tty.read().out).toContain('[ironic]');
     expect(tty.read().out).toContain('（ˆᴗˆ）#');
+
+    // Full-width （） and half-width () kaomoji still start their [category] column at the same cell.
+    const lines = tty.read().out.replace(/\x1b\[[0-9;]*m/g, '').trimEnd().split('\n');
+    expect(lines).toHaveLength(2);
+    const metaColumns = lines.map((line) => stringWidth(line.slice(0, line.indexOf('['))));
+    expect(new Set(metaColumns).size).toBe(1);
   });
 
   it('supports --json, --version, help, validation errors, and treats removed subcommand words as normal queries', async () => {
