@@ -6,7 +6,6 @@ import {
   CACHE_TTL_MS,
   appendInboxEntry,
   expandHome,
-  fetchRandom,
   fetchSearch,
   reportCopy,
   resolveApiUrl,
@@ -69,13 +68,9 @@ describe('@kaori/raycast client', () => {
     expect(noStoreFetch).toHaveBeenCalledTimes(2);
   });
 
-  it('fetches random items, scrubs copy telemetry, and appends JSONL inbox entries safely', async () => {
-    const fetchImpl = vi.fn(async () => jsonRes({ results: [{ id: 'kao_2', text: '(◡‿◡)💢', category: 'ironic', tags: [] }] }));
-    const random = await fetchRandom({ baseUrl: 'https://kaori.test', lang: 'ko', limit: 3, fetchImpl });
-    expect(random).toHaveLength(1);
-
+  it('scrubs copy telemetry and appends JSONL inbox entries safely', async () => {
     const copyFetch = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }));
-    reportCopy({ baseUrl: 'https://kaori.test', query: 'alice@secret.example.com', id: 'kao_2', rank: 1, mode: 'random', fetchImpl: copyFetch });
+    reportCopy({ baseUrl: 'https://kaori.test', query: 'alice@secret.example.com', id: 'kao_2', rank: 1, mode: 'default', fetchImpl: copyFetch });
     expect(JSON.parse(String(copyFetch.mock.calls[0]?.[1]?.body))).toEqual({
       query: '',
       id: 'kao_2',

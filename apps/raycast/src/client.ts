@@ -108,28 +108,13 @@ export async function fetchSearch(opts: {
   return { query: q, mode, items, fromCache: false };
 }
 
-export async function fetchRandom(opts: {
-  baseUrl: string;
-  lang: string;
-  limit?: number;
-  signal?: AbortSignal;
-  fetchImpl?: typeof fetch;
-}): Promise<KaomojiItem[]> {
-  const fetchFn = opts.fetchImpl ?? fetch;
-  const params = new URLSearchParams({ limit: String(opts.limit ?? 12), lang: opts.lang || 'auto' });
-  const res = await fetchFn(`${opts.baseUrl}/v1/random?${params}`, { cache: 'no-store', signal: opts.signal });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = (await res.json()) as { results?: KaomojiItem[] };
-  return Array.isArray(data.results) ? data.results : [];
-}
-
 /** Zero-PII fire-and-forget copy event (`POST /v1/events/copy`). */
 export function reportCopy(opts: {
   baseUrl: string;
   query: string;
   id: string;
   rank: number;
-  mode: SearchMode | 'random';
+  mode: SearchMode;
   fetchImpl?: typeof fetch;
 }): void {
   const fetchFn = opts.fetchImpl ?? fetch;
@@ -137,7 +122,7 @@ export function reportCopy(opts: {
     query: scrubTelemetryQuery(opts.query) ?? '',
     id: opts.id,
     rank: Math.min(50, Math.max(1, Math.trunc(opts.rank))),
-    mode: opts.mode === 'random' ? 'default' : opts.mode,
+    mode: opts.mode,
   });
   void fetchFn(`${opts.baseUrl}/v1/events/copy`, {
     method: 'POST',

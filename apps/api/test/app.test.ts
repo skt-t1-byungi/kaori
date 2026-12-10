@@ -4,7 +4,6 @@ import {
   HealthResponseSchema,
   ManifestSchema,
   QUANTIZATION_SCALE,
-  RandomResponseSchema,
   SearchResponseSchema,
   quantizeInt8,
   type CatalogItem,
@@ -292,18 +291,6 @@ describe('@kaori/api', () => {
     expect(points).toHaveLength(0);
   });
 
-  it('validates /v1/random categories dynamically against loaded catalog data', async () => {
-    const app = createApp(createTestBundle(), { rng: () => 0.25 });
-    const customCat = await app.fetch(new Request('http://kaori.test/v1/random?category=cozy&limit=3'), {});
-    expect(customCat.status).toBe(200);
-    const body = RandomResponseSchema.parse(await customCat.json());
-    expect(body.results[0]?.id).toBe('custom-cozy-6');
-
-    const bad = await app.fetch(new Request('http://kaori.test/v1/random?category=nonexistent'), {});
-    expect(bad.status).toBe(400);
-    expect(((await bad.json()) as { allowed: string[] }).allowed).toContain('cozy');
-  });
-
   it('validates /v1/events/copy (dynamic IDs, 4KB cap, WAE scrubbing, fail-silent D1 fallback)', async () => {
     const points: AnalyticsEngineDataPointLike[] = [];
     const env: KaoriEnv = { TELEMETRY: { writeDataPoint: (p) => p && points.push(p) } };
@@ -368,57 +355,18 @@ describe('@kaori/api', () => {
     expect(cache.get('a')).toBeUndefined();
   });
 
-  it('serves stateless /mcp with dynamic catalog categories, strict args, batch/body limits, and JSON 404 on /mcp/', async () => {
-    const aiRun = vi.fn(async () => ({ data: [{ embedding: makeBasisVector(0) }] }));
-    const app = createApp(createTestBundle(), { rng: () => 0.1 });
-    const post = (body: unknown) =>
-      app.fetch(new Request('http://kaori.test/mcp', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }), { AI: { run: aiRun } });
-
-    expect(((await (await post({ jsonrpc: '2.0', id: 1, method: 'initialize' })).json()) as { result: { protocolVersion: string } }).result.protocolVersion).toBe('2025-03-26');
-    expect((await post({ jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202);
-    expect((await (await post({ jsonrpc: '2.0', id: 'p', method: 'ping' })).json())).toEqual({ jsonrpc: '2.0', id: 'p', result: {} });
-
-    const list = (await (await post({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).json()) as { result: { tools: Array<{ name: string; inputSchema: { properties: { category?: { enum: string[] } } } }> } };
-    expect(list.result.tools.map((t) => t.name)).toEqual(['search_kaomoji', 'random_kaomoji']);
-    expect(list.result.tools[1]?.inputSchema.properties.category?.enum).toContain('cozy');
-
-    const call = (await (await post({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_kaomoji', arguments: { query: 'thanks', limit: 2, lang: 'en' } } })).json()) as { result: { structuredContent: unknown } };
-    expect(SearchResponseSchema.parse(call.result.structuredContent).results[0]?.id).toBe('kao_0001');
-
-    // Shares cache with HTTP /v1/search
-    const httpHit = await app.fetch(new Request('http://kaori.test/v1/search?q=thanks&limit=2&lang=en'), { AI: { run: aiRun } });
-    expect(httpHit.headers.get('X-Cache')).toBe('HIT');
-    expect(aiRun).toHaveBeenCalledTimes(1);
-
-    // Leading BOM/VT in MCP search_kaomoji short-circuits identically to REST (0 AI calls)
-    const mcpBom = (await (await post({ jsonrpc: '2.0', id: 31, method: 'tools/call', params: { name: 'search_kaomoji', arguments: { query: '\ufeffhello' } } })).json()) as { result: { structuredContent: { mode: string } } };
-    expect(mcpBom.result.structuredContent.mode).toBe('lexical-fallback');
-    expect(aiRun).toHaveBeenCalledTimes(1);
-
-    // Random with dynamic category & invalid category
-    const randOk = (await (await post({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'random_kaomoji', arguments: { category: 'cozy', limit: 1 } } })).json()) as { result: { structuredContent: unknown } };
-    expect(RandomResponseSchema.parse(randOk.result.structuredContent).results[0]?.id).toBe('custom-cozy-6');
-    const randBad = (await (await post({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'random_kaomoji', arguments: { category: 'nope' } } })).json()) as { result: { isError: boolean } };
-    expect(randBad.result.isError).toBe(true);
-
-    // Strict extra key, >64 char query, unknown tool, invalid JSON, batch >20, body >64KB, GET 405, DELETE 204, /mcp/ 404
-    expect(((await (await post({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'search_kaomoji', arguments: { query: 'hi', extra: 1 } } })).json()) as { result: { isError: boolean } }).result.isError).toBe(true);
-    expect(((await (await post({ jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'search_kaomoji', arguments: { query: 'a'.repeat(65) } } })).json()) as { result: { isError: boolean } }).result.isError).toBe(true);
-    expect(((await (await post({ jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'missing', arguments: {} } })).json()) as { error: { code: number } }).error.code).toBe(-32602);
-    expect((await post('{broken')).status).toBe(400);
-    expect((await post(Array.from({ length: 21 }, (_, i) => ({ jsonrpc: '2.0', id: i, method: 'ping' })))).status).toBe(400);
-    expect((await post({ jsonrpc: '2.0', id: 9, method: 'ping', params: { p: 'z'.repeat(70000) } })).status).toBe(413);
-    expect((await app.fetch(new Request('http://kaori.test/mcp', { method: 'GET' }), {})).status).toBe(405);
-    expect((await app.fetch(new Request('http://kaori.test/mcp', { method: 'DELETE' }), {})).status).toBe(204);
-    expect((await app.fetch(new Request('http://kaori.test/mcp/', { method: 'POST', body: '{}' }), { ASSETS: { fetch: vi.fn() } })).status).toBe(404);
+  it('returns 404 for removed /v1/random, /v1, and /mcp routes (without ASSETS)', async () => {
+    const app = createApp(createTestBundle());
+    expect((await app.fetch(new Request('http://kaori.test/v1/random'), { ASSETS: { fetch: vi.fn() } })).status).toBe(404);
     expect((await app.fetch(new Request('http://kaori.test/v1'), { ASSETS: { fetch: vi.fn() } })).status).toBe(404);
+    expect((await app.fetch(new Request('http://kaori.test/mcp', { method: 'POST', body: '{}' }), {})).status).toBe(404);
   });
 
   it('sets CORS headers, nosniff on OPTIONS, and forwards non-API routes to ASSETS', async () => {
     const assetsFetch = vi.fn(async () => new Response('<html>spa</html>', { status: 200 }));
     const app = createApp(createTestBundle());
     const opt = await app.fetch(
-      new Request('http://kaori.test/mcp', { method: 'OPTIONS', headers: { Origin: 'https://example.com', 'Access-Control-Request-Method': 'POST' } }),
+      new Request('http://kaori.test/v1/search', { method: 'OPTIONS', headers: { Origin: 'https://example.com', 'Access-Control-Request-Method': 'GET' } }),
       {},
     );
     expect(opt.status).toBe(204);

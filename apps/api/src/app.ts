@@ -3,7 +3,6 @@ import {
   HealthResponseSchema,
   normalizeQuery,
   scrubTelemetryQuery,
-  type RandomResponse,
   type SearchResponse,
 } from '@kaori/contract';
 import { Hono, type Context } from 'hono';
@@ -21,13 +20,11 @@ import {
   matchEdgeCache,
   putEdgeCache,
 } from './cache.js';
-import { handleMcpRequest, readBodyLimit } from './mcp.js';
 import {
   clampInt,
   extractEmbeddingVector,
   parseSearchLang,
   pickDefaultResults,
-  pickRandomResults,
   rankLexicalFallback,
   rankSemantic,
   type KaoriBundle,
@@ -55,11 +52,33 @@ export interface CreateAppOptions {
   lruMaxEntries?: number;
   lruTtlMs?: number;
   now?: () => number;
-  rng?: () => number;
 }
 
 type AppContext = Context<{ Bindings: KaoriEnv }>;
 const MAX_COPY_BODY_BYTES = 4 * 1024;
+
+/** Stream-read a request body as UTF-8, returning `null` if byte length exceeds `maxBytes`. */
+async function readBodyLimit(request: Request, maxBytes: number): Promise<string | null> {
+  if (Number(request.headers.get('content-length')) > maxBytes) return null;
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let out = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return out + decoder.decode();
+      if ((total += value.byteLength) > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      out += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 function safeWaitUntil(c: AppContext, task: Promise<unknown>): void {
   const guarded = task.catch(() => undefined);
@@ -78,13 +97,10 @@ export function createApp(
   opts: CreateAppOptions = {},
 ): Hono<{ Bindings: KaoriEnv }> {
   const now = opts.now ?? Date.now;
-  const rng = opts.rng ?? Math.random;
   const lruTtlMs = opts.lruTtlMs ?? DEFAULT_LRU_TTL_MS;
   const edgeCacheMaxAgeSec = Math.max(1, Math.floor(lruTtlMs / 1000));
   const bundleVersion = bundle.manifest.bundle_version;
   const catalogIds = new Set(bundle.catalog.map((item) => item.id));
-  const categories = [...new Set(bundle.catalog.map((item) => item.category.toLowerCase()))].sort();
-  const categorySet = new Set(categories);
 
   const lru = new LruCache<SearchResponse>(opts.lruMaxEntries ?? DEFAULT_LRU_MAX_ENTRIES, lruTtlMs, now);
   const missLimiter = new SlidingWindowRateLimiter(
@@ -180,22 +196,16 @@ export function createApp(
     return { payload: fallback, cacheHit: false, cacheable: false };
   };
 
-  const executeRandom = (params: { category: string | null; limit: number; lang: SearchLang }): RandomResponse => ({
-    category: params.category,
-    bundle_version: bundleVersion,
-    results: pickRandomResults(bundle, params.category, params.limit, params.lang, rng),
-  });
-
   const app = new Hono<{ Bindings: KaoriEnv }>();
   const publicCors = cors({
     origin: '*',
-    allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Accept', 'Mcp-Session-Id', 'MCP-Protocol-Version'],
-    exposeHeaders: ['X-Cache', 'X-Kaori-Mode', 'X-Kaori-Bundle', 'Allow'],
+    allowMethods: ['GET', 'POST', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Accept'],
+    exposeHeaders: ['X-Cache', 'X-Kaori-Mode', 'X-Kaori-Bundle'],
     maxAge: 86400,
   });
 
-  for (const path of ['/v1', '/v1/*', '/mcp', '/mcp/*']) {
+  for (const path of ['/v1', '/v1/*']) {
     app.use(path, async (c, next) => {
       await next();
       c.header('X-Content-Type-Options', 'nosniff');
@@ -214,24 +224,6 @@ export function createApp(
     c.header('X-Kaori-Bundle', bundleVersion);
     c.header('Cache-Control', payload.mode === 'lexical-fallback' || !cacheable ? 'no-store' : 'public, max-age=300');
     return c.json(payload, 200);
-  });
-
-  app.get('/v1/random', (c) => {
-    const rawCat = c.req.query('category')?.trim() ?? '';
-    const category = rawCat ? rawCat.toLowerCase() : null;
-    c.header('X-Kaori-Bundle', bundleVersion);
-    c.header('Cache-Control', 'no-store');
-    if (category && !categorySet.has(category)) {
-      return c.json({ error: `Unknown category "${rawCat}"`, allowed: categories }, 400);
-    }
-    return c.json(
-      executeRandom({
-        category,
-        limit: clampInt(c.req.query('limit'), 5, 1, 20),
-        lang: parseSearchLang(c.req.query('lang')),
-      }),
-      200,
-    );
   });
 
   app.get('/v1/health', (c) => {
@@ -273,19 +265,9 @@ export function createApp(
     return c.body(null, 204);
   });
 
-  app.all('/mcp', (c) =>
-    handleMcpRequest(c.req.raw, {
-      bundle,
-      categories,
-      categorySet,
-      executeSearch: (params) => executeSearch(c, params),
-      executeRandom,
-    }),
-  );
-
   app.notFound((c) => {
     const pathname = new URL(c.req.url).pathname;
-    if (!pathname.startsWith('/v1/') && pathname !== '/v1' && !pathname.startsWith('/mcp/')) {
+    if (!pathname.startsWith('/v1/') && pathname !== '/v1') {
       if (typeof c.env?.ASSETS?.fetch === 'function') return c.env.ASSETS.fetch(c.req.raw);
     }
     c.header('X-Content-Type-Options', 'nosniff');

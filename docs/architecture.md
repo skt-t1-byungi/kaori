@@ -19,9 +19,9 @@ kaori/
 │   ├── published/         # Track 1이 읽는 유일한 경계 (manifest.json · catalog.json · vectors_int8.bin)
 │   └── factory/           # Track 2 전용 (seed_500.json · taste_memory.jsonl · eval_golden.jsonl · inbox.jsonl)
 ├── apps/
-│   ├── api/               # Cloudflare Worker (/v1/* · 무상태 /mcp · Static Assets)
+│   ├── api/               # Cloudflare Worker (/v1/search · /v1/health · /v1/events/copy · Static Assets)
 │   ├── web/               # 얇은 커맨드 팔레트 UI (Vite + TS, light-dark(), 사전·로컬검색기 없음)
-│   ├── cli/               # 얇은 터미널 래퍼 (kaori / kao, npm kaori-cli) + kaori mcp stdio 브리지
+│   ├── cli/               # 얇은 터미널 검색 래퍼 (kaori / kao, npm kaori-cli)
 │   └── raycast/           # 얇은 Raycast 확장 (250ms 디바운스 · 24h 캐시 · Action.Paste · ⌘I 인박스)
 ├── tools/factory/         # build-bundle.mjs · eval-bundle.mjs · review-workbench.mjs (4화면 검수)
 └── docs/                  # 설계 문서 및 Wave 0 / 0B-bis 실측 요약
@@ -44,18 +44,17 @@ kaori/
 
 ## 4겹 무료 방어 + PII 단락
 
-CLI·Raycast·MCP는 브라우저 Turnstile이 동작하지 않으므로 아래 순서로 방어한다.
+CLI·Raycast는 브라우저 Turnstile이 동작하지 않으므로 아래 순서로 방어한다.
 
 1. **Pre-Worker WAF (커스텀 도메인):** IP당 과도한 요청을 Worker 실행 전에 차단(`0` 호출).
 2. **PII/시크릿 단락:** `scrubTelemetryQuery`를 통과하지 못한 쿼리(이메일·URL·토큰·전화번호·비공백 제어문자·제로폭/서식 문자 `\p{Cf}`·`>64자`)는 **`env.AI.run` 호출·공용 캐시·텔레메트리 모두 건너뛰고** `lexical-fallback` + `Cache-Control: no-store`로 즉시 응답.
 3. **정규화 엣지·인스턴스 캐시:** 인스턴스 LRU(`15분`) → `caches.default` 순으로 응답(`0` Neurons).
 4. **IP별 미스 전용 제한 + 언어 중립 어휘 폴백 (`HTTP 200`):** 캐시 미스만 `분당 15회` 카운트. 한도 초과·Neurons 소진·AI 오류 시 메모리 내 `tags`/`caption` 부분일치 폴백(`X-Kaori-Mode: lexical-fallback`, `no-store`).
 
-## 4종 얇은 래퍼
+## 3종 얇은 래퍼
 
 - **Web:** 열자마자 검색 포커스 · 1클릭 복사 · 바이브 칩 · `light-dark()` 다크/라이트. 한글·일본어 IME `compositionend` + `250ms` 디바운스 후 `/v1/search` 호출(요청 중 이전 카드를 유지·디밍해 깜빡임 제거).
-- **원격 `/mcp`:** 같은 Worker의 무상태 Streamable HTTP JSON-RPC 2.0 핸들러. `random_kaomoji`의 `category` 목록은 로드된 `catalog.json`에서 동적 생성.
-- **CLI (`kaori` / `kao`):** 무의존 Node 22 래퍼. 파이프·`-1`·`--plain` 출력 시 ANSI 없는 순수 텍스트, `kaori mcp`로 NDJSON stdio ↔ `/mcp` 브리지 제공.
+- **CLI (`kaori` / `kao`):** 무의존 Node 22 검색 래퍼. 파이프·`-1`·`--plain` 출력 시 ANSI 없는 순수 텍스트.
 - **Raycast (`apps/raycast`):** `250ms` 디바운스 + `24h` `Cache`(`lexical-fallback`/`no-store` 제외) + `Action.Paste` + `⌘I` 1키 `inbox.jsonl` 저장.
 
 ## 기술 스택

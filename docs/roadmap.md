@@ -13,12 +13,12 @@
 - `pnpm` 모노레포 + `@kaori/contract` (`v1.0.0`, `./text` 무의존 서브패스, 캡션 고유성 게이트 포함)
 - **Seed 500** 전 항목 `500/500` 고유 이중언어(`<KO>. <EN>.`) 캡션 · 은어 태그 + 실 `@cf/google/embeddinggemma-2` `768d int8` 번들(`vectors_int8.bin`, `375KB`)
 - `tools/factory`: `build-bundle.mjs`(모델 무관) + `eval-bundle.mjs`(168 3언어 실측, `manifest.json` 직접 기록)
-- `apps/api`: `int8` 코사인 + 선언형 `exact_tag_boost: 0.05` `/v1/search` · 동적 카테고리 `/v1/random` · `/v1/health` · `/v1/events/copy` · `/mcp` · PII `AI.run` 단락 · Zero-PII 텔레메트리
+- `apps/api`: `int8` 코사인 + 선언형 `exact_tag_boost: 0.05` `/v1/search` · `/v1/health` · `/v1/events/copy` · PII `AI.run` 단락 · Zero-PII 텔레메트리
 - `apps/web`: 얇은 커맨드 팔레트 UI · 바이브 칩 · IME `compositionend` + `250ms` 디바운스 · 디밍 전환(`catalog-lite.json` 제거) · 1클릭 복사 · CSS `light-dark()`
 
 ## Wave 1B · 래퍼 · 로컬 워크벤치 — **구현 완료 (로컬 검증 · 스토어/npm 배포 전)**
 
-- `apps/cli` (`kaori` / 별칭 `kao`, npm `kaori-cli` + `kaori mcp` 무상태 stdio 브리지) 파이프 무ANSI stdout · stdio 브리지 검증
+- `apps/cli` (`kaori` / 별칭 `kao`, npm `kaori-cli`) 파이프 무ANSI stdout 검색 검증
 - `apps/raycast` (`250ms` 디바운스 · `24h` 캐시 · `Action.Paste` · `⌘I` 1키 `inbox.jsonl`) 타입체크 · 번들 · 단위 테스트 완료 *(스토어 제출은 Wave 3)*
 - `tools/factory/review-workbench.mjs` 로컬 4화면 키보드 스와이프 워크벤치(`pnpm review`, `127.0.0.1:4174`) + 독립 `blind-verify`
 
@@ -27,7 +27,7 @@
 - 3~5일 실제 채팅·PR 실사용 후 텔레메트리(`zero_hit`/`low_score`) 기반 캡션·태그 보정
 - 500건 기준 다국어 평가셋 확장(신규 채택 항목 `gold_ids` 보강 포함, 회귀 허용 `≤1%p`)
 - **커스텀 도메인 연결**로 Pre-Worker WAF 및 `caches.default` 엣지 캐시 활성화
-- 미등록 신조어·초성 유입이 실제 로그로 확인되면 조건부 `@cf/google/gemma-4-26b-a4b-it` 쿼리 재작성(`/mcp` 제외) 검토
+- 미등록 신조어·초성 유입이 실제 로그로 확인되면 조건부 `@cf/google/gemma-4-26b-a4b-it` 쿼리 재작성 검토
 
 ## Wave 3 · 자동화 · 공개
 

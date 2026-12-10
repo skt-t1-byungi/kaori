@@ -100,20 +100,6 @@ export const SearchResponseSchema = z.object({
 });
 export type SearchResponse = z.infer<typeof SearchResponseSchema>;
 
-export const RandomResponseSchema = z.object({
-  category: z.string().nullable(),
-  bundle_version: z.string(),
-  results: z.array(
-    z.object({
-      id: ItemIdSchema,
-      text: z.string(),
-      category: CategorySchema,
-      tags: z.array(z.string()),
-    }),
-  ),
-});
-export type RandomResponse = z.infer<typeof RandomResponseSchema>;
-
 export const HealthResponseSchema = z.object({
   status: z.literal('ok'),
   bundle_version: z.string(),

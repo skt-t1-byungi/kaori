@@ -16,7 +16,6 @@ import {
   DEBOUNCE_MS,
   DEFAULT_INBOX_PATH,
   appendInboxEntry,
-  fetchRandom,
   fetchSearch,
   reportCopy,
   resolveApiUrl,
@@ -75,7 +74,7 @@ export default function SearchKaomojiCommand() {
 
   const [searchText, setSearchText] = useState('');
   const [items, setItems] = useState<KaomojiItem[]>([]);
-  const [mode, setMode] = useState<SearchMode | 'random'>('default');
+  const [mode, setMode] = useState<SearchMode>('default');
   const [fromCache, setFromCache] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const abortRef = useRef<AbortController | null>(null);
@@ -114,27 +113,6 @@ export default function SearchKaomojiCommand() {
     };
   }, [baseUrl, lang, searchText]);
 
-  const shuffleRandom = useCallback(() => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsLoading(true);
-    void fetchRandom({ baseUrl, lang, signal: controller.signal })
-      .then((results) => {
-        if (abortRef.current !== controller) return;
-        setItems(results);
-        setMode('random');
-        setFromCache(false);
-      })
-      .catch((err) => {
-        if (abortRef.current !== controller || (err instanceof Error && err.name === 'AbortError')) return;
-        void showToast({ style: Toast.Style.Failure, title: 'Random fetch failed' });
-      })
-      .finally(() => {
-        if (abortRef.current === controller) setIsLoading(false);
-      });
-  }, [baseUrl, lang]);
-
   const quickSaveInbox = useCallback(
     (fallbackText?: string) => {
       const trimmed = searchText.trim();
@@ -155,13 +133,11 @@ export default function SearchKaomojiCommand() {
   const sectionTitle =
     mode === 'default'
       ? 'Curated'
-      : mode === 'random'
-        ? 'Random Shuffle'
-        : mode === 'lexical-fallback'
-          ? 'Lexical Fallback'
-          : fromCache
-            ? 'Semantic (Cached 24h)'
-            : 'Semantic';
+      : mode === 'lexical-fallback'
+        ? 'Lexical Fallback'
+        : fromCache
+          ? 'Semantic (Cached 24h)'
+          : 'Semantic';
 
   return (
     <List
@@ -194,12 +170,6 @@ export default function SearchKaomojiCommand() {
                   onCopy={() => reportCopy({ baseUrl, query: searchText, id: item.id, rank: idx + 1, mode })}
                 />
                 <Action
-                  title="Shuffle Random"
-                  icon={Icon.Shuffle}
-                  shortcut={{ modifiers: ['cmd'], key: 'r' }}
-                  onAction={shuffleRandom}
-                />
-                <Action
                   title="Quick Save Query to Inbox"
                   icon={Icon.Tray}
                   shortcut={{ modifiers: ['cmd'], key: 'i' }}
@@ -218,7 +188,7 @@ export default function SearchKaomojiCommand() {
       </List.Section>
       <List.EmptyView
         title={isLoading ? 'Searching…' : 'No matching kaomoji'}
-        description={searchText.trim() ? `Press ⌘I to log "${searchText.trim()}" to inbox.jsonl` : 'Type any mood or press ⌘R for random'}
+        description={searchText.trim() ? `Press ⌘I to log "${searchText.trim()}" to inbox.jsonl` : 'Type any mood, slang, or situation'}
         actions={
           <ActionPanel>
             {searchText.trim() ? (
@@ -235,7 +205,6 @@ export default function SearchKaomojiCommand() {
               shortcut={{ modifiers: ['cmd', 'shift'], key: 'i' }}
               target={<InboxForm initialQuery={searchText} inboxPath={inboxPath} />}
             />
-            <Action title="Shuffle Random" icon={Icon.Shuffle} shortcut={{ modifiers: ['cmd'], key: 'r' }} onAction={shuffleRandom} />
           </ActionPanel>
         }
       />

@@ -1,14 +1,13 @@
-import type { CopyEvent, HealthResponse, RandomResponse, SearchMode, SearchResponse } from '@kaori/contract';
+import type { CopyEvent, HealthResponse, SearchMode, SearchResponse } from '@kaori/contract';
 import { MAX_QUERY_LENGTH, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
 
 export const DEBOUNCE_MS = 250;
 export const SEARCH_LIMIT = 16;
 export const DEFAULT_LIMIT = 20;
-export const RANDOM_LIMIT = 12;
 
 const MAX_CACHE_ENTRIES = 120;
 
-export type DisplayMode = SearchMode | 'random';
+export type DisplayMode = SearchMode;
 export type CacheStatus = 'HIT' | 'MISS' | null;
 
 // Loose client display model — never drops unknown categories, locales, or ID formats.
@@ -71,7 +70,7 @@ export function sendCopyTelemetry(params: {
     query: scrubTelemetryQuery(params.query) ?? '',
     id: params.item.id,
     rank: Math.min(50, Math.max(1, Math.trunc(params.rank))),
-    mode: params.mode === 'random' ? 'default' : params.mode,
+    mode: params.mode,
   };
   try {
     const body = JSON.stringify(payload);
@@ -176,32 +175,6 @@ export class KaoriSearchClient {
     if (cached) return this.emit({ mode: 'default', items: cached.items });
     this.emit({ mode: 'default', items: this.lastItems, isPending: true });
     void this.fetchDefault();
-  }
-
-  async loadRandom(limit = RANDOM_LIMIT): Promise<void> {
-    this.isComposing = false;
-    this.cancelPending();
-    this.currentQuery = '';
-    this.emit({ mode: 'random', items: this.lastItems, isPending: true });
-
-    const { seq, controller, startedAt } = this.beginRequest();
-    try {
-      const res = await fetch(`/v1/random?limit=${limit}`, { cache: 'no-store', signal: controller.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as Partial<RandomResponse>;
-      if (seq !== this.requestSeq) return;
-      this.captureVersion(res, data.bundle_version);
-      this.emit({
-        mode: 'random',
-        items: parseItems(data.results),
-        latencyMs: Math.max(1, Math.round(performance.now() - startedAt)),
-      });
-    } catch (err) {
-      if (isAbort(err) || seq !== this.requestSeq) return;
-      this.emit({ mode: 'random', items: this.lastItems, offline: true });
-    } finally {
-      if (this.activeAbort === controller) this.activeAbort = null;
-    }
   }
 
   private async fetchHealth(): Promise<void> {

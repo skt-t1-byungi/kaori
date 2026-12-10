@@ -15,7 +15,7 @@ $ kaori "smiling politely while screaming inside" -1
 
 > [!NOTE]
 > **상태: Wave 1A 배포 완료 ([kaori.spanby.workers.dev](https://kaori.spanby.workers.dev)) · Wave 1B 로컬 구현 완료 (GitHub 푸시 · npm/Raycast 스토어 배포 전).**
-> 벡터 DB 없이 `@cf/google/embeddinggemma-2` **`768d int8`** 바이너리(`375KB`)를 Cloudflare Worker 메모리에 통째로 얹어, 코드 내 언어별 사전·조사 정규식 `0줄` · 코사인 내적(`exact_tag_boost: 0.05` 타이브레이커)으로 Web · `/mcp` · CLI · Raycast 4종 접점을 런타임 `$0`에 돌린다.
+> 벡터 DB 없이 `@cf/google/embeddinggemma-2` **`768d int8`** 바이너리(`375KB`)를 Cloudflare Worker 메모리에 통째로 얹어, 코드 내 언어별 사전·조사 정규식 `0줄` · 코사인 내적(`exact_tag_boost: 0.05` 타이브레이커)으로 Web · CLI · Raycast 3종 접점을 런타임 `$0`에 돌린다.
 
 ## 설계 철학
 
@@ -28,13 +28,12 @@ $ kaori "smiling politely while screaming inside" -1
 | 접점 | 방식 | 상태 | 역할 |
 | :--- | :--- | :---: | :--- |
 | **Web** | Static Assets + `/v1/search` | 배포 완료 | 커맨드 팔레트 검색, 바이브 칩, IME 디바운스, 1클릭 복사, `light-dark()` |
-| **MCP** | 원격 `/mcp` (Streamable HTTP) | 배포 완료 | Claude Code · Cursor · Codex · Antigravity URL 한 줄 연동 (`https://kaori.spanby.workers.dev/mcp`) |
-| **CLI** | `kaori` *(별칭 `kao`, npm `kaori-cli`)* | 로컬 완료 | 파이프 친화 터미널 검색 + `kaori mcp` 무상태 stdio 브리지 (무의존 Node 22) |
+| **CLI** | `kaori` *(별칭 `kao`, npm `kaori-cli`)* | 로컬 완료 | 파이프 친화 터미널 검색 (무의존 Node 22) |
 | **Raycast** | `@raycast/api` 얇은 래퍼 | 로컬 완료 | `250ms` 디바운스, `24h` 캐시, `Action.Paste`, 1키 인박스(`⌘I`) 수집 |
 
 ```mermaid
 flowchart TD
-    S["Web · /mcp · CLI · Raycast"] --> API["Cloudflare Worker\n/v1/search · /mcp · Int8 내적"]
+    S["Web · CLI · Raycast"] --> API["Cloudflare Worker\n/v1/search · Int8 내적"]
     API -->|"캐시 미스만"| AI["Workers AI\nmanifest.embedding.model"]
     API -->|"메모리 번들"| PUB[("data/published/\nmanifest · catalog · vectors_int8.bin")]
     API -.->|"저점수·0건 로그"| TEL[("WAE / D1 Free")]
@@ -58,6 +57,6 @@ node apps/cli/dist/cli.js "겉으론 웃는데 속으론 빡침" -1
 
 - [`docs/wave0-summary.md`](docs/wave0-summary.md) — Wave 0A 취향 실측 · Wave 0B / 0B-bis 다국어 모델 벤치마크
 - [`docs/architecture.md`](docs/architecture.md) — Track 1/2 분리 · `$0` 한도 · 4겹 무료 방어
-- [`docs/data-contract.md`](docs/data-contract.md) — 느슨한 불변 번들 계약(`v1.0.0`) · HTTP `/v1/*` · `/mcp`
+- [`docs/data-contract.md`](docs/data-contract.md) — 느슨한 불변 번들 계약(`v1.0.0`) · HTTP `/v1/*`
 - [`docs/catalog-factory.md`](docs/catalog-factory.md) — Seed 500 다국어 캡션 · 월간 검수 플라이휠
 - [`docs/roadmap.md`](docs/roadmap.md) — Wave 0–3 진행 현황 및 미확정 결정

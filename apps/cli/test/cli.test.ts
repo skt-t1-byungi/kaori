@@ -13,20 +13,18 @@ const ANSI_RE = /\x1b\[[0-9;]*m/;
 let server: http.Server;
 let baseUrl = '';
 
-function captureIo(isTTY: boolean, inputText = '') {
-  const stdin = new PassThrough();
+function captureIo(isTTY: boolean) {
   const stdout = new PassThrough();
   const stderr = new PassThrough();
   let out = '';
   let err = '';
   stdout.on('data', (c) => { out += String(c); });
   stderr.on('data', (c) => { err += String(c); });
-  stdin.end(inputText);
-  return { io: { stdin, stdout, stderr, isTTY, env: { KAORI_API_URL: baseUrl } }, read: () => ({ out, err }) };
+  return { io: { stdout, stderr, isTTY, env: { KAORI_API_URL: baseUrl } }, read: () => ({ out, err }) };
 }
 
 beforeAll(async () => {
-  server = http.createServer(async (req, res) => {
+  server = http.createServer((req, res) => {
     const u = new URL(req.url ?? '/', 'http://127.0.0.1');
     if (u.pathname === '/v1/search') {
       const q = u.searchParams.get('q') ?? '';
@@ -42,40 +40,6 @@ beforeAll(async () => {
       ].slice(0, limit);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ query: q, mode: 'semantic', bundle_version: '2026.12.08', results: rows }));
-      return;
-    }
-    if (u.pathname === '/v1/random') {
-      const category = u.searchParams.get('category');
-      if (category === 'bad') {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Unknown category "bad"' }));
-        return;
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ category, bundle_version: '2026.12.08', results: [{ id: 'kao_9', text: '(◡‿◡)💢', category: category ?? 'ironic', tags: ['반어'] }] }));
-      return;
-    }
-    if (u.pathname === '/mcp' && req.method === 'POST') {
-      const chunks: Buffer[] = [];
-      for await (const ch of req) chunks.push(ch as Buffer);
-      const msg = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { id?: number; method?: string };
-      if (msg.method === 'notifications/initialized') {
-        res.writeHead(202);
-        res.end();
-        return;
-      }
-      if (msg.method === 'fail') {
-        res.writeHead(502, { 'Content-Type': 'text/plain' });
-        res.end('Bad Gateway');
-        return;
-      }
-      if (msg.method === 'failJson') {
-        res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'cf down' }));
-        return;
-      }
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ jsonrpc: '2.0', id: msg.id ?? null, result: { echo: msg.method } }, null, 2));
       return;
     }
     res.writeHead(404);
@@ -108,14 +72,17 @@ describe('kaori-cli', () => {
     expect(tty.read().out).toContain('（ˆᴗˆ）#');
   });
 
-  it('supports --json, --random, help, validation errors, and upstream error exit codes', async () => {
+  it('supports --json, --version, help, validation errors, and treats removed subcommand words as normal queries', async () => {
     const asJson = captureIo(false);
     expect(await runCli(['hi', '-n', '1', '--json'], asJson.io)).toBe(0);
     expect(JSON.parse(asJson.read().out).results).toHaveLength(1);
 
-    const rand = captureIo(false);
-    expect(await runCli(['-r', 'ironic'], rand.io)).toBe(0);
-    expect(rand.read().out).toBe('(◡‿◡)💢\n');
+    const ver = captureIo(false);
+    expect(await runCli(['-v'], ver.io)).toBe(0);
+    expect(ver.read().out.trim()).toBe('0.1.0');
+
+    const badFlag = captureIo(false);
+    expect(await runCli(['--random'], badFlag.io)).toBe(2);
 
     const badLimit = captureIo(false);
     expect(await runCli(['hi', '-n', '99'], badLimit.io)).toBe(2);
@@ -130,25 +97,6 @@ describe('kaori-cli', () => {
     const help = captureIo(false);
     expect(await runCli([], help.io)).toBe(0);
     expect(help.read().out).toContain('Usage:');
-  });
-
-  it('bridges NDJSON stdio to POST /mcp, silences 202 notifications, and handles parse/upstream errors', async () => {
-    const input = [
-      JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' }),
-      JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
-      '{not-json',
-      JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'fail' }),
-      JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'failJson' }),
-    ].join('\n') + '\n';
-    const cap = captureIo(false, input);
-    expect(await runCli(['mcp'], cap.io)).toBe(0);
-    const lines = cap.read().out.trim().split('\n').map((l) => JSON.parse(l));
-    expect(lines).toEqual([
-      { jsonrpc: '2.0', id: 1, result: { echo: 'initialize' } },
-      { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } },
-      { jsonrpc: '2.0', id: 2, error: { code: -32603, message: 'Upstream HTTP 502' } },
-      { jsonrpc: '2.0', id: 3, error: { code: -32603, message: 'Upstream HTTP 500' } },
-    ]);
   });
 
   it('runs the built dist binary over real piped stdout with zero ANSI escapes', async () => {

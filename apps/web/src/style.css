@@ -32,7 +32,6 @@
   --dot-default: light-dark(#787772, #8c8c94);
   --dot-semantic: light-dark(#0f766e, #2dd4bf);
   --dot-lexical: light-dark(#b45309, #fbbf24);
-  --dot-random: light-dark(#1d4ed8, #60a5fa);
 
   --shadow-palette: 0 1px 2px light-dark(rgba(20, 20, 19, 0.04), rgba(255, 255, 255, 0.03)),
     0 10px 26px -13px light-dark(rgba(20, 20, 19, 0.08), rgba(0, 0, 0, 0.65));
@@ -235,7 +234,6 @@ kbd {
 .status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--dot-default); transition: background-color 150ms ease; }
 .status-pill[data-mode='semantic'] .status-dot { background: var(--dot-semantic); }
 .status-pill[data-mode='lexical-fallback'] .status-dot { background: var(--dot-lexical); }
-.status-pill[data-mode='random'] .status-dot { background: var(--dot-random); }
 .status-pill[data-pending='true'] .status-dot { animation: pulse-dot 0.9s ease-in-out infinite; }
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
@@ -270,9 +268,6 @@ kbd {
 }
 .chip:active { transform: scale(0.97); }
 .chip[aria-pressed='true'] { border-color: var(--chip-active-bg); background: var(--chip-active-bg); color: var(--chip-active-ink); }
-.chip-random { border-style: dashed; }
-.chip-random[aria-pressed='true'] { border-style: solid; }
-.chip-dice { font: 0.74rem var(--font-mono); opacity: 0.78; }
 
 .recent-inner {
   display: flex;
@@ -455,7 +450,7 @@ kbd {
 .chevron { transition: transform 160ms ease; }
 .snippets[open] .chevron { transform: rotate(180deg); }
 
-.snippets-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.snippets-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
 .snippet-card { display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); overflow: hidden; }
 .snippet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--border); background: var(--surface-subtle); }
 .snippet-title { font: 600 0.71rem var(--font-mono); color: var(--ink-secondary); }

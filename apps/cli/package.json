@@ -1,7 +1,7 @@
 {
   "name": "kaori-cli",
   "version": "0.1.0",
-  "description": "Multilingual semantic kaomoji search CLI and stateless MCP stdio bridge for kaori",
+  "description": "Multilingual semantic kaomoji search CLI for kaori",
   "license": "MIT",
   "type": "module",
   "bin": {

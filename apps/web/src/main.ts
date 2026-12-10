@@ -1,7 +1,7 @@
 import { estimateDisplayCells, normalizeQuery } from '@kaori/contract/text';
 import { KaoriSearchClient, sendCopyTelemetry, type DisplayItem, type SearchViewState } from './search-client.js';
 
-type VibeChip = { id: string; label: string; action: 'reset' | 'query' | 'random' };
+type VibeChip = { id: string; label: string; action: 'reset' | 'query' };
 type RecentEntry = { id: string; text: string; category: string; tags: string[] };
 
 const THEME_KEY = 'kaori-theme';
@@ -19,7 +19,6 @@ const VIBE_CHIPS: readonly VibeChip[] = [
   { id: 'pr-review', label: '눈치 보며 PR 리뷰', action: 'query' },
   { id: 'server-down', label: '서버 터짐', action: 'query' },
   { id: 'leave-work', label: '퇴근하고 싶다', action: 'query' },
-  { id: 'random', label: '랜덤', action: 'random' },
 ];
 
 const CHECK_SVG = `<svg viewBox="0 0 14 14" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.8 7.3 2.7 2.7 5.7-6"/></svg>`;
@@ -75,7 +74,6 @@ const resultsGrid = byId<HTMLDivElement>('results-grid');
 const emptyState = byId<HTMLDivElement>('empty-state');
 const emptyTitle = byId<HTMLParagraphElement>('empty-title');
 const emptyResetBtn = byId<HTMLButtonElement>('empty-reset');
-const emptyRandomBtn = byId<HTMLButtonElement>('empty-random');
 const footerTechEl = byId<HTMLSpanElement>('footer-tech');
 const footerBundleEl = byId<HTMLSpanElement>('footer-bundle');
 const snippetsPanel = byId<HTMLDivElement>('snippets-panel');
@@ -259,13 +257,6 @@ const resetSearch = (): void => {
   focusSearchInput(false);
 };
 
-const triggerRandom = (): void => {
-  isGridNavActive = false;
-  searchInput.value = '';
-  updateInputControls();
-  void client.loadRandom();
-};
-
 function updateInputControls(): void {
   const hasText = searchInput.value.length > 0;
   clearBtn.hidden = !hasText;
@@ -275,18 +266,12 @@ function updateInputControls(): void {
 function renderChips(): void {
   chipsTrack.replaceChildren(
     ...VIBE_CHIPS.map((chip) => {
-      const btn = el('button', chip.action === 'random' ? 'chip chip-random' : 'chip');
+      const btn = el('button', 'chip');
       btn.type = 'button';
       btn.setAttribute('aria-pressed', String(chip.id === 'all'));
-      if (chip.action === 'random') {
-        const icon = el('span', 'chip-dice', '↻');
-        icon.setAttribute('aria-hidden', 'true');
-        btn.append(icon);
-      }
       btn.append(el('span', undefined, chip.label));
       btn.addEventListener('click', () => {
         if (chip.action === 'reset') return resetSearch();
-        if (chip.action === 'random') return triggerRandom();
         isGridNavActive = false;
         searchInput.value = chip.label;
         updateInputControls();
@@ -300,12 +285,9 @@ function renderChips(): void {
 
 function updateActiveChip(state: SearchViewState): void {
   for (const chip of VIBE_CHIPS) {
-    const active =
-      state.mode === 'random'
-        ? chip.action === 'random'
-        : !state.normalizedQuery
-          ? chip.action === 'reset'
-          : chip.action === 'query' && normalizeQuery(chip.label) === state.normalizedQuery;
+    const active = !state.normalizedQuery
+      ? chip.action === 'reset'
+      : chip.action === 'query' && normalizeQuery(chip.label) === state.normalizedQuery;
     chipButtons.get(chip.id)?.setAttribute('aria-pressed', String(active));
   }
 }
@@ -333,11 +315,9 @@ function updateStatusPill(state: SearchViewState): void {
         ? [`${count}건`, ms, state.cacheStatus].filter(Boolean).join(' · ')
         : state.mode === 'lexical-fallback'
           ? [`${count}건`, ms, 'fallback'].filter(Boolean).join(' · ')
-          : state.mode === 'random'
-            ? [`${count}건`, ms].filter(Boolean).join(' · ')
-            : state.totalCatalogCount > count
-              ? `추천 ${count} / ${state.totalCatalogCount}개`
-              : `${count}개`;
+          : state.totalCatalogCount > count
+            ? `추천 ${count} / ${state.totalCatalogCount}개`
+            : `${count}개`;
 
   if (state.totalCatalogCount > 0) catalogMetaEl.textContent = `${state.totalCatalogCount} faces`;
   if (state.modelLabel) footerTechEl.textContent = state.modelLabel;
@@ -440,7 +420,6 @@ function renderSnippets(): void {
   const snippets = [
     ['CLI', 'kaori "겉으론 웃는데 속으론 빡침" -1 | pbcopy\n# （ˆᴗˆ）#'],
     ['API (curl)', `curl -sG "${origin}/v1/search" \\\n  --data-urlencode "q=눈치 보며 PR 리뷰" \\\n  --data-urlencode "limit=5"`],
-    ['MCP (Streamable HTTP)', JSON.stringify({ mcpServers: { kaori: { url: `${origin}/mcp` } } }, null, 2)],
   ] as const;
 
   snippetsPanel.replaceChildren(
@@ -488,7 +467,6 @@ searchInput.addEventListener('focus', updateInputControls);
 searchInput.addEventListener('blur', updateInputControls);
 
 for (const btn of [clearBtn, brandResetBtn, emptyResetBtn]) btn.addEventListener('click', resetSearch);
-emptyRandomBtn.addEventListener('click', triggerRandom);
 recentClearBtn.addEventListener('click', () => {
   recentItems = [];
   storageSet(RECENT_KEY, null);
@@ -521,7 +499,7 @@ document.addEventListener('keydown', (e) => {
     return focusSearchInput(true);
   }
   if (e.key === 'Escape') {
-    if (searchInput.value || currentState.mode === 'random') {
+    if (searchInput.value) {
       e.preventDefault();
       resetSearch();
     } else if (isGridNavActive) {

@@ -64,7 +64,7 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 ### `catalog.json` 항목 스키마
 
 - `id`: `string` (`1..64자`, 형식 비고정)
-- `category`: `string` (`1..32자`, 고정 enum 없음 — `/v1/random`·`/mcp`는 로드된 번들의 실제 카테고리 집합으로 검증)
+- `category`: `string` (`1..32자`, 고정 enum 없음 — 카탈로그 데이터로 자유 확장)
 - `tags`: `{ ko: string[], en: string[], ja: string[], [locale: string]: string[] }` *(추가 로케일 자동 인덱싱)*
 - `caption`: `string` (`8..320자`, **전체 번들 내 100% 고유** `<KO>. <EN>.` 이중언어 뉘앙스 설명)
 - `source`: `string` (`1..32자`)
@@ -85,15 +85,13 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 - `NaN` · 영벡터 0건, 모든 행 L2 노름 `127.0 ± 16` 이내
 - Wave 0A 위생 규칙 통과: 제어문자·개행·PUA·`U+0348`(`͈`)·`\p{Mn}{3,}`·제외 프레임(`૮...ა`, `₍ᐢ`) 0건, `traits.has_emoji` 일치, `chat_width_px <= 220`
 
-## 2. HTTP API (`/v1/*`) · 원격 `/mcp`
+## 2. HTTP API (`/v1/*`)
 
 | 경로 | 용도 |
 | :--- | :--- |
-| `GET /v1/search?q=<query>&limit=10&lang=<auto\|locale>` | 순수 시맨틱 검색 (한도 초과·오류·민감 쿼리 시 `lexical-fallback` `HTTP 200`, `limit` 1~20) |
-| `GET /v1/random?category=<optional>&limit=5&lang=<auto\|locale>` | 번들 내 동적 카테고리 랜덤 추천 (`0` AI 호출, `limit` 1~20) |
+| `GET /v1/search?q=<query>&limit=10&lang=<auto\|locale>` | 시맨틱 검색 (빈 쿼리는 기본 추천 `default`, 한도 초과·오류·민감 쿼리는 `lexical-fallback` `HTTP 200`, `limit` 1~20) |
 | `GET /v1/health` | 번들 버전, 항목 수, 모델 ID, 차원, AI 바인딩 활성 여부 |
 | `POST /v1/events/copy` | `{ id, rank, query?, mode? }` Zero-PII 복사 이벤트 기록 (최대 `4KB`, 미등록 `id`는 `400`) |
-| `POST /mcp` | 무상태 Streamable HTTP JSON-RPC 2.0 — 툴 `search_kaomoji`, `random_kaomoji` (최대 `64KB`, 배치 `20건`) |
 
 - **응답 헤더:** `X-Cache: HIT | MISS`, `X-Kaori-Mode: semantic | lexical-fallback | default`, `X-Kaori-Bundle: <version>`, `X-Content-Type-Options: nosniff` (`OPTIONS` 포함)
 - **쿼리 정규화:** Unicode `NFC` → C0/DEL 제어문자(`[\x00-\x1f\x7f]`) 공백 치환 → `trim` → 연속 공백 축약 → Unicode 소문자(`.toLowerCase()`) → 최대 `64` 코드포인트 절단.

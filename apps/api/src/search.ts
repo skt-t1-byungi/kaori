@@ -5,12 +5,10 @@ import {
   scoreAllInt8,
   type CatalogItem,
   type Manifest,
-  type RandomResponse,
   type SearchResultItem,
 } from '@kaori/contract';
 
 export type SearchLang = string;
-export type RandomResultItem = RandomResponse['results'][number];
 
 export interface KaoriBundle {
   manifest: Manifest;
@@ -192,31 +190,6 @@ export function pickDefaultResults(
     id: item.id,
     text: item.text,
     score: 1,
-    category: item.category,
-    tags: selectLocalizedTags(item, lang),
-  }));
-}
-
-/** Filtered partial Fisher-Yates random sample (`0` AI calls). */
-export function pickRandomResults(
-  bundle: KaoriBundle,
-  category: string | null | undefined,
-  limit: number,
-  lang: SearchLang = 'auto',
-  rng: () => number = Math.random,
-): RandomResultItem[] {
-  if (limit <= 0 || bundle.catalog.length === 0) return [];
-  const targetCat = category?.toLowerCase() ?? null;
-  const pool = targetCat ? bundle.catalog.filter((it) => it.category.toLowerCase() === targetCat) : [...bundle.catalog];
-  const take = Math.min(limit, pool.length);
-  for (let i = 0; i < take; i++) {
-    const r = Math.min(0.999999999, Math.max(0, rng()));
-    const j = i + Math.floor(r * (pool.length - i));
-    [pool[i], pool[j]] = [pool[j]!, pool[i]!];
-  }
-  return pool.slice(0, take).map((item) => ({
-    id: item.id,
-    text: item.text,
     category: item.category,
     tags: selectLocalizedTags(item, lang),
   }));
