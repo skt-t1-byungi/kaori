@@ -62,18 +62,27 @@ Raycast에서 **Import Extension** → [`apps/raycast`](apps/raycast) 폴더를 
 ## 어떻게 동작하나요
 
 ```mermaid
-flowchart LR
-    C["카모지 500개<br/>다국어 캡션 · 태그"] -->|"배포 전 1회"| M["Google embeddinggemma-2<br/>(Workers AI)"]
-    M -->|"int8 · 375KB"| V[("저장된 벡터 500개<br/>Worker 메모리")]
+flowchart TB
+    subgraph build["배포 전 (카탈로그 변경 시 1회)"]
+        direction LR
+        C["카모지 500개<br/>catalog.json"] --> M1["임베딩 모델<br/>embeddinggemma-2"]
+        M1 -->|"int8 압축"| F[("vectors_int8.bin<br/>375KB 정적 파일")]
+    end
 
-    Q["사용자 검색어<br/>Web · CLI · Raycast"] -->|"검색 시 · 캐시 미스"| M
-    M -->|"쿼리 벡터"| S(["코사인 유사도 비교<br/>+ 태그 일치 +0.05"])
-    V --> S
-    S --> R["상위 카모지 반환"]
+    subgraph runtime["검색 시 (요청 처리)"]
+        direction LR
+        Q["사용자 검색어<br/>Web · CLI · Raycast"] --> CA{"캐시 확인"}
+        CA -->|"HIT"| R["상위 카모지 반환"]
+        CA -->|"MISS"| M2["임베딩 모델<br/>embeddinggemma-2"]
+        M2 --> D["코사인 유사도 비교<br/>(500×768 내적)"]
+        D --> R
+    end
+
+    F -.->|"Worker 부팅 시<br/>메모리 로드"| D
 ```
 
-> 동의어 사전이나 별도 벡터 DB 없이 같은 임베딩 공간에서 바로 비교해요.  
-> 반복 검색은 캐시로 응답하고, 오류·한도 초과·민감 입력(이메일·URL·키·전화번호·64자 초과)은 AI를 거치지 않고 로컬 텍스트 매칭으로 fallback 합니다.
+> 배포 전·검색 시 모두 같은 Google `embeddinggemma-2`(Workers AI)를 쓰며, 동의어 사전·벡터 DB 없이 태그 완전일치(`+0.05`)만 더해요.  
+> 민감 입력(이메일·URL·키·전화번호·64자 초과)이나 AI 오류·한도 초과 시에는 임베딩 호출 없이 로컬 텍스트 매칭으로 응답합니다.
 
 ---
 
