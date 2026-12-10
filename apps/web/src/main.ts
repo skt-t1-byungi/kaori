@@ -3,28 +3,24 @@ import { COPY, detectInitialLocale, type Locale } from './i18n.js';
 import { KaoriSearchClient, sendCopyTelemetry, type DisplayItem, type SearchViewState } from './search-client.js';
 
 const LANG_KEY = 'kaori-lang';
+const PENDING_DELAY_MS = 140;
 const FACES = ['(=´ω`*=)♥', '(ﾉ´ з `)ノ♡', '(✿◠‿◠)', '✧(´∀`*)✧', '|•ω•`)っ'] as const;
 const CARD_TONES = ['yellow', 'sky', 'pink', 'mint', 'lilac', 'peach', 'sky', 'yellow', 'lilac', 'mint', 'pink', 'peach'] as const;
-const CONFETTI_COLORS = ['#f86796', '#ffde8d', '#98e8cb', '#9ecefc', '#dcc8fd', '#ff9f7f'] as const;
-const REDUCED_MOTION = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const CONFETTI_BG_SVG = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 124'>
-    <rect x='14' y='16' width='9' height='4.5' rx='2' transform='rotate(-26 14 16)' fill='#f9a8c0' opacity='.72'/>
-    <rect x='46' y='12' width='11' height='4' rx='2' transform='rotate(48 46 12)' fill='#c6aaf6' opacity='.72'/>
-    <rect x='64' y='10' width='8' height='4' rx='2' transform='rotate(8 64 10)' fill='#ffd97d' opacity='.85'/>
-    <circle cx='34' cy='38' r='2.8' fill='#ffd97d' opacity='.8'/>
-    <circle cx='18' cy='62' r='4.5' fill='#98e8cb' opacity='.62'/>
-    <path d='M30 105c7-6 3-14 10-16 5-1 8 6 2 9-5 2-4-8 4-13' fill='none' stroke='#f59eb8' stroke-width='2.1' stroke-linecap='round' opacity='.78'/>
-    <rect x='66' y='99' width='9' height='4' rx='2' transform='rotate(-38 66 99)' fill='#9ecefc' opacity='.78'/>
-    <circle cx='106' cy='107' r='2.5' fill='#ffd97d' opacity='.82'/>
-    <rect x='134' y='103' width='10' height='4.5' rx='2' transform='rotate(34 134 103)' fill='#98e8cb' opacity='.75'/>
-    <rect x='172' y='100' width='9' height='4' rx='2' transform='rotate(-22 172 100)' fill='#f9a8c0' opacity='.78'/>
-    <rect x='194' y='88' width='8' height='3.8' rx='2' transform='rotate(28 194 88)' fill='#ffd97d' opacity='.85'/>
-    <path d='M218 52l2.1 5 5.3.5-4 3.5 1.2 5.2-4.6-2.7-4.6 2.7 1.2-5.2-4-3.5 5.3-.5Z' fill='#c6aaf6' opacity='.65'/>
-    <path d='M198 42l1.6 3.8 4 .4-3 2.7.9 3.9-3.5-2-3.5 2 .9-3.9-3-2.7 4-.4Z' fill='#f9a8c0' opacity='.65'/>
-    <rect x='175' y='30' width='9' height='4' rx='2' transform='rotate(-45 175 30)' fill='#ff9f7f' opacity='.72'/>
-    <circle cx='223' cy='96' r='3.6' fill='#ffd97d' opacity='.75'/>
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 92'>
+    <rect x='14' y='13' width='9' height='4' rx='2' transform='rotate(-24 14 13)' fill='#f9a8c0' opacity='.66'/>
+    <rect x='48' y='10' width='10' height='3.8' rx='1.9' transform='rotate(44 48 10)' fill='#c6aaf6' opacity='.64'/>
+    <circle cx='33' cy='34' r='2.5' fill='#ffd97d' opacity='.78'/>
+    <circle cx='17' cy='52' r='4' fill='#98e8cb' opacity='.54'/>
+    <path d='M28 77c6-5 3-11 9-13 4-1 7 5 2 7-4 2-3-6 3-10' fill='none' stroke='#f59eb8' stroke-width='1.9' stroke-linecap='round' opacity='.72'/>
+    <rect x='66' y='72' width='9' height='3.8' rx='1.9' transform='rotate(-34 66 72)' fill='#9ecefc' opacity='.72'/>
+    <rect x='144' y='75' width='9' height='3.8' rx='1.9' transform='rotate(28 144 75)' fill='#98e8cb' opacity='.66'/>
+    <rect x='188' y='72' width='8' height='3.6' rx='1.8' transform='rotate(-20 188 72)' fill='#f9a8c0' opacity='.72'/>
+    <rect x='214' y='63' width='8' height='3.6' rx='1.8' transform='rotate(26 214 63)' fill='#ffd97d' opacity='.8'/>
+    <path d='M238 35l1.9 4.5 4.8.4-3.6 3.2 1.1 4.7-4.2-2.4-4.2 2.4 1.1-4.7-3.6-3.2 4.8-.4Z' fill='#c6aaf6' opacity='.58'/>
+    <rect x='194' y='21' width='8' height='3.6' rx='1.8' transform='rotate(-40 194 21)' fill='#ff9f7f' opacity='.66'/>
+    <circle cx='242' cy='72' r='3.1' fill='#ffd97d' opacity='.72'/>
   </svg>`,
 )}")`;
 
@@ -45,7 +41,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-function svgIcon(paths: string, viewBox = '0 0 20 20', size = 16): SVGSVGElement {
+function svgIcon(paths: string, viewBox = '0 0 20 20', size = 15): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', viewBox);
   svg.setAttribute('width', String(size));
@@ -78,11 +74,9 @@ const storageSet = (k: string, v: string): void => {
 const brandResetBtn = byId<HTMLButtonElement>('brand-reset');
 const brandFaceEl = byId<HTMLSpanElement>('brand-face');
 const langButtons = [...document.querySelectorAll<HTMLButtonElement>('.lang-btn')];
-const titleStage = byId<HTMLDivElement>('title-stage');
 const heroTitleEl = byId<HTMLHeadingElement>('hero-title');
 const searchForm = byId<HTMLFormElement>('search-form');
 const searchSticker = byId<HTMLButtonElement>('search-sticker');
-const searchShell = byId<HTMLDivElement>('search-shell');
 const searchInput = byId<HTMLInputElement>('search-input');
 const clearBtn = byId<HTMLButtonElement>('clear-btn');
 const searchSubmit = byId<HTMLButtonElement>('search-submit');
@@ -93,6 +87,7 @@ const emptyCard = byId<HTMLDivElement>('empty-card');
 const emptyTitle = byId<HTMLParagraphElement>('empty-title');
 const emptyHint = byId<HTMLParagraphElement>('empty-hint');
 const emptyReset = byId<HTMLButtonElement>('empty-reset');
+const emptyResetLabel = byId<HTMLSpanElement>('empty-reset-label');
 const promoTitleEl = byId<HTMLHeadingElement>('promo-title');
 const promoSubEl = byId<HTMLParagraphElement>('promo-sub');
 const promoGrid = byId<HTMLDivElement>('promo-grid');
@@ -103,8 +98,9 @@ let faceIndex = 0;
 let currentState: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, offline: false };
 let selectedIndex = 0;
 let keyboardActive = false;
-let animateNextRender = true;
+let hasMountedCards = false;
 let lastRenderedIds = '';
+let pendingTimer: number | null = null;
 let toastTimer: number | null = null;
 let fitRafId: number | null = null;
 const copiedTimers = new WeakMap<HTMLElement, number>();
@@ -114,58 +110,24 @@ let cardButtons: HTMLButtonElement[] = [];
 document.documentElement.style.setProperty('--confetti-bg', CONFETTI_BG_SVG);
 const t = () => COPY[locale];
 
-/* ---- Tactile Effects ---- */
+/* ---- Calm Tactile Feedback (zero reflow flicker, zero transform conflicts) ---- */
 
-function cycleFace(target?: HTMLElement): void {
+function cycleFace(): void {
   faceIndex = (faceIndex + 1) % FACES.length;
   const face = FACES[faceIndex]!;
   brandFaceEl.textContent = face;
   searchSticker.textContent = face;
-  const node = target ?? searchSticker;
-  node.classList.remove('is-wiggling');
-  void node.offsetWidth;
-  node.classList.add('is-wiggling');
 }
 
-function pulseHearts(): void {
-  if (REDUCED_MOTION()) return;
-  titleStage.classList.remove('is-cheering');
-  void titleStage.offsetWidth;
-  titleStage.classList.add('is-cheering');
-}
-
-function burstConfetti(host: HTMLElement): void {
-  if (REDUCED_MOTION()) return;
-  const layer = el('span', 'burst-layer');
-  layer.setAttribute('aria-hidden', 'true');
-  const pieces = 14;
-  for (let i = 0; i < pieces; i++) {
-    const angle = (Math.PI * 2 * i) / pieces + (Math.random() - 0.5) * 0.35;
-    const dist = 38 + Math.random() * 44;
-    const p = el('span', i % 3 === 0 ? 'burst-piece is-dot' : 'burst-piece');
-    p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-    p.style.setProperty('--dy', `${Math.sin(angle) * dist - 12}px`);
-    p.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 320)}deg`);
-    p.style.setProperty('--c', CONFETTI_COLORS[i % CONFETTI_COLORS.length]!);
-    p.style.animationDelay = `${Math.round(Math.random() * 45)}ms`;
-    layer.append(p);
-  }
-  host.append(layer);
-  window.setTimeout(() => layer.remove(), 700);
-}
-
-function markCopied(card: HTMLElement, durationMs = 1550): void {
-  const prev = copiedTimers.get(card);
+function markCopied(host: HTMLElement, durationMs = 1500): void {
+  const prev = copiedTimers.get(host);
   if (prev !== undefined) clearTimeout(prev);
-  card.classList.remove('is-copied');
-  void card.offsetWidth;
-  card.classList.add('is-copied');
-  burstConfetti(card);
+  host.classList.add('is-copied');
   copiedTimers.set(
-    card,
+    host,
     window.setTimeout(() => {
-      card.classList.remove('is-copied');
-      copiedTimers.delete(card);
+      host.classList.remove('is-copied');
+      copiedTimers.delete(host);
     }, durationMs),
   );
 }
@@ -177,7 +139,7 @@ function showToast(text: string): void {
   toastTimer = window.setTimeout(() => {
     toastEl.dataset.visible = 'false';
     toastTimer = null;
-  }, 1600);
+  }, 1500);
 }
 
 async function writeClipboard(text: string): Promise<boolean> {
@@ -233,7 +195,7 @@ function applyLocale(next: Locale, notifyClient: boolean): void {
   searchInput.setAttribute('aria-label', c.searchLabel);
   searchSubmit.setAttribute('aria-label', c.searchSubmitLabel);
   clearBtn.setAttribute('aria-label', c.clearLabel);
-  emptyReset.textContent = c.emptyReset;
+  emptyResetLabel.textContent = c.emptyReset;
   promoTitleEl.textContent = c.promoTitle;
   promoSubEl.textContent = c.promoSub;
   for (const b of langButtons) b.setAttribute('aria-pressed', String(b.dataset.lang === next));
@@ -241,15 +203,12 @@ function applyLocale(next: Locale, notifyClient: boolean): void {
   renderChips();
   updateActiveChip(currentState);
   renderPromo();
-  updateWhisper(currentState);
+  syncStatus(currentState);
   for (const btn of cardButtons) {
     const badge = btn.querySelector('.copied-pill');
     if (badge) badge.textContent = c.copiedBadge;
   }
-  if (notifyClient) {
-    animateNextRender = false;
-    client.setLang(next);
-  }
+  if (notifyClient) client.setLang(next);
 }
 
 function updateClearBtn(): void {
@@ -257,9 +216,8 @@ function updateClearBtn(): void {
 }
 
 function resetHome(wink = false): void {
-  if (wink) cycleFace(brandFaceEl);
+  if (wink) cycleFace();
   keyboardActive = false;
-  animateNextRender = true;
   searchInput.value = '';
   updateClearBtn();
   client.resetToDefault();
@@ -269,14 +227,12 @@ function renderChips(): void {
   chipButtons.clear();
   chipsRow.replaceChildren(
     ...t().chips.map((chip) => {
-      const btn = el('button', `candy-chip tone-${chip.tone}`, chip.label);
+      const btn = el('button', `candy-chip tone-${chip.tone}`, el('span', 'candy-face', chip.label));
       btn.type = 'button';
       btn.setAttribute('aria-pressed', 'false');
       btn.addEventListener('click', () => {
-        const isAlreadyActive = normalizeQuery(chip.label) === currentState.normalizedQuery;
-        if (isAlreadyActive) return resetHome(false);
+        if (normalizeQuery(chip.label) === currentState.normalizedQuery) return resetHome(false);
         keyboardActive = false;
-        animateNextRender = true;
         searchInput.value = chip.label;
         updateClearBtn();
         client.searchImmediate(chip.label);
@@ -294,11 +250,33 @@ function updateActiveChip(state: SearchViewState): void {
   }
 }
 
-function updateWhisper(state: SearchViewState): void {
-  cardsGrid.dataset.pending = String(state.isPending);
-  searchShell.dataset.pending = String(state.isPending);
-  searchSticker.classList.toggle('is-thinking', state.isPending && Boolean(state.normalizedQuery));
-  whisperEl.textContent = state.offline ? t().offline : state.isPending && state.normalizedQuery ? t().searching : '';
+function syncStatus(state: SearchViewState): void {
+  if (pendingTimer !== null) {
+    clearTimeout(pendingTimer);
+    pendingTimer = null;
+  }
+  if (state.offline) {
+    cardsGrid.dataset.pending = 'false';
+    searchSubmit.dataset.pending = 'false';
+    whisperEl.textContent = t().offline;
+    whisperEl.dataset.visible = 'true';
+    return;
+  }
+  if (state.isPending && state.normalizedQuery) {
+    // Wait briefly so cached or fast hits settle without a dim-undim flash.
+    pendingTimer = window.setTimeout(() => {
+      pendingTimer = null;
+      cardsGrid.dataset.pending = 'true';
+      searchSubmit.dataset.pending = 'true';
+      whisperEl.textContent = t().searching;
+      whisperEl.dataset.visible = 'true';
+    }, PENDING_DELAY_MS);
+    return;
+  }
+  cardsGrid.dataset.pending = 'false';
+  searchSubmit.dataset.pending = 'false';
+  whisperEl.dataset.visible = 'false';
+  whisperEl.textContent = '';
 }
 
 function classifyLen(text: string): 'normal' | 'medium' | 'long' | 'xlong' {
@@ -306,21 +284,18 @@ function classifyLen(text: string): 'normal' | 'medium' | 'long' | 'xlong' {
   return cells <= 9 ? 'normal' : cells <= 13 ? 'medium' : cells <= 17 ? 'long' : 'xlong';
 }
 
-function scheduleFitGlyphs(): void {
-  if (fitRafId !== null) cancelAnimationFrame(fitRafId);
-  fitRafId = requestAnimationFrame(() => {
-    fitRafId = null;
-    for (const card of cardButtons) {
-      const wrap = card.querySelector<HTMLElement>('.kao-glyph-wrap');
-      const glyph = card.querySelector<HTMLElement>('.kao-glyph');
-      if (!wrap || !glyph) continue;
-      glyph.style.transform = '';
-      const avail = wrap.clientWidth - 6;
-      if (avail > 0 && glyph.scrollWidth > avail) {
-        glyph.style.transform = `scale(${Math.max(0.56, avail / glyph.scrollWidth).toFixed(3)})`;
-      }
+/** Measure & clamp wide glyphs synchronously before paint so cards never bounce-shrink. */
+function fitGlyphsSync(): void {
+  for (const card of cardButtons) {
+    const wrap = card.querySelector<HTMLElement>('.kao-glyph-wrap');
+    const glyph = card.querySelector<HTMLElement>('.kao-glyph');
+    if (!wrap || !glyph) continue;
+    glyph.style.transform = '';
+    const avail = wrap.clientWidth - 4;
+    if (avail > 0 && glyph.scrollWidth > avail) {
+      glyph.style.transform = `scale(${Math.max(0.58, avail / glyph.scrollWidth).toFixed(3)})`;
     }
-  });
+  }
 }
 
 function renderCards(state: SearchViewState): void {
@@ -340,26 +315,25 @@ function renderCards(state: SearchViewState): void {
   emptyCard.hidden = true;
   cardsGrid.hidden = false;
   const sig = state.items.map((it) => it.id).join(',');
-  const shouldPop = animateNextRender && sig !== lastRenderedIds && !REDUCED_MOTION();
-  const isFreshSearch = Boolean(state.normalizedQuery) && sig !== lastRenderedIds && lastRenderedIds !== '';
+  if (sig === lastRenderedIds && cardButtons.length > 0) {
+    // Only locale labels refreshed; keep existing DOM untouched to avoid repaint flicker.
+    state.items.forEach((item, i) => {
+      const hint = item.tags.slice(0, 2).join(', ');
+      cardButtons[i]?.setAttribute('aria-label', hint ? `${item.text} ${c.copyLabel} (${hint})` : `${item.text} ${c.copyLabel}`);
+    });
+    return;
+  }
+
+  const firstMount = !hasMountedCards;
+  hasMountedCards = true;
   lastRenderedIds = sig;
-  animateNextRender = true;
 
   cardButtons = state.items.map((item, i) => {
     const tone = CARD_TONES[i % CARD_TONES.length]!;
-    const tilt = i % 2 === 0 ? '-1.7deg' : '2.1deg';
-    const btn = el('button', shouldPop ? `kao-card card-${tone} is-entering` : `kao-card card-${tone}`);
-    btn.type = 'button';
-    btn.style.setProperty('--tilt', tilt);
-    if (shouldPop) btn.style.animationDelay = `${Math.min(i * 26, 240)}ms`;
-    const tagHint = item.tags.slice(0, 2).join(', ');
-    btn.setAttribute('aria-label', tagHint ? `${item.text} ${c.copyLabel} (${tagHint})` : `${item.text} ${c.copyLabel}`);
+    const tilt = i % 2 === 0 ? '-0.45deg' : '0.5deg';
 
     const confettiBg = el('span', 'kao-confetti-bg');
     confettiBg.setAttribute('aria-hidden', 'true');
-
-    const copiedPill = el('span', 'copied-pill', c.copiedBadge);
-    copiedPill.setAttribute('aria-hidden', 'true');
 
     const glyph = el('span', 'kao-glyph', item.text);
     glyph.dataset.len = classifyLen(item.text);
@@ -367,7 +341,16 @@ function renderCards(state: SearchViewState): void {
     const dot = el('span', 'corner-dot');
     dot.setAttribute('aria-hidden', 'true');
 
-    btn.append(confettiBg, copiedPill, el('span', 'kao-glyph-wrap', glyph), dot);
+    const copiedPill = el('span', 'copied-pill', c.copiedBadge);
+    copiedPill.setAttribute('aria-hidden', 'true');
+
+    // Outer <button> stays stationary so hover transforms never shift the hitbox under the pointer.
+    const surface = el('span', 'kao-surface', confettiBg, copiedPill, el('span', 'kao-glyph-wrap', glyph), dot);
+    const btn = el('button', `kao-card card-${tone}`, surface);
+    btn.type = 'button';
+    btn.style.setProperty('--tilt', tilt);
+    const hint = item.tags.slice(0, 2).join(', ');
+    btn.setAttribute('aria-label', hint ? `${item.text} ${c.copyLabel} (${hint})` : `${item.text} ${c.copyLabel}`);
     btn.addEventListener('click', () => void copyCardAt(i));
     return btn;
   });
@@ -375,8 +358,13 @@ function renderCards(state: SearchViewState): void {
   cardsGrid.replaceChildren(...cardButtons);
   selectedIndex = 0;
   syncKeyboardSelection(false);
-  scheduleFitGlyphs();
-  if (isFreshSearch) pulseHearts();
+  fitGlyphsSync();
+
+  const animName = firstMount ? 'gridFadeIn' : 'gridSettle';
+  cardsGrid.dataset.anim = animName;
+  cardsGrid.onanimationend = () => {
+    delete cardsGrid.dataset.anim;
+  };
 }
 
 function renderPromo(): void {
@@ -389,13 +377,13 @@ function renderPromo(): void {
     tone: 'mint' | 'sky' | 'coral';
     icon: SVGSVGElement;
     name: string;
-    preview: string;
+    cmdPreview: string;
+    kaoPreview: string;
     copyText: string;
     toastMsg: string;
     externalHref?: string;
     externalLabel?: string;
   }) => {
-    const card = el('div', `win-card win-${opts.tone}`);
     const copiedPill = el('span', 'copied-pill', c.copiedBadge);
     copiedPill.setAttribute('aria-hidden', 'true');
 
@@ -411,9 +399,19 @@ function renderPromo(): void {
       head.append(link);
     }
 
-    const body = el('button', 'win-body', el('code', 'win-code', opts.preview));
+    const line = el(
+      'span',
+      'win-line',
+      el('span', 'win-cmd', opts.cmdPreview),
+      el('span', 'win-arrow', '→'),
+      el('span', 'win-kao', opts.kaoPreview),
+    );
+    const body = el('button', 'win-body', line);
     body.type = 'button';
     body.setAttribute('aria-label', `${opts.name} ${c.copyLabel}`);
+
+    const surface = el('div', 'win-surface', copiedPill, head, body);
+    const card = el('div', `win-card win-${opts.tone}`, surface);
     body.addEventListener('click', async () => {
       const ok = await writeClipboard(opts.copyText);
       if (ok) {
@@ -423,8 +421,6 @@ function renderPromo(): void {
         showToast(c.copyFailed);
       }
     });
-
-    card.append(copiedPill, head, body);
     return card;
   };
 
@@ -433,7 +429,8 @@ function renderPromo(): void {
       tone: 'mint',
       icon: svgIcon('<path d="m4.5 6.5 4.2 3.5-4.2 3.5"/><path d="M10.5 14h5"/>'),
       name: 'CLI',
-      preview: c.cliPreview,
+      cmdPreview: c.cliCmdPreview,
+      kaoPreview: c.cliKaoPreview,
       copyText: c.cliCopy,
       toastMsg: c.cmdCopyToast,
     }),
@@ -441,7 +438,8 @@ function renderPromo(): void {
       tone: 'sky',
       icon: svgIcon('<circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4"/><path d="M10 2.8a11 11 0 0 1 0 14.4 11 11 0 0 1 0-14.4Z"/>'),
       name: 'HTTP API',
-      preview: c.apiPreview,
+      cmdPreview: c.apiCmdPreview,
+      kaoPreview: c.apiKaoPreview,
       copyText: curlCmd,
       toastMsg: c.cmdCopyToast,
       externalHref: apiUrl,
@@ -451,7 +449,8 @@ function renderPromo(): void {
       tone: 'coral',
       icon: svgIcon('<path d="M7.5 7.5V5.2a2.2 2.2 0 1 0-2.2 2.3H14.7a2.2 2.2 0 1 0-2.2-2.3v9.6a2.2 2.2 0 1 0 2.2-2.3H5.3a2.2 2.2 0 1 0 2.2 2.3V7.5Z"/>'),
       name: 'Raycast',
-      preview: c.rayPreview,
+      cmdPreview: c.rayCmdPreview,
+      kaoPreview: c.rayKaoPreview,
       copyText: 'apps/raycast',
       toastMsg: c.rayCopyToast,
     }),
@@ -479,7 +478,7 @@ function gridCols(): number {
 
 const client = new KaoriSearchClient((state) => {
   currentState = state;
-  updateWhisper(state);
+  syncStatus(state);
   updateActiveChip(state);
   renderCards(state);
 }, locale);
@@ -493,7 +492,7 @@ for (const btn of langButtons) {
 
 brandResetBtn.addEventListener('click', () => resetHome(true));
 searchSticker.addEventListener('click', () => {
-  cycleFace(searchSticker);
+  cycleFace();
   searchInput.focus({ preventScroll: true });
 });
 clearBtn.addEventListener('click', () => {
@@ -506,7 +505,6 @@ searchForm.addEventListener('submit', (e) => {
   e.preventDefault();
   if (client.composing) return;
   keyboardActive = false;
-  animateNextRender = true;
   if (!searchInput.value.trim()) return resetHome(false);
   client.searchImmediate(searchInput.value);
 });
@@ -523,7 +521,18 @@ searchInput.addEventListener('input', (e) => {
   client.onInput(searchInput.value, 'isComposing' in e && Boolean((e as InputEvent).isComposing));
 });
 
-addEventListener('resize', scheduleFitGlyphs, { passive: true });
+addEventListener(
+  'resize',
+  () => {
+    if (fitRafId !== null) cancelAnimationFrame(fitRafId);
+    fitRafId = requestAnimationFrame(() => {
+      fitRafId = null;
+      fitGlyphsSync();
+    });
+  },
+  { passive: true },
+);
+
 addEventListener('pointerdown', () => {
   if (!keyboardActive) return;
   keyboardActive = false;

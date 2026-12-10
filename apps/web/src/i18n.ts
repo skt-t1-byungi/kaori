@@ -23,12 +23,15 @@ export interface LocaleCopy {
   chips: readonly MoodChip[];
   promoTitle: string;
   promoSub: string;
-  cliPreview: string;
+  cliCmdPreview: string;
+  cliKaoPreview: string;
   cliCopy: string;
-  apiPreview: string;
+  apiCmdPreview: string;
+  apiKaoPreview: string;
   apiQuery: string;
   apiOpenLabel: string;
-  rayPreview: string;
+  rayCmdPreview: string;
+  rayKaoPreview: string;
   rayCopyToast: string;
   cmdCopyToast: string;
 }
@@ -61,14 +64,17 @@ export const COPY: Record<Locale, LocaleCopy> = {
     ],
     promoTitle: '어디서든 톡 꺼내 쓰기',
     promoSub: '웹 말고도 자주 쓰는 곳에서 바로 복사해요',
-    cliPreview: '$ kaori 퇴근하고 싶다 → ( ˘ω˘ )zzZ',
+    cliCmdPreview: '$ kaori 퇴근하고 싶다',
+    cliKaoPreview: '( ˘ω˘ )zzZ',
     cliCopy: 'kaori "퇴근하고 싶다" -1 | pbcopy',
-    apiPreview: 'GET /v1/search?q=감사 → (=´ω`*=)♥',
+    apiCmdPreview: 'GET /v1/search?q=감사',
+    apiKaoPreview: '(=´ω`*=)♥',
     apiQuery: '감사',
     apiOpenLabel: 'JSON 응답 새 탭에서 열기',
-    rayPreview: 'kaori 기쁨 → ✧(´∀`*)✧',
+    rayCmdPreview: 'kaori 기쁨',
+    rayKaoPreview: '✧(´∀`*)✧',
     rayCopyToast: 'apps/raycast · Import Extension에서 열어주세요',
-    cmdCopyToast: '클립보드에 복사했어요!',
+    cmdCopyToast: '클립보드에 복사했어요',
   },
   en: {
     title: 'kaori — find kaomoji by the vibe',
@@ -82,11 +88,11 @@ export const COPY: Record<Locale, LocaleCopy> = {
     copyLabel: 'Copy',
     copiedBadge: 'Copied! ✓',
     copyFailed: 'Check clipboard permission',
-    searching: '( ˘ω˘ ) finding a cute face…',
+    searching: '( ˘ω˘ ) finding a face…',
     offline: '(；´Д`) having trouble connecting',
     emptyOffline: 'Cannot reach the server right now',
     emptyQuery: (q) => `No face matched “${q}”`,
-    emptyHint: 'Try another feeling or tap one of the candy tags above!',
+    emptyHint: 'Try another feeling or pick one of the tags above.',
     emptyReset: 'Show picks again',
     chips: [
       { id: 'happy', label: 'happy', tone: 'yellow' },
@@ -97,14 +103,17 @@ export const COPY: Record<Locale, LocaleCopy> = {
     ],
     promoTitle: 'Pop it open anywhere',
     promoSub: 'Copy the exact same faces right from your favorite tools',
-    cliPreview: '$ kaori "so tired" → ( ˘ω˘ )zzZ',
+    cliCmdPreview: '$ kaori "so tired"',
+    cliKaoPreview: '( ˘ω˘ )zzZ',
     cliCopy: 'kaori "so tired" -1 | pbcopy',
-    apiPreview: 'GET /v1/search?q=tysm → (=´ω`*=)♥',
+    apiCmdPreview: 'GET /v1/search?q=tysm',
+    apiKaoPreview: '(=´ω`*=)♥',
     apiQuery: 'tysm',
     apiOpenLabel: 'Open JSON response in a new tab',
-    rayPreview: 'kaori happy → ✧(´∀`*)✧',
+    rayCmdPreview: 'kaori happy',
+    rayKaoPreview: '✧(´∀`*)✧',
     rayCopyToast: 'apps/raycast · open via Import Extension',
-    cmdCopyToast: 'copied to clipboard!',
+    cmdCopyToast: 'copied to clipboard',
   },
   ja: {
     title: 'kaori — 気分のニュアンスで見つける顔文字',
@@ -122,7 +131,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     offline: '(；´Д`) 今すこしつながりにくいです',
     emptyOffline: 'サーバーに接続できませんでした',
     emptyQuery: (q) => `「${q}」に合う顔文字が見つかりません`,
-    emptyHint: 'ちがう気分や上のタグから試してみてください',
+    emptyHint: 'ちがう気分や上のタグから試してみてください。',
     emptyReset: '最初の顔文字を見る',
     chips: [
       { id: 'happy', label: 'うれしい', tone: 'yellow' },
@@ -133,14 +142,17 @@ export const COPY: Record<Locale, LocaleCopy> = {
     ],
     promoTitle: 'どこからでもサッとコピー',
     promoSub: 'ブラウザ以外でも、いつもの場所からすぐ呼び出せます',
-    cliPreview: '$ kaori おつ → ( ˘ω˘ )zzZ',
+    cliCmdPreview: '$ kaori おつ',
+    cliKaoPreview: '( ˘ω˘ )zzZ',
     cliCopy: 'kaori "おつ" -1 | pbcopy',
-    apiPreview: 'GET /v1/search?q=あざす → (=´ω`*=)♥',
+    apiCmdPreview: 'GET /v1/search?q=あざす',
+    apiKaoPreview: '(=´ω`*=)♥',
     apiQuery: 'あざす',
     apiOpenLabel: 'JSONレスポンスを新しいタブで開く',
-    rayPreview: 'kaori うれしい → ✧(´∀`*)✧',
+    rayCmdPreview: 'kaori うれしい',
+    rayKaoPreview: '✧(´∀`*)✧',
     rayCopyToast: 'apps/raycast · Import Extensionで開けます',
-    cmdCopyToast: 'クリップボードにコピーしました!',
+    cmdCopyToast: 'クリップボードにコピーしました',
   },
 };
 
