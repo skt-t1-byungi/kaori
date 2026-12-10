@@ -1,0 +1,22 @@
+{
+  "name": "kaori",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Multilingual semantic kaomoji search on Cloudflare Workers Free ($0 ceiling)",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm --filter @kaori/contract build && pnpm --filter @kaori/web build",
+    "test": "pnpm --filter @kaori/contract test && pnpm --filter @kaori/api test",
+    "typecheck": "pnpm --filter @kaori/contract typecheck && pnpm --filter @kaori/web typecheck && pnpm --filter @kaori/api typecheck",
+    "validate:bundle": "pnpm --filter @kaori/contract validate:bundle",
+    "factory:bundle": "pnpm --filter @kaori/contract build && node tools/factory/build-bundle.mjs",
+    "factory:eval": "pnpm --filter @kaori/contract build && node tools/factory/eval-bundle.mjs",
+    "dev:api": "pnpm --filter @kaori/api dev",
+    "dev:web": "pnpm --filter @kaori/web dev"
+  }
+}

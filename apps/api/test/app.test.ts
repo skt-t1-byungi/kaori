@@ -1,0 +1,427 @@
+import {
+  CONTRACT_SCHEMA_VERSION,
+  CatalogSchema,
+  HealthResponseSchema,
+  ManifestSchema,
+  QUANTIZATION_SCALE,
+  RandomResponseSchema,
+  SearchResponseSchema,
+  quantizeInt8,
+  type CatalogItem,
+  type Manifest,
+} from '@kaori/contract';
+import { describe, expect, it, vi } from 'vitest';
+import { createApp, type KaoriEnv } from '../src/app.js';
+import { LruCache } from '../src/cache.js';
+import { extractEmbeddingVector, type KaoriBundle } from '../src/search.js';
+import {
+  classifyStatusBucket,
+  type AnalyticsEngineDataPointLike,
+  type D1PreparedStatementLike,
+} from '../src/telemetry.js';
+
+const ZERO_SHA = '0'.repeat(64);
+const TEST_MODEL = '@cf/google/embeddinggemma-2';
+const TEST_DIMS = 768;
+
+function makeBasisVector(activeIndex: number, dims = TEST_DIMS): number[] {
+  const vec = new Array<number>(dims).fill(0);
+  vec[activeIndex] = 1;
+  return vec;
+}
+
+function createTestBundle(opts: {
+  model?: string;
+  inputField?: 'text' | 'input';
+  queryInstruction?: string;
+  dims?: number;
+  exactTagBoost?: number;
+} = {}): KaoriBundle {
+  const dims = opts.dims ?? TEST_DIMS;
+  const catalog: CatalogItem[] = CatalogSchema.parse([
+    {
+      id: 'kao_0001',
+      text: '(=´ω`*=)♥',
+      category: 'grateful',
+      tags: { ko: ['감사', '고마워', 'ㄱㅅ', '감동'], en: ['thanks', 'grateful', 'tysm'], ja: ['ありがとう', 'あざす'] },
+      caption: '따뜻하게 고마움을 전하는 고양이 미소. Warm cat smile expressing thanks.',
+      traits: { has_emoji: false, rich_unicode: false, display_cells: 9, chat_width_px: 92 },
+      source: 'wave0a_keep',
+    },
+    {
+      id: 'kao_0002',
+      text: '(✿◠‿◠)',
+      category: 'happy',
+      tags: { ko: ['행복', '미소', '기쁨'], en: ['happy', 'smile', 'joy'], ja: ['嬉しい', '笑顔'] },
+      caption: '환하게 웃으며 기분 좋은 마음을 전함. Bright serene floral smile.',
+      traits: { has_emoji: false, rich_unicode: false, display_cells: 7, chat_width_px: 78 },
+      source: 'wave0a_keep',
+    },
+    {
+      id: 'kao_0003',
+      text: '(*^▽^*)',
+      category: 'happy',
+      tags: { ko: ['신남', '환호'], en: ['excited', 'yay'], ja: ['わーい'] },
+      caption: '반갑거나 신나는 일에 크게 웃음. Cheerful wide open-mouthed grin.',
+      traits: { has_emoji: false, rich_unicode: false, display_cells: 7, chat_width_px: 76 },
+      source: 'wave0a_keep',
+    },
+    {
+      id: 'kao_0004',
+      text: '(•̀ᴗ•́)و',
+      category: 'work',
+      tags: { ko: ['승인', '파이팅', '완료'], en: ['lgtm', 'approved', 'fighting'], ja: ['了解', 'よし'], es: ['aprobado'] },
+      caption: '코드 리뷰 승인이나 업무 의지 표현. Crisp fist-pump approval for PRs.',
+      traits: { has_emoji: false, rich_unicode: true, display_cells: 7, chat_width_px: 74 },
+      source: 'wave0a_keep',
+    },
+    {
+      id: 'kao_0005',
+      text: '(;´Д`)',
+      category: 'tired',
+      tags: { ko: ['피곤', '지침', '퇴근'], en: ['tired', 'exhausted', 'ded'], ja: ['疲れた', 'しんどい'] },
+      caption: '기력이 바닥나 땀 흘리는 피곤한 표정. Drained sweating exhaustion.',
+      traits: { has_emoji: false, rich_unicode: false, display_cells: 6, chat_width_px: 68 },
+      source: 'curated',
+    },
+    {
+      id: 'custom-cozy-6',
+      text: '(._.)',
+      category: 'Cozy',
+      tags: { ko: ['슬퍼', '시무룩', 'ㅈㅅ'], en: ['sad', 'sorry', 'sry'], ja: ['悲しい', 'ぴえん'] },
+      caption: '기운 없이 고개를 숙인 조용한 표정. Quiet downcast apology.',
+      traits: { has_emoji: false, rich_unicode: false, display_cells: 5, chat_width_px: 52 },
+      source: 'community',
+    },
+  ]);
+
+  const vectors = new Int8Array(catalog.length * dims);
+  for (let i = 0; i < catalog.length; i++) {
+    vectors.set(quantizeInt8(makeBasisVector(i, dims), dims, QUANTIZATION_SCALE), i * dims);
+  }
+
+  const manifest: Manifest = ManifestSchema.parse({
+    schema_version: CONTRACT_SCHEMA_VERSION,
+    bundle_version: '2026.12.08',
+    count: catalog.length,
+    embedding: {
+      model: opts.model ?? TEST_MODEL,
+      input_field: opts.inputField ?? 'input',
+      doc_instruction: 'title: none | text: ',
+      query_instruction: opts.queryInstruction ?? '',
+      raw_dims: dims,
+      dims,
+      quantization: { dtype: 'int8', scale: QUANTIZATION_SCALE, renormalize_after_truncate: true },
+      ...(opts.exactTagBoost !== undefined ? { exact_tag_boost: opts.exactTagBoost } : {}),
+    },
+    artifacts: {
+      vectors_file: 'vectors_int8.bin',
+      catalog_sha256: ZERO_SHA,
+      vectors_sha256: ZERO_SHA,
+      vectors_byte_length: vectors.byteLength,
+    },
+    eval_scores: { scope: 'unit-test', eval_set_size: 10, hit_at_1: 0.8, hit_at_5: 1, mrr_at_10: 0.9 },
+  });
+
+  return { manifest, catalog, vectors };
+}
+
+function createMockCtx() {
+  const pending: Promise<unknown>[] = [];
+  const ctx = {
+    waitUntil(p: Promise<unknown>) { pending.push(p); },
+    passThroughOnException() {},
+    props: {},
+  } as unknown as ExecutionContext;
+  return { ctx, flush: () => Promise.all(pending) };
+}
+
+describe('@kaori/api', () => {
+  it('serves /v1/health reflecting manifest model, dims, count, and ai_binding', async () => {
+    const app = createApp(createTestBundle());
+    const r0 = await app.fetch(new Request('http://kaori.test/v1/health'), {});
+    expect(r0.status).toBe(200);
+    expect(r0.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(HealthResponseSchema.parse(await r0.json())).toMatchObject({
+      ai_binding: false, count: 6, dims: 768, model: TEST_MODEL,
+    });
+
+    const r1 = await app.fetch(new Request('http://kaori.test/v1/health'), {
+      AI: { run: vi.fn(async () => ({ data: [{ embedding: makeBasisVector(0) }] })) },
+    });
+    expect(HealthResponseSchema.parse(await r1.json()).ai_binding).toBe(true);
+  });
+
+  it('returns deterministic default slice with 0 AI calls on empty query and clamps limit', async () => {
+    const aiRun = vi.fn();
+    const app = createApp(createTestBundle());
+    const res = await app.fetch(new Request('http://kaori.test/v1/search?q=%20%20&limit=3'), { AI: { run: aiRun } });
+    expect(res.headers.get('X-Kaori-Mode')).toBe('default');
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=300');
+    const body = SearchResponseSchema.parse(await res.json());
+    expect(body.results.map((r) => r.id)).toEqual(['kao_0001', 'kao_0002', 'kao_0004']);
+    expect(aiRun).not.toHaveBeenCalled();
+
+    const clamped = SearchResponseSchema.parse(await (await app.fetch(new Request('http://kaori.test/v1/search?q=&limit=0'), {})).json());
+    expect(clamped.results).toHaveLength(1);
+  });
+
+  it('runs pure-vector semantic search across both {input} and {text} models and caches HITs', async () => {
+    const aiRun = vi.fn(async () => ({ data: [{ index: 0, object: 'embedding', embedding: makeBasisVector(0) }] }));
+    const app = createApp(createTestBundle({ inputField: 'input', queryInstruction: 'task: search result | query: ' }));
+    const env: KaoriEnv = { AI: { run: aiRun } };
+
+    const first = await app.fetch(new Request('http://kaori.test/v1/search?q=Warm%20Thanks&limit=3&lang=en'), env);
+    expect(first.headers.get('X-Cache')).toBe('MISS');
+    expect(first.headers.get('X-Kaori-Mode')).toBe('semantic');
+    const body = SearchResponseSchema.parse(await first.json());
+    expect(body.results[0]?.id).toBe('kao_0001');
+    expect(body.results[0]?.tags[0]).toBe('thanks');
+    expect(aiRun).toHaveBeenCalledWith(TEST_MODEL, { input: ['task: search result | query: warm thanks'] });
+
+    const second = await app.fetch(new Request('http://kaori.test/v1/search?q=%20WARM%09thanks%20&limit=3&lang=en'), env);
+    expect(second.headers.get('X-Cache')).toBe('HIT');
+    expect(aiRun).toHaveBeenCalledTimes(1);
+
+    // Works seamlessly with a different model/dims/input_field ('text') via manifest alone
+    const bgeRun = vi.fn(async () => ({ data: [makeBasisVector(3, 1024)] }));
+    const bgeApp = createApp(createTestBundle({ model: '@cf/baai/bge-m3', inputField: 'text', dims: 1024 }));
+    const esRes = await bgeApp.fetch(new Request('http://kaori.test/v1/search?q=aprobado&limit=1&lang=es'), { AI: { run: bgeRun } });
+    const esBody = SearchResponseSchema.parse(await esRes.json());
+    expect(esBody.results[0]?.id).toBe('kao_0004');
+    expect(esBody.results[0]?.tags[0]).toBe('aprobado');
+    expect(bgeRun).toHaveBeenCalledWith('@cf/baai/bge-m3', { text: ['aprobado'] });
+
+    // Manifest-configured exact_tag_boost breaks close cosine ties only on literal tag equality
+    const tieVec = new Array<number>(TEST_DIMS).fill(0);
+    tieVec[1] = 0.72; // kao_0002 (no 'ㄱㅅ' tag) slightly closer in raw cosine
+    tieVec[0] = 0.7;  // kao_0001 (has literal 'ㄱㅅ' tag)
+    const tieAi = { AI: { run: vi.fn(async () => ({ data: [{ embedding: tieVec }] })) } };
+    const unboosted = SearchResponseSchema.parse(
+      await (await createApp(createTestBundle({ exactTagBoost: 0 })).fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent('ㄱㅅ')}&limit=2`), tieAi)).json(),
+    );
+    expect(unboosted.results[0]?.id).toBe('kao_0002');
+    const boosted = SearchResponseSchema.parse(
+      await (await createApp(createTestBundle({ exactTagBoost: 0.05 })).fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent('ㄱㅅ')}&limit=2`), tieAi)).json(),
+    );
+    expect(boosted.results[0]?.id).toBe('kao_0001');
+    const phrase = SearchResponseSchema.parse(
+      await (await createApp(createTestBundle({ exactTagBoost: 0.05 })).fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent('정말 ㄱㅅ해요')}&limit=2`), tieAi)).json(),
+    );
+    expect(phrase.results[0]?.id).toBe('kao_0002');
+  });
+
+  it('extracts vectors across all Workers AI and OpenAI response shapes', () => {
+    expect(extractEmbeddingVector([1, 2, 3])).toEqual([1, 2, 3]);
+    expect(extractEmbeddingVector([[1, 2, 3]])).toEqual([1, 2, 3]);
+    expect(extractEmbeddingVector({ data: [[4, 5, 6]] })).toEqual([4, 5, 6]);
+    expect(extractEmbeddingVector({ data: [{ embedding: [9, 8, 7] }] })).toEqual([9, 8, 7]);
+    expect(extractEmbeddingVector({ result: { data: [[7, 8, 9]] } })).toEqual([7, 8, 9]);
+    expect(extractEmbeddingVector({ result: { data: [{ embedding: [3, 2, 1] }] } })).toEqual([3, 2, 1]);
+    expect(() => extractEmbeddingVector({ nope: true })).toThrow();
+  });
+
+  it('throttles per-IP misses to HTTP 200 lexical-fallback while cached HITs consume zero quota', async () => {
+    const aiRun = vi.fn(async () => ({ data: [{ embedding: makeBasisVector(1) }] }));
+    const app = createApp(createTestBundle(), { missLimitPerMin: 2 });
+    const env: KaoriEnv = { AI: { run: aiRun } };
+    const ipA = { 'cf-connecting-ip': '203.0.113.10' };
+
+    await app.fetch(new Request('http://kaori.test/v1/search?q=happy', { headers: ipA }), env);
+    await app.fetch(new Request('http://kaori.test/v1/search?q=smile', { headers: ipA }), env);
+    const hit = await app.fetch(new Request('http://kaori.test/v1/search?q=HAPPY', { headers: ipA }), env);
+    expect(hit.headers.get('X-Cache')).toBe('HIT');
+    expect(aiRun).toHaveBeenCalledTimes(2);
+
+    // 3rd miss uses data-driven lexical fallback (slang lives in catalog tags!)
+    const throttled = await app.fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent('ㄱㅅ')}`, { headers: ipA }), env);
+    expect(throttled.status).toBe(200);
+    expect(throttled.headers.get('X-Kaori-Mode')).toBe('lexical-fallback');
+    expect(throttled.headers.get('Cache-Control')).toBe('no-store');
+    expect(SearchResponseSchema.parse(await throttled.json()).results[0]?.id).toBe('kao_0001');
+    expect(aiRun).toHaveBeenCalledTimes(2);
+  });
+
+  it('degrades gracefully when AI throws without poisoning cache, and handles prototype keys safely', async () => {
+    const flakyRun = vi
+      .fn<() => Promise<unknown>>()
+      .mockRejectedValueOnce(new Error('Neurons exhausted'))
+      .mockResolvedValue({ data: [{ embedding: makeBasisVector(3) }] });
+    const app = createApp(createTestBundle());
+    const rErr = await app.fetch(new Request('http://kaori.test/v1/search?q=lgtm'), { AI: { run: flakyRun } });
+    expect(rErr.headers.get('X-Kaori-Mode')).toBe('lexical-fallback');
+    const rOk = await app.fetch(new Request('http://kaori.test/v1/search?q=lgtm'), { AI: { run: flakyRun } });
+    expect(rOk.headers.get('X-Kaori-Mode')).toBe('semantic');
+
+    for (const q of ['constructor', '__proto__', 'toString', 'js constructor error']) {
+      const r = await app.fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent(q)}`), { AI: { run: flakyRun } });
+      expect(r.status).toBe(200);
+      const cold = await createApp(createTestBundle()).fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent(q)}`), {});
+      expect(cold.status).toBe(200);
+    }
+  });
+
+  it('short-circuits sensitive PII/secret queries (0 AI calls, 0 cache, 0 telemetry, no-store)', async () => {
+    const aiRun = vi.fn(async () => ({ data: [{ embedding: makeBasisVector(0) }] }));
+    const points: AnalyticsEngineDataPointLike[] = [];
+    const env: KaoriEnv = { AI: { run: aiRun }, TELEMETRY: { writeDataPoint: (p) => p && points.push(p) } };
+    const app = createApp(createTestBundle());
+    const { ctx, flush } = createMockCtx();
+
+    for (const secret of [
+      'SK-1234567890ABCDEF1234',
+      'GHP_1234567890ABCDEF123456',
+      'sk_live_1234567890abcdef',
+      'xoxe-2-123456-abcdef1234',
+      'alice@secret.example.com',
+      '02-1234-5678',
+      '+82-10-1234-5678',
+      'foo\x00sk-\x001234567890abcdef',
+      'sk-\u200b1234567890abcdef1234',
+      'sk-\n1234567890abcdef1234',
+      '\x0bhello',
+    ]) {
+      const r = await app.fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent(secret)}`), env, ctx);
+      expect(r.status).toBe(200);
+      expect(r.headers.get('X-Kaori-Mode')).toBe('lexical-fallback');
+      expect(r.headers.get('Cache-Control')).toBe('no-store');
+      expect(r.headers.get('X-Cache')).toBe('MISS');
+    }
+    await flush();
+    expect(aiRun).not.toHaveBeenCalled();
+    expect(points).toHaveLength(0);
+  });
+
+  it('validates /v1/random categories dynamically against loaded catalog data', async () => {
+    const app = createApp(createTestBundle(), { rng: () => 0.25 });
+    const customCat = await app.fetch(new Request('http://kaori.test/v1/random?category=cozy&limit=3'), {});
+    expect(customCat.status).toBe(200);
+    const body = RandomResponseSchema.parse(await customCat.json());
+    expect(body.results[0]?.id).toBe('custom-cozy-6');
+
+    const bad = await app.fetch(new Request('http://kaori.test/v1/random?category=nonexistent'), {});
+    expect(bad.status).toBe(400);
+    expect(((await bad.json()) as { allowed: string[] }).allowed).toContain('cozy');
+  });
+
+  it('validates /v1/events/copy (dynamic IDs, 4KB cap, WAE scrubbing, fail-silent D1 fallback)', async () => {
+    const points: AnalyticsEngineDataPointLike[] = [];
+    const env: KaoriEnv = { TELEMETRY: { writeDataPoint: (p) => p && points.push(p) } };
+    const app = createApp(createTestBundle());
+    const { ctx, flush } = createMockCtx();
+
+    // Non-kao_xxxx catalog ID works cleanly
+    const okCustom = await app.fetch(
+      new Request('http://kaori.test/v1/events/copy', {
+        method: 'POST',
+        body: JSON.stringify({ id: 'custom-cozy-6', rank: 1, query: '  LGTM  ', mode: 'semantic' }),
+      }),
+      env,
+      ctx,
+    );
+    expect(okCustom.status).toBe(204);
+
+    // Sensitive query returns 204 without writing to telemetry
+    await app.fetch(
+      new Request('http://kaori.test/v1/events/copy', {
+        method: 'POST',
+        body: JSON.stringify({ id: 'kao_0001', rank: 1, query: 'SK-1234567890ABCDEF1234' }),
+      }),
+      env,
+      ctx,
+    );
+    await flush();
+    expect(points).toHaveLength(1);
+    expect(points[0]?.blobs).toEqual(['copy', 'custom-cozy-6', 'lgtm', 'semantic', '2026.12.08']);
+
+    // Unknown ID -> 400, bad JSON -> 400, >4KB -> 413
+    expect((await app.fetch(new Request('http://kaori.test/v1/events/copy', { method: 'POST', body: JSON.stringify({ id: 'kao_9999', rank: 1 }) }), {})).status).toBe(400);
+    expect((await app.fetch(new Request('http://kaori.test/v1/events/copy', { method: 'POST', body: '{bad' }), {})).status).toBe(400);
+    expect((await app.fetch(new Request('http://kaori.test/v1/events/copy', { method: 'POST', body: JSON.stringify({ id: 'kao_0001', rank: 1, query: 'x'.repeat(5000) }) }), {})).status).toBe(413);
+
+    // D1 fail-silent fallback
+    const run = vi.fn(async () => { throw new Error('D1 down'); });
+    const stmt: D1PreparedStatementLike = { bind: vi.fn(() => stmt), run };
+    const d1Ctx = createMockCtx();
+    const d1Res = await app.fetch(
+      new Request('http://kaori.test/v1/events/copy', { method: 'POST', body: JSON.stringify({ id: 'kao_0001', rank: 1 }) }),
+      { TELEMETRY_DB: { prepare: () => stmt } },
+      d1Ctx.ctx,
+    );
+    expect(d1Res.status).toBe(204);
+    await d1Ctx.flush();
+    expect(run).toHaveBeenCalledTimes(1);
+
+    // LRU eviction + status bucket helpers
+    expect(classifyStatusBucket(0, 0.9)).toBe('zero_hit');
+    expect(classifyStatusBucket(3, 0.27)).toBe('zero_hit');
+    expect(classifyStatusBucket(3, 0.35)).toBe('low_score');
+    expect(classifyStatusBucket(3, 0.5)).toBe('ok');
+    expect(classifyStatusBucket(3, 0.63, { zero_hit: 0.64, low_score: 0.7 })).toBe('zero_hit');
+    expect(classifyStatusBucket(3, 0.68, { zero_hit: 0.64, low_score: 0.7 })).toBe('low_score');
+    expect(classifyStatusBucket(3, 0.72, { zero_hit: 0.64, low_score: 0.7 })).toBe('ok');
+    let clock = 0;
+    const cache = new LruCache<string>(2, 100, () => clock);
+    cache.set('a', '1'); cache.set('b', '2'); cache.get('a'); cache.set('c', '3');
+    expect(cache.get('b')).toBeUndefined();
+    clock = 200;
+    expect(cache.get('a')).toBeUndefined();
+  });
+
+  it('serves stateless /mcp with dynamic catalog categories, strict args, batch/body limits, and JSON 404 on /mcp/', async () => {
+    const aiRun = vi.fn(async () => ({ data: [{ embedding: makeBasisVector(0) }] }));
+    const app = createApp(createTestBundle(), { rng: () => 0.1 });
+    const post = (body: unknown) =>
+      app.fetch(new Request('http://kaori.test/mcp', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }), { AI: { run: aiRun } });
+
+    expect(((await (await post({ jsonrpc: '2.0', id: 1, method: 'initialize' })).json()) as { result: { protocolVersion: string } }).result.protocolVersion).toBe('2025-03-26');
+    expect((await post({ jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202);
+    expect((await (await post({ jsonrpc: '2.0', id: 'p', method: 'ping' })).json())).toEqual({ jsonrpc: '2.0', id: 'p', result: {} });
+
+    const list = (await (await post({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).json()) as { result: { tools: Array<{ name: string; inputSchema: { properties: { category?: { enum: string[] } } } }> } };
+    expect(list.result.tools.map((t) => t.name)).toEqual(['search_kaomoji', 'random_kaomoji']);
+    expect(list.result.tools[1]?.inputSchema.properties.category?.enum).toContain('cozy');
+
+    const call = (await (await post({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'search_kaomoji', arguments: { query: 'thanks', limit: 2, lang: 'en' } } })).json()) as { result: { structuredContent: unknown } };
+    expect(SearchResponseSchema.parse(call.result.structuredContent).results[0]?.id).toBe('kao_0001');
+
+    // Shares cache with HTTP /v1/search
+    const httpHit = await app.fetch(new Request('http://kaori.test/v1/search?q=thanks&limit=2&lang=en'), { AI: { run: aiRun } });
+    expect(httpHit.headers.get('X-Cache')).toBe('HIT');
+    expect(aiRun).toHaveBeenCalledTimes(1);
+
+    // Random with dynamic category & invalid category
+    const randOk = (await (await post({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'random_kaomoji', arguments: { category: 'cozy', limit: 1 } } })).json()) as { result: { structuredContent: unknown } };
+    expect(RandomResponseSchema.parse(randOk.result.structuredContent).results[0]?.id).toBe('custom-cozy-6');
+    const randBad = (await (await post({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'random_kaomoji', arguments: { category: 'nope' } } })).json()) as { result: { isError: boolean } };
+    expect(randBad.result.isError).toBe(true);
+
+    // Strict extra key, >64 char query, unknown tool, invalid JSON, batch >20, body >64KB, GET 405, DELETE 204, /mcp/ 404
+    expect(((await (await post({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'search_kaomoji', arguments: { query: 'hi', extra: 1 } } })).json()) as { result: { isError: boolean } }).result.isError).toBe(true);
+    expect(((await (await post({ jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'search_kaomoji', arguments: { query: 'a'.repeat(65) } } })).json()) as { result: { isError: boolean } }).result.isError).toBe(true);
+    expect(((await (await post({ jsonrpc: '2.0', id: 8, method: 'tools/call', params: { name: 'missing', arguments: {} } })).json()) as { error: { code: number } }).error.code).toBe(-32602);
+    expect((await post('{broken')).status).toBe(400);
+    expect((await post(Array.from({ length: 21 }, (_, i) => ({ jsonrpc: '2.0', id: i, method: 'ping' })))).status).toBe(400);
+    expect((await post({ jsonrpc: '2.0', id: 9, method: 'ping', params: { p: 'z'.repeat(70000) } })).status).toBe(413);
+    expect((await app.fetch(new Request('http://kaori.test/mcp', { method: 'GET' }), {})).status).toBe(405);
+    expect((await app.fetch(new Request('http://kaori.test/mcp', { method: 'DELETE' }), {})).status).toBe(204);
+    expect((await app.fetch(new Request('http://kaori.test/mcp/', { method: 'POST', body: '{}' }), { ASSETS: { fetch: vi.fn() } })).status).toBe(404);
+    expect((await app.fetch(new Request('http://kaori.test/v1'), { ASSETS: { fetch: vi.fn() } })).status).toBe(404);
+  });
+
+  it('sets CORS headers, nosniff on OPTIONS, and forwards non-API routes to ASSETS', async () => {
+    const assetsFetch = vi.fn(async () => new Response('<html>spa</html>', { status: 200 }));
+    const app = createApp(createTestBundle());
+    const opt = await app.fetch(
+      new Request('http://kaori.test/mcp', { method: 'OPTIONS', headers: { Origin: 'https://example.com', 'Access-Control-Request-Method': 'POST' } }),
+      {},
+    );
+    expect(opt.status).toBe(204);
+    expect(opt.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(opt.headers.get('X-Content-Type-Options')).toBe('nosniff');
+
+    const spa = await app.fetch(new Request('http://kaori.test/'), { ASSETS: { fetch: assetsFetch } });
+    expect(spa.status).toBe(200);
+    expect(assetsFetch).toHaveBeenCalledTimes(1);
+  });
+});

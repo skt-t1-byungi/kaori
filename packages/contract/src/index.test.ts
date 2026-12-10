@@ -1,0 +1,175 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CatalogItemSchema,
+  ManifestSchema,
+  buildDocText,
+  checkKaomojiHygiene,
+  computeLexicalFallbackScore,
+  hasExactTag,
+  int8RowCosine,
+  int8RowNorm,
+  normalizeQuery,
+  quantizeInt8,
+  scoreAllInt8,
+  scrubTelemetryQuery,
+  type CatalogItem,
+} from './index.js';
+
+const sampleItem: CatalogItem = {
+  id: 'kao_0001',
+  text: '(=´ω`*=)♥',
+  category: 'grateful',
+  tags: {
+    ko: ['감사', '고마워', 'ㄱㅅ', '감동'],
+    en: ['thanks', 'grateful', 'tysm'],
+    ja: ['ありがとう', 'あざす'],
+  },
+  caption: '따뜻하게 고마움을 전하는 고양이 미소. Warm cat smile expressing heartfelt thanks.',
+  traits: { has_emoji: false, rich_unicode: false, display_cells: 9, chat_width_px: 90 },
+  source: 'wave0a_keep',
+};
+
+describe('quantization contract', () => {
+  it('L2-normalizes and quantizes to int8 with near-1.0 self-similarity', () => {
+    const raw = Array.from({ length: 768 }, (_, i) => Math.sin(i * 0.13) + Math.cos(i * 0.07));
+    const q = quantizeInt8(raw, 768);
+    expect(q).toBeInstanceOf(Int8Array);
+    expect(q.length).toBe(768);
+    expect(int8RowNorm(q, 0, 768)).toBeGreaterThan(118);
+    expect(int8RowNorm(q, 0, 768)).toBeLessThan(136);
+    const self = int8RowCosine(q, q, 0, 768);
+    expect(self).toBeGreaterThan(0.98);
+    expect(self).toBeLessThan(1.06);
+  });
+
+  it('rejects non-finite and zero vectors', () => {
+    expect(() => quantizeInt8([0, 0, 0], 3)).toThrow(/zero-norm/);
+    expect(() => quantizeInt8([1, Number.NaN, 0], 3)).toThrow(/Non-finite/);
+  });
+
+  it('scores rows identically between scoreAllInt8 and int8RowCosine', () => {
+    const q = quantizeInt8([1, 2, 3, 4], 4);
+    const mat = new Int8Array(8);
+    mat.set(quantizeInt8([1, 2, 3, 4], 4), 0);
+    mat.set(quantizeInt8([-1, -2, -3, -4], 4), 4);
+    const all = scoreAllInt8(q, mat, 2, 4);
+    expect(all[0]).toBeCloseTo(int8RowCosine(q, mat, 0, 4), 5);
+    expect(all[1]).toBeCloseTo(int8RowCosine(q, mat, 1, 4), 5);
+    expect(all[0]!).toBeGreaterThan(0.95);
+    expect(all[1]!).toBeLessThan(-0.95);
+  });
+});
+
+describe('text normalization, hygiene, PII scrubbing, and loose contracts', () => {
+  it('normalizes whitespace, control chars, case, and NFC and truncates at 64 chars', () => {
+    expect(normalizeQuery('  LGTM\t\n  Nice!  ')).toBe('lgtm nice!');
+    expect(normalizeQuery('hello\x00\x07\x1bworld\x7f!')).toBe('hello world !');
+    expect(normalizeQuery('\x00\x1f\x7f')).toBe('');
+    expect([...normalizeQuery('가'.repeat(100))].length).toBe(64);
+  });
+
+  it('drops PII, URLs, secrets, control-char obfuscation, and >64 char queries', () => {
+    expect(scrubTelemetryQuery('억울한데 참는 중')).toBe('억울한데 참는 중');
+    expect(scrubTelemetryQuery('  LGTM\t\n  ')).toBe('lgtm');
+    expect(scrubTelemetryQuery('foo\nbar')).toBe('foo bar');
+    expect(scrubTelemetryQuery('2026-12-08')).toBe('2026-12-08');
+    for (const secret of [
+      'test@example.com',
+      'https://secret.internal/abc',
+      'ftp://files.internal/dump',
+      'sk-1234567890abcdef1234',
+      'SK-1234567890ABCDEF1234',
+      'PK-1234567890ABCDEF1234',
+      'sk_live_1234567890abcdef',
+      'RK_TEST_1234567890ABCDEF',
+      'ghp_1234567890abcdef123456',
+      'GHP_1234567890ABCDEF123456',
+      'github_pat_1234567890abcdef_123456',
+      'xoxb-1234567890-abcdef1234',
+      'xoxe-2-123456-abcdef1234',
+      'key_sk-1234567890abcdef',
+      'foo\x00sk-\x001234567890abcdef',
+      'sk-\u200b1234567890abcdef1234',
+      'sk-\n1234567890abcdef1234',
+      'sk-\t1234567890abcdef1234',
+      '\x0bhello',
+      '\x0chello',
+      'foo\ufeffbar',
+      'AKIAIOSFODNN7EXAMPLE',
+      'aizaSyD-1234567890abcdef12345',
+      '010-1234-5678',
+      '02-1234-5678',
+      '+82-10-1234-5678',
+      'a'.repeat(65),
+      '\x00\x07',
+    ]) {
+      expect(scrubTelemetryQuery(secret), secret).toBeNull();
+    }
+  });
+
+  it('enforces Wave 0A hygiene filters while preserving clean accents', () => {
+    expect(checkKaomojiHygiene('（•́ω•̀;）')).toEqual([]);
+    expect(checkKaomojiHygiene('ʕ •̀ω•́ ʔ')).toEqual([]);
+    expect(checkKaomojiHygiene('(=´ω`*=)♥')).toEqual([]);
+    expect(checkKaomojiHygiene('line1\nline2').length).toBeGreaterThan(0);
+    expect(checkKaomojiHygiene('( ´͈ ᵕ `͈ )◞♡').length).toBeGreaterThan(0); // U+0348
+    expect(checkKaomojiHygiene('૮₍ ˃ ⤙ ˂ ₎ა').length).toBeGreaterThan(0);
+    expect(checkKaomojiHygiene('૮꒰ ˶• ༝ •˶꒱ა ✨').length).toBeGreaterThan(0);
+    expect(checkKaomojiHygiene('₍ᐢ.ˬ.ᐢ₎').length).toBeGreaterThan(0);
+  });
+
+  it('keeps ManifestSchema and CatalogItemSchema data-driven across models, dims, categories, and locales', () => {
+    const item = CatalogItemSchema.parse({
+      ...sampleItem,
+      id: 'cat-warm-thanks-10001',
+      category: 'cozy',
+      tags: { ...sampleItem.tags, es: ['gracias'] },
+      source: 'community',
+    });
+    expect(buildDocText(item)).toContain('gracias');
+    expect(buildDocText(item)).not.toContain('카모지 용도:');
+
+    const m = ManifestSchema.parse({
+      schema_version: '1.0.0',
+      bundle_version: '2026.12.08',
+      count: 1,
+      embedding: {
+        model: '@cf/google/embeddinggemma-2',
+        input_field: 'input',
+        doc_instruction: 'title: none | text: ',
+        query_instruction: 'task: search result | query: ',
+        raw_dims: 768,
+        dims: 768,
+        quantization: { dtype: 'int8', scale: 127.0, renormalize_after_truncate: true },
+      },
+      artifacts: {
+        catalog_sha256: '0'.repeat(64),
+        vectors_sha256: '0'.repeat(64),
+        vectors_byte_length: 768,
+      },
+      eval_scores: {
+        scope: 'seed500-trilingual-168',
+        eval_set_size: 168,
+        hit_at_1: 0.72,
+        hit_at_5: 0.88,
+        mrr_at_10: 0.79,
+      },
+    });
+    expect(m.artifacts.vectors_file).toBe('vectors_int8.bin');
+    expect(m.embedding.exact_tag_boost).toBe(0);
+    expect(hasExactTag('ㄱㅅ', sampleItem.tags)).toBe(true);
+    expect(hasExactTag('あざす', sampleItem.tags)).toBe(true);
+    expect(hasExactTag('감사합니다', sampleItem.tags)).toBe(false);
+    expect(hasExactTag('', sampleItem.tags)).toBe(false);
+  });
+
+  it('scores data-driven lexical fallback without code dictionaries or prototype crashes', () => {
+    expect(computeLexicalFallbackScore('ㄱㅅ', sampleItem)).toBeGreaterThan(0.8);
+    expect(computeLexicalFallbackScore('tysm', sampleItem)).toBeGreaterThan(0.8);
+    expect(computeLexicalFallbackScore('あざす', sampleItem)).toBeGreaterThan(0.8);
+    for (const key of ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnProperty']) {
+      expect(() => computeLexicalFallbackScore(key, sampleItem)).not.toThrow();
+      expect(computeLexicalFallbackScore(key, sampleItem)).toBe(0);
+    }
+  });
+});

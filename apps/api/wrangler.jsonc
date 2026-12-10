@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kaori",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-15",
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/v1", "/v1/*", "/mcp", "/mcp/*"]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "rules": [
+    {
+      "type": "Data",
+      "globs": ["**/*.bin"],
+      "fallthrough": false
+    }
+  ]
+
+  // Optional Zero-PII telemetry (priority 1: Workers Analytics Engine Free — 100k writes/day, 0ms latency).
+  // Uncomment after enabling Analytics Engine in the Cloudflare dashboard.
+  // "analytics_engine_datasets": [
+  //   {
+  //     "binding": "TELEMETRY",
+  //     "dataset": "kaori_telemetry"
+  //   }
+  // ],
+
+  // Optional no-card fallback (priority 2: Cloudflare D1 Free).
+  // Create tables `search_events` and `copy_events` (see src/telemetry.ts) before enabling.
+  // "d1_databases": [
+  //   {
+  //     "binding": "TELEMETRY_DB",
+  //     "database_name": "kaori-telemetry",
+  //     "database_id": "00000000-0000-0000-0000-000000000000"
+  //   }
+  // ]
+}

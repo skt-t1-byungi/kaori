@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>kaori — 말의 뉘앙스로 찾는 카모지</title>
+    <meta
+      name="description"
+      content="顔(kao) + ri(retrieval) + 香り. 키워드 대신 기분·반어·상황을 적으면 가장 찰떡같은 카모지를 꺼내는 다국어 시맨틱 검색 엔진."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f8f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0c0d" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141413'/%3E%3Ccircle cx='22' cy='29' r='3.6' fill='%23f4f4f2'/%3E%3Ccircle cx='42' cy='29' r='3.6' fill='%23f4f4f2'/%3E%3Cpath d='M25 38c2 3.2 5 3.2 7 0 2 3.2 5 3.2 7 0' fill='none' stroke='%23f4f4f2' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M13 21c-2.5 5-2.5 17 0 22M51 21c2.5 5 2.5 17 0 22' fill='none' stroke='%238e8e95' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('kaori-theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {
+          // Ignore storage access errors in restricted contexts.
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="container topbar-inner">
+          <button
+            type="button"
+            id="brand-reset"
+            class="brand"
+            aria-label="kaori 홈으로 초기화"
+          >
+            <span class="brand-name">kaori</span>
+            <span class="brand-face" aria-hidden="true">(=´ω`*=)♥</span>
+            <span class="brand-gloss" aria-hidden="true">顔 · 香り</span>
+          </button>
+
+          <div class="topbar-actions">
+            <span class="catalog-meta" id="catalog-meta" aria-hidden="true"></span>
+            <button
+              type="button"
+              id="theme-toggle"
+              class="icon-btn"
+              aria-label="테마 전환"
+              title="라이트/다크 테마 전환"
+            >
+              <svg
+                class="icon-sun"
+                viewBox="0 0 20 20"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="10" r="3.4" />
+                <path
+                  d="M10 2.2v1.6M10 16.2v1.6M3.9 3.9l1.1 1.1M15 15l1.1 1.1M2.2 10h1.6M16.2 10h1.6M3.9 16.1L5 15M15 5l1.1-1.1"
+                />
+              </svg>
+              <svg
+                class="icon-moon"
+                viewBox="0 0 20 20"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M16.4 12.1A6.6 6.6 0 0 1 7.9 3.6a6.6 6.6 0 1 0 8.5 8.5Z"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main">
+        <div class="container">
+          <section class="palette-section" aria-label="카모지 검색">
+            <h1 class="lead">말의 뉘앙스로 꺼내는 카모지</h1>
+
+            <div class="search-shell" id="search-shell">
+              <svg
+                class="search-icon"
+                viewBox="0 0 20 20"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="8.8" cy="8.8" r="5.6" />
+                <path d="m13.2 13.2 3.8 3.8" />
+              </svg>
+
+              <input
+                id="search-input"
+                class="search-input"
+                type="search"
+                inputmode="search"
+                enterkeyhint="search"
+                maxlength="64"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                autofocus
+                placeholder="기분·반어·초성… 예: 겉으론 웃는데 속으론 빡침, ㅈㅅ, lgtm"
+                aria-label="카모지 시맨틱 검색"
+                aria-describedby="status-pill"
+              />
+
+              <div class="search-controls">
+                <button
+                  type="button"
+                  id="clear-btn"
+                  class="clear-btn"
+                  aria-label="검색어 지우기"
+                  hidden
+                >
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="13"
+                    height="13"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 4l8 8M12 4l-8 8" />
+                  </svg>
+                </button>
+                <kbd class="search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
+              </div>
+            </div>
+
+            <div class="status-row">
+              <div
+                id="status-pill"
+                class="status-pill"
+                data-mode="default"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-mode" id="status-mode">default</span>
+                <span class="status-detail" id="status-detail">불러오는 중…</span>
+              </div>
+
+              <div class="kbd-legend" aria-hidden="true">
+                <span><kbd>↑↓←→</kbd> 이동</span>
+                <span><kbd>↵</kbd> 복사</span>
+                <span><kbd>Esc</kbd> 초기화</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="chips-section" aria-label="빠른 상황 칩">
+            <div class="chips-track" id="chips-track"></div>
+          </section>
+
+          <section
+            class="recent-section"
+            id="recent-section"
+            aria-label="최근 복사한 카모지"
+            hidden
+          >
+            <div class="recent-inner">
+              <span class="recent-label">최근</span>
+              <div class="recent-track" id="recent-track"></div>
+              <button
+                type="button"
+                id="recent-clear"
+                class="recent-clear"
+                aria-label="최근 복사 기록 비우기"
+              >
+                비우기
+              </button>
+            </div>
+          </section>
+
+          <section class="results-section" aria-label="검색 결과">
+            <div class="results-grid" id="results-grid"></div>
+            <div class="empty-state" id="empty-state" hidden>
+              <p class="empty-face" aria-hidden="true">(⊙_⊙)!</p>
+              <p class="empty-title" id="empty-title"></p>
+              <p class="empty-hint">
+                다른 표현이나 짧은 초성(<code>ㅈㅅ</code>, <code>ㄱㅅ</code>,
+                <code>lgtm</code>)으로 시도해 보세요.
+              </p>
+              <div class="empty-actions">
+                <button type="button" class="chip" id="empty-reset">전체 보기</button>
+                <button type="button" class="chip" id="empty-random">랜덤 꺼내기</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="container">
+          <details class="snippets" id="snippets-details">
+            <summary class="footer-bar">
+              <span class="footer-meta">
+                <span>kaori</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span class="footer-tech" id="footer-tech">semantic int8</span>
+                <span class="footer-bundle" id="footer-bundle"></span>
+              </span>
+              <span class="snippets-toggle">
+                <span>CLI · API · MCP</span>
+                <svg
+                  class="chevron"
+                  viewBox="0 0 16 16"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m4 6 4 4 4-4" />
+                </svg>
+              </span>
+            </summary>
+
+            <div class="snippets-panel" id="snippets-panel"></div>
+          </details>
+        </div>
+      </footer>
+    </div>
+
+    <div
+      id="toast"
+      class="toast"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-visible="false"
+    >
+      <svg
+        class="toast-check"
+        viewBox="0 0 16 16"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m3.5 8.5 3 3 6-6.5" />
+      </svg>
+      <span class="toast-kao" id="toast-kao"></span>
+      <span class="toast-msg" id="toast-msg">복사됨</span>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
