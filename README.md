@@ -59,6 +59,19 @@ curl -sG "https://kaori.spanby.workers.dev/v1/search" \
 
 Raycast에서 **Import Extension** → [`apps/raycast`](apps/raycast) 폴더를 열면 `Enter`로 바로 붙여넣을 수 있어요.
 
+## 어떻게 동작하나요
+
+```mermaid
+flowchart LR
+    U["Web · CLI · Raycast"] --> W["Cloudflare Worker"]
+    W -->|"캐시 미스만"| AI["Workers AI<br/>embeddinggemma-2"]
+    W -->|"메모리 코사인 검색"| B[("500개 카모지 번들<br/>768d int8 · 375KB")]
+```
+
+- **벡터 DB 없이 메모리에서 바로 찾아요.** 500개 카모지의 다국어 캡션·태그를 미리 벡터로 구워 `768d int8` 바이너리(`375KB`)로 묶고, Cloudflare Worker 메모리에 올려 코사인 유사도로 계산합니다.
+- **동의어 사전 대신 의미로 찾아요.** 코드에 언어별 사전이나 조사 정규식을 두지 않고, 초성·슬랭처럼 태그와 글자 그대로 일치하는 입력에만 작은 타이브레이커(`+0.05`)를 더합니다.
+- **캐시와 안전한 폴백으로 가볍게 돌려요.** 반복 검색은 캐시에서 바로 응답하고, 한도 초과·오류나 민감한 입력(이메일·URL·API 키·전화번호·64자 초과)은 AI를 부르지 않고 로컬 텍스트 매칭으로 처리합니다.
+
 ---
 
 [MIT](LICENSE)
