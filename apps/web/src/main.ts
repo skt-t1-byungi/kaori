@@ -2,13 +2,31 @@ import { estimateDisplayCells, normalizeQuery } from '@kaori/contract/text';
 import { COPY, detectInitialLocale, type Locale } from './i18n.js';
 import { KaoriSearchClient, sendCopyTelemetry, type DisplayItem, type SearchViewState } from './search-client.js';
 
-type RecentEntry = { id: string; text: string; category: string; tags: string[] };
-
-const THEME_KEY = 'kaori-theme';
 const LANG_KEY = 'kaori-lang';
-const RECENT_KEY = 'kaori-recent-v1';
-const MAX_RECENT = 8;
-const BRAND_FACES = ['(=´ω`*=)♥', '(ﾉ´ з `)ノ♡', '(✿◠‿◠)', 'ʕ •̀ω•́ ʔ✧', '|•ω•`)っ'] as const;
+const FACES = ['(=´ω`*=)♥', '(ﾉ´ з `)ノ♡', '(✿◠‿◠)', '✧(´∀`*)✧', '|•ω•`)っ'] as const;
+const CARD_TONES = ['yellow', 'sky', 'pink', 'mint', 'lilac', 'peach', 'sky', 'yellow', 'lilac', 'mint', 'pink', 'peach'] as const;
+const CONFETTI_COLORS = ['#f86796', '#ffde8d', '#98e8cb', '#9ecefc', '#dcc8fd', '#ff9f7f'] as const;
+const REDUCED_MOTION = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const CONFETTI_BG_SVG = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 124'>
+    <rect x='14' y='16' width='9' height='4.5' rx='2' transform='rotate(-26 14 16)' fill='#f9a8c0' opacity='.72'/>
+    <rect x='46' y='12' width='11' height='4' rx='2' transform='rotate(48 46 12)' fill='#c6aaf6' opacity='.72'/>
+    <rect x='64' y='10' width='8' height='4' rx='2' transform='rotate(8 64 10)' fill='#ffd97d' opacity='.85'/>
+    <circle cx='34' cy='38' r='2.8' fill='#ffd97d' opacity='.8'/>
+    <circle cx='18' cy='62' r='4.5' fill='#98e8cb' opacity='.62'/>
+    <path d='M30 105c7-6 3-14 10-16 5-1 8 6 2 9-5 2-4-8 4-13' fill='none' stroke='#f59eb8' stroke-width='2.1' stroke-linecap='round' opacity='.78'/>
+    <rect x='66' y='99' width='9' height='4' rx='2' transform='rotate(-38 66 99)' fill='#9ecefc' opacity='.78'/>
+    <circle cx='106' cy='107' r='2.5' fill='#ffd97d' opacity='.82'/>
+    <rect x='134' y='103' width='10' height='4.5' rx='2' transform='rotate(34 134 103)' fill='#98e8cb' opacity='.75'/>
+    <rect x='172' y='100' width='9' height='4' rx='2' transform='rotate(-22 172 100)' fill='#f9a8c0' opacity='.78'/>
+    <rect x='194' y='88' width='8' height='3.8' rx='2' transform='rotate(28 194 88)' fill='#ffd97d' opacity='.85'/>
+    <path d='M218 52l2.1 5 5.3.5-4 3.5 1.2 5.2-4.6-2.7-4.6 2.7 1.2-5.2-4-3.5 5.3-.5Z' fill='#c6aaf6' opacity='.65'/>
+    <path d='M198 42l1.6 3.8 4 .4-3 2.7.9 3.9-3.5-2-3.5 2 .9-3.9-3-2.7 4-.4Z' fill='#f9a8c0' opacity='.65'/>
+    <rect x='175' y='30' width='9' height='4' rx='2' transform='rotate(-45 175 30)' fill='#ff9f7f' opacity='.72'/>
+    <circle cx='223' cy='96' r='3.6' fill='#ffd97d' opacity='.75'/>
+  </svg>`,
+)}")`;
 
 const byId = <T extends HTMLElement>(id: string): T => {
   const node = document.getElementById(id);
@@ -27,172 +45,147 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
-const storageGet = (key: string): string | null => {
+function svgIcon(paths: string, viewBox = '0 0 20 20', size = 16): SVGSVGElement {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', viewBox);
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.9');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = paths;
+  return svg;
+}
+
+const storageGet = (k: string): string | null => {
   try {
-    return localStorage.getItem(key);
+    return localStorage.getItem(k);
   } catch {
     return null;
   }
 };
-
-const storageSet = (key: string, value: string | null): void => {
+const storageSet = (k: string, v: string): void => {
   try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
+    localStorage.setItem(k, v);
   } catch {
-    // Ignore storage quota / privacy mode errors.
+    // Ignore storage access restrictions.
   }
 };
 
 const brandResetBtn = byId<HTMLButtonElement>('brand-reset');
 const brandFaceEl = byId<HTMLSpanElement>('brand-face');
-const themeToggleBtn = byId<HTMLButtonElement>('theme-toggle');
 const langButtons = [...document.querySelectorAll<HTMLButtonElement>('.lang-btn')];
+const titleStage = byId<HTMLDivElement>('title-stage');
 const heroTitleEl = byId<HTMLHeadingElement>('hero-title');
-const heroSubEl = byId<HTMLParagraphElement>('hero-sub');
+const searchForm = byId<HTMLFormElement>('search-form');
+const searchSticker = byId<HTMLButtonElement>('search-sticker');
 const searchShell = byId<HTMLDivElement>('search-shell');
 const searchInput = byId<HTMLInputElement>('search-input');
 const clearBtn = byId<HTMLButtonElement>('clear-btn');
-const searchKbd = byId<HTMLElement>('search-kbd');
-const chipsTrack = byId<HTMLDivElement>('chips-track');
+const searchSubmit = byId<HTMLButtonElement>('search-submit');
+const chipsRow = byId<HTMLDivElement>('chips-row');
 const whisperEl = byId<HTMLParagraphElement>('whisper');
-const recentSection = byId<HTMLElement>('recent-section');
-const recentLabelEl = byId<HTMLSpanElement>('recent-label');
-const recentTrack = byId<HTMLDivElement>('recent-track');
-const recentClearBtn = byId<HTMLButtonElement>('recent-clear');
-const resultsGrid = byId<HTMLDivElement>('results-grid');
-const emptyState = byId<HTMLDivElement>('empty-state');
+const cardsGrid = byId<HTMLDivElement>('cards-grid');
+const emptyCard = byId<HTMLDivElement>('empty-card');
 const emptyTitle = byId<HTMLParagraphElement>('empty-title');
 const emptyHint = byId<HTMLParagraphElement>('empty-hint');
-const emptyResetBtn = byId<HTMLButtonElement>('empty-reset');
-const promoPillEl = byId<HTMLSpanElement>('promo-pill');
+const emptyReset = byId<HTMLButtonElement>('empty-reset');
 const promoTitleEl = byId<HTMLHeadingElement>('promo-title');
 const promoSubEl = byId<HTMLParagraphElement>('promo-sub');
 const promoGrid = byId<HTMLDivElement>('promo-grid');
-const footerGlossEl = byId<HTMLSpanElement>('footer-gloss');
 const toastEl = byId<HTMLDivElement>('toast');
-const toastKaoEl = byId<HTMLSpanElement>('toast-kao');
-const toastMsgEl = byId<HTMLSpanElement>('toast-msg');
 
 let locale: Locale = detectInitialLocale(storageGet(LANG_KEY));
-let faceIdx = 0;
-let currentState: SearchViewState = {
-  query: '',
-  normalizedQuery: '',
-  mode: 'default',
-  items: [],
-  totalCatalogCount: 0,
-  isPending: true,
-  offline: false,
-};
+let faceIndex = 0;
+let currentState: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, offline: false };
 let selectedIndex = 0;
-let isGridNavActive = false;
+let keyboardActive = false;
+let animateNextRender = true;
+let lastRenderedIds = '';
 let toastTimer: number | null = null;
 let fitRafId: number | null = null;
 const copiedTimers = new WeakMap<HTMLElement, number>();
 const chipButtons = new Map<string, HTMLButtonElement>();
 let cardButtons: HTMLButtonElement[] = [];
-let recentItems: RecentEntry[] = loadRecentItems();
 
+document.documentElement.style.setProperty('--confetti-bg', CONFETTI_BG_SVG);
 const t = () => COPY[locale];
 
-/* ---- Theme & Locale ---- */
+/* ---- Tactile Effects ---- */
 
-const isDarkTheme = (): boolean => {
-  const explicit = document.documentElement.dataset.theme;
-  return explicit ? explicit === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-};
-
-function updateThemeButtonLabel(): void {
-  const label = isDarkTheme() ? t().toLight : t().toDark;
-  themeToggleBtn.setAttribute('aria-label', label);
-  themeToggleBtn.title = label;
+function cycleFace(target?: HTMLElement): void {
+  faceIndex = (faceIndex + 1) % FACES.length;
+  const face = FACES[faceIndex]!;
+  brandFaceEl.textContent = face;
+  searchSticker.textContent = face;
+  const node = target ?? searchSticker;
+  node.classList.remove('is-wiggling');
+  void node.offsetWidth;
+  node.classList.add('is-wiggling');
 }
 
-function applyLocale(next: Locale, notifyClient: boolean): void {
-  locale = next;
-  storageSet(LANG_KEY, next);
-  const c = t();
-  document.documentElement.lang = next;
-  document.title = c.title;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', c.description);
-  brandResetBtn.setAttribute('aria-label', c.homeLabel);
-  heroTitleEl.textContent = c.headline;
-  heroSubEl.textContent = c.subline;
-  searchInput.placeholder = c.placeholder;
-  searchInput.setAttribute('aria-label', c.searchLabel);
-  clearBtn.setAttribute('aria-label', c.clearLabel);
-  recentLabelEl.textContent = c.recentLabel;
-  recentClearBtn.textContent = c.recentClear;
-  emptyResetBtn.textContent = c.emptyReset;
-  promoPillEl.textContent = c.promoLangPill;
-  promoTitleEl.textContent = c.promoTitle;
-  promoSubEl.textContent = c.promoSub;
-  footerGlossEl.textContent = c.footerGloss;
-  for (const btn of langButtons) btn.setAttribute('aria-pressed', String(btn.dataset.lang === next));
+function pulseHearts(): void {
+  if (REDUCED_MOTION()) return;
+  titleStage.classList.remove('is-cheering');
+  void titleStage.offsetWidth;
+  titleStage.classList.add('is-cheering');
+}
 
-  updateThemeButtonLabel();
-  renderChips();
-  updateActiveChip(currentState);
-  renderRecentStrip();
-  renderPromo();
-  updateWhisper(currentState);
-  if (notifyClient) {
-    if (!currentState.isPending && currentState.items.length > 0) renderResults(currentState);
-    client.setLang(next);
+function burstConfetti(host: HTMLElement): void {
+  if (REDUCED_MOTION()) return;
+  const layer = el('span', 'burst-layer');
+  layer.setAttribute('aria-hidden', 'true');
+  const pieces = 14;
+  for (let i = 0; i < pieces; i++) {
+    const angle = (Math.PI * 2 * i) / pieces + (Math.random() - 0.5) * 0.35;
+    const dist = 38 + Math.random() * 44;
+    const p = el('span', i % 3 === 0 ? 'burst-piece is-dot' : 'burst-piece');
+    p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+    p.style.setProperty('--dy', `${Math.sin(angle) * dist - 12}px`);
+    p.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 320)}deg`);
+    p.style.setProperty('--c', CONFETTI_COLORS[i % CONFETTI_COLORS.length]!);
+    p.style.animationDelay = `${Math.round(Math.random() * 45)}ms`;
+    layer.append(p);
   }
+  host.append(layer);
+  window.setTimeout(() => layer.remove(), 700);
 }
 
-/* ---- Recent Copies ---- */
-
-function loadRecentItems(): RecentEntry[] {
-  try {
-    const parsed: unknown = JSON.parse(storageGet(RECENT_KEY) ?? '[]');
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((r): r is Record<string, unknown> => Boolean(r && typeof r === 'object' && typeof r.id === 'string' && typeof r.text === 'string'))
-      .slice(0, MAX_RECENT)
-      .map((r) => ({
-        id: r.id as string,
-        text: r.text as string,
-        category: typeof r.category === 'string' ? r.category : '',
-        tags: Array.isArray(r.tags) ? r.tags.filter((x): x is string => typeof x === 'string') : [],
-      }));
-  } catch {
-    return [];
-  }
-}
-
-function renderRecentStrip(): void {
-  recentSection.hidden = recentItems.length === 0;
-  recentTrack.replaceChildren(
-    ...recentItems.map((entry) => {
-      const btn = el('button', 'recent-pill', entry.text);
-      btn.type = 'button';
-      btn.setAttribute('aria-label', `${entry.text} ${t().copyWord}`);
-      btn.addEventListener('click', () => void copyTextWithFeedback(entry.text, btn, entry.text, t().copiedToast));
-      return btn;
-    }),
+function markCopied(card: HTMLElement, durationMs = 1550): void {
+  const prev = copiedTimers.get(card);
+  if (prev !== undefined) clearTimeout(prev);
+  card.classList.remove('is-copied');
+  void card.offsetWidth;
+  card.classList.add('is-copied');
+  burstConfetti(card);
+  copiedTimers.set(
+    card,
+    window.setTimeout(() => {
+      card.classList.remove('is-copied');
+      copiedTimers.delete(card);
+    }, durationMs),
   );
 }
 
-function recordRecent(item: DisplayItem): void {
-  recentItems = [
-    { id: item.id, text: item.text, category: item.category, tags: item.tags.slice(0, 3) },
-    ...recentItems.filter((r) => r.text !== item.text && r.id !== item.id),
-  ].slice(0, MAX_RECENT);
-  storageSet(RECENT_KEY, JSON.stringify(recentItems));
-  renderRecentStrip();
+function showToast(text: string): void {
+  toastEl.textContent = text;
+  toastEl.dataset.visible = 'true';
+  if (toastTimer !== null) clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    toastEl.dataset.visible = 'false';
+    toastTimer = null;
+  }, 1600);
 }
-
-/* ---- Clipboard & Toast ---- */
 
 async function writeClipboard(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    // Fallback for restricted clipboard contexts.
+    // Fallback for restricted clipboard permissions.
   }
   const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const ta = el('textarea');
@@ -211,112 +204,83 @@ async function writeClipboard(text: string): Promise<boolean> {
   }
 }
 
-function showToast(primary: string, message: string): void {
-  toastKaoEl.textContent = primary;
-  toastMsgEl.textContent = message;
-  toastEl.dataset.visible = 'true';
-  if (toastTimer !== null) clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => {
-    toastEl.dataset.visible = 'false';
-    toastTimer = null;
-  }, 1500);
-}
-
-function flashCopied(target: HTMLElement, durationMs = 1100, onDone?: () => void): void {
-  const prev = copiedTimers.get(target);
-  if (prev !== undefined) clearTimeout(prev);
-  target.classList.add('is-copied');
-  copiedTimers.set(
-    target,
-    window.setTimeout(() => {
-      target.classList.remove('is-copied');
-      copiedTimers.delete(target);
-      onDone?.();
-    }, durationMs),
-  );
-}
-
-async function copyTextWithFeedback(text: string, target: HTMLElement | null, primary: string, msg: string): Promise<boolean> {
-  const ok = await writeClipboard(text);
-  if (ok && target) flashCopied(target);
-  showToast(primary, ok ? msg : t().copyFailed);
-  return ok;
-}
-
-async function copyResultAt(index: number): Promise<void> {
+async function copyCardAt(index: number): Promise<void> {
   const item = currentState.items[index];
-  if (!item) return;
-  setSelectedIndex(index, false);
-  await copyTextWithFeedback(item.text, cardButtons[index] ?? null, item.text, t().copiedToast);
-  recordRecent(item);
-  sendCopyTelemetry({ query: currentState.query, item, rank: index + 1, mode: currentState.mode });
-}
-
-/* ---- Glyph Sizing ---- */
-
-function classifyLength(text: string): 'normal' | 'medium' | 'long' | 'xlong' {
-  const cells = estimateDisplayCells(text);
-  return cells <= 10 ? 'normal' : cells <= 14 ? 'medium' : cells <= 19 ? 'long' : 'xlong';
-}
-
-function scheduleFitWideGlyphs(): void {
-  if (fitRafId !== null) cancelAnimationFrame(fitRafId);
-  fitRafId = requestAnimationFrame(() => {
-    fitRafId = null;
-    for (const card of cardButtons) {
-      const wrap = card.querySelector<HTMLElement>('.kao-glyph-wrap');
-      const glyph = card.querySelector<HTMLElement>('.kao-glyph');
-      if (!wrap || !glyph) continue;
-      glyph.style.transform = '';
-      const avail = wrap.clientWidth - 4;
-      if (avail > 0 && glyph.scrollWidth > avail) {
-        glyph.style.transform = `scale(${Math.max(0.58, avail / glyph.scrollWidth).toFixed(3)})`;
-      }
-    }
-  });
-}
-
-/* ---- Rendering ---- */
-
-const focusSearchInput = (selectAll: boolean): void => {
-  searchInput.focus({ preventScroll: true });
-  if (selectAll && searchInput.value) searchInput.select();
-  updateInputControls();
-};
-
-const runChipQuery = (query: string): void => {
-  isGridNavActive = false;
-  searchInput.value = query;
-  updateInputControls();
-  client.searchImmediate(query);
-};
-
-const resetSearch = (wink = false): void => {
-  if (wink) {
-    faceIdx = (faceIdx + 1) % BRAND_FACES.length;
-    brandFaceEl.textContent = BRAND_FACES[faceIdx]!;
+  const btn = cardButtons[index];
+  if (!item || !btn) return;
+  selectedIndex = index;
+  const ok = await writeClipboard(item.text);
+  if (ok) {
+    markCopied(btn);
+    sendCopyTelemetry({ query: currentState.query, item, rank: index + 1, mode: currentState.mode });
+  } else {
+    showToast(t().copyFailed);
   }
-  isGridNavActive = false;
-  searchInput.value = '';
-  updateInputControls();
-  client.resetToDefault();
-  focusSearchInput(false);
-};
+}
 
-function updateInputControls(): void {
-  const hasText = searchInput.value.length > 0;
-  clearBtn.hidden = !hasText;
-  searchKbd.textContent = hasText ? 'Esc' : document.activeElement === searchInput ? '↵' : '/';
+/* ---- Locale & Rendering ---- */
+
+function applyLocale(next: Locale, notifyClient: boolean): void {
+  locale = next;
+  storageSet(LANG_KEY, next);
+  const c = t();
+  document.documentElement.lang = next;
+  document.title = c.title;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', c.description);
+  brandResetBtn.setAttribute('aria-label', c.homeLabel);
+  heroTitleEl.textContent = c.headline;
+  searchInput.placeholder = c.placeholder;
+  searchInput.setAttribute('aria-label', c.searchLabel);
+  searchSubmit.setAttribute('aria-label', c.searchSubmitLabel);
+  clearBtn.setAttribute('aria-label', c.clearLabel);
+  emptyReset.textContent = c.emptyReset;
+  promoTitleEl.textContent = c.promoTitle;
+  promoSubEl.textContent = c.promoSub;
+  for (const b of langButtons) b.setAttribute('aria-pressed', String(b.dataset.lang === next));
+
+  renderChips();
+  updateActiveChip(currentState);
+  renderPromo();
+  updateWhisper(currentState);
+  for (const btn of cardButtons) {
+    const badge = btn.querySelector('.copied-pill');
+    if (badge) badge.textContent = c.copiedBadge;
+  }
+  if (notifyClient) {
+    animateNextRender = false;
+    client.setLang(next);
+  }
+}
+
+function updateClearBtn(): void {
+  clearBtn.hidden = searchInput.value.length === 0;
+}
+
+function resetHome(wink = false): void {
+  if (wink) cycleFace(brandFaceEl);
+  keyboardActive = false;
+  animateNextRender = true;
+  searchInput.value = '';
+  updateClearBtn();
+  client.resetToDefault();
 }
 
 function renderChips(): void {
   chipButtons.clear();
-  chipsTrack.replaceChildren(
+  chipsRow.replaceChildren(
     ...t().chips.map((chip) => {
-      const btn = el('button', 'chip', chip.label);
+      const btn = el('button', `candy-chip tone-${chip.tone}`, chip.label);
       btn.type = 'button';
-      btn.setAttribute('aria-pressed', String(Boolean(chip.reset)));
-      btn.addEventListener('click', () => (chip.reset ? resetSearch() : runChipQuery(chip.label)));
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', () => {
+        const isAlreadyActive = normalizeQuery(chip.label) === currentState.normalizedQuery;
+        if (isAlreadyActive) return resetHome(false);
+        keyboardActive = false;
+        animateNextRender = true;
+        searchInput.value = chip.label;
+        updateClearBtn();
+        client.searchImmediate(chip.label);
+      });
       chipButtons.set(chip.id, btn);
       return btn;
     }),
@@ -325,223 +289,199 @@ function renderChips(): void {
 
 function updateActiveChip(state: SearchViewState): void {
   for (const chip of t().chips) {
-    const active = !state.normalizedQuery
-      ? Boolean(chip.reset)
-      : !chip.reset && normalizeQuery(chip.label) === state.normalizedQuery;
+    const active = Boolean(state.normalizedQuery) && normalizeQuery(chip.label) === state.normalizedQuery;
     chipButtons.get(chip.id)?.setAttribute('aria-pressed', String(active));
   }
 }
 
 function updateWhisper(state: SearchViewState): void {
-  const c = t();
-  resultsGrid.dataset.pending = String(state.isPending);
+  cardsGrid.dataset.pending = String(state.isPending);
   searchShell.dataset.pending = String(state.isPending);
-  whisperEl.textContent = state.offline
-    ? c.offlineNote
-    : state.isPending
-      ? state.normalizedQuery
-        ? c.searching
-        : c.loading
-      : state.normalizedQuery
-        ? c.resultsNote(state.query.trim(), state.items.length)
-        : c.featuredNote(state.items.length, state.totalCatalogCount);
+  searchSticker.classList.toggle('is-thinking', state.isPending && Boolean(state.normalizedQuery));
+  whisperEl.textContent = state.offline ? t().offline : state.isPending && state.normalizedQuery ? t().searching : '';
 }
 
-function uniqueTags(tags: readonly string[]): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const raw of tags) {
-    const s = raw.trim();
-    if (!s || seen.has(s.toLowerCase())) continue;
-    seen.add(s.toLowerCase());
-    out.push(s);
-    if (out.length === 2) break;
-  }
-  return out;
+function classifyLen(text: string): 'normal' | 'medium' | 'long' | 'xlong' {
+  const cells = estimateDisplayCells(text);
+  return cells <= 9 ? 'normal' : cells <= 13 ? 'medium' : cells <= 17 ? 'long' : 'xlong';
 }
 
-function renderResults(state: SearchViewState): void {
+function scheduleFitGlyphs(): void {
+  if (fitRafId !== null) cancelAnimationFrame(fitRafId);
+  fitRafId = requestAnimationFrame(() => {
+    fitRafId = null;
+    for (const card of cardButtons) {
+      const wrap = card.querySelector<HTMLElement>('.kao-glyph-wrap');
+      const glyph = card.querySelector<HTMLElement>('.kao-glyph');
+      if (!wrap || !glyph) continue;
+      glyph.style.transform = '';
+      const avail = wrap.clientWidth - 6;
+      if (avail > 0 && glyph.scrollWidth > avail) {
+        glyph.style.transform = `scale(${Math.max(0.56, avail / glyph.scrollWidth).toFixed(3)})`;
+      }
+    }
+  });
+}
+
+function renderCards(state: SearchViewState): void {
   if (state.isPending && cardButtons.length > 0) return;
   const c = t();
-  cardButtons = [];
   if (state.items.length === 0) {
-    resultsGrid.hidden = true;
-    resultsGrid.replaceChildren();
-    emptyState.hidden = state.isPending;
-    const q = state.query.trim();
-    emptyTitle.textContent = state.offline ? c.emptyOffline : c.emptyQuery(q);
-    emptyHint.replaceChildren(
-      c.emptyHint + ' ',
-      ...c.emptyExamples.flatMap((ex, i) => {
-        const btn = el('button', 'inline-try', ex);
-        btn.type = 'button';
-        btn.addEventListener('click', () => runChipQuery(ex));
-        return i > 0 ? [' ', btn] : [btn];
-      }),
-    );
-    selectedIndex = 0;
+    cardButtons = [];
+    lastRenderedIds = '';
+    cardsGrid.hidden = true;
+    cardsGrid.replaceChildren();
+    emptyCard.hidden = state.isPending;
+    emptyTitle.textContent = state.offline ? c.emptyOffline : c.emptyQuery(state.query.trim());
+    emptyHint.textContent = c.emptyHint;
     return;
   }
 
-  emptyState.hidden = true;
-  resultsGrid.hidden = false;
+  emptyCard.hidden = true;
+  cardsGrid.hidden = false;
+  const sig = state.items.map((it) => it.id).join(',');
+  const shouldPop = animateNextRender && sig !== lastRenderedIds && !REDUCED_MOTION();
+  const isFreshSearch = Boolean(state.normalizedQuery) && sig !== lastRenderedIds && lastRenderedIds !== '';
+  lastRenderedIds = sig;
+  animateNextRender = true;
 
-  const cards = state.items.map((item, i) => {
-    const tags = uniqueTags(item.tags);
-    const btn = el('button', 'kao-card');
+  cardButtons = state.items.map((item, i) => {
+    const tone = CARD_TONES[i % CARD_TONES.length]!;
+    const tilt = i % 2 === 0 ? '-1.7deg' : '2.1deg';
+    const btn = el('button', shouldPop ? `kao-card card-${tone} is-entering` : `kao-card card-${tone}`);
     btn.type = 'button';
-    btn.setAttribute('aria-label', tags.length ? `${item.text} ${c.copyWord} (${tags.join(', ')})` : `${item.text} ${c.copyWord}`);
+    btn.style.setProperty('--tilt', tilt);
+    if (shouldPop) btn.style.animationDelay = `${Math.min(i * 26, 240)}ms`;
+    const tagHint = item.tags.slice(0, 2).join(', ');
+    btn.setAttribute('aria-label', tagHint ? `${item.text} ${c.copyLabel} (${tagHint})` : `${item.text} ${c.copyLabel}`);
 
-    const hint = el('span', 'kao-badge kao-badge-hint', i === 0 ? '↵' : c.copyWord);
-    hint.setAttribute('aria-hidden', 'true');
+    const confettiBg = el('span', 'kao-confetti-bg');
+    confettiBg.setAttribute('aria-hidden', 'true');
 
-    const copied = el('span', 'kao-badge kao-badge-copied', `✓ ${c.copiedWord}`);
-    copied.setAttribute('aria-hidden', 'true');
+    const copiedPill = el('span', 'copied-pill', c.copiedBadge);
+    copiedPill.setAttribute('aria-hidden', 'true');
 
     const glyph = el('span', 'kao-glyph', item.text);
-    glyph.dataset.len = classifyLength(item.text);
+    glyph.dataset.len = classifyLen(item.text);
 
-    const tagsEl = el('span', 'kao-tags', ...tags.map((tag) => el('span', 'kao-tag', tag)));
-    tagsEl.setAttribute('aria-hidden', 'true');
+    const dot = el('span', 'corner-dot');
+    dot.setAttribute('aria-hidden', 'true');
 
-    btn.append(hint, copied, el('span', 'kao-glyph-wrap', glyph), tagsEl);
-    btn.addEventListener('click', () => void copyResultAt(i));
-    btn.addEventListener('focus', () => setSelectedIndex(i, false));
+    btn.append(confettiBg, copiedPill, el('span', 'kao-glyph-wrap', glyph), dot);
+    btn.addEventListener('click', () => void copyCardAt(i));
     return btn;
   });
 
-  cardButtons = cards;
-  resultsGrid.replaceChildren(...cards);
-  setSelectedIndex(0, false);
-  scheduleFitWideGlyphs();
-}
-
-function makeCopyBtn(label: string, text: string, toastTitle: string): HTMLButtonElement {
-  const btn = el('button', 'promo-copy', label);
-  btn.type = 'button';
-  btn.addEventListener('click', async () => {
-    const ok = await writeClipboard(text);
-    if (ok) {
-      btn.textContent = `✓ ${t().copiedWord}`;
-      flashCopied(btn, 1200, () => {
-        btn.textContent = label;
-      });
-    }
-    showToast(toastTitle, ok ? t().snippetCopiedToast : t().copyFailed);
-  });
-  return btn;
+  cardsGrid.replaceChildren(...cardButtons);
+  selectedIndex = 0;
+  syncKeyboardSelection(false);
+  scheduleFitGlyphs();
+  if (isFreshSearch) pulseHearts();
 }
 
 function renderPromo(): void {
   const c = t();
   const origin = location.origin;
-  const cliCmd = `kaori "${c.cliQuery}" -1 | pbcopy`;
-  const cliDisplay = `kaori "${c.cliQuery}" \\\n  -1 | pbcopy`;
   const apiUrl = `${origin}/v1/search?${new URLSearchParams({ q: c.apiQuery, limit: '3', lang: locale })}`;
-  const curlCmd = `curl -sG "${origin}/v1/search" \\\n  --data-urlencode "q=${c.apiQuery}" \\\n  --data-urlencode "limit=3"`;
+  const curlCmd = `curl -sG "${origin}/v1/search" --data-urlencode "q=${c.apiQuery}" --data-urlencode "limit=3"`;
 
-  const cliCard = el(
-    'article',
-    'promo-card',
-    el(
-      'div',
-      'promo-card-top',
-      el('span', 'promo-icon tone-peach', '>_'),
-      el('h3', 'promo-name', 'CLI'),
-      makeCopyBtn(c.copyWord, cliCmd, 'CLI'),
-    ),
-    el('p', 'promo-desc', c.cliDesc),
-    el(
-      'pre',
-      'promo-term',
-      el('code', undefined, el('span', 'term-ps', '$ '), cliDisplay, '\n', el('span', 'term-out', c.cliResult)),
-    ),
-    el('div', 'promo-foot', el('span', undefined, c.cliMeta)),
+  const makeWindow = (opts: {
+    tone: 'mint' | 'sky' | 'coral';
+    icon: SVGSVGElement;
+    name: string;
+    preview: string;
+    copyText: string;
+    toastMsg: string;
+    externalHref?: string;
+    externalLabel?: string;
+  }) => {
+    const card = el('div', `win-card win-${opts.tone}`);
+    const copiedPill = el('span', 'copied-pill', c.copiedBadge);
+    copiedPill.setAttribute('aria-hidden', 'true');
+
+    const head = el('div', 'win-head', opts.icon, el('span', 'win-name', opts.name));
+    if (opts.externalHref && opts.externalLabel) {
+      const link = el('a', 'win-ext', '↗');
+      link.href = opts.externalHref;
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      link.setAttribute('aria-label', opts.externalLabel);
+      link.title = opts.externalLabel;
+      link.addEventListener('click', (e) => e.stopPropagation());
+      head.append(link);
+    }
+
+    const body = el('button', 'win-body', el('code', 'win-code', opts.preview));
+    body.type = 'button';
+    body.setAttribute('aria-label', `${opts.name} ${c.copyLabel}`);
+    body.addEventListener('click', async () => {
+      const ok = await writeClipboard(opts.copyText);
+      if (ok) {
+        markCopied(card, 1300);
+        showToast(`${opts.name} · ${opts.toastMsg}`);
+      } else {
+        showToast(c.copyFailed);
+      }
+    });
+
+    card.append(copiedPill, head, body);
+    return card;
+  };
+
+  promoGrid.replaceChildren(
+    makeWindow({
+      tone: 'mint',
+      icon: svgIcon('<path d="m4.5 6.5 4.2 3.5-4.2 3.5"/><path d="M10.5 14h5"/>'),
+      name: 'CLI',
+      preview: c.cliPreview,
+      copyText: c.cliCopy,
+      toastMsg: c.cmdCopyToast,
+    }),
+    makeWindow({
+      tone: 'sky',
+      icon: svgIcon('<circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4"/><path d="M10 2.8a11 11 0 0 1 0 14.4 11 11 0 0 1 0-14.4Z"/>'),
+      name: 'HTTP API',
+      preview: c.apiPreview,
+      copyText: curlCmd,
+      toastMsg: c.cmdCopyToast,
+      externalHref: apiUrl,
+      externalLabel: c.apiOpenLabel,
+    }),
+    makeWindow({
+      tone: 'coral',
+      icon: svgIcon('<path d="M7.5 7.5V5.2a2.2 2.2 0 1 0-2.2 2.3H14.7a2.2 2.2 0 1 0-2.2-2.3v9.6a2.2 2.2 0 1 0 2.2-2.3H5.3a2.2 2.2 0 1 0 2.2 2.3V7.5Z"/>'),
+      name: 'Raycast',
+      preview: c.rayPreview,
+      copyText: 'apps/raycast',
+      toastMsg: c.rayCopyToast,
+    }),
   );
-
-  const apiLink = el('a', 'promo-link', c.apiTry);
-  apiLink.href = apiUrl;
-  apiLink.target = '_blank';
-  apiLink.rel = 'noreferrer';
-
-  const apiCard = el(
-    'article',
-    'promo-card',
-    el(
-      'div',
-      'promo-card-top',
-      el('span', 'promo-icon tone-mint', '{ }'),
-      el('h3', 'promo-name', 'HTTP API'),
-      makeCopyBtn(c.copyWord, curlCmd, 'HTTP API'),
-    ),
-    el('p', 'promo-desc', c.apiDesc),
-    el('pre', 'promo-term', el('code', undefined, curlCmd)),
-    el('div', 'promo-foot', el('span', undefined, c.apiMeta), apiLink),
-  );
-
-  const rayMock = el(
-    'div',
-    'ray-mock',
-    el('div', 'ray-input', el('span', 'ray-dot'), el('span', 'ray-query', c.rayQuery)),
-    el(
-      'div',
-      'ray-row',
-      el('span', 'ray-face', c.rayResult),
-      el('span', 'ray-tags', c.rayResultTags),
-      el('span', 'ray-key', c.rayPaste),
-    ),
-  );
-
-  const rayCard = el(
-    'article',
-    'promo-card',
-    el(
-      'div',
-      'promo-card-top',
-      el('span', 'promo-icon tone-rose', '⌘'),
-      el('h3', 'promo-name', 'Raycast'),
-      makeCopyBtn(c.rayCopyLabel, 'apps/raycast', 'Raycast'),
-    ),
-    el('p', 'promo-desc', c.rayDesc),
-    rayMock,
-    el('div', 'promo-foot', el('span', undefined, c.rayMeta)),
-  );
-
-  promoGrid.replaceChildren(cliCard, apiCard, rayCard);
 }
 
-function setSelectedIndex(nextIndex: number, scroll: boolean): void {
-  if (cardButtons.length === 0) {
-    selectedIndex = 0;
-    return;
-  }
-  selectedIndex = Math.max(0, Math.min(cardButtons.length - 1, nextIndex));
-  const copyWord = t().copyWord;
+function syncKeyboardSelection(scroll: boolean): void {
   cardButtons.forEach((btn, i) => {
-    const active = i === selectedIndex;
-    btn.classList.toggle('is-selected', active);
+    const active = keyboardActive && i === selectedIndex;
+    btn.classList.toggle('is-kbd-selected', active);
     if (active) btn.setAttribute('aria-current', 'true');
     else btn.removeAttribute('aria-current');
-    const hint = btn.querySelector<HTMLElement>('.kao-badge-hint');
-    if (hint) hint.textContent = active ? '↵' : copyWord;
   });
-  if (scroll) cardButtons[selectedIndex]?.scrollIntoView({ block: 'nearest' });
+  if (scroll && keyboardActive) cardButtons[selectedIndex]?.scrollIntoView({ block: 'nearest' });
 }
 
-function measureGridColumns(): number {
+function gridCols(): number {
   const top = cardButtons[0]?.getBoundingClientRect().top;
   if (top === undefined) return 1;
-  const cols = cardButtons.findIndex((card, i) => i > 0 && Math.abs(card.getBoundingClientRect().top - top) > 4);
-  return cols === -1 ? cardButtons.length : cols;
+  const idx = cardButtons.findIndex((c, i) => i > 0 && Math.abs(c.getBoundingClientRect().top - top) > 8);
+  return idx === -1 ? cardButtons.length : idx;
 }
 
-/* ---- Wiring & Keyboard Navigation ---- */
+/* ---- Wiring ---- */
 
 const client = new KaoriSearchClient((state) => {
   currentState = state;
   updateWhisper(state);
   updateActiveChip(state);
-  renderResults(state);
+  renderCards(state);
 }, locale);
 
 for (const btn of langButtons) {
@@ -551,105 +491,101 @@ for (const btn of langButtons) {
   });
 }
 
+brandResetBtn.addEventListener('click', () => resetHome(true));
+searchSticker.addEventListener('click', () => {
+  cycleFace(searchSticker);
+  searchInput.focus({ preventScroll: true });
+});
+clearBtn.addEventListener('click', () => {
+  resetHome(false);
+  searchInput.focus({ preventScroll: true });
+});
+emptyReset.addEventListener('click', () => resetHome(false));
+
+searchForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (client.composing) return;
+  keyboardActive = false;
+  animateNextRender = true;
+  if (!searchInput.value.trim()) return resetHome(false);
+  client.searchImmediate(searchInput.value);
+});
+
 searchInput.addEventListener('compositionstart', () => client.setComposing(true));
 searchInput.addEventListener('compositionend', () => {
-  isGridNavActive = false;
-  updateInputControls();
+  keyboardActive = false;
+  updateClearBtn();
   client.onCompositionEnd(searchInput.value);
 });
 searchInput.addEventListener('input', (e) => {
-  isGridNavActive = false;
-  updateInputControls();
+  keyboardActive = false;
+  updateClearBtn();
   client.onInput(searchInput.value, 'isComposing' in e && Boolean((e as InputEvent).isComposing));
 });
-searchInput.addEventListener('focus', updateInputControls);
-searchInput.addEventListener('blur', updateInputControls);
 
-brandResetBtn.addEventListener('click', () => resetSearch(true));
-clearBtn.addEventListener('click', () => resetSearch(false));
-emptyResetBtn.addEventListener('click', () => resetSearch(false));
-recentClearBtn.addEventListener('click', () => {
-  recentItems = [];
-  storageSet(RECENT_KEY, null);
-  renderRecentStrip();
+addEventListener('resize', scheduleFitGlyphs, { passive: true });
+addEventListener('pointerdown', () => {
+  if (!keyboardActive) return;
+  keyboardActive = false;
+  syncKeyboardSelection(false);
 });
-themeToggleBtn.addEventListener('click', () => {
-  const next = isDarkTheme() ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  storageSet(THEME_KEY, next);
-  updateThemeButtonLabel();
-});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  if (!document.documentElement.dataset.theme) updateThemeButtonLabel();
-});
-addEventListener('resize', scheduleFitWideGlyphs, { passive: true });
 
 document.addEventListener('keydown', (e) => {
   if (e.isComposing || client.composing || e.keyCode === 229) return;
   const mod = e.metaKey || e.ctrlKey;
+  const editable = e.target instanceof HTMLElement && (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable);
 
-  if ((mod && e.key.toLowerCase() === 'k') || (e.key === '/' && !mod && !e.altKey && !(e.target instanceof HTMLElement && (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable)))) {
+  if ((mod && e.key.toLowerCase() === 'k') || (e.key === '/' && !mod && !e.altKey && !editable)) {
     e.preventDefault();
-    isGridNavActive = false;
-    return focusSearchInput(true);
+    searchInput.focus({ preventScroll: true });
+    searchInput.select();
+    return;
   }
   if (e.key === 'Escape') {
     if (searchInput.value) {
       e.preventDefault();
-      resetSearch();
-    } else if (isGridNavActive) {
-      isGridNavActive = false;
-      setSelectedIndex(0, false);
-      focusSearchInput(false);
+      resetHome(false);
+    } else if (keyboardActive) {
+      keyboardActive = false;
+      syncKeyboardSelection(false);
     }
     return;
   }
   if (mod || e.altKey || cardButtons.length === 0) return;
 
-  const active = document.activeElement;
-  const inSearch = active === searchInput;
-  const onCard = active instanceof HTMLButtonElement && active.classList.contains('kao-card');
-  if (active instanceof HTMLElement && !inSearch && !onCard && active !== document.body && active !== document.documentElement && active.closest('button,a,input,textarea,select')) {
-    return;
-  }
-
-  if (e.key === 'Enter' && (inSearch || active === document.body)) {
+  if (keyboardActive && e.key === 'Enter' && (document.activeElement === searchInput || document.activeElement === document.body)) {
     e.preventDefault();
-    void copyResultAt(selectedIndex);
+    void copyCardAt(selectedIndex);
     return;
   }
   if (!e.key.startsWith('Arrow')) return;
 
-  if (inSearch && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-    const len = searchInput.value.length;
-    const s = searchInput.selectionStart ?? 0;
-    const end = searchInput.selectionEnd ?? 0;
-    const allow = !len || isGridNavActive || (e.key === 'ArrowRight' && s === len && end === len) || (e.key === 'ArrowLeft' && s === 0 && end === 0 && selectedIndex > 0);
-    if (!allow) return;
-  }
+  const inSearch = document.activeElement === searchInput;
+  if (inSearch && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !keyboardActive) return;
+  if (inSearch && e.key === 'ArrowUp') return;
 
   e.preventDefault();
-  const cols = measureGridColumns();
-  let next = selectedIndex;
-  if (e.key === 'ArrowRight') next = Math.min(cardButtons.length - 1, selectedIndex + 1);
-  else if (e.key === 'ArrowLeft') next = Math.max(0, selectedIndex - 1);
-  else if (e.key === 'ArrowDown' && selectedIndex + cols < cardButtons.length) next = selectedIndex + cols;
-  else if (e.key === 'ArrowUp') {
+  const cols = gridCols();
+  if (!keyboardActive) {
+    keyboardActive = true;
+    selectedIndex = 0;
+  } else if (e.key === 'ArrowRight') {
+    selectedIndex = Math.min(cardButtons.length - 1, selectedIndex + 1);
+  } else if (e.key === 'ArrowLeft') {
+    selectedIndex = Math.max(0, selectedIndex - 1);
+  } else if (e.key === 'ArrowDown' && selectedIndex + cols < cardButtons.length) {
+    selectedIndex += cols;
+  } else if (e.key === 'ArrowUp') {
     if (selectedIndex < cols) {
-      isGridNavActive = false;
-      setSelectedIndex(selectedIndex, true);
-      if (onCard) focusSearchInput(false);
-      return;
+      keyboardActive = false;
+      searchInput.focus({ preventScroll: true });
+    } else {
+      selectedIndex -= cols;
     }
-    next = selectedIndex - cols;
   }
-
-  isGridNavActive = true;
-  setSelectedIndex(next, true);
-  if (onCard) cardButtons[next]?.focus({ preventScroll: true });
+  syncKeyboardSelection(true);
 });
 
 applyLocale(locale, false);
-updateInputControls();
-focusSearchInput(false);
+updateClearBtn();
 void client.boot();

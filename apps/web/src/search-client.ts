@@ -1,9 +1,9 @@
-import type { CopyEvent, HealthResponse, SearchMode, SearchResponse } from '@kaori/contract';
+import type { CopyEvent, SearchMode, SearchResponse } from '@kaori/contract';
 import { MAX_QUERY_LENGTH, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
 
 export const DEBOUNCE_MS = 250;
-export const SEARCH_LIMIT = 16;
-export const DEFAULT_LIMIT = 20;
+export const DEFAULT_LIMIT = 9;
+export const SEARCH_LIMIT = 12;
 
 const MAX_CACHE_ENTRIES = 120;
 
@@ -19,7 +19,6 @@ export interface SearchViewState {
   normalizedQuery: string;
   mode: SearchMode;
   items: DisplayItem[];
-  totalCatalogCount: number;
   isPending: boolean;
   offline: boolean;
 }
@@ -82,16 +81,14 @@ export class KaoriSearchClient {
   private activeAbort: AbortController | null = null;
   private isComposing = false;
   private requestSeq = 0;
-  private totalCount = 0;
   private lang: string;
   private currentQuery = '';
   private currentMode: SearchMode = 'default';
   private lastItems: DisplayItem[] = [];
-  private lastState: SearchViewState | null = null;
 
   constructor(
     private readonly onState: (state: SearchViewState) => void,
-    initialLang = 'auto',
+    initialLang = 'ko',
   ) {
     this.lang = initialLang;
   }
@@ -108,7 +105,7 @@ export class KaoriSearchClient {
   }
 
   async boot(): Promise<void> {
-    await Promise.allSettled([this.fetchCount(), this.fetchDefault()]);
+    await this.fetchDefault();
   }
 
   setComposing(composing: boolean): void {
@@ -168,21 +165,6 @@ export class KaoriSearchClient {
     if (cached) return this.emit({ mode: 'default', items: cached.items });
     this.emit({ mode: 'default', items: this.lastItems, isPending: true });
     void this.fetchDefault();
-  }
-
-  private async fetchCount(): Promise<void> {
-    try {
-      const res = await fetch('/v1/health');
-      if (!res.ok) return;
-      const data = (await res.json()) as Partial<HealthResponse>;
-      if (typeof data.count === 'number' && data.count > 0) this.totalCount = data.count;
-      if (this.lastState) {
-        this.lastState = { ...this.lastState, totalCatalogCount: this.totalCount };
-        this.onState(this.lastState);
-      }
-    } catch {
-      // Optional count metadata.
-    }
   }
 
   private async fetchDefault(): Promise<void> {
@@ -268,14 +250,12 @@ export class KaoriSearchClient {
   private emit(patch: Partial<SearchViewState> & Pick<SearchViewState, 'mode' | 'items'>): void {
     this.currentMode = patch.mode;
     this.lastItems = patch.items;
-    this.lastState = {
+    this.onState({
       query: '',
       normalizedQuery: '',
       isPending: false,
       offline: false,
       ...patch,
-      totalCatalogCount: this.totalCount,
-    };
-    this.onState(this.lastState);
+    });
   }
 }
