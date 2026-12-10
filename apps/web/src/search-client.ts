@@ -7,28 +7,19 @@ export const DEFAULT_LIMIT = 20;
 
 const MAX_CACHE_ENTRIES = 120;
 
-export type DisplayMode = SearchMode;
-export type CacheStatus = 'HIT' | 'MISS' | null;
-
-// Loose client display model — never drops unknown categories, locales, or ID formats.
 export interface DisplayItem {
   id: string;
   text: string;
   category: string;
   tags: string[];
-  score?: number;
 }
 
 export interface SearchViewState {
   query: string;
   normalizedQuery: string;
-  mode: DisplayMode;
+  mode: SearchMode;
   items: DisplayItem[];
   totalCatalogCount: number;
-  bundleVersion: string | null;
-  modelLabel: string | null;
-  latencyMs: number | null;
-  cacheStatus: CacheStatus;
   isPending: boolean;
   offline: boolean;
 }
@@ -52,7 +43,6 @@ function parseItems(raw: unknown): DisplayItem[] {
       text: r.text,
       category: typeof r.category === 'string' ? r.category : '',
       tags: Array.isArray(r.tags) ? r.tags.filter((t): t is string => typeof t === 'string' && t.length > 0) : [],
-      ...(typeof r.score === 'number' ? { score: r.score } : {}),
     });
   }
   return out;
@@ -63,7 +53,7 @@ export function sendCopyTelemetry(params: {
   query: string;
   item: DisplayItem;
   rank: number;
-  mode: DisplayMode;
+  mode: SearchMode;
 }): void {
   if (!params.item.id) return;
   const payload: CopyEvent = {
@@ -93,21 +83,32 @@ export class KaoriSearchClient {
   private isComposing = false;
   private requestSeq = 0;
   private totalCount = 0;
-  private bundleVersion: string | null = null;
-  private modelLabel: string | null = null;
+  private lang: string;
   private currentQuery = '';
-  private currentMode: DisplayMode = 'default';
+  private currentMode: SearchMode = 'default';
   private lastItems: DisplayItem[] = [];
   private lastState: SearchViewState | null = null;
 
-  constructor(private readonly onState: (state: SearchViewState) => void) {}
+  constructor(
+    private readonly onState: (state: SearchViewState) => void,
+    initialLang = 'auto',
+  ) {
+    this.lang = initialLang;
+  }
 
   get composing(): boolean {
     return this.isComposing;
   }
 
+  setLang(nextLang: string): void {
+    if (this.lang === nextLang) return;
+    this.lang = nextLang;
+    if (this.currentQuery.trim()) this.searchImmediate(this.currentQuery);
+    else this.resetToDefault();
+  }
+
   async boot(): Promise<void> {
-    await Promise.allSettled([this.fetchHealth(), this.fetchDefault()]);
+    await Promise.allSettled([this.fetchCount(), this.fetchDefault()]);
   }
 
   setComposing(composing: boolean): void {
@@ -116,30 +117,25 @@ export class KaoriSearchClient {
   }
 
   onInput(rawValue: string, eventComposing = false): void {
-    const query = rawValue;
-    this.currentQuery = query;
+    this.currentQuery = rawValue;
     this.cancelPending();
 
     const composingNow = this.isComposing || eventComposing;
-    const q = normalizeQuery(query);
+    const q = normalizeQuery(rawValue);
     if (!q) return this.resetToDefault();
 
-    if (!composingNow && scrubTelemetryQuery(query) !== null) {
+    if (!composingNow && scrubTelemetryQuery(rawValue) !== null) {
       const hit = this.getCached(q, SEARCH_LIMIT);
-      if (hit) {
-        return this.emit({ query, normalizedQuery: q, mode: hit.mode, items: hit.items, latencyMs: 0, cacheStatus: 'HIT' });
-      }
+      if (hit) return this.emit({ query: rawValue, normalizedQuery: q, mode: hit.mode, items: hit.items });
     }
 
-    // Keep previous cards steady while typing / waiting (no jarring fake empty-state flash).
-    this.emit({ query, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: !composingNow });
-
-    // Critical CJK IME guard: never call /v1/search while composing.
+    this.emit({ query: rawValue, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: !composingNow });
     if (composingNow) return;
+
     this.debounceTimer = window.setTimeout(() => {
       this.debounceTimer = null;
       if (!this.isComposing && normalizeQuery(this.currentQuery) === q) {
-        void this.executeRemoteSearch(query, q, SEARCH_LIMIT);
+        void this.executeRemoteSearch(rawValue, q, SEARCH_LIMIT);
       }
     }, DEBOUNCE_MS);
   }
@@ -152,19 +148,16 @@ export class KaoriSearchClient {
   searchImmediate(rawValue: string, limit = SEARCH_LIMIT): void {
     this.isComposing = false;
     this.cancelPending();
-    const query = rawValue;
-    this.currentQuery = query;
-    const q = normalizeQuery(query);
+    this.currentQuery = rawValue;
+    const q = normalizeQuery(rawValue);
     if (!q) return this.resetToDefault();
 
-    if (scrubTelemetryQuery(query) !== null) {
+    if (scrubTelemetryQuery(rawValue) !== null) {
       const hit = this.getCached(q, limit);
-      if (hit) {
-        return this.emit({ query, normalizedQuery: q, mode: hit.mode, items: hit.items, latencyMs: 0, cacheStatus: 'HIT' });
-      }
+      if (hit) return this.emit({ query: rawValue, normalizedQuery: q, mode: hit.mode, items: hit.items });
     }
-    this.emit({ query, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: true });
-    void this.executeRemoteSearch(query, q, limit);
+    this.emit({ query: rawValue, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: true });
+    void this.executeRemoteSearch(rawValue, q, limit);
   }
 
   resetToDefault(): void {
@@ -177,79 +170,59 @@ export class KaoriSearchClient {
     void this.fetchDefault();
   }
 
-  private async fetchHealth(): Promise<void> {
+  private async fetchCount(): Promise<void> {
     try {
       const res = await fetch('/v1/health');
       if (!res.ok) return;
       const data = (await res.json()) as Partial<HealthResponse>;
       if (typeof data.count === 'number' && data.count > 0) this.totalCount = data.count;
-      if (typeof data.bundle_version === 'string' && data.bundle_version) this.bundleVersion = data.bundle_version;
-      if (typeof data.model === 'string' && typeof data.dims === 'number') {
-        const shortName = data.model.split('/').at(-1) ?? data.model;
-        this.modelLabel = `${shortName} ${data.dims}d int8`;
-      }
       if (this.lastState) {
-        this.lastState = {
-          ...this.lastState,
-          totalCatalogCount: this.totalCount,
-          bundleVersion: this.bundleVersion,
-          modelLabel: this.modelLabel,
-        };
+        this.lastState = { ...this.lastState, totalCatalogCount: this.totalCount };
         this.onState(this.lastState);
       }
     } catch {
-      // Optional metadata — ignore if unavailable.
+      // Optional count metadata.
     }
   }
 
   private async fetchDefault(): Promise<void> {
-    const seq = this.requestSeq;
+    const lang = this.lang;
+    const { seq, controller } = this.beginRequest();
     try {
-      const res = await fetch(`/v1/search?q=&limit=${DEFAULT_LIMIT}`);
+      const res = await fetch(`/v1/search?q=&limit=${DEFAULT_LIMIT}&lang=${encodeURIComponent(lang)}`, { signal: controller.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as Partial<SearchResponse>;
-      this.captureVersion(res, data.bundle_version);
       const items = parseItems(data.results);
-      this.setCached('', DEFAULT_LIMIT, { mode: 'default', items });
-      if (seq === this.requestSeq && this.currentQuery === '' && this.currentMode === 'default') {
-        this.emit({ mode: 'default', items });
-      }
-    } catch {
-      if (seq === this.requestSeq && this.currentQuery === '') {
-        this.emit({ mode: 'default', items: this.lastItems, offline: true });
-      }
+      this.setCached('', DEFAULT_LIMIT, { mode: 'default', items }, lang);
+      if (seq === this.requestSeq && this.currentQuery === '') this.emit({ mode: 'default', items });
+    } catch (err) {
+      if (isAbort(err) || seq !== this.requestSeq) return;
+      if (this.currentQuery === '') this.emit({ mode: 'default', items: this.lastItems, offline: true });
+    } finally {
+      if (this.activeAbort === controller) this.activeAbort = null;
     }
   }
 
   private async executeRemoteSearch(rawQuery: string, q: string, limit: number): Promise<void> {
     if (this.isComposing) return;
     this.activeAbort?.abort();
-    const { seq, controller, startedAt } = this.beginRequest();
+    const lang = this.lang;
+    const { seq, controller } = this.beginRequest();
     try {
-      const res = await fetch(`/v1/search?q=${encodeURIComponent(clampWire(rawQuery))}&limit=${limit}`, { signal: controller.signal });
+      const params = new URLSearchParams({ q: clampWire(rawQuery), limit: String(limit), lang });
+      const res = await fetch(`/v1/search?${params}`, { signal: controller.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as Partial<SearchResponse>;
       if (seq !== this.requestSeq || this.isComposing) return;
 
       const headerMode = res.headers.get('X-Kaori-Mode');
       const mode: SearchMode = isSearchMode(headerMode) ? headerMode : isSearchMode(data.mode) ? data.mode : 'semantic';
-      const rawCache = res.headers.get('X-Cache')?.toUpperCase();
-      const cacheStatus: CacheStatus = rawCache === 'HIT' || rawCache === 'MISS' ? rawCache : null;
-      this.captureVersion(res, data.bundle_version);
-
       const items = parseItems(data.results);
       const noStore = res.headers.get('Cache-Control')?.toLowerCase().includes('no-store') ?? false;
-      if (mode !== 'lexical-fallback' && !noStore) {
-        this.setCached(q, limit, { mode, items });
+      if (mode !== 'lexical-fallback' && !noStore && scrubTelemetryQuery(rawQuery) !== null) {
+        this.setCached(q, limit, { mode, items }, lang);
       }
-      this.emit({
-        query: rawQuery,
-        normalizedQuery: q,
-        mode,
-        items,
-        latencyMs: Math.max(1, Math.round(performance.now() - startedAt)),
-        cacheStatus,
-      });
+      this.emit({ query: rawQuery, normalizedQuery: q, mode, items });
     } catch (err) {
       if (isAbort(err) || seq !== this.requestSeq) return;
       this.emit({ query: rawQuery, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, offline: true });
@@ -261,16 +234,11 @@ export class KaoriSearchClient {
   private beginRequest() {
     const controller = new AbortController();
     this.activeAbort = controller;
-    return { seq: ++this.requestSeq, controller, startedAt: performance.now() };
+    return { seq: ++this.requestSeq, controller };
   }
 
-  private captureVersion(res: Response, bodyVersion: unknown): void {
-    const v = res.headers.get('X-Kaori-Bundle') || (typeof bodyVersion === 'string' && bodyVersion ? bodyVersion : null);
-    if (v) this.bundleVersion = v;
-  }
-
-  private getCached(q: string, limit: number) {
-    const key = `${q}::${limit}`;
+  private getCached(q: string, limit: number, lang = this.lang) {
+    const key = `${lang}::${q}::${limit}`;
     const hit = this.cache.get(key);
     if (!hit) return undefined;
     this.cache.delete(key);
@@ -278,8 +246,8 @@ export class KaoriSearchClient {
     return hit;
   }
 
-  private setCached(q: string, limit: number, entry: { mode: SearchMode; items: DisplayItem[] }): void {
-    const key = `${q}::${limit}`;
+  private setCached(q: string, limit: number, entry: { mode: SearchMode; items: DisplayItem[] }, lang = this.lang): void {
+    const key = `${lang}::${q}::${limit}`;
     if (this.cache.has(key)) this.cache.delete(key);
     else if (this.cache.size >= MAX_CACHE_ENTRIES) {
       const oldest = this.cache.keys().next().value;
@@ -303,14 +271,10 @@ export class KaoriSearchClient {
     this.lastState = {
       query: '',
       normalizedQuery: '',
-      latencyMs: null,
-      cacheStatus: null,
       isPending: false,
       offline: false,
       ...patch,
       totalCatalogCount: this.totalCount,
-      bundleVersion: this.bundleVersion,
-      modelLabel: this.modelLabel,
     };
     this.onState(this.lastState);
   }

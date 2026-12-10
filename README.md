@@ -1,9 +1,21 @@
+<div align="center">
+
 # kaori
 
-말의 뉘앙스로 카모지를 찾는 `$0` 시맨틱 검색 엔진 — ``(=´ω`*=)♥``
+**``(=´ω`*=)♥``**
 
-> `顔(kao)` + `ri(retrieval)` + `香り(향기·분위기)`
-> 규칙이나 동의어 사전 대신, 임베딩 모델과 풍부한 다국어 캡션으로 기분·반어·은어를 꺼낸다.
+말의 기분으로 꺼내는 다국어 카모지 검색기  
+`顔(얼굴)` + `ri(검색)` + `香り(분위기)`
+
+**[라이브 웹 열어보기 → kaori.spanby.workers.dev](https://kaori.spanby.workers.dev)**
+
+`한국어` · `English` · `日本語` · **Web · CLI · HTTP API · Raycast** · 런타임 `$0`
+
+</div>
+
+---
+
+키워드가 정확히 떠오르지 않아도 괜찮다. 기분, 반어, 초성, 슬랭을 그대로 적으면 어울리는 카모지를 찾아준다.
 
 ```bash
 $ kaori "겉으론 웃는데 속으론 빡침" -1 | pbcopy
@@ -11,52 +23,71 @@ $ kaori "겉으론 웃는데 속으론 빡침" -1 | pbcopy
 
 $ kaori "smiling politely while screaming inside" -1
 (◡‿◡)💢
+
+$ kaori "笑顔だけど内心ブチギレ" -1
+( ◡‿◡ )#
+
+$ kaori "ㅇㅇ" -1
+(o^-^)b
 ```
 
-> [!NOTE]
-> **상태: Wave 1A 배포 완료 ([kaori.spanby.workers.dev](https://kaori.spanby.workers.dev)) · Wave 1B 로컬 구현 완료 (GitHub 푸시 · npm/Raycast 스토어 배포 전).**
-> 벡터 DB 없이 `@cf/google/embeddinggemma-2` **`768d int8`** 바이너리(`375KB`)를 Cloudflare Worker 메모리에 통째로 얹어, 코드 내 언어별 사전·조사 정규식 `0줄` · 코사인 내적(`exact_tag_boost: 0.05` 타이브레이커)으로 Web · CLI · Raycast 3종 접점을 런타임 `$0`에 돌린다.
+## 어디서나 쓰기
 
-## 설계 철학
+| 표면 | 상태 | 설명 |
+| :--- | :---: | :--- |
+| **Web** | 라이브 | [kaori.spanby.workers.dev](https://kaori.spanby.workers.dev) — `한 / EN / 日` 전환, 바이브 칩, 한글 IME 안전 디바운스, 1클릭 복사 |
+| **HTTP API** | 라이브 | API 키 없는 공개 JSON 검색 (`GET /v1/search`) |
+| **CLI** | 로컬 사용 | `kaori` *(별칭 `kao`)* — 파이프 시 ANSI 없는 순수 텍스트 출력, 무의존 Node 22 |
+| **Raycast** | 로컬 불러오기 | `250ms` 디바운스, `24h` 캐시, `Enter` 바로 붙여넣기, `⌘I` 후보 인박스 저장 |
 
-- **모델 우선, 규칙 최소화:** 형태소·조사 정규식, 하드코딩된 초성·은어 사전, 다단계 매직 가중치로 약한 입력을 땜질하지 않는다. 뉘앙스와 신조어는 **항목별 고유 다국어 캡션·태그 데이터**(`catalog.json`)에 넣고, 랭킹은 임베딩 코사인 유사도 + 매니페스트 선언형 `exact_tag_boost`(완전 일치 태그 타이브레이커, 언어 중립 1줄, 기본 `0` · 현재 `0.05`)로 계산한다.
-- **느슨한 데이터 주도 계약:** 모델 ID·입력 필드(`text`/`input`)·태스크 프롬프트·차원·점수 임계치·카테고리·ID 형식·언어 로케일을 코드 enum이나 리터럴로 잠그지 않는다. `data/published/manifest.json`과 `catalog.json`이 단일 기준이다.
-- **코드가 아니라 번들로 진화:** 모델 교체나 신조어·신규 언어 추가는 런타임 코드 수정 없이 `pnpm factory:bundle --model=...`과 PR 1건으로 끝난다.
+### HTTP API
 
-## 접점
-
-| 접점 | 방식 | 상태 | 역할 |
-| :--- | :--- | :---: | :--- |
-| **Web** | Static Assets + `/v1/search` | 배포 완료 | 커맨드 팔레트 검색, 바이브 칩, IME 디바운스, 1클릭 복사, `light-dark()` |
-| **CLI** | `kaori` *(별칭 `kao`, npm `kaori-cli`)* | 로컬 완료 | 파이프 친화 터미널 검색 (무의존 Node 22) |
-| **Raycast** | `@raycast/api` 얇은 래퍼 | 로컬 완료 | `250ms` 디바운스, `24h` 캐시, `Action.Paste`, 1키 인박스(`⌘I`) 수집 |
-
-```mermaid
-flowchart TD
-    S["Web · CLI · Raycast"] --> API["Cloudflare Worker\n/v1/search · Int8 내적"]
-    API -->|"캐시 미스만"| AI["Workers AI\nmanifest.embedding.model"]
-    API -->|"메모리 번들"| PUB[("data/published/\nmanifest · catalog · vectors_int8.bin")]
-    API -.->|"저점수·0건 로그"| TEL[("WAE / D1 Free")]
-    TEL -.->|"월간 신호"| FAC["로컬 팩토리 · 캡션/스와이프 검수"]
-    FAC -->|"Git PR 원자 배포"| PUB
+```bash
+curl -sG "https://kaori.spanby.workers.dev/v1/search" \
+  --data-urlencode "q=눈치 보며 PR 리뷰" \
+  --data-urlencode "limit=5" \
+  --data-urlencode "lang=ko"
 ```
 
-## 로컬 실행
+### CLI (로컬 설치)
+
+```bash
+pnpm install && pnpm build
+cd apps/cli && npm link
+kaori "고마워" -1 | pbcopy
+```
+
+### Raycast (로컬 불러오기)
+
+Raycast에서 **Import Extension**을 열고 [`apps/raycast`](apps/raycast) 폴더를 선택하면 바로 쓸 수 있다.  
+*(npm 배포와 Raycast Store 등록은 Wave 3 예정)*
+
+## 특징
+
+- **모델 우선, 규칙 최소화:** 코드 안에 언어별 동의어 사전이나 조사 정규식이 없다. 500개 카모지의 고유 이중언어 캡션·태그 데이터와 임베딩 코사인 유사도(+ `manifest.json`의 태그 완전일치 타이브레이커 `exact_tag_boost: 0.05`)로 동작한다.
+- **벡터 DB 없이 `$0` 운영:** `@cf/google/embeddinggemma-2` `768d int8` 번들(`375KB`)을 Cloudflare Worker 메모리에 올려 무료 한도 안에서 바로 응답한다.
+- **느슨한 데이터 계약:** 모델 ID, 입력 필드, 차원, 프롬프트, 점수 임계치, 카테고리를 코드에 고정하지 않는다. 번들 교체만으로 검색기를 진화시킨다.
+- **프라이버시 단락:** 이메일, URL, API 키·토큰, 전화번호, 제어·서식 문자(`\p{Cf}`), 64자 초과 입력은 AI 호출·공용 캐시·텔레메트리를 건너뛰고 로컬 어휘 폴백(`no-store`)으로 응답한다.
+
+## 로컬 개발 · 검수
 
 ```bash
 pnpm install
-pnpm validate:bundle
-pnpm test
-pnpm build
-pnpm dev:api
-pnpm review     # 로컬 4화면 키보드 검수 워크벤치 (http://127.0.0.1:4174)
-node apps/cli/dist/cli.js "겉으론 웃는데 속으론 빡침" -1
+pnpm validate:bundle   # 500건 번들 해시 · 노름 · 위생 · 캡션 고유성 검사
+pnpm test              # 전 워크스페이스 자동 테스트
+pnpm build             # contract · web · cli · raycast 빌드
+pnpm dev:api           # 로컬 Worker 실행
+pnpm review -- --open  # 4화면 키보드 후보 검수기 (Slack L/D · 220px 모바일 · 터미널)
 ```
 
 ## 설계 문서
 
-- [`docs/wave0-summary.md`](docs/wave0-summary.md) — Wave 0A 취향 실측 · Wave 0B / 0B-bis 다국어 모델 벤치마크
-- [`docs/architecture.md`](docs/architecture.md) — Track 1/2 분리 · `$0` 한도 · 4겹 무료 방어
-- [`docs/data-contract.md`](docs/data-contract.md) — 느슨한 불변 번들 계약(`v1.0.0`) · HTTP `/v1/*`
-- [`docs/catalog-factory.md`](docs/catalog-factory.md) — Seed 500 다국어 캡션 · 월간 검수 플라이휠
-- [`docs/roadmap.md`](docs/roadmap.md) — Wave 0–3 진행 현황 및 미확정 결정
+- [`docs/wave0-summary.md`](docs/wave0-summary.md) — 취향 스와이프 PoC 및 3언어 모델 벤치마크
+- [`docs/architecture.md`](docs/architecture.md) — 서빙/팩토리 분리 · `$0` 무료 방어 구조
+- [`docs/data-contract.md`](docs/data-contract.md) — 번들 계약(`v1.0.0`) · HTTP API · Zero-PII 정제
+- [`docs/catalog-factory.md`](docs/catalog-factory.md) — Seed 500 캡션 규칙 · 4화면 검수 워크벤치
+- [`docs/roadmap.md`](docs/roadmap.md) — Wave별 진행 현황
+
+## 라이선스
+
+[MIT](LICENSE)
