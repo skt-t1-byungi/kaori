@@ -40,6 +40,8 @@ export interface LocaleCopy {
   statusSearching: (q: string) => string;
   statusDone: (q: string, n: number) => string;
   statusNone: (q: string) => string;
+  statusFallbackDone: (q: string, n: number) => string;
+  statusFallbackNone: (q: string) => string;
   statusOffline: string;
   resetLabel: string;
   /** Alternating text / key-cap pieces: text, key, text, key. */
@@ -52,6 +54,7 @@ export interface LocaleCopy {
   emptyTitle: (q: string) => string;
   emptyOffline: string;
   emptyHint: string;
+  fallbackHint: string;
   offlineHint: string;
   retryLabel: string;
   srCopied: (text: string) => string;
@@ -95,6 +98,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
     statusSearching: (q) => `‘${q}’ 느낌 찾는 중`,
     statusDone: (q, n) => `‘${q}’ 느낌 카모지 ${n}개`,
     statusNone: (q) => `‘${q}’에 맞는 카모지를 못 찾았어요`,
+    statusFallbackDone: (q, n) => `‘${q}’ 키워드 검색 ${n}개 (기본 모드)`,
+    statusFallbackNone: (q) => `‘${q}’ 키워드 검색 결과를 못 찾았어요`,
     statusOffline: '연결이 잠깐 끊겼어요. 보던 카모지는 그대로 복사할 수 있어요',
     resetLabel: '처음으로',
     hint: ['누르면 바로 복사돼요 · ', '방향키', '로 고르고 ', '↵'],
@@ -106,6 +111,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     emptyTitle: (q) => `‘${q}’… 어떤 기분인지 아직 모르겠어요`,
     emptyOffline: '연결이 잠깐 끊겼어요',
     emptyHint: '조금 더 풀어 쓰거나, 아래 기분을 눌러 보세요',
+    fallbackHint: '지금은 기본 키워드 검색으로 동작 중이에요. 짧은 단어로 찾거나 잠시 뒤 다시 시도해 보세요',
     offlineHint: '잠시 뒤 다시 시도해 주세요',
     retryLabel: '다시 시도',
     srCopied: (text) => `${text} 복사했어요`,
@@ -179,6 +185,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
     statusSearching: (q) => `Finding “${q}” vibes`,
     statusDone: (q, n) => `${n} kaomoji for “${q}”`,
     statusNone: (q) => `No kaomoji for “${q}” yet`,
+    statusFallbackDone: (q, n) => `${n} keyword matches for “${q}” (basic mode)`,
+    statusFallbackNone: (q) => `No keyword matches for “${q}”`,
     statusOffline: 'Connection dropped for a moment. You can still copy what you see',
     resetLabel: 'Start over',
     hint: ['Click to copy · ', 'Arrows', ' to pick, ', '↵'],
@@ -190,6 +198,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     emptyTitle: (q) => `“${q}”… not sure what mood that is yet`,
     emptyOffline: 'Connection dropped for a moment',
     emptyHint: 'Try describing it a bit more, or tap a mood below',
+    fallbackHint: 'Using basic keyword matching right now. Try a shorter keyword or try again in a moment',
     offlineHint: 'Please try again in a moment',
     retryLabel: 'Try again',
     srCopied: (text) => `Copied ${text}`,
@@ -264,6 +273,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
     statusSearching: (q) => `「${q}」っぽい顔を探し中`,
     statusDone: (q, n) => `「${q}」の顔文字 ${n}件`,
     statusNone: (q) => `「${q}」に合う顔文字が見つかりません`,
+    statusFallbackDone: (q, n) => `「${q}」キーワード検索 ${n}件（簡易モード）`,
+    statusFallbackNone: (q) => `「${q}」に一致するキーワードが見つかりません`,
     statusOffline: '接続が一瞬切れました。表示中の顔文字はそのままコピーできます',
     resetLabel: '最初に戻る',
     hint: ['押すとすぐコピー · ', '矢印キー', 'で選んで ', '↵'],
@@ -275,6 +286,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     emptyTitle: (q) => `「${q}」…どんな気分かまだ分かりません`,
     emptyOffline: '接続が一瞬切れました',
     emptyHint: 'もう少し詳しく書くか、下の気分を押してみてください',
+    fallbackHint: '現在は簡易キーワード検索で動作しています。短い言葉で探すか、少し待ってからもう一度お試しください',
     offlineHint: '少し待ってからもう一度お試しください',
     retryLabel: 'もう一度',
     srCopied: (text) => `${text} をコピーしました`,

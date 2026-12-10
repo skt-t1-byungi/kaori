@@ -172,6 +172,26 @@ describe('text normalization, hygiene, PII scrubbing, and loose contracts', () =
     expect(computeLexicalFallbackScore('ㄱㅅ', sampleItem)).toBeGreaterThan(0.8);
     expect(computeLexicalFallbackScore('tysm', sampleItem)).toBeGreaterThan(0.8);
     expect(computeLexicalFallbackScore('あざす', sampleItem)).toBeGreaterThan(0.8);
+    // Reverse tag containment and Unicode NFD stem-prefix overlap handle inflections across KO/EN/JA.
+    expect(computeLexicalFallbackScore('감사합니다', sampleItem)).toBeGreaterThan(0.1);
+    expect(computeLexicalFallbackScore('고맙습니다', sampleItem)).toBeGreaterThan(0.05);
+    expect(computeLexicalFallbackScore('thankful', sampleItem)).toBeGreaterThan(0.1);
+    expect(computeLexicalFallbackScore('ありがとうございます', sampleItem)).toBeGreaterThan(0.1);
+    expect(computeLexicalFallbackScore('고마워', sampleItem)).toBeGreaterThan(
+      computeLexicalFallbackScore('고맙습니다', sampleItem),
+    );
+    const angryItem = {
+      category: 'angry',
+      tags: { ko: ['빡침', '화남'], en: ['angry'], ja: ['嬉しい'] },
+      caption: '화가 날 때. When furious.',
+    };
+    expect(computeLexicalFallbackScore('빡치네요', angryItem)).toBeGreaterThan(0.1);
+    expect(computeLexicalFallbackScore('화나네요', angryItem)).toBeGreaterThan(0.1);
+    expect(computeLexicalFallbackScore('嬉しすぎる', angryItem)).toBeGreaterThan(0.05);
+    // Unrelated words sharing only 1 syllable/2 jamo must not false-match.
+    expect(computeLexicalFallbackScore('화면', angryItem)).toBe(0);
+    expect(computeLexicalFallbackScore('고양이', sampleItem)).toBeGreaterThan(0); // in caption, not via stem
+    expect(computeLexicalFallbackScore('고구마', sampleItem)).toBe(0);
     for (const key of ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnProperty']) {
       expect(() => computeLexicalFallbackScore(key, sampleItem)).not.toThrow();
       expect(computeLexicalFallbackScore(key, sampleItem)).toBe(0);

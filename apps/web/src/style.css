@@ -226,6 +226,7 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
 .status-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 16px; height: 32px; margin: 64px 0 18px; }
 .status-left { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; min-width: 0; }
 .status { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 800; }
+.status[data-fallback='true'] { color: var(--ink-soft); }
 .status-face { margin-right: 6px; font-weight: 400; }
 .status-dots i { display: inline-block; font-style: normal; animation: bob 0.9s ease-in-out infinite; }
 .status-dots i:nth-child(2) { animation-delay: 0.15s; }

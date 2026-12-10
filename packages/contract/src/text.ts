@@ -114,6 +114,32 @@ export function estimateDisplayCells(text: string): number {
   return Math.max(1, cells);
 }
 
+const isAscii = (s: string): boolean => /^[\x00-\x7f]+$/.test(s);
+
+/**
+ * Language-agnostic Unicode NFD stem-prefix overlap in [0, 1] between a query token and a tag.
+ * Handles agglutinative inflections (e.g. `빡치네요`/`빡침`, `화나네요`/`화남`, `嬉しすぎる`/`嬉しい`,
+ * `thankful`/`thanks`) via canonical decomposition without any language-specific regexes or dictionaries.
+ */
+function stemMatchRatio(tokNfd: string, tokFirstCode: number, tag: string): number {
+  if (!tag) return 0;
+  const tagFirstCode = tag.charCodeAt(0);
+  // Skip cross-script comparisons (CJK/Hangul/Kana >= U+3000 vs Latin/other < U+3000) before normalizing.
+  if ((tokFirstCode >= 0x3000) !== (tagFirstCode >= 0x3000)) return 0;
+  const tagAscii = tagFirstCode < 128 && isAscii(tag);
+  if (tagAscii && tokFirstCode < 128 && tokNfd.charCodeAt(0) !== tagFirstCode) return 0;
+  const tagNfd = tagAscii ? tag : tag.normalize('NFD');
+  const limit = Math.min(tokNfd.length, tagNfd.length);
+  let prefix = 0;
+  while (prefix < limit && tokNfd.charCodeAt(prefix) === tagNfd.charCodeAt(prefix)) prefix++;
+  if (prefix === 0) return 0;
+  const ratio = prefix / tagNfd.length;
+  if (ratio < 0.6) return 0;
+  // Non-decomposing non-ASCII scripts (Kanji/Kana/Han) need >=2 chars; decomposing/Latin scripts need >=4 NFD units.
+  const minPrefix = !tagAscii && tagNfd.length === tag.length ? 2 : 4;
+  return prefix >= minPrefix ? ratio : 0;
+}
+
 /**
  * Language-agnostic lexical fallback scorer in [0, 1].
  * Used only when Workers AI is unavailable, rate-limited, or bypassed for sensitive queries.
@@ -121,8 +147,8 @@ export function estimateDisplayCells(text: string): number {
  */
 export function computeLexicalFallbackScore(normalizedQuery: string, item: LexicalItem): number {
   if (!normalizedQuery) return 0;
-  const tags = Object.values(item.tags).flatMap((list) => list.map((t) => t.toLowerCase()));
-  const caption = item.caption.toLowerCase();
+  const tags = Object.values(item.tags).flatMap((list) => list.map((t) => t.normalize('NFC').toLowerCase()));
+  const caption = item.caption.normalize('NFC').toLowerCase();
 
   let score = hasExactTag(normalizedQuery, item.tags)
     ? 0.9
@@ -135,13 +161,32 @@ export function computeLexicalFallbackScore(normalizedQuery: string, item: Lexic
 
   for (const tok of normalizedQuery.split(' ')) {
     if (!tok) continue;
-    score += tags.includes(tok)
-      ? 0.3
-      : tok.length >= 2 && tags.some((t) => t.includes(tok))
-        ? 0.18
-        : tok.length >= 2 && caption.includes(tok)
-          ? 0.1
-          : 0;
+    if (tags.includes(tok)) {
+      score += 0.3;
+      continue;
+    }
+    if (tok.length >= 2 && tags.some((t) => t.includes(tok))) {
+      score += 0.18;
+      continue;
+    }
+    if (
+      tok.length >= 2 &&
+      tags.some((t) => (isAscii(t) ? t.length >= 3 && tok.startsWith(t) : t.length >= 2 && tok.includes(t)))
+    ) {
+      score += 0.18;
+      continue;
+    }
+    let bestStem = 0;
+    if (tok.length >= 2) {
+      const tokFirstCode = tok.charCodeAt(0);
+      const tokNfd = tokFirstCode < 128 && isAscii(tok) ? tok : tok.normalize('NFD');
+      for (const t of tags) {
+        const r = stemMatchRatio(tokNfd, tokFirstCode, t);
+        if (r > bestStem) bestStem = r;
+      }
+    }
+    if (bestStem > 0) score += 0.15 * bestStem;
+    else if (tok.length >= 2 && caption.includes(tok)) score += 0.1;
   }
   return Math.min(1, Number(score.toFixed(4)));
 }

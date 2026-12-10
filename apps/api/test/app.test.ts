@@ -234,12 +234,15 @@ describe('@kaori/api', () => {
     expect(hit.headers.get('X-Cache')).toBe('HIT');
     expect(aiRun).toHaveBeenCalledTimes(2);
 
-    // 3rd miss uses data-driven lexical fallback (slang lives in catalog tags!)
+    // 3rd miss uses data-driven lexical fallback (slang & inflections match without AI!)
     const throttled = await app.fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent('ㄱㅅ')}`, { headers: ipA }), env);
     expect(throttled.status).toBe(200);
     expect(throttled.headers.get('X-Kaori-Mode')).toBe('lexical-fallback');
     expect(throttled.headers.get('Cache-Control')).toBe('no-store');
     expect(SearchResponseSchema.parse(await throttled.json()).results[0]?.id).toBe('kao_0001');
+    const inflected = await app.fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent('피곤해죽겠다')}`, { headers: ipA }), env);
+    expect(inflected.headers.get('X-Kaori-Mode')).toBe('lexical-fallback');
+    expect(SearchResponseSchema.parse(await inflected.json()).results[0]?.id).toBe('kao_0005');
     expect(aiRun).toHaveBeenCalledTimes(2);
   });
 

@@ -135,7 +135,7 @@ let keyboardActive = false;
 let pendingTimer: number | null = null;
 let showPending = false;
 /** Last finished status line, restored while the user types again so no stale "searching" line lingers. */
-let settled = { text: '', reset: false };
+let settled = { text: '', reset: false, fallback: false };
 let animTimer: number | null = null;
 let toastTimer: number | null = null;
 let fitRaf: number | null = null;
@@ -278,11 +278,13 @@ function renderCards(): void {
 function renderEmpty(): void {
   const c = t();
   const offline = state.offline;
+  const fallback = !offline && state.mode === 'lexical-fallback';
   emptyTitle.textContent = offline ? c.emptyOffline : c.emptyTitle(state.query.trim());
-  emptyHint.textContent = offline ? c.offlineHint : c.emptyHint;
+  emptyHint.textContent = offline ? c.offlineHint : fallback ? c.fallbackHint : c.emptyHint;
   const retry = () => (state.query.trim() ? client.searchImmediate(state.query) : client.resetToDefault());
   emptyActions.replaceChildren(
     ...(offline ? [] : c.chips.slice(0, 2).map((chip) => candyChip(chip.label, chip.tone, () => runChip(chip.label)))),
+    ...(fallback ? [candyChip(c.retryLabel, 'plain', retry)] : []),
     candyChip(offline ? c.retryLabel : c.resetLabel, 'plain', offline ? retry : () => resetHome()),
   );
 }
@@ -298,13 +300,18 @@ function setPendingVisual(on: boolean): void {
 function renderStatus(): void {
   const c = t();
   const q = state.query.trim();
+  const fallback = !state.offline && !showPending && !state.isPending && Boolean(state.normalizedQuery) && state.mode === 'lexical-fallback';
   if (state.offline) {
     statusReset.hidden = true;
+    statusEl.dataset.fallback = 'false';
+    statusEl.title = '';
     statusEl.textContent = state.items.length ? c.statusOffline : c.emptyOffline;
     return;
   }
   if (showPending && q) {
     statusReset.hidden = true;
+    statusEl.dataset.fallback = 'false';
+    statusEl.title = '';
     const dots = el('span', 'status-dots', el('i', undefined, '.'), el('i', undefined, '.'), el('i', undefined, '.'));
     dots.setAttribute('aria-hidden', 'true');
     statusEl.replaceChildren(el('span', 'status-face kao', '( ˘ω˘ )'), c.statusSearching(q), dots);
@@ -314,13 +321,25 @@ function renderStatus(): void {
     // Typing again, or a fast reply is on its way: show the last finished line instead of flashing.
     if (settled.text) {
       statusEl.textContent = settled.text;
+      statusEl.dataset.fallback = String(settled.fallback);
+      statusEl.title = settled.fallback ? c.fallbackHint : '';
       statusReset.hidden = !settled.reset;
     }
     return;
   }
-  const text = state.normalizedQuery ? (state.items.length ? c.statusDone(q, state.items.length) : c.statusNone(q)) : c.statusIdle;
-  settled = { text, reset: Boolean(state.normalizedQuery) && state.items.length > 0 };
+  const text = state.normalizedQuery
+    ? state.items.length
+      ? fallback
+        ? c.statusFallbackDone(q, state.items.length)
+        : c.statusDone(q, state.items.length)
+      : fallback
+        ? c.statusFallbackNone(q)
+        : c.statusNone(q)
+    : c.statusIdle;
+  settled = { text, reset: Boolean(state.normalizedQuery) && state.items.length > 0, fallback };
   statusEl.textContent = settled.text;
+  statusEl.dataset.fallback = String(fallback);
+  statusEl.title = fallback ? c.fallbackHint : '';
   statusReset.hidden = !settled.reset;
 }
 
@@ -768,7 +787,7 @@ async function loadHealth(): Promise<void> {
 
 applyLocale(locale, false);
 updateClearBtn();
-settled = { text: t().statusIdle, reset: false };
+settled = { text: t().statusIdle, reset: false, fallback: false };
 statusEl.textContent = settled.text;
 // First paint: 12 skeleton frames under the shimmer until the default picks arrive.
 for (const card of cards) card.btn.hidden = false;

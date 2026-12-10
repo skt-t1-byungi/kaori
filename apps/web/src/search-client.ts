@@ -1,7 +1,7 @@
 import type { CopyEvent, SearchMode, SearchResponse } from '@kaori/contract';
 import { MAX_QUERY_LENGTH, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
 
-export const DEBOUNCE_MS = 250;
+export const DEBOUNCE_MS = 350;
 // Default and search share one size so the 4×3 grid never grows or shrinks between states.
 export const DEFAULT_LIMIT = 12;
 export const SEARCH_LIMIT = 12;

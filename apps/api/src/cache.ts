@@ -2,7 +2,7 @@ import type { SearchResponse } from '@kaori/contract';
 
 export const DEFAULT_LRU_MAX_ENTRIES = 512;
 export const DEFAULT_LRU_TTL_MS = 15 * 60 * 1000;
-export const DEFAULT_MISS_LIMIT_PER_MIN = 15;
+export const DEFAULT_MISS_LIMIT_PER_MIN = 60;
 export const DEFAULT_MISS_WINDOW_MS = 60 * 1000;
 export const DEFAULT_RATE_LIMIT_MAX_KEYS = 4096;
 
