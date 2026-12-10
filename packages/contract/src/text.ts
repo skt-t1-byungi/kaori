@@ -75,6 +75,21 @@ export function checkKaomojiHygiene(text: string): string[] {
 
 export const hasPictographicEmoji = (text: string): boolean => /\p{Extended_Pictographic}/u.test(text);
 
+/**
+ * Split a bilingual `<KO>. <EN>.` caption. The English half starts at the first sentence break
+ * after which no Hangul remains, so Latin words inside the Korean half ("AI가 …") do not split early.
+ */
+export function splitCaption(caption: string): { ko: string; en: string } {
+  for (const m of caption.matchAll(/\.\s+/g)) {
+    const rest = caption.slice(m.index + m[0].length);
+    if (!/[ᄀ-ᇿㄱ-ㆎ가-힣]/.test(rest)) {
+      return { ko: caption.slice(0, m.index).trim(), en: rest.replace(/\.\s*$/, '').trim() };
+    }
+  }
+  const whole = caption.replace(/\.\s*$/, '').trim();
+  return { ko: whole, en: whole };
+}
+
 /** Approximate monospace cell width for length buckets & 1-line chat bubble safety. */
 export function estimateDisplayCells(text: string): number {
   let cells = 0;

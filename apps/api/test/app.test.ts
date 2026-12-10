@@ -159,6 +159,7 @@ describe('@kaori/api', () => {
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=300');
     const body = SearchResponseSchema.parse(await res.json());
     expect(body.results.map((r) => r.id)).toEqual(['kao_0001', 'kao_0002', 'kao_0004']);
+    expect(body.results[0]?.caption).toBe('따뜻하게 고마움을 전하는 고양이 미소');
     expect(aiRun).not.toHaveBeenCalled();
 
     const clamped = SearchResponseSchema.parse(await (await app.fetch(new Request('http://kaori.test/v1/search?q=&limit=0'), {})).json());
@@ -176,6 +177,7 @@ describe('@kaori/api', () => {
     const body = SearchResponseSchema.parse(await first.json());
     expect(body.results[0]?.id).toBe('kao_0001');
     expect(body.results[0]?.tags[0]).toBe('thanks');
+    expect(body.results[0]?.caption).toBe('Warm cat smile expressing thanks');
     expect(aiRun).toHaveBeenCalledWith(TEST_MODEL, { input: ['task: search result | query: warm thanks'] });
 
     const second = await app.fetch(new Request('http://kaori.test/v1/search?q=%20WARM%09thanks%20&limit=3&lang=en'), env);

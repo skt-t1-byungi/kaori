@@ -2,7 +2,8 @@ import type { CopyEvent, SearchMode, SearchResponse } from '@kaori/contract';
 import { MAX_QUERY_LENGTH, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
 
 export const DEBOUNCE_MS = 250;
-export const DEFAULT_LIMIT = 9;
+// Default and search share one size so the 4×3 grid never grows or shrinks between states.
+export const DEFAULT_LIMIT = 12;
 export const SEARCH_LIMIT = 12;
 
 const MAX_CACHE_ENTRIES = 120;
@@ -12,6 +13,7 @@ export interface DisplayItem {
   text: string;
   category: string;
   tags: string[];
+  caption: string;
 }
 
 export interface SearchViewState {
@@ -20,6 +22,10 @@ export interface SearchViewState {
   mode: SearchMode;
   items: DisplayItem[];
   isPending: boolean;
+  /** A request is actually on the wire (not just waiting out the input debounce). */
+  inFlight: boolean;
+  /** IME composition is open: nothing has been searched for this text yet. */
+  composing: boolean;
   offline: boolean;
 }
 
@@ -42,6 +48,7 @@ function parseItems(raw: unknown): DisplayItem[] {
       text: r.text,
       category: typeof r.category === 'string' ? r.category : '',
       tags: Array.isArray(r.tags) ? r.tags.filter((t): t is string => typeof t === 'string' && t.length > 0) : [],
+      caption: typeof r.caption === 'string' ? r.caption : '',
     });
   }
   return out;
@@ -126,7 +133,7 @@ export class KaoriSearchClient {
       if (hit) return this.emit({ query: rawValue, normalizedQuery: q, mode: hit.mode, items: hit.items });
     }
 
-    this.emit({ query: rawValue, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: !composingNow });
+    this.emit({ query: rawValue, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: !composingNow, composing: composingNow });
     if (composingNow) return;
 
     this.debounceTimer = window.setTimeout(() => {
@@ -190,6 +197,7 @@ export class KaoriSearchClient {
     this.activeAbort?.abort();
     const lang = this.lang;
     const { seq, controller } = this.beginRequest();
+    this.emit({ query: rawQuery, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: true, inFlight: true });
     try {
       const params = new URLSearchParams({ q: clampWire(rawQuery), limit: String(limit), lang });
       const res = await fetch(`/v1/search?${params}`, { signal: controller.signal });
@@ -254,6 +262,8 @@ export class KaoriSearchClient {
       query: '',
       normalizedQuery: '',
       isPending: false,
+      inFlight: false,
+      composing: false,
       offline: false,
       ...patch,
     });

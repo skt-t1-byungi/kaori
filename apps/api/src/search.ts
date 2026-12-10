@@ -3,12 +3,19 @@ import {
   hasExactTag,
   quantizeInt8,
   scoreAllInt8,
+  splitCaption,
   type CatalogItem,
   type Manifest,
   type SearchResultItem,
 } from '@kaori/contract';
 
 export type SearchLang = string;
+
+/** Caption half shown as the web tooltip: Korean for `ko`/`auto`, English for every other locale. */
+export function localizedCaption(item: CatalogItem, lang: SearchLang): string {
+  const { ko, en } = splitCaption(item.caption);
+  return lang === 'ko' || lang === 'auto' ? ko : en;
+}
 
 export interface KaoriBundle {
   manifest: Manifest;
@@ -104,6 +111,7 @@ function topK(
     score: roundScore(score),
     category: item.category,
     tags: selectLocalizedTags(item, lang),
+    caption: localizedCaption(item, lang),
   }));
 }
 
@@ -192,5 +200,6 @@ export function pickDefaultResults(
     score: 1,
     category: item.category,
     tags: selectLocalizedTags(item, lang),
+    caption: localizedCaption(item, lang),
   }));
 }

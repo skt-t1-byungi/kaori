@@ -53,7 +53,7 @@ CLI·Raycast는 브라우저 Turnstile이 동작하지 않으므로 아래 순�
 
 ## 3종 얇은 래퍼
 
-- **Web:** 열자마자 검색 포커스 · 1클릭 복사 · 바이브 칩 · `light-dark()` 다크/라이트. 한글·일본어 IME `compositionend` + `250ms` 디바운스 후 `/v1/search` 호출(요청 중 이전 카드를 유지·디밍해 깜빡임 제거).
+- **Web:** 1클릭 복사 · 바이브 칩 · `/`·`⌘K` 검색 포커스 · 방향키 선택. 한글·일본어 IME `compositionend` + `250ms` 디바운스 후 `/v1/search` 호출. 기본 추천과 검색 결과 모두 `12`개로 4×3 그리드 높이를 고정하고, 카드 틀 12개를 재사용해 내용만 바꾼다(요청이 `140ms`를 넘으면 반짝이는 띠·라벨 자리표시로 대기 표시, 도착 시 얼굴·라벨만 `28ms` 간격으로 등장). 카드에는 카테고리·태그 라벨과 `caption` 설명 말풍선을 붙인다.
 - **CLI (`kaori` / `kao`):** 무의존 Node 22 검색 래퍼. 파이프·`-1`·`--plain` 출력 시 ANSI 없는 순수 텍스트.
 - **Raycast (`apps/raycast`):** `250ms` 디바운스 + `24h` `Cache`(`lexical-fallback`/`no-store` 제외) + `Action.Paste` + `⌘I` 1키 `inbox.jsonl` 저장.
 

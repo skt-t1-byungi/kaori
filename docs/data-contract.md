@@ -93,6 +93,7 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 | `GET /v1/health` | 번들 버전, 항목 수, 모델 ID, 차원, AI 바인딩 활성 여부 |
 | `POST /v1/events/copy` | `{ id, rank, query?, mode? }` Zero-PII 복사 이벤트 기록 (최대 `4KB`, 미등록 `id`는 `400`) |
 
+- **검색 결과 항목:** `{ id, text, score, category, tags, caption? }`. `tags`는 `lang` 우선 지역화 태그 최대 4개, `caption`은 카탈로그 이중언어 캡션 중 한 언어 절반(`ko`·`auto`는 한국어, 그 밖의 로케일은 영어)이다. 한국어 절반은 "뒤에 한글이 남지 않는 첫 문장 경계"에서 자르므로 한국어 문장 안의 영문 단어(`AI가` 등)에서 끊기지 않는다. `caption`은 선택 필드라 이전 응답·클라이언트와 호환된다.
 - **응답 헤더:** `X-Cache: HIT | MISS`, `X-Kaori-Mode: semantic | lexical-fallback | default`, `X-Kaori-Bundle: <version>`, `X-Content-Type-Options: nosniff` (`OPTIONS` 포함)
 - **쿼리 정규화:** Unicode `NFC` → C0/DEL 제어문자(`[\x00-\x1f\x7f]`) 공백 치환 → `trim` → 연속 공백 축약 → Unicode 소문자(`.toLowerCase()`) → 최대 `64` 코드포인트 절단.
 

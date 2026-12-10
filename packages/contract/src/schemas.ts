@@ -89,6 +89,8 @@ export const SearchResultItemSchema = z.object({
   score: z.number(),
   category: CategorySchema,
   tags: z.array(z.string()),
+  /** One-language half of the catalog caption (`ko` for ko/auto, `en` otherwise). */
+  caption: z.string().optional(),
 });
 export type SearchResultItem = z.infer<typeof SearchResultItemSchema>;
 

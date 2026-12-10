@@ -3,81 +3,60 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>kaori — 말의 기분으로 찾는 카모지</title>
+    <title>kaori — 기분을 적으면 찾아오는 카모지</title>
     <meta
       name="description"
-      content="기분·반어·초성을 그대로 적으면 어울리는 카모지를 찾아 한 번에 복사해요. Web · CLI · HTTP API · Raycast."
+      content="기분·반어·초성을 그대로 적으면 딱 맞는 카모지를 찾아 바로 복사해요. 웹·터미널·HTTP API·Raycast에서 써요."
     />
     <meta name="theme-color" content="#fff9ed" />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='20' fill='%23ffdbdb' stroke='%23382829' stroke-width='4'/%3E%3Ccircle cx='22' cy='29' r='3.5' fill='%23382829'/%3E%3Ccircle cx='42' cy='29' r='3.5' fill='%23382829'/%3E%3Cellipse cx='15.5' cy='35.5' rx='4' ry='2.3' fill='%23f86796' opacity='.45'/%3E%3Cellipse cx='48.5' cy='35.5' rx='4' ry='2.3' fill='%23f86796' opacity='.45'/%3E%3Cpath d='M25 36.5c2 3.4 5 3.4 7 0 2 3.4 5 3.4 7 0' fill='none' stroke='%23382829' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23382829'/%3E%3Cpath d='M23 15v34M23 37l15-14M29 32l11 17' fill='none' stroke='%23fff9ed' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47.5' cy='17.5' r='6' fill='%23f86796'/%3E%3C/svg%3E"
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Jua&family=M+PLUS+Rounded+1c:wght@800&display=block" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="container topbar-inner">
-          <button type="button" id="brand-reset" class="brand" aria-label="처음으로 돌아가기">
-            <span class="brand-name">kaori</span>
-            <span class="brand-pill" id="brand-face" aria-hidden="true">(=´ω`*=)♥</span>
+          <button type="button" id="brand-reset" class="brand" aria-label="kaori 처음으로">
+            <span class="wordmark" aria-hidden="true">kaor<span class="wm-i">ı</span></span>
           </button>
-
-          <div class="lang-switch" role="group" aria-label="Language">
-            <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" aria-label="한국어">한</button>
-            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
-            <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false" aria-label="日本語">日</button>
+          <div class="top-right">
+            <a class="nav-link" id="nav-link" href="#anywhere">터미널 · API · Raycast</a>
+            <div class="lang-switch" role="group" aria-label="Language">
+              <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" aria-label="한국어">한</button>
+              <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+              <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false" aria-label="日本語">日</button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main class="canvas">
+      <main class="canvas" id="top">
         <div class="container">
-          <section class="hero" aria-label="카모지 검색">
-            <div class="title-stage" id="title-stage">
+          <section class="hero" aria-labelledby="hero-title">
+            <div class="title-stage">
               <span class="deco deco-left" aria-hidden="true">
-                <svg class="d-star d-star-y" viewBox="0 0 24 24" width="18" height="18">
-                  <path d="M12 1.5c.8 6.4 4.1 9.7 10.5 10.5-6.4.8-9.7 4.1-10.5 10.5-.8-6.4-4.1-9.7-10.5-10.5C7.9 11.2 11.2 7.9 12 1.5Z" fill="#ffe78b" />
-                </svg>
-                <svg class="d-heart d-heart-sm" viewBox="0 0 28 26" width="21" height="20">
-                  <path d="M14 23.2C8.6 19.2 2.8 14.9 2.8 9.2a5.8 5.8 0 0 1 10.3-3.6l.9 1.2.9-1.2a5.8 5.8 0 0 1 10.3 3.6c0 5.7-5.8 10-11.2 14Z" fill="#fbb2bd" stroke="#382829" stroke-width="1.8" stroke-linejoin="round" />
-                  <path d="M7.6 8.8c.2-1.6 1.3-2.6 2.7-2.8" fill="none" stroke="#fff7f9" stroke-width="1.6" stroke-linecap="round" />
-                </svg>
-                <span class="d-speck speck-p"></span>
-                <span class="d-speck speck-b"></span>
+                <svg class="d-heart-sm" viewBox="0 0 28 26"><path d="M14 23.2C8.6 19.2 2.8 14.9 2.8 9.2a5.8 5.8 0 0 1 10.3-3.6l.9 1.2.9-1.2a5.8 5.8 0 0 1 10.3 3.6c0 5.7-5.8 10-11.2 14Z" fill="#fbb2bd" stroke="#382829" stroke-width="1.8" stroke-linejoin="round" /></svg>
+                <svg class="d-star-y" viewBox="0 0 24 24"><path d="M12 1.5c.8 6.4 4.1 9.7 10.5 10.5-6.4.8-9.7 4.1-10.5 10.5-.8-6.4-4.1-9.7-10.5-10.5C7.9 11.2 11.2 7.9 12 1.5Z" fill="#ffd66b" /></svg>
               </span>
-
-              <h1 class="hero-title" id="hero-title">말의 기분으로 찾는 카모지</h1>
-
+              <h1 class="hero-title display" id="hero-title">기분을 적으면, 카모지가 찾아와요</h1>
               <span class="deco deco-right" aria-hidden="true">
-                <svg class="d-heart d-heart-lg" viewBox="0 0 34 32" width="32" height="30">
-                  <path d="M17 28.6C10.2 23.6 3.2 18.2 3.2 11.2a7.2 7.2 0 0 1 12.8-4.5l1 1.4 1-1.4a7.2 7.2 0 0 1 12.8 4.5c0 7-7 12.4-13.8 17.4Z" fill="#faa9b8" stroke="#382829" stroke-width="1.9" stroke-linejoin="round" />
-                  <path d="M9.4 10.7c.3-2 1.7-3.3 3.5-3.6" fill="none" stroke="#fff7f9" stroke-width="1.9" stroke-linecap="round" />
-                </svg>
-                <svg class="d-star d-star-l" viewBox="0 0 24 24" width="16" height="16">
-                  <path d="M12 1.5c.8 6.4 4.1 9.7 10.5 10.5-6.4.8-9.7 4.1-10.5 10.5-.8-6.4-4.1-9.7-10.5-10.5C7.9 11.2 11.2 7.9 12 1.5Z" fill="#e1cdfc" />
-                </svg>
-                <span class="d-speck speck-m"></span>
+                <svg class="d-heart-lg" viewBox="0 0 34 32"><path d="M17 28.6C10.2 23.6 3.2 18.2 3.2 11.2a7.2 7.2 0 0 1 12.8-4.5l1 1.4 1-1.4a7.2 7.2 0 0 1 12.8 4.5c0 7-7 12.4-13.8 17.4Z" fill="#faa9b8" stroke="#382829" stroke-width="1.9" stroke-linejoin="round" /><path d="M9.4 10.7c.3-2 1.7-3.3 3.5-3.6" fill="none" stroke="#fff7f9" stroke-width="1.9" stroke-linecap="round" /></svg>
+                <svg class="d-star-l" viewBox="0 0 24 24"><path d="M12 1.5c.8 6.4 4.1 9.7 10.5 10.5-6.4.8-9.7 4.1-10.5 10.5-.8-6.4-4.1-9.7-10.5-10.5C7.9 11.2 11.2 7.9 12 1.5Z" fill="#d9c2fb" /></svg>
               </span>
             </div>
+            <p class="hero-sub" id="hero-sub"></p>
 
             <form class="search-wrap" id="search-form" role="search">
-              <button
-                type="button"
-                class="search-sticker"
-                id="search-sticker"
-                tabindex="-1"
-                aria-hidden="true"
-              >(=´ω`*=)♥</button>
-
-              <div class="search-shell" id="search-shell">
-                <svg class="search-leading" viewBox="0 0 22 22" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="9.6" cy="9.6" r="6" />
-                  <path d="m14.2 14.2 4.3 4.3" />
-                </svg>
-
+              <button type="button" class="search-sticker" id="search-sticker" tabindex="-1" aria-hidden="true">(=´ω`*=)♥</button>
+              <div class="search-shell">
+                <svg class="search-leading" viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9.6" cy="9.6" r="6" /><path d="m14.2 14.2 4.3 4.3" /></svg>
                 <input
                   id="search-input"
                   class="search-input"
@@ -88,57 +67,111 @@
                   autocorrect="off"
                   autocapitalize="off"
                   spellcheck="false"
-                  placeholder="겉으론 웃는데 속으론 빡침"
-                  aria-label="카모지 검색"
+                  aria-label="지금 기분 검색"
                 />
-
                 <button type="button" id="clear-btn" class="clear-btn" aria-label="검색어 지우기" hidden>
-                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                    <path d="M4 4l8 8M12 4l-8 8" />
-                  </svg>
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
                 </button>
-
-                <button type="submit" id="search-submit" class="search-submit" aria-label="검색하기">
-                  <svg viewBox="0 0 22 22" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="9.6" cy="9.6" r="5.8" />
-                    <path d="m14.1 14.1 4.1 4.1" />
-                  </svg>
+                <button type="submit" id="search-submit" class="search-submit" aria-label="찾기">
+                  <svg class="submit-icon" viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="9.6" cy="9.6" r="5.8" /><path d="m14.1 14.1 4.1 4.1" /></svg>
+                  <span class="submit-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                 </button>
               </div>
             </form>
 
             <div class="chips-row" id="chips-row"></div>
-            <p class="whisper" id="whisper" role="status" aria-live="polite"></p>
           </section>
 
-          <section class="cards-section" aria-label="카모지 목록">
-            <div class="cards-grid" id="cards-grid"></div>
-            <div class="empty-card" id="empty-card" hidden>
-              <p class="empty-face" aria-hidden="true">( ´•ᴗ•;ก)</p>
-              <p class="empty-title" id="empty-title"></p>
-              <p class="empty-hint" id="empty-hint"></p>
-              <button type="button" class="candy-chip tone-yellow" id="empty-reset"><span class="candy-face" id="empty-reset-label">기본 얼굴 다시 보기</span></button>
+          <section id="results" aria-label="카모지 목록">
+            <div class="status-row">
+              <div class="status-left">
+                <p class="status" id="status" role="status" aria-live="polite"></p>
+                <button type="button" class="status-reset" id="status-reset" hidden></button>
+              </div>
+              <p class="hint" id="kbd-hint"></p>
+            </div>
+            <div class="cards-grid" id="cards-grid">
+              <div class="empty-card" id="empty-card" hidden>
+                <p class="empty-face" aria-hidden="true">( ´•ᴗ•;ก)</p>
+                <p class="empty-title" id="empty-title"></p>
+                <p class="empty-hint" id="empty-hint"></p>
+                <div class="empty-actions" id="empty-actions"></div>
+              </div>
             </div>
           </section>
         </div>
       </main>
 
-      <section class="promo-band" aria-labelledby="promo-title">
+      <section class="anywhere" id="anywhere" aria-labelledby="any-title">
         <div class="container">
-          <div class="promo-head">
-            <h2 class="promo-title" id="promo-title">어디서든 톡 꺼내 쓰기</h2>
-            <p class="promo-sub" id="promo-sub">웹 말고도 자주 쓰는 곳에서 바로 복사해요</p>
+          <div class="any-head">
+            <h2 class="any-title display" id="any-title"></h2>
+            <p class="any-sub" id="any-sub"></p>
           </div>
-          <div class="promo-grid" id="promo-grid"></div>
+
+          <div class="stage" aria-hidden="true">
+            <svg class="stage-spark" viewBox="0 0 24 24"><path d="M12 1.5c.8 6.4 4.1 9.7 10.5 10.5-6.4.8-9.7 4.1-10.5 10.5-.8-6.4-4.1-9.7-10.5-10.5C7.9 11.2 11.2 7.9 12 1.5Z" fill="#ffde8d" /></svg>
+
+            <article class="win win-cli">
+              <div class="win-head"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 6.5 4.2 3.5-4.2 3.5" /><path d="M10.5 14h5" /></svg>kaori CLI</div>
+              <div class="term">
+                <div><span class="p">$</span> kaori 퇴근하고 싶다 <span class="f">-n 4</span></div>
+                <div class="row"><span class="d">1.</span><span class="k">ᕕ( ᐛ )ᕗ</span><span><span class="c">[work]</span> <span class="m">퇴근 런 · 해방 · leaving work</span></span></div>
+                <div class="row"><span class="d">2.</span><span class="k">(´ー`)…</span><span><span class="c">[blank]</span> <span class="m">해탈 · 현타 · resigned</span></span></div>
+                <div class="row"><span class="d">3.</span><span class="k">（×﹏×）🙏</span><span><span class="c">[work]</span> <span class="m">야근 · 멘붕 · ded</span></span></div>
+                <div class="row"><span class="d">4.</span><span class="k">（ ˊ࿁ˋ ）…</span><span><span class="c">[tired]</span> <span class="m">기진맥진 · 지침 · drained</span></span></div>
+                <div class="gap"><span class="p">$</span> kaori "笑顔だけど内心ブチギレ" <span class="f">-1</span></div>
+                <div><span class="k">( ◡‿◡ )#</span></div>
+                <div class="gap"><span class="p">$</span> kaori 고마워 <span class="f">-1 | pbcopy</span></div>
+                <div class="d"><span id="term-note"># 첫 결과만 클립보드로</span> → <span class="k">(=⁎ᵕᴗᵕ⁎=)🙏</span></div>
+                <div class="gap"><span class="p">$</span> <span class="cursor"></span></div>
+              </div>
+            </article>
+
+            <article class="win win-api">
+              <div class="win-head"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2" /><path d="M2.8 10h14.4" /><path d="M10 2.8a11 11 0 0 1 0 14.4 11 11 0 0 1 0-14.4Z" /></svg>HTTP API</div>
+              <div class="json">
+                <div class="req"><span class="get">GET</span><span>/v1/search?q=고마워&amp;limit=2</span><span class="ok">200 OK</span></div>
+                <div><span class="x">{</span> <span class="k">"mode"</span><span class="x">:</span> <span class="s">"semantic"</span><span class="x">,</span></div>
+                <div>&nbsp;&nbsp;<span class="k">"results"</span><span class="x">: [</span></div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="x">{</span> <span class="k">"text"</span><span class="x">:</span> <span class="s kao">"(=⁎ᵕᴗᵕ⁎=)🙏"</span><span class="x">,</span> <span class="k">"category"</span><span class="x">:</span> <span class="s">"grateful"</span><span class="x">,</span></div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"tags"</span><span class="x">: [</span><span class="s">"고양이"</span><span class="x">,</span> <span class="s">"감사"</span><span class="x">,</span> <span class="s">"ㄱㅅ"</span><span class="x">] },</span></div>
+                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="x">{</span> <span class="k">"text"</span><span class="x">:</span> <span class="s kao">"(_ _*) ✨"</span><span class="x">,</span> <span class="k">"score"</span><span class="x">:</span> <span class="n">0.862</span><span class="x">, … }</span></div>
+                <div><span class="x">] }</span></div>
+              </div>
+            </article>
+
+            <article class="win win-ray">
+              <div class="win-head"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7.5V5.2a2.2 2.2 0 1 0-2.2 2.3H14.7a2.2 2.2 0 1 0-2.2-2.3v9.6a2.2 2.2 0 1 0 2.2-2.3H5.3a2.2 2.2 0 1 0 2.2 2.3V7.5Z" /></svg>Raycast</div>
+              <div class="launcher">
+                <div class="launcher-search"><svg width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="#9a8485" stroke-width="2.2" stroke-linecap="round"><circle cx="9.6" cy="9.6" r="6" /><path d="m14.2 14.2 4.3 4.3" /></svg>신난다<span class="launcher-cmd">Search Kaomoji</span></div>
+                <div class="launcher-rows">
+                  <div class="lrow sel"><span class="kao">ヾ(≧▽≦)ﾉ</span><span class="tags">신남 · ㄴㅇㅅ · ㅊㅋ · 칼퇴</span><span class="acc">happy</span></div>
+                  <div class="lrow"><span class="kao">(≧▽≦)</span><span class="tags">신남 · 최고 · 행복 · 대박</span><span class="acc">happy</span></div>
+                  <div class="lrow"><span class="kao">٩( ᐛ )و</span><span class="tags">씐나 · 야호 · 신남 · 유쾌</span><span class="acc">happy</span></div>
+                </div>
+                <div class="launcher-foot"><kbd>↵</kbd><span class="sep" id="ray-paste">붙여넣기</span><kbd>⌘</kbd><kbd>C</kbd><span id="ray-copy">복사</span></div>
+              </div>
+            </article>
+          </div>
+
+          <div class="any-cols" id="any-cols"></div>
+
           <footer class="footer">
-            <span>kaori</span>
-            <span aria-hidden="true">·</span>
-            <span>MIT</span>
+            <div class="footer-brand">
+              <span class="wordmark wordmark-sm" role="img" aria-label="kaori">kaor<span class="wm-i" aria-hidden="true">ı</span></span>
+              <span id="footer-license">· MIT</span>
+            </div>
+            <div class="footer-meta">
+              <span id="footer-data"></span>
+              <a href="/v1/health" id="footer-status" target="_blank" rel="noreferrer"></a>
+            </div>
           </footer>
         </div>
       </section>
     </div>
 
+    <p id="sr-live" class="sr-only" aria-live="polite"></p>
     <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" data-visible="false"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

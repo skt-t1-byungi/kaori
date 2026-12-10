@@ -12,6 +12,7 @@ import {
   quantizeInt8,
   scoreAllInt8,
   scrubTelemetryQuery,
+  splitCaption,
   type CatalogItem,
 } from './index.js';
 
@@ -175,5 +176,14 @@ describe('text normalization, hygiene, PII scrubbing, and loose contracts', () =
       expect(() => computeLexicalFallbackScore(key, sampleItem)).not.toThrow();
       expect(computeLexicalFallbackScore(key, sampleItem)).toBe(0);
     }
+  });
+
+  it('splits bilingual captions at the last Korean sentence, not at Latin words inside it', () => {
+    expect(splitCaption('따뜻한 고양이 미소. Warm cat smile.')).toEqual({ ko: '따뜻한 고양이 미소', en: 'Warm cat smile' });
+    expect(splitCaption('한숨 쉬는 모습. AI가 코드를 고쳤을 때 쓴다. Weary facepalm over bugs.')).toEqual({
+      ko: '한숨 쉬는 모습. AI가 코드를 고쳤을 때 쓴다',
+      en: 'Weary facepalm over bugs',
+    });
+    expect(splitCaption('Only English here.')).toEqual({ ko: 'Only English here', en: 'Only English here' });
   });
 });

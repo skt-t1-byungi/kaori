@@ -1,28 +1,53 @@
 import { estimateDisplayCells, normalizeQuery } from '@kaori/contract/text';
-import { COPY, detectInitialLocale, type Locale } from './i18n.js';
-import { KaoriSearchClient, sendCopyTelemetry, type DisplayItem, type SearchViewState } from './search-client.js';
+import { COPY, detectInitialLocale, type ChannelId, type Locale } from './i18n.js';
+import {
+  DEFAULT_LIMIT,
+  KaoriSearchClient,
+  sendCopyTelemetry,
+  type DisplayItem,
+  type SearchViewState,
+} from './search-client.js';
 
 const LANG_KEY = 'kaori-lang';
+/** Show the searching overlay only once a request has been on the wire this long… */
 const PENDING_DELAY_MS = 140;
+/** …and once shown, keep it long enough to read as a state rather than a flash. */
+const MIN_PENDING_MS = 320;
+const STAGGER_MS = 28;
+const RISE_MS = 340;
 const FACES = ['(=´ω`*=)♥', '(ﾉ´ з `)ノ♡', '(✿◠‿◠)', '✧(´∀`*)✧', '|•ω•`)っ'] as const;
-const CARD_TONES = ['yellow', 'sky', 'pink', 'mint', 'lilac', 'peach', 'sky', 'yellow', 'lilac', 'mint', 'pink', 'peach'] as const;
+const RELEASED: Record<ChannelId, boolean> = { cli: false, api: true, ray: false };
+const RAYCAST_STORE_URL = 'https://www.raycast.com/store';
 
-const CONFETTI_BG_SVG = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 92'>
-    <rect x='14' y='13' width='9' height='4' rx='2' transform='rotate(-24 14 13)' fill='#f9a8c0' opacity='.66'/>
-    <rect x='48' y='10' width='10' height='3.8' rx='1.9' transform='rotate(44 48 10)' fill='#c6aaf6' opacity='.64'/>
-    <circle cx='33' cy='34' r='2.5' fill='#ffd97d' opacity='.78'/>
-    <circle cx='17' cy='52' r='4' fill='#98e8cb' opacity='.54'/>
-    <path d='M28 77c6-5 3-11 9-13 4-1 7 5 2 7-4 2-3-6 3-10' fill='none' stroke='#f59eb8' stroke-width='1.9' stroke-linecap='round' opacity='.72'/>
-    <rect x='66' y='72' width='9' height='3.8' rx='1.9' transform='rotate(-34 66 72)' fill='#9ecefc' opacity='.72'/>
-    <rect x='144' y='75' width='9' height='3.8' rx='1.9' transform='rotate(28 144 75)' fill='#98e8cb' opacity='.66'/>
-    <rect x='188' y='72' width='8' height='3.6' rx='1.8' transform='rotate(-20 188 72)' fill='#f9a8c0' opacity='.72'/>
-    <rect x='214' y='63' width='8' height='3.6' rx='1.8' transform='rotate(26 214 63)' fill='#ffd97d' opacity='.8'/>
-    <path d='M238 35l1.9 4.5 4.8.4-3.6 3.2 1.1 4.7-4.2-2.4-4.2 2.4 1.1-4.7-3.6-3.2 4.8-.4Z' fill='#c6aaf6' opacity='.58'/>
-    <rect x='194' y='21' width='8' height='3.6' rx='1.8' transform='rotate(-40 194 21)' fill='#ff9f7f' opacity='.66'/>
-    <circle cx='242' cy='72' r='3.1' fill='#ffd97d' opacity='.72'/>
+/** Category → card tone: the shadow and label dot say the mood family at a glance. */
+const CATEGORY_TONE: Record<string, string> = {
+  happy: 'y', playful: 'y', grateful: 'm', begging: 'm', love: 'p', shy: 's', blank: 's', surprised: 'o',
+  work: 'o', resolute: 'o', ironic: 'c', angry: 'c', frustrated: 'c', tired: 'l', sad: 'l', conflicted: 'l',
+};
+
+const CONFETTI_BG = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 136'>
+    <rect x='18' y='16' width='10' height='4' rx='2' transform='rotate(-24 18 16)' fill='#f9a8c0'/>
+    <rect x='56' y='12' width='10' height='4' rx='2' transform='rotate(44 56 12)' fill='#c6aaf6'/>
+    <circle cx='34' cy='44' r='3' fill='#ffd97d'/>
+    <circle cx='20' cy='74' r='4' fill='#98e8cb' opacity='.7'/>
+    <rect x='70' y='112' width='10' height='4' rx='2' transform='rotate(-34 70 112)' fill='#9ecefc'/>
+    <rect x='196' y='112' width='9' height='4' rx='2' transform='rotate(-20 196 112)' fill='#f9a8c0'/>
+    <circle cx='236' cy='54' r='3.4' fill='#ffd97d'/>
+    <rect x='196' y='24' width='9' height='4' rx='2' transform='rotate(-40 196 24)' fill='#ff9f7f'/>
+    <path d='M238 30l1.9 4.5 4.8.4-3.6 3.2 1.1 4.7-4.2-2.4-4.2 2.4 1.1-4.7-3.6-3.2 4.8-.4Z' fill='#c6aaf6'/>
   </svg>`,
 )}")`;
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICONS = {
+  copy: '<rect x="6.5" y="6.5" width="10" height="10" rx="2.5"/><path d="M13.5 6.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v7A1.5 1.5 0 0 0 5 13.5h1.5"/>',
+  check: '<path d="m4.5 10.5 3.5 3.5 7.5-8"/>',
+  link: '<path d="M7 13 13.5 6.5M8 6.5h5.5V12"/>',
+  cli: '<path d="m4.5 6.5 4.2 3.5-4.2 3.5"/><path d="M10.5 14h5"/>',
+  api: '<circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4"/><path d="M10 2.8a11 11 0 0 1 0 14.4 11 11 0 0 1 0-14.4Z"/>',
+  ray: '<path d="M7.5 7.5V5.2a2.2 2.2 0 1 0-2.2 2.3H14.7a2.2 2.2 0 1 0-2.2-2.3v9.6a2.2 2.2 0 1 0 2.2-2.3H5.3a2.2 2.2 0 1 0 2.2 2.3V7.5Z"/>',
+} as const;
 
 const byId = <T extends HTMLElement>(id: string): T => {
   const node = document.getElementById(id);
@@ -30,20 +55,16 @@ const byId = <T extends HTMLElement>(id: string): T => {
   return node as T;
 };
 
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className?: string,
-  ...children: Array<Node | string>
-): HTMLElementTagNameMap[K] {
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, ...children: Array<Node | string>): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (children.length) node.append(...children);
   return node;
 }
 
-function svgIcon(paths: string, viewBox = '0 0 20 20', size = 15): SVGSVGElement {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', viewBox);
+function icon(name: keyof typeof ICONS, size = 16): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
   svg.setAttribute('width', String(size));
   svg.setAttribute('height', String(size));
   svg.setAttribute('fill', 'none');
@@ -52,84 +73,293 @@ function svgIcon(paths: string, viewBox = '0 0 20 20', size = 15): SVGSVGElement
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = paths;
+  svg.innerHTML = ICONS[name];
   return svg;
 }
 
-const storageGet = (k: string): string | null => {
-  try {
-    return localStorage.getItem(k);
-  } catch {
-    return null;
-  }
-};
-const storageSet = (k: string, v: string): void => {
-  try {
-    localStorage.setItem(k, v);
-  } catch {
-    // Ignore storage access restrictions.
-  }
+const storage = {
+  get: (k: string): string | null => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k: string, v: string): void => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      // Storage may be blocked; the default locale still works.
+    }
+  },
 };
 
 const brandResetBtn = byId<HTMLButtonElement>('brand-reset');
-const brandFaceEl = byId<HTMLSpanElement>('brand-face');
+const navLink = byId<HTMLAnchorElement>('nav-link');
 const langButtons = [...document.querySelectorAll<HTMLButtonElement>('.lang-btn')];
 const heroTitleEl = byId<HTMLHeadingElement>('hero-title');
+const heroSubEl = byId<HTMLParagraphElement>('hero-sub');
 const searchForm = byId<HTMLFormElement>('search-form');
 const searchSticker = byId<HTMLButtonElement>('search-sticker');
 const searchInput = byId<HTMLInputElement>('search-input');
 const clearBtn = byId<HTMLButtonElement>('clear-btn');
 const searchSubmit = byId<HTMLButtonElement>('search-submit');
 const chipsRow = byId<HTMLDivElement>('chips-row');
-const whisperEl = byId<HTMLParagraphElement>('whisper');
+const resultsSection = byId<HTMLElement>('results');
+const statusEl = byId<HTMLParagraphElement>('status');
+const statusReset = byId<HTMLButtonElement>('status-reset');
+const hintEl = byId<HTMLParagraphElement>('kbd-hint');
 const cardsGrid = byId<HTMLDivElement>('cards-grid');
 const emptyCard = byId<HTMLDivElement>('empty-card');
 const emptyTitle = byId<HTMLParagraphElement>('empty-title');
 const emptyHint = byId<HTMLParagraphElement>('empty-hint');
-const emptyReset = byId<HTMLButtonElement>('empty-reset');
-const emptyResetLabel = byId<HTMLSpanElement>('empty-reset-label');
-const promoTitleEl = byId<HTMLHeadingElement>('promo-title');
-const promoSubEl = byId<HTMLParagraphElement>('promo-sub');
-const promoGrid = byId<HTMLDivElement>('promo-grid');
+const emptyActions = byId<HTMLDivElement>('empty-actions');
+const anyTitleEl = byId<HTMLHeadingElement>('any-title');
+const anySubEl = byId<HTMLParagraphElement>('any-sub');
+const anyCols = byId<HTMLDivElement>('any-cols');
+const termNote = byId<HTMLSpanElement>('term-note');
+const rayPaste = byId<HTMLSpanElement>('ray-paste');
+const rayCopy = byId<HTMLSpanElement>('ray-copy');
+const footerData = byId<HTMLSpanElement>('footer-data');
+const footerStatus = byId<HTMLAnchorElement>('footer-status');
+const srLive = byId<HTMLParagraphElement>('sr-live');
 const toastEl = byId<HTMLDivElement>('toast');
 
-let locale: Locale = detectInitialLocale(storageGet(LANG_KEY));
+let locale: Locale = detectInitialLocale(storage.get(LANG_KEY));
 let faceIndex = 0;
-let currentState: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, offline: false };
+let state: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, inFlight: false, composing: false, offline: false };
+let shownIds = '';
 let selectedIndex = 0;
 let keyboardActive = false;
-let hasMountedCards = false;
-let lastRenderedIds = '';
 let pendingTimer: number | null = null;
+let showPending = false;
+let pendingShownAt = 0;
+let deferTimer: number | null = null;
+let animTimer: number | null = null;
 let toastTimer: number | null = null;
-let fitRafId: number | null = null;
+let fitRaf: number | null = null;
+let health: { count: number; version: string } | null = null;
 const copiedTimers = new WeakMap<HTMLElement, number>();
 const chipButtons = new Map<string, HTMLButtonElement>();
-let cardButtons: HTMLButtonElement[] = [];
-
-document.documentElement.style.setProperty('--confetti-bg', CONFETTI_BG_SVG);
 const t = () => COPY[locale];
 
-/* ---- Calm Tactile Feedback (zero reflow flicker, zero transform conflicts) ---- */
+document.documentElement.style.setProperty('--confetti-bg', CONFETTI_BG);
 
-function cycleFace(): void {
-  faceIndex = (faceIndex + 1) % FACES.length;
-  const face = FACES[faceIndex]!;
-  brandFaceEl.textContent = face;
-  searchSticker.textContent = face;
+/* ---- Card pool: 12 stationary frames whose contents are swapped in place ---- */
+
+interface CardParts {
+  btn: HTMLButtonElement;
+  glyph: HTMLSpanElement;
+  cat: HTMLSpanElement;
+  tags: HTMLSpanElement;
+  tip: HTMLSpanElement;
+  pill: HTMLSpanElement;
+  hintText: HTMLSpanElement;
 }
 
-function markCopied(host: HTMLElement, durationMs = 1500): void {
+const cards: CardParts[] = Array.from({ length: DEFAULT_LIMIT }, (_, i) => {
+  const glyph = el('span', 'kao-glyph');
+  const cat = el('span', 'kao-cat');
+  const tags = el('span', 'kao-tags');
+  const tip = el('span', 'kao-tip');
+  tip.id = `kao-tip-${i}`;
+  tip.setAttribute('role', 'tooltip');
+  const pill = el('span', 'copied-pill');
+  const hintText = el('span');
+  const hint = el('span', 'copy-hint', icon('copy', 15), hintText);
+  const confetti = el('span', 'kao-confetti');
+  const rule = el('span', 'kao-rule');
+  const skel = el('span', 'kao-skel', el('i'), el('i'));
+  const shim = el('span', 'kao-shim');
+  for (const deco of [pill, hint, confetti, rule, skel, shim]) deco.setAttribute('aria-hidden', 'true');
+  const wrap = el('span', 'kao-glyph-wrap', glyph);
+  const meta = el('span', 'kao-meta', cat, tags);
+  wrap.style.setProperty('--i', String(i));
+  meta.style.setProperty('--i', String(i));
+  const btn = el('button', 'kao-card', el('span', 'kao-surface', confetti, pill, tip, hint, wrap, rule, meta, skel, shim));
+  btn.type = 'button';
+  btn.hidden = true;
+  btn.style.setProperty('--tilt', i % 2 ? '0.6deg' : '-0.6deg');
+  btn.addEventListener('click', () => void copyCard(i));
+  return { btn, glyph, cat, tags, tip, pill, hintText };
+});
+cardsGrid.prepend(...cards.map((c) => c.btn));
+
+function classifyLen(text: string): 'normal' | 'medium' | 'long' | 'xlong' {
+  const cells = estimateDisplayCells(text);
+  return cells <= 9 ? 'normal' : cells <= 13 ? 'medium' : cells <= 17 ? 'long' : 'xlong';
+}
+
+function cardTags(item: DisplayItem): string {
+  const q = state.normalizedQuery;
+  return item.tags.filter((tag) => normalizeQuery(tag) !== q).slice(0, 2).join(' · ');
+}
+
+function fillCard(parts: CardParts, item: DisplayItem): void {
+  const c = t();
+  const tone = CATEGORY_TONE[item.category] ?? 'o';
+  for (const cls of [...parts.btn.classList]) if (cls.startsWith('tone-')) parts.btn.classList.remove(cls);
+  parts.btn.classList.add(`tone-${tone}`);
+  parts.glyph.textContent = item.text;
+  parts.glyph.dataset.len = classifyLen(item.text);
+  parts.cat.textContent = c.categories[item.category] ?? item.category;
+  const tags = cardTags(item);
+  parts.tags.textContent = tags;
+  parts.tip.textContent = item.caption;
+  parts.tip.hidden = !item.caption;
+  if (item.caption) parts.btn.setAttribute('aria-describedby', parts.tip.id);
+  else parts.btn.removeAttribute('aria-describedby');
+  parts.btn.setAttribute('aria-label', `${item.text} ${c.copyLabel} · ${parts.cat.textContent}${tags ? `, ${tags}` : ''}`);
+  parts.pill.textContent = c.copiedBadge;
+  parts.hintText.textContent = c.copyHint;
+  parts.btn.hidden = false;
+}
+
+/** Scale down only glyphs wider than their slot, measured before paint so cards never bounce. */
+function fitGlyphs(): void {
+  for (const { btn, glyph } of cards) {
+    if (btn.hidden) continue;
+    glyph.style.transform = '';
+    const wrap = glyph.parentElement!;
+    const cs = getComputedStyle(wrap);
+    const avail = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (avail > 0 && glyph.scrollWidth > avail) glyph.style.transform = `scale(${Math.max(0.55, avail / glyph.scrollWidth).toFixed(3)})`;
+  }
+}
+
+/** First-row tooltips open downward so they never cover the status line above the grid. */
+function markFirstRow(): void {
+  const cols = gridCols();
+  visibleCards().forEach((btn, i) => btn.classList.toggle('row-first', i < cols));
+}
+
+function playEnter(): void {
+  if (animTimer !== null) clearTimeout(animTimer);
+  delete cardsGrid.dataset.anim;
+  void cardsGrid.offsetWidth; // restart the CSS animation on the same nodes
+  cardsGrid.dataset.anim = 'enter';
+  animTimer = window.setTimeout(() => {
+    delete cardsGrid.dataset.anim;
+    animTimer = null;
+  }, RISE_MS + STAGGER_MS * DEFAULT_LIMIT + 60);
+}
+
+function renderCards(): void {
+  if (state.composing) return; // nothing has been searched for the half-typed text yet
+  if (state.isPending && shownIds) return; // keep the old faces under the searching overlay
+  if (state.items.length === 0) {
+    if (state.isPending) return;
+    for (const card of cards) card.btn.hidden = true;
+    shownIds = '';
+    renderEmpty();
+    emptyCard.hidden = false;
+    hintEl.hidden = true;
+    return;
+  }
+  emptyCard.hidden = true;
+  hintEl.hidden = false;
+  const ids = state.items.map((it) => it.id).join(',');
+  const changed = ids !== shownIds;
+  cards.forEach((parts, i) => {
+    const item = state.items[i];
+    if (item) fillCard(parts, item);
+    else parts.btn.hidden = true;
+  });
+  fitGlyphs();
+  markFirstRow();
+  if (changed) {
+    shownIds = ids;
+    selectedIndex = 0;
+    syncKeyboard(false);
+    playEnter();
+  }
+}
+
+function renderEmpty(): void {
+  const c = t();
+  const offline = state.offline;
+  emptyTitle.textContent = offline ? c.emptyOffline : c.emptyTitle(state.query.trim());
+  emptyHint.textContent = offline ? c.offlineHint : c.emptyHint;
+  const retry = () => (state.query.trim() ? client.searchImmediate(state.query) : client.resetToDefault());
+  emptyActions.replaceChildren(
+    ...(offline ? [] : c.chips.slice(0, 2).map((chip) => candyChip(chip.label, chip.tone, () => runChip(chip.label)))),
+    candyChip(offline ? c.retryLabel : c.resetLabel, 'plain', offline ? retry : () => resetHome()),
+  );
+}
+
+/* ---- Status line, pending overlay, search button ---- */
+
+function setPendingVisual(on: boolean): void {
+  if (on && !showPending) pendingShownAt = performance.now();
+  showPending = on;
+  cardsGrid.dataset.pending = String(on);
+  searchSubmit.dataset.pending = String(on);
+}
+
+function renderStatus(): void {
+  if (state.composing) return; // keep the previous line until the text is committed
+  const c = t();
+  const q = state.query.trim();
+  if (state.offline) {
+    statusReset.hidden = true;
+    statusEl.textContent = state.items.length ? c.statusOffline : c.emptyOffline;
+    return;
+  }
+  if (showPending && q) {
+    statusReset.hidden = true;
+    const dots = el('span', 'status-dots', el('i', undefined, '.'), el('i', undefined, '.'), el('i', undefined, '.'));
+    dots.setAttribute('aria-hidden', 'true');
+    statusEl.replaceChildren(el('span', 'status-face kao', '( ˘ω˘ )'), c.statusSearching(q), dots);
+    return;
+  }
+  if (state.isPending) return; // a fast reply is on its way; keep the previous line instead of flashing
+  if (state.normalizedQuery) {
+    statusEl.textContent = state.items.length ? c.statusDone(q, state.items.length) : c.statusNone(q);
+    statusReset.hidden = state.items.length === 0;
+  } else {
+    statusEl.textContent = c.statusIdle;
+    statusReset.hidden = true;
+  }
+}
+
+function syncPending(): void {
+  if (state.composing) return;
+  if (state.isPending && state.normalizedQuery && !state.offline) {
+    // Debounce window (no request yet) or overlay already scheduled/shown: leave it as is.
+    if (!state.inFlight || showPending || pendingTimer !== null) return;
+    pendingTimer = window.setTimeout(() => {
+      pendingTimer = null;
+      if (!state.isPending) return;
+      setPendingVisual(true);
+      renderStatus();
+    }, PENDING_DELAY_MS);
+    return;
+  }
+  if (pendingTimer !== null) {
+    clearTimeout(pendingTimer);
+    pendingTimer = null;
+  }
+  setPendingVisual(false);
+}
+
+function applyState(next: SearchViewState): void {
+  state = next;
+  syncPending();
+  if (!state.composing) syncChips();
+  renderCards();
+  renderStatus();
+}
+
+/* ---- Copy ---- */
+
+function markCopied(host: HTMLElement, ms = 1500): void {
   const prev = copiedTimers.get(host);
   if (prev !== undefined) clearTimeout(prev);
   host.classList.add('is-copied');
-  copiedTimers.set(
-    host,
-    window.setTimeout(() => {
-      host.classList.remove('is-copied');
-      copiedTimers.delete(host);
-    }, durationMs),
-  );
+  copiedTimers.set(host, window.setTimeout(() => {
+    host.classList.remove('is-copied');
+    copiedTimers.delete(host);
+  }, ms));
 }
 
 function showToast(text: string): void {
@@ -139,7 +369,14 @@ function showToast(text: string): void {
   toastTimer = window.setTimeout(() => {
     toastEl.dataset.visible = 'false';
     toastTimer = null;
-  }, 1500);
+  }, 1600);
+}
+
+function announce(text: string): void {
+  srLive.textContent = '';
+  window.setTimeout(() => {
+    srLive.textContent = text;
+  }, 30);
 }
 
 async function writeClipboard(text: string): Promise<boolean> {
@@ -147,7 +384,7 @@ async function writeClipboard(text: string): Promise<boolean> {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    // Fallback for restricted clipboard permissions.
+    // Fall back for browsers that block the async clipboard API.
   }
   const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const ta = el('textarea');
@@ -162,325 +399,210 @@ async function writeClipboard(text: string): Promise<boolean> {
     return false;
   } finally {
     ta.remove();
-    prev?.isConnected && prev.focus({ preventScroll: true });
+    if (prev?.isConnected) prev.focus({ preventScroll: true });
   }
 }
 
-async function copyCardAt(index: number): Promise<void> {
-  const item = currentState.items[index];
-  const btn = cardButtons[index];
-  if (!item || !btn) return;
+async function copyCard(index: number): Promise<void> {
+  const item = state.items[index];
+  const parts = cards[index];
+  if (!item || !parts) return;
   selectedIndex = index;
-  const ok = await writeClipboard(item.text);
-  if (ok) {
-    markCopied(btn);
-    sendCopyTelemetry({ query: currentState.query, item, rank: index + 1, mode: currentState.mode });
+  if (await writeClipboard(item.text)) {
+    markCopied(parts.btn);
+    announce(t().srCopied(item.text));
+    sendCopyTelemetry({ query: state.query, item, rank: index + 1, mode: state.mode });
   } else {
     showToast(t().copyFailed);
   }
 }
 
-/* ---- Locale & Rendering ---- */
+/* ---- Chips, locale, "use it anywhere" ---- */
 
-function applyLocale(next: Locale, notifyClient: boolean): void {
-  locale = next;
-  storageSet(LANG_KEY, next);
-  const c = t();
-  document.documentElement.lang = next;
-  document.title = c.title;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', c.description);
-  brandResetBtn.setAttribute('aria-label', c.homeLabel);
-  heroTitleEl.textContent = c.headline;
-  searchInput.placeholder = c.placeholder;
-  searchInput.setAttribute('aria-label', c.searchLabel);
-  searchSubmit.setAttribute('aria-label', c.searchSubmitLabel);
-  clearBtn.setAttribute('aria-label', c.clearLabel);
-  emptyResetLabel.textContent = c.emptyReset;
-  promoTitleEl.textContent = c.promoTitle;
-  promoSubEl.textContent = c.promoSub;
-  for (const b of langButtons) b.setAttribute('aria-pressed', String(b.dataset.lang === next));
-
-  renderChips();
-  updateActiveChip(currentState);
-  renderPromo();
-  syncStatus(currentState);
-  for (const btn of cardButtons) {
-    const badge = btn.querySelector('.copied-pill');
-    if (badge) badge.textContent = c.copiedBadge;
-  }
-  if (notifyClient) client.setLang(next);
+function candyChip(label: string, tone: string, onClick: () => void): HTMLButtonElement {
+  const btn = el('button', `candy-chip tone-${tone}`, el('span', 'candy-face', label));
+  btn.type = 'button';
+  btn.addEventListener('click', onClick);
+  return btn;
 }
 
-function updateClearBtn(): void {
-  clearBtn.hidden = searchInput.value.length === 0;
-}
-
-function resetHome(wink = false): void {
-  if (wink) cycleFace();
+function runChip(label: string): void {
   keyboardActive = false;
-  searchInput.value = '';
+  searchInput.value = label;
   updateClearBtn();
-  client.resetToDefault();
+  client.searchImmediate(label);
 }
 
 function renderChips(): void {
   chipButtons.clear();
   chipsRow.replaceChildren(
     ...t().chips.map((chip) => {
-      const btn = el('button', `candy-chip tone-${chip.tone}`, el('span', 'candy-face', chip.label));
-      btn.type = 'button';
-      btn.setAttribute('aria-pressed', 'false');
-      btn.addEventListener('click', () => {
-        if (normalizeQuery(chip.label) === currentState.normalizedQuery) return resetHome(false);
-        keyboardActive = false;
-        searchInput.value = chip.label;
-        updateClearBtn();
-        client.searchImmediate(chip.label);
+      const btn = candyChip(chip.label, chip.tone, () => {
+        if (normalizeQuery(chip.label) === state.normalizedQuery) resetHome();
+        else runChip(chip.label);
       });
+      btn.setAttribute('aria-pressed', 'false');
       chipButtons.set(chip.id, btn);
       return btn;
     }),
   );
 }
 
-function updateActiveChip(state: SearchViewState): void {
+function syncChips(): void {
   for (const chip of t().chips) {
-    const active = Boolean(state.normalizedQuery) && normalizeQuery(chip.label) === state.normalizedQuery;
-    chipButtons.get(chip.id)?.setAttribute('aria-pressed', String(active));
+    const on = Boolean(state.normalizedQuery) && normalizeQuery(chip.label) === state.normalizedQuery;
+    chipButtons.get(chip.id)?.setAttribute('aria-pressed', String(on));
   }
 }
 
-function syncStatus(state: SearchViewState): void {
-  if (pendingTimer !== null) {
-    clearTimeout(pendingTimer);
-    pendingTimer = null;
-  }
-  if (state.offline) {
-    cardsGrid.dataset.pending = 'false';
-    searchSubmit.dataset.pending = 'false';
-    whisperEl.textContent = t().offline;
-    whisperEl.dataset.visible = 'true';
-    return;
-  }
-  if (state.isPending && state.normalizedQuery) {
-    // Wait briefly so cached or fast hits settle without a dim-undim flash.
-    pendingTimer = window.setTimeout(() => {
-      pendingTimer = null;
-      cardsGrid.dataset.pending = 'true';
-      searchSubmit.dataset.pending = 'true';
-      whisperEl.textContent = t().searching;
-      whisperEl.dataset.visible = 'true';
-    }, PENDING_DELAY_MS);
-    return;
-  }
-  cardsGrid.dataset.pending = 'false';
-  searchSubmit.dataset.pending = 'false';
-  whisperEl.dataset.visible = 'false';
-  whisperEl.textContent = '';
-}
-
-function classifyLen(text: string): 'normal' | 'medium' | 'long' | 'xlong' {
-  const cells = estimateDisplayCells(text);
-  return cells <= 9 ? 'normal' : cells <= 13 ? 'medium' : cells <= 17 ? 'long' : 'xlong';
-}
-
-/** Measure & clamp wide glyphs synchronously before paint so cards never bounce-shrink. */
-function fitGlyphsSync(): void {
-  for (const card of cardButtons) {
-    const wrap = card.querySelector<HTMLElement>('.kao-glyph-wrap');
-    const glyph = card.querySelector<HTMLElement>('.kao-glyph');
-    if (!wrap || !glyph) continue;
-    glyph.style.transform = '';
-    const avail = wrap.clientWidth - 4;
-    if (avail > 0 && glyph.scrollWidth > avail) {
-      glyph.style.transform = `scale(${Math.max(0.58, avail / glyph.scrollWidth).toFixed(3)})`;
-    }
-  }
-}
-
-function renderCards(state: SearchViewState): void {
-  if (state.isPending && cardButtons.length > 0) return;
+function renderAnywhere(): void {
   const c = t();
-  if (state.items.length === 0) {
-    cardButtons = [];
-    lastRenderedIds = '';
-    cardsGrid.hidden = true;
-    cardsGrid.replaceChildren();
-    emptyCard.hidden = state.isPending;
-    emptyTitle.textContent = state.offline ? c.emptyOffline : c.emptyQuery(state.query.trim());
-    emptyHint.textContent = c.emptyHint;
-    return;
-  }
-
-  emptyCard.hidden = true;
-  cardsGrid.hidden = false;
-  const sig = state.items.map((it) => it.id).join(',');
-  if (sig === lastRenderedIds && cardButtons.length > 0) {
-    // Only locale labels refreshed; keep existing DOM untouched to avoid repaint flicker.
-    state.items.forEach((item, i) => {
-      const hint = item.tags.slice(0, 2).join(', ');
-      cardButtons[i]?.setAttribute('aria-label', hint ? `${item.text} ${c.copyLabel} (${hint})` : `${item.text} ${c.copyLabel}`);
-    });
-    return;
-  }
-
-  const firstMount = !hasMountedCards;
-  hasMountedCards = true;
-  lastRenderedIds = sig;
-
-  cardButtons = state.items.map((item, i) => {
-    const tone = CARD_TONES[i % CARD_TONES.length]!;
-    const tilt = i % 2 === 0 ? '-0.45deg' : '0.5deg';
-
-    const confettiBg = el('span', 'kao-confetti-bg');
-    confettiBg.setAttribute('aria-hidden', 'true');
-
-    const glyph = el('span', 'kao-glyph', item.text);
-    glyph.dataset.len = classifyLen(item.text);
-
-    const dot = el('span', 'corner-dot');
-    dot.setAttribute('aria-hidden', 'true');
-
-    const copiedPill = el('span', 'copied-pill', c.copiedBadge);
-    copiedPill.setAttribute('aria-hidden', 'true');
-
-    // Outer <button> stays stationary so hover transforms never shift the hitbox under the pointer.
-    const surface = el('span', 'kao-surface', confettiBg, copiedPill, el('span', 'kao-glyph-wrap', glyph), dot);
-    const btn = el('button', `kao-card card-${tone}`, surface);
+  const curl = `curl -sG "${location.origin}/v1/search" --data-urlencode "q=${c.apiQuery}"`;
+  const column = (id: ChannelId, shown: string, shell: boolean, onAct: (btn: HTMLButtonElement) => void, actIcon: 'copy' | 'link') => {
+    const ch = c.channels[id];
+    const live = RELEASED[id];
+    const status = el('span', live ? 'badge-live' : 'badge-soon', live ? c.live : c.soon);
+    const head = el('div', 'any-col-head', el('span', 'any-icon', icon(id, 17)), el('span', 'any-name', ch.name), el('span', 'any-status', status));
+    const code = el('code');
+    if (shell) code.append(el('span', 'shell', '$ '));
+    code.append(shown);
+    const btn = el('button', 'cmd-btn', icon(actIcon));
     btn.type = 'button';
-    btn.style.setProperty('--tilt', tilt);
-    const hint = item.tags.slice(0, 2).join(', ');
-    btn.setAttribute('aria-label', hint ? `${item.text} ${c.copyLabel} (${hint})` : `${item.text} ${c.copyLabel}`);
-    btn.addEventListener('click', () => void copyCardAt(i));
-    return btn;
-  });
-
-  cardsGrid.replaceChildren(...cardButtons);
-  selectedIndex = 0;
-  syncKeyboardSelection(false);
-  fitGlyphsSync();
-
-  const animName = firstMount ? 'gridFadeIn' : 'gridSettle';
-  cardsGrid.dataset.anim = animName;
-  cardsGrid.onanimationend = () => {
-    delete cardsGrid.dataset.anim;
+    btn.disabled = !live;
+    btn.setAttribute('aria-label', live ? ch.action : `${ch.action} · ${c.soon}`);
+    btn.title = live ? ch.action : `${ch.action} · ${c.soon}`;
+    btn.addEventListener('click', () => onAct(btn));
+    const cmd = el('div', 'cmd', code, btn);
+    cmd.dataset.soon = String(!live);
+    const col = el('div', 'any-col', head, el('p', 'any-line', ch.line), cmd);
+    col.style.setProperty('--win-tone', `var(--${id === 'cli' ? 'mint' : id === 'api' ? 'sky' : 'coral'})`);
+    return col;
   };
-}
-
-function renderPromo(): void {
-  const c = t();
-  const origin = location.origin;
-  const apiUrl = `${origin}/v1/search?${new URLSearchParams({ q: c.apiQuery, limit: '3', lang: locale })}`;
-  const curlCmd = `curl -sG "${origin}/v1/search" --data-urlencode "q=${c.apiQuery}" --data-urlencode "limit=3"`;
-
-  const makeWindow = (opts: {
-    tone: 'mint' | 'sky' | 'coral';
-    icon: SVGSVGElement;
-    name: string;
-    cmdPreview: string;
-    kaoPreview: string;
-    copyText: string;
-    toastMsg: string;
-    externalHref?: string;
-    externalLabel?: string;
-  }) => {
-    const copiedPill = el('span', 'copied-pill', c.copiedBadge);
-    copiedPill.setAttribute('aria-hidden', 'true');
-
-    const head = el('div', 'win-head', opts.icon, el('span', 'win-name', opts.name));
-    if (opts.externalHref && opts.externalLabel) {
-      const link = el('a', 'win-ext', '↗');
-      link.href = opts.externalHref;
-      link.target = '_blank';
-      link.rel = 'noreferrer';
-      link.setAttribute('aria-label', opts.externalLabel);
-      link.title = opts.externalLabel;
-      link.addEventListener('click', (e) => e.stopPropagation());
-      head.append(link);
-    }
-
-    const line = el(
-      'span',
-      'win-line',
-      el('span', 'win-cmd', opts.cmdPreview),
-      el('span', 'win-arrow', '→'),
-      el('span', 'win-kao', opts.kaoPreview),
-    );
-    const body = el('button', 'win-body', line);
-    body.type = 'button';
-    body.setAttribute('aria-label', `${opts.name} ${c.copyLabel}`);
-
-    const surface = el('div', 'win-surface', copiedPill, head, body);
-    const card = el('div', `win-card win-${opts.tone}`, surface);
-    body.addEventListener('click', async () => {
-      const ok = await writeClipboard(opts.copyText);
-      if (ok) {
-        markCopied(card, 1300);
-        showToast(`${opts.name} · ${opts.toastMsg}`);
-      } else {
-        showToast(c.copyFailed);
-      }
-    });
-    return card;
+  const copyCmd = (text: string) => async (btn: HTMLButtonElement) => {
+    if (!(await writeClipboard(text))) return showToast(c.copyFailed);
+    btn.dataset.done = 'true';
+    btn.replaceChildren(icon('check'));
+    showToast(c.copiedToast);
+    window.setTimeout(() => {
+      delete btn.dataset.done;
+      btn.replaceChildren(icon('copy'));
+    }, 1500);
   };
-
-  promoGrid.replaceChildren(
-    makeWindow({
-      tone: 'mint',
-      icon: svgIcon('<path d="m4.5 6.5 4.2 3.5-4.2 3.5"/><path d="M10.5 14h5"/>'),
-      name: 'CLI',
-      cmdPreview: c.cliCmdPreview,
-      kaoPreview: c.cliKaoPreview,
-      copyText: c.cliCopy,
-      toastMsg: c.cmdCopyToast,
-    }),
-    makeWindow({
-      tone: 'sky',
-      icon: svgIcon('<circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4"/><path d="M10 2.8a11 11 0 0 1 0 14.4 11 11 0 0 1 0-14.4Z"/>'),
-      name: 'HTTP API',
-      cmdPreview: c.apiCmdPreview,
-      kaoPreview: c.apiKaoPreview,
-      copyText: curlCmd,
-      toastMsg: c.cmdCopyToast,
-      externalHref: apiUrl,
-      externalLabel: c.apiOpenLabel,
-    }),
-    makeWindow({
-      tone: 'coral',
-      icon: svgIcon('<path d="M7.5 7.5V5.2a2.2 2.2 0 1 0-2.2 2.3H14.7a2.2 2.2 0 1 0-2.2-2.3v9.6a2.2 2.2 0 1 0 2.2-2.3H5.3a2.2 2.2 0 1 0 2.2 2.3V7.5Z"/>'),
-      name: 'Raycast',
-      cmdPreview: c.rayCmdPreview,
-      kaoPreview: c.rayKaoPreview,
-      copyText: 'apps/raycast',
-      toastMsg: c.rayCopyToast,
-    }),
+  anyCols.replaceChildren(
+    column('cli', 'npm i -g kaori-cli', true, copyCmd('npm i -g kaori-cli'), 'copy'),
+    column('api', `curl …/search?q=${c.apiQuery}`, true, copyCmd(curl), 'copy'),
+    column('ray', c.rayChip, false, () => window.open(RAYCAST_STORE_URL, '_blank', 'noopener'), 'link'),
   );
 }
 
-function syncKeyboardSelection(scroll: boolean): void {
-  cardButtons.forEach((btn, i) => {
-    const active = keyboardActive && i === selectedIndex;
-    btn.classList.toggle('is-kbd-selected', active);
-    if (active) btn.setAttribute('aria-current', 'true');
+function renderFooter(): void {
+  footerData.textContent = health ? t().footerData(health.count, health.version) : '';
+  footerData.hidden = !health;
+}
+
+function applyLocale(next: Locale, notifyClient: boolean): void {
+  locale = next;
+  storage.set(LANG_KEY, next);
+  const c = t();
+  document.documentElement.lang = next;
+  document.title = c.title;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', c.description);
+  brandResetBtn.setAttribute('aria-label', c.homeLabel);
+  navLink.textContent = c.navLabel;
+  heroTitleEl.textContent = c.headline;
+  heroSubEl.textContent = c.sub;
+  searchInput.placeholder = c.placeholder;
+  searchInput.setAttribute('aria-label', c.searchLabel);
+  searchSubmit.setAttribute('aria-label', c.searchSubmitLabel);
+  clearBtn.setAttribute('aria-label', c.clearLabel);
+  resultsSection.setAttribute('aria-label', c.resultsLabel);
+  statusReset.textContent = c.resetLabel;
+  const [a, k1, b, k2] = c.hint;
+  hintEl.replaceChildren(a, el('kbd', undefined, k1), b, el('kbd', undefined, k2));
+  anyTitleEl.textContent = c.anyTitle;
+  anySubEl.textContent = c.anySub;
+  termNote.textContent = c.termNote;
+  rayPaste.textContent = c.rayPaste;
+  rayCopy.textContent = c.rayCopy;
+  footerStatus.textContent = c.footerStatus;
+  for (const b2 of langButtons) b2.setAttribute('aria-pressed', String(b2.dataset.lang === next));
+  renderChips();
+  syncChips();
+  renderAnywhere();
+  renderFooter();
+  // Relabel the cards in place (same ids, so no entrance animation).
+  state.items.forEach((item, i) => {
+    const parts = cards[i];
+    if (parts) fillCard(parts, item);
+  });
+  if (!emptyCard.hidden) renderEmpty();
+  renderStatus();
+  if (notifyClient) client.setLang(next);
+}
+
+/* ---- Keyboard ---- */
+
+const visibleCards = () => cards.filter((c) => !c.btn.hidden).map((c) => c.btn);
+
+function syncKeyboard(scroll: boolean): void {
+  visibleCards().forEach((btn, i) => {
+    const on = keyboardActive && i === selectedIndex;
+    btn.classList.toggle('is-kbd', on);
+    if (on) btn.setAttribute('aria-current', 'true');
     else btn.removeAttribute('aria-current');
   });
-  if (scroll && keyboardActive) cardButtons[selectedIndex]?.scrollIntoView({ block: 'nearest' });
+  if (scroll && keyboardActive) visibleCards()[selectedIndex]?.scrollIntoView({ block: 'nearest' });
 }
 
 function gridCols(): number {
-  const top = cardButtons[0]?.getBoundingClientRect().top;
+  const list = visibleCards();
+  const top = list[0]?.getBoundingClientRect().top;
   if (top === undefined) return 1;
-  const idx = cardButtons.findIndex((c, i) => i > 0 && Math.abs(c.getBoundingClientRect().top - top) > 8);
-  return idx === -1 ? cardButtons.length : idx;
+  const idx = list.findIndex((b, i) => i > 0 && Math.abs(b.getBoundingClientRect().top - top) > 8);
+  return idx === -1 ? list.length : idx;
+}
+
+function focusSearch(select: boolean): void {
+  searchForm.scrollIntoView({ block: 'center' });
+  searchInput.focus({ preventScroll: true });
+  if (select) searchInput.select();
+}
+
+function moveIndex(from: number, key: string, count: number, cols: number): number | 'up' {
+  if (key === 'ArrowRight') return Math.min(count - 1, from + 1);
+  if (key === 'ArrowLeft') return Math.max(0, from - 1);
+  if (key === 'ArrowDown') return from + cols < count ? from + cols : from;
+  return from < cols ? 'up' : from - cols;
 }
 
 /* ---- Wiring ---- */
 
-const client = new KaoriSearchClient((state) => {
-  currentState = state;
-  syncStatus(state);
-  updateActiveChip(state);
-  renderCards(state);
+function updateClearBtn(): void {
+  clearBtn.hidden = searchInput.value.length === 0;
+}
+
+function resetHome(): void {
+  keyboardActive = false;
+  searchInput.value = '';
+  updateClearBtn();
+  client.resetToDefault();
+}
+
+const client = new KaoriSearchClient((next) => {
+  if (deferTimer !== null) {
+    clearTimeout(deferTimer);
+    deferTimer = null;
+  }
+  // Once the searching overlay is up, hold it for MIN_PENDING_MS so it never reads as a flash.
+  const wait = showPending && !next.isPending ? MIN_PENDING_MS - (performance.now() - pendingShownAt) : 0;
+  if (wait > 0) {
+    deferTimer = window.setTimeout(() => {
+      deferTimer = null;
+      applyState(next);
+    }, wait);
+    return;
+  }
+  applyState(next);
 }, locale);
 
 for (const btn of langButtons) {
@@ -490,25 +612,31 @@ for (const btn of langButtons) {
   });
 }
 
-brandResetBtn.addEventListener('click', () => resetHome(true));
+const cycleFace = () => {
+  faceIndex = (faceIndex + 1) % FACES.length;
+  searchSticker.textContent = FACES[faceIndex]!;
+};
+brandResetBtn.addEventListener('click', () => {
+  cycleFace();
+  resetHome();
+});
 searchSticker.addEventListener('click', () => {
   cycleFace();
   searchInput.focus({ preventScroll: true });
 });
 clearBtn.addEventListener('click', () => {
-  resetHome(false);
+  resetHome();
   searchInput.focus({ preventScroll: true });
 });
-emptyReset.addEventListener('click', () => resetHome(false));
+statusReset.addEventListener('click', () => resetHome());
 
 searchForm.addEventListener('submit', (e) => {
   e.preventDefault();
   if (client.composing) return;
   keyboardActive = false;
-  if (!searchInput.value.trim()) return resetHome(false);
+  if (!searchInput.value.trim()) return resetHome();
   client.searchImmediate(searchInput.value);
 });
-
 searchInput.addEventListener('compositionstart', () => client.setComposing(true));
 searchInput.addEventListener('compositionend', () => {
   keyboardActive = false;
@@ -518,83 +646,107 @@ searchInput.addEventListener('compositionend', () => {
 searchInput.addEventListener('input', (e) => {
   keyboardActive = false;
   updateClearBtn();
-  client.onInput(searchInput.value, 'isComposing' in e && Boolean((e as InputEvent).isComposing));
+  client.onInput(searchInput.value, (e as InputEvent).isComposing === true);
 });
 
-addEventListener(
-  'resize',
-  () => {
-    if (fitRafId !== null) cancelAnimationFrame(fitRafId);
-    fitRafId = requestAnimationFrame(() => {
-      fitRafId = null;
-      fitGlyphsSync();
-    });
-  },
-  { passive: true },
-);
+addEventListener('resize', () => {
+  if (fitRaf !== null) cancelAnimationFrame(fitRaf);
+  fitRaf = requestAnimationFrame(() => {
+    fitRaf = null;
+    fitGlyphs();
+    markFirstRow();
+  });
+}, { passive: true });
 
 addEventListener('pointerdown', () => {
   if (!keyboardActive) return;
   keyboardActive = false;
-  syncKeyboardSelection(false);
+  syncKeyboard(false);
+});
+
+// A card focused with Tab owns the highlight; drop the virtual (search-box) selection.
+cardsGrid.addEventListener('focusin', (e) => {
+  if (!(e.target instanceof HTMLElement) || !e.target.classList.contains('kao-card') || !keyboardActive) return;
+  keyboardActive = false;
+  syncKeyboard(false);
 });
 
 document.addEventListener('keydown', (e) => {
   if (e.isComposing || client.composing || e.keyCode === 229) return;
   const mod = e.metaKey || e.ctrlKey;
   const editable = e.target instanceof HTMLElement && (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable);
-
   if ((mod && e.key.toLowerCase() === 'k') || (e.key === '/' && !mod && !e.altKey && !editable)) {
     e.preventDefault();
-    searchInput.focus({ preventScroll: true });
-    searchInput.select();
+    focusSearch(true);
     return;
   }
   if (e.key === 'Escape') {
     if (searchInput.value) {
       e.preventDefault();
-      resetHome(false);
+      resetHome();
     } else if (keyboardActive) {
       keyboardActive = false;
-      syncKeyboardSelection(false);
+      syncKeyboard(false);
     }
     return;
   }
-  if (mod || e.altKey || cardButtons.length === 0) return;
+  const list = visibleCards();
+  if (mod || e.altKey || e.shiftKey || list.length === 0) return;
+  const active = document.activeElement;
 
-  if (keyboardActive && e.key === 'Enter' && (document.activeElement === searchInput || document.activeElement === document.body)) {
+  // Real focus on a card: arrows move focus itself; Enter/Space stay native button clicks.
+  const focused = list.findIndex((b) => b === active);
+  if (focused >= 0) {
+    if (!e.key.startsWith('Arrow')) return;
     e.preventDefault();
-    void copyCardAt(selectedIndex);
+    const next = moveIndex(focused, e.key, list.length, gridCols());
+    if (next === 'up') focusSearch(false);
+    else list[next]?.focus();
+    return;
+  }
+
+  // Virtual selection while the search box keeps focus (command-palette style).
+  if (keyboardActive && e.key === 'Enter' && (active === searchInput || active === document.body)) {
+    e.preventDefault();
+    void copyCard(selectedIndex);
     return;
   }
   if (!e.key.startsWith('Arrow')) return;
-
-  const inSearch = document.activeElement === searchInput;
-  if (inSearch && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !keyboardActive) return;
-  if (inSearch && e.key === 'ArrowUp') return;
-
+  const inSearch = active === searchInput;
+  if (inSearch && !keyboardActive && e.key !== 'ArrowDown') return; // let the caret move
   e.preventDefault();
-  const cols = gridCols();
   if (!keyboardActive) {
     keyboardActive = true;
     selectedIndex = 0;
-  } else if (e.key === 'ArrowRight') {
-    selectedIndex = Math.min(cardButtons.length - 1, selectedIndex + 1);
-  } else if (e.key === 'ArrowLeft') {
-    selectedIndex = Math.max(0, selectedIndex - 1);
-  } else if (e.key === 'ArrowDown' && selectedIndex + cols < cardButtons.length) {
-    selectedIndex += cols;
-  } else if (e.key === 'ArrowUp') {
-    if (selectedIndex < cols) {
+  } else {
+    const next = moveIndex(selectedIndex, e.key, list.length, gridCols());
+    if (next === 'up') {
       keyboardActive = false;
-      searchInput.focus({ preventScroll: true });
-    } else {
-      selectedIndex -= cols;
-    }
+      focusSearch(false);
+    } else selectedIndex = next;
   }
-  syncKeyboardSelection(true);
+  syncKeyboard(true);
 });
+
+async function loadHealth(): Promise<void> {
+  try {
+    const res = await fetch('/v1/health');
+    if (!res.ok) return;
+    const data = (await res.json()) as { count?: unknown; bundle_version?: unknown };
+    if (typeof data.count === 'number' && typeof data.bundle_version === 'string') {
+      health = { count: data.count, version: data.bundle_version };
+      renderFooter();
+    }
+  } catch {
+    // The footer line is optional.
+  }
+}
 
 applyLocale(locale, false);
 updateClearBtn();
+statusEl.textContent = t().statusIdle;
+// First paint: 12 skeleton frames under the shimmer until the default picks arrive.
+for (const card of cards) card.btn.hidden = false;
+cardsGrid.dataset.pending = 'true';
 void client.boot();
+void loadHealth();
