@@ -290,7 +290,8 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
 .kao-cat { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 13px; font-weight: 800; white-space: nowrap; }
 .kao-cat::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--card-dot); }
 .kao-tags { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink-mute); }
-.kao-skel { display: none; }
+.kao-meta { transition: opacity 180ms ease; }
+.kao-skel { position: absolute; left: 0; right: 0; bottom: 0; height: 42px; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
 .kao-skel i { display: block; height: 11px; border-radius: 6px; background: #f3e8de; }
 .kao-skel i:first-child { width: 44px; }
 .kao-skel i:last-child { width: 80px; background: #f6eee6; }
@@ -338,12 +339,14 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
 .kao-card.is-copied .kao-tip, .cards-grid[data-pending='true'] .kao-tip { opacity: 0; transition-delay: 0ms; }
 
 /* Searching: frames stay put, contents fade and a light band sweeps across */
-.kao-shim { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: 14px; pointer-events: none; display: none; }
-.kao-shim::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 240, 244, 0.95), rgba(255, 255, 255, 0)); animation: sweep 1.25s ease-in-out infinite; }
+/* Fades both ways (no hold): a quick reply just dims and brightens instead of blinking. */
+.kao-shim { position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: 14px; pointer-events: none; opacity: 0; transition: opacity 220ms ease; }
+.kao-shim::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 240, 244, 0.95), rgba(255, 255, 255, 0)); transform: translateX(-120%); }
 .cards-grid[data-pending='true'] .kao-glyph { opacity: 0.28; }
-.cards-grid[data-pending='true'] .kao-meta { display: none; }
-.cards-grid[data-pending='true'] .kao-skel { display: flex; }
-.cards-grid[data-pending='true'] .kao-shim { display: block; }
+.cards-grid[data-pending='true'] .kao-meta { opacity: 0; }
+.cards-grid[data-pending='true'] .kao-skel { opacity: 1; }
+.cards-grid[data-pending='true'] .kao-shim { opacity: 1; }
+.cards-grid[data-pending='true'] .kao-shim::before { animation: sweep 1.25s ease-in-out infinite; }
 @keyframes sweep { from { transform: translateX(-120%); } to { transform: translateX(260%); } }
 
 /* Arrival: glyph + label rise in order, 28ms apart */
@@ -490,6 +493,7 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
   .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kao-glyph-wrap { height: 84px; padding: 0 10px; }
   .kao-meta, .kao-skel { padding: 0 10px; }
+  .kao-skel { height: 38px; }
   .kao-tip { display: none; }
   .anywhere { padding-top: 80px; }
   .term, .json { font-size: 13px; }

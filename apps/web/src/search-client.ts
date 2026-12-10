@@ -24,8 +24,6 @@ export interface SearchViewState {
   isPending: boolean;
   /** A request is actually on the wire (not just waiting out the input debounce). */
   inFlight: boolean;
-  /** IME composition is open: nothing has been searched for this text yet. */
-  composing: boolean;
   offline: boolean;
 }
 
@@ -87,6 +85,8 @@ export class KaoriSearchClient {
   private debounceTimer: number | null = null;
   private activeAbort: AbortController | null = null;
   private isComposing = false;
+  /** Normalized query that is scheduled (debounce) or on the wire, so a repeat of it is not restarted. */
+  private pendingQ: string | null = null;
   private requestSeq = 0;
   private lang: string;
   private currentQuery = '';
@@ -117,43 +117,45 @@ export class KaoriSearchClient {
 
   setComposing(composing: boolean): void {
     this.isComposing = composing;
-    if (composing) this.cancelPending();
   }
 
-  onInput(rawValue: string, eventComposing = false): void {
+  /**
+   * Debounce on every input, composition included: a Korean IME keeps the last syllable open until
+   * another key, so waiting for `compositionend` would stall the search after the user stops typing.
+   * Whatever is on screen is searched once typing pauses for DEBOUNCE_MS.
+   */
+  onInput(rawValue: string): void {
     this.currentQuery = rawValue;
-    this.cancelPending();
-
-    const composingNow = this.isComposing || eventComposing;
     const q = normalizeQuery(rawValue);
+    // Same text already scheduled or on the wire (e.g. compositionend right after a pause): keep it.
+    if (q && q === this.pendingQ) return;
+    this.cancelPending();
     if (!q) return this.resetToDefault();
 
-    if (!composingNow && scrubTelemetryQuery(rawValue) !== null) {
+    if (scrubTelemetryQuery(rawValue) !== null) {
       const hit = this.getCached(q, SEARCH_LIMIT);
       if (hit) return this.emit({ query: rawValue, normalizedQuery: q, mode: hit.mode, items: hit.items });
     }
 
-    this.emit({ query: rawValue, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: !composingNow, composing: composingNow });
-    if (composingNow) return;
-
+    this.emit({ query: rawValue, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: true });
+    this.pendingQ = q;
     this.debounceTimer = window.setTimeout(() => {
       this.debounceTimer = null;
-      if (!this.isComposing && normalizeQuery(this.currentQuery) === q) {
-        void this.executeRemoteSearch(rawValue, q, SEARCH_LIMIT);
-      }
+      void this.executeRemoteSearch(this.currentQuery, q, SEARCH_LIMIT);
     }, DEBOUNCE_MS);
   }
 
   onCompositionEnd(rawValue: string): void {
     this.isComposing = false;
-    this.onInput(rawValue, false);
+    this.onInput(rawValue);
   }
 
   searchImmediate(rawValue: string, limit = SEARCH_LIMIT): void {
     this.isComposing = false;
-    this.cancelPending();
     this.currentQuery = rawValue;
     const q = normalizeQuery(rawValue);
+    if (q && q === this.pendingQ && this.activeAbort && limit === SEARCH_LIMIT) return; // already on the wire
+    this.cancelPending();
     if (!q) return this.resetToDefault();
 
     if (scrubTelemetryQuery(rawValue) !== null) {
@@ -161,6 +163,7 @@ export class KaoriSearchClient {
       if (hit) return this.emit({ query: rawValue, normalizedQuery: q, mode: hit.mode, items: hit.items });
     }
     this.emit({ query: rawValue, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: true });
+    this.pendingQ = q;
     void this.executeRemoteSearch(rawValue, q, limit);
   }
 
@@ -193,7 +196,6 @@ export class KaoriSearchClient {
   }
 
   private async executeRemoteSearch(rawQuery: string, q: string, limit: number): Promise<void> {
-    if (this.isComposing) return;
     this.activeAbort?.abort();
     const lang = this.lang;
     const { seq, controller } = this.beginRequest();
@@ -203,7 +205,7 @@ export class KaoriSearchClient {
       const res = await fetch(`/v1/search?${params}`, { signal: controller.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as Partial<SearchResponse>;
-      if (seq !== this.requestSeq || this.isComposing) return;
+      if (seq !== this.requestSeq) return;
 
       const headerMode = res.headers.get('X-Kaori-Mode');
       const mode: SearchMode = isSearchMode(headerMode) ? headerMode : isSearchMode(data.mode) ? data.mode : 'semantic';
@@ -217,7 +219,10 @@ export class KaoriSearchClient {
       if (isAbort(err) || seq !== this.requestSeq) return;
       this.emit({ query: rawQuery, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, offline: true });
     } finally {
-      if (this.activeAbort === controller) this.activeAbort = null;
+      if (this.activeAbort === controller) {
+        this.activeAbort = null;
+        this.pendingQ = null;
+      }
     }
   }
 
@@ -253,6 +258,7 @@ export class KaoriSearchClient {
     }
     this.activeAbort?.abort();
     this.activeAbort = null;
+    this.pendingQ = null;
   }
 
   private emit(patch: Partial<SearchViewState> & Pick<SearchViewState, 'mode' | 'items'>): void {
@@ -263,7 +269,6 @@ export class KaoriSearchClient {
       normalizedQuery: '',
       isPending: false,
       inFlight: false,
-      composing: false,
       offline: false,
       ...patch,
     });

@@ -9,10 +9,8 @@ import {
 } from './search-client.js';
 
 const LANG_KEY = 'kaori-lang';
-/** Show the searching overlay only once a request has been on the wire this long… */
+/** Show the searching overlay only once a request has been on the wire this long; it fades out (CSS) instead of being held. */
 const PENDING_DELAY_MS = 140;
-/** …and once shown, keep it long enough to read as a state rather than a flash. */
-const MIN_PENDING_MS = 320;
 const STAGGER_MS = 28;
 const RISE_MS = 340;
 const FACES = ['(=´ω`*=)♥', '(ﾉ´ з `)ノ♡', '(✿◠‿◠)', '✧(´∀`*)✧', '|•ω•`)っ'] as const;
@@ -127,14 +125,14 @@ const toastEl = byId<HTMLDivElement>('toast');
 
 let locale: Locale = detectInitialLocale(storage.get(LANG_KEY));
 let faceIndex = 0;
-let state: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, inFlight: false, composing: false, offline: false };
+let state: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, inFlight: false, offline: false };
 let shownIds = '';
 let selectedIndex = 0;
 let keyboardActive = false;
 let pendingTimer: number | null = null;
 let showPending = false;
-let pendingShownAt = 0;
-let deferTimer: number | null = null;
+/** Last finished status line, restored while the user types again so no stale "searching" line lingers. */
+let settled = { text: '', reset: false };
 let animTimer: number | null = null;
 let toastTimer: number | null = null;
 let fitRaf: number | null = null;
@@ -245,7 +243,6 @@ function playEnter(): void {
 }
 
 function renderCards(): void {
-  if (state.composing) return; // nothing has been searched for the half-typed text yet
   if (state.isPending && shownIds) return; // keep the old faces under the searching overlay
   if (state.items.length === 0) {
     if (state.isPending) return;
@@ -290,14 +287,12 @@ function renderEmpty(): void {
 /* ---- Status line, pending overlay, search button ---- */
 
 function setPendingVisual(on: boolean): void {
-  if (on && !showPending) pendingShownAt = performance.now();
   showPending = on;
   cardsGrid.dataset.pending = String(on);
   searchSubmit.dataset.pending = String(on);
 }
 
 function renderStatus(): void {
-  if (state.composing) return; // keep the previous line until the text is committed
   const c = t();
   const q = state.query.trim();
   if (state.offline) {
@@ -312,21 +307,23 @@ function renderStatus(): void {
     statusEl.replaceChildren(el('span', 'status-face kao', '( ˘ω˘ )'), c.statusSearching(q), dots);
     return;
   }
-  if (state.isPending) return; // a fast reply is on its way; keep the previous line instead of flashing
-  if (state.normalizedQuery) {
-    statusEl.textContent = state.items.length ? c.statusDone(q, state.items.length) : c.statusNone(q);
-    statusReset.hidden = state.items.length === 0;
-  } else {
-    statusEl.textContent = c.statusIdle;
-    statusReset.hidden = true;
+  if (state.isPending) {
+    // Typing again, or a fast reply is on its way: show the last finished line instead of flashing.
+    if (settled.text) {
+      statusEl.textContent = settled.text;
+      statusReset.hidden = !settled.reset;
+    }
+    return;
   }
+  const text = state.normalizedQuery ? (state.items.length ? c.statusDone(q, state.items.length) : c.statusNone(q)) : c.statusIdle;
+  settled = { text, reset: Boolean(state.normalizedQuery) && state.items.length > 0 };
+  statusEl.textContent = settled.text;
+  statusReset.hidden = !settled.reset;
 }
 
 function syncPending(): void {
-  if (state.composing) return;
-  if (state.isPending && state.normalizedQuery && !state.offline) {
-    // Debounce window (no request yet) or overlay already scheduled/shown: leave it as is.
-    if (!state.inFlight || showPending || pendingTimer !== null) return;
+  if (state.isPending && state.inFlight && state.normalizedQuery && !state.offline) {
+    if (showPending || pendingTimer !== null) return; // already scheduled or shown
     pendingTimer = window.setTimeout(() => {
       pendingTimer = null;
       if (!state.isPending) return;
@@ -335,6 +332,7 @@ function syncPending(): void {
     }, PENDING_DELAY_MS);
     return;
   }
+  // Settled, or typing again inside the debounce window: nothing is being searched right now.
   if (pendingTimer !== null) {
     clearTimeout(pendingTimer);
     pendingTimer = null;
@@ -345,7 +343,7 @@ function syncPending(): void {
 function applyState(next: SearchViewState): void {
   state = next;
   syncPending();
-  if (!state.composing) syncChips();
+  syncChips();
   renderCards();
   renderStatus();
 }
@@ -588,22 +586,7 @@ function resetHome(): void {
   client.resetToDefault();
 }
 
-const client = new KaoriSearchClient((next) => {
-  if (deferTimer !== null) {
-    clearTimeout(deferTimer);
-    deferTimer = null;
-  }
-  // Once the searching overlay is up, hold it for MIN_PENDING_MS so it never reads as a flash.
-  const wait = showPending && !next.isPending ? MIN_PENDING_MS - (performance.now() - pendingShownAt) : 0;
-  if (wait > 0) {
-    deferTimer = window.setTimeout(() => {
-      deferTimer = null;
-      applyState(next);
-    }, wait);
-    return;
-  }
-  applyState(next);
-}, locale);
+const client = new KaoriSearchClient(applyState, locale);
 
 for (const btn of langButtons) {
   btn.addEventListener('click', () => {
@@ -643,10 +626,10 @@ searchInput.addEventListener('compositionend', () => {
   updateClearBtn();
   client.onCompositionEnd(searchInput.value);
 });
-searchInput.addEventListener('input', (e) => {
+searchInput.addEventListener('input', () => {
   keyboardActive = false;
   updateClearBtn();
-  client.onInput(searchInput.value, (e as InputEvent).isComposing === true);
+  client.onInput(searchInput.value);
 });
 
 addEventListener('resize', () => {
@@ -744,7 +727,8 @@ async function loadHealth(): Promise<void> {
 
 applyLocale(locale, false);
 updateClearBtn();
-statusEl.textContent = t().statusIdle;
+settled = { text: t().statusIdle, reset: false };
+statusEl.textContent = settled.text;
 // First paint: 12 skeleton frames under the shimmer until the default picks arrive.
 for (const card of cards) card.btn.hidden = false;
 cardsGrid.dataset.pending = 'true';
