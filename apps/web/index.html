@@ -114,42 +114,19 @@
 
             <article class="win win-cli">
               <div class="win-head"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 6.5 4.2 3.5-4.2 3.5" /><path d="M10.5 14h5" /></svg>kaori CLI</div>
-              <div class="term">
-                <div><span class="p">$</span> kaori 퇴근하고 싶다 <span class="f">-n 4</span></div>
-                <div class="row"><span class="d">1.</span><span class="k">ᕕ( ᐛ )ᕗ</span><span><span class="c">[work]</span> <span class="m">퇴근 런 · 해방 · leaving work</span></span></div>
-                <div class="row"><span class="d">2.</span><span class="k">(´ー`)…</span><span><span class="c">[blank]</span> <span class="m">해탈 · 현타 · resigned</span></span></div>
-                <div class="row"><span class="d">3.</span><span class="k">（×﹏×）🙏</span><span><span class="c">[work]</span> <span class="m">야근 · 멘붕 · ded</span></span></div>
-                <div class="row"><span class="d">4.</span><span class="k">（ ˊ࿁ˋ ）…</span><span><span class="c">[tired]</span> <span class="m">기진맥진 · 지침 · drained</span></span></div>
-                <div class="gap"><span class="p">$</span> kaori "笑顔だけど内心ブチギレ" <span class="f">-1</span></div>
-                <div><span class="k">( ◡‿◡ )#</span></div>
-                <div class="gap"><span class="p">$</span> kaori 고마워 <span class="f">-1 | pbcopy</span></div>
-                <div class="d"><span id="term-note"># 첫 결과만 클립보드로</span> → <span class="k">(=⁎ᵕᴗᵕ⁎=)🙏</span></div>
-                <div class="gap"><span class="p">$</span> <span class="cursor"></span></div>
-              </div>
+              <div class="term" id="term-body"></div>
             </article>
 
             <article class="win win-api">
               <div class="win-head"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2" /><path d="M2.8 10h14.4" /><path d="M10 2.8a11 11 0 0 1 0 14.4 11 11 0 0 1 0-14.4Z" /></svg>HTTP API</div>
-              <div class="json">
-                <div class="req"><span class="get">GET</span><span>/v1/search?q=고마워&amp;limit=2</span><span class="ok">200 OK</span></div>
-                <div><span class="x">{</span> <span class="k">"mode"</span><span class="x">:</span> <span class="s">"semantic"</span><span class="x">,</span></div>
-                <div>&nbsp;&nbsp;<span class="k">"results"</span><span class="x">: [</span></div>
-                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="x">{</span> <span class="k">"text"</span><span class="x">:</span> <span class="s kao">"(=⁎ᵕᴗᵕ⁎=)🙏"</span><span class="x">,</span> <span class="k">"category"</span><span class="x">:</span> <span class="s">"grateful"</span><span class="x">,</span></div>
-                <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"tags"</span><span class="x">: [</span><span class="s">"고양이"</span><span class="x">,</span> <span class="s">"감사"</span><span class="x">,</span> <span class="s">"ㄱㅅ"</span><span class="x">] },</span></div>
-                <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="x">{</span> <span class="k">"text"</span><span class="x">:</span> <span class="s kao">"(_ _*) ✨"</span><span class="x">,</span> <span class="k">"score"</span><span class="x">:</span> <span class="n">0.862</span><span class="x">, … }</span></div>
-                <div><span class="x">] }</span></div>
-              </div>
+              <div class="json" id="json-body"></div>
             </article>
 
             <article class="win win-ray">
               <div class="win-head"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7.5V5.2a2.2 2.2 0 1 0-2.2 2.3H14.7a2.2 2.2 0 1 0-2.2-2.3v9.6a2.2 2.2 0 1 0 2.2-2.3H5.3a2.2 2.2 0 1 0 2.2 2.3V7.5Z" /></svg>Raycast</div>
               <div class="launcher">
-                <div class="launcher-search"><svg width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="#9a8485" stroke-width="2.2" stroke-linecap="round"><circle cx="9.6" cy="9.6" r="6" /><path d="m14.2 14.2 4.3 4.3" /></svg>신난다<span class="launcher-cmd">Search Kaomoji</span></div>
-                <div class="launcher-rows">
-                  <div class="lrow sel"><span class="kao">ヾ(≧▽≦)ﾉ</span><span class="tags">신남 · ㄴㅇㅅ · ㅊㅋ · 칼퇴</span><span class="acc">happy</span></div>
-                  <div class="lrow"><span class="kao">(≧▽≦)</span><span class="tags">신남 · 최고 · 행복 · 대박</span><span class="acc">happy</span></div>
-                  <div class="lrow"><span class="kao">٩( ᐛ )و</span><span class="tags">씐나 · 야호 · 신남 · 유쾌</span><span class="acc">happy</span></div>
-                </div>
+                <div class="launcher-search"><svg width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="#9a8485" stroke-width="2.2" stroke-linecap="round"><circle cx="9.6" cy="9.6" r="6" /><path d="m14.2 14.2 4.3 4.3" /></svg><span id="ray-query"></span><span class="launcher-cmd">Search Kaomoji</span></div>
+                <div class="launcher-rows" id="ray-rows"></div>
                 <div class="launcher-foot"><kbd>↵</kbd><span class="sep" id="ray-paste">붙여넣기</span><kbd>⌘</kbd><kbd>C</kbd><span id="ray-copy">복사</span></div>
               </div>
             </article>

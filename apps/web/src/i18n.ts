@@ -3,6 +3,26 @@ export type ChipTone = 'yellow' | 'mint' | 'sky' | 'coral' | 'lilac';
 export type MoodChip = { id: string; label: string; tone: ChipTone };
 export type ChannelId = 'cli' | 'api' | 'ray';
 
+/** One search hit as a demo window prints it. */
+export interface DemoHit {
+  text: string;
+  category: string;
+  tags: readonly string[];
+}
+
+/**
+ * The three example windows, copied from real CLI and API output for this locale's queries
+ * (en/ja: production bundle 2026.12.08). The terminal's `<apiQuery> -1 | pbcopy` line prints `api.top.text`.
+ */
+export interface LocaleDemo {
+  /** `kaori <query> <flags>`: four TTY rows with three tags each; then `kaori "<oneQuery>" -1` prints `one`. */
+  cli: { query: string; flags: string; rows: readonly DemoHit[]; oneQuery: string; one: string };
+  /** `GET /v1/search?q=<apiQuery>&limit=2[&lang=]`: the top hit with three tags, then the runner-up's score. */
+  api: { lang?: string; top: DemoHit; next: { text: string; score: number } };
+  /** Raycast search for `query`: the top three rows with four tags each. */
+  ray: { query: string; rows: readonly DemoHit[] };
+}
+
 export interface LocaleCopy {
   title: string;
   description: string;
@@ -46,6 +66,7 @@ export interface LocaleCopy {
   termNote: string;
   rayPaste: string;
   rayCopy: string;
+  demo: LocaleDemo;
   footerData: (count: number, version: string) => string;
   footerStatus: string;
 }
@@ -106,6 +127,32 @@ export const COPY: Record<Locale, LocaleCopy> = {
     termNote: '# 첫 결과만 클립보드로',
     rayPaste: '붙여넣기',
     rayCopy: '복사',
+    demo: {
+      cli: {
+        query: '퇴근하고 싶다',
+        flags: '-n 4',
+        rows: [
+          { text: 'ᕕ( ᐛ )ᕗ', category: 'work', tags: ['퇴근 런', '해방', 'leaving work'] },
+          { text: '(´ー`)…', category: 'blank', tags: ['해탈', '현타', 'resigned'] },
+          { text: '（×﹏×）🙏', category: 'work', tags: ['야근', '멘붕', 'ded'] },
+          { text: '（ ˊ࿁ˋ ）…', category: 'tired', tags: ['기진맥진', '지침', 'drained'] },
+        ],
+        oneQuery: '笑顔だけど内心ブチギレ',
+        one: '( ◡‿◡ )#',
+      },
+      api: {
+        top: { text: '(=⁎ᵕᴗᵕ⁎=)🙏', category: 'grateful', tags: ['고양이', '감사', 'ㄱㅅ'] },
+        next: { text: '(_ _*) ✨', score: 0.8624 },
+      },
+      ray: {
+        query: '신난다',
+        rows: [
+          { text: 'ヾ(≧▽≦)ﾉ', category: 'happy', tags: ['신남', 'ㄴㅇㅅ', 'ㅊㅋ', '칼퇴'] },
+          { text: '(≧▽≦)', category: 'happy', tags: ['신남', '최고', '행복', '대박'] },
+          { text: '٩( ᐛ )و', category: 'happy', tags: ['씐나', '야호', '신남', '유쾌'] },
+        ],
+      },
+    },
     footerData: (count, version) => `카모지 ${count}개 · 데이터 ${version}`,
     footerStatus: '서비스 상태 ↗',
   },
@@ -164,6 +211,33 @@ export const COPY: Record<Locale, LocaleCopy> = {
     termNote: '# top result to the clipboard',
     rayPaste: 'Paste',
     rayCopy: 'Copy',
+    demo: {
+      cli: {
+        query: 'so tired',
+        flags: '-n 4 -l en',
+        rows: [
+          { text: '( ´△｀)💨', category: 'tired', tags: ['weary', 'sigh', 'tired'] },
+          { text: '(－_－)zz', category: 'tired', tags: ['exhausted', 'sleepy', 'knocked out'] },
+          { text: '(=_=)', category: 'tired', tags: ['tired', 'sleepy', 'unamused'] },
+          { text: '（ ˊ࿁ˋ ）…', category: 'tired', tags: ['drained', 'exhausted', 'no energy'] },
+        ],
+        oneQuery: 'smiling politely while screaming inside',
+        one: '(◡‿◡)💢',
+      },
+      api: {
+        lang: 'en',
+        top: { text: '(づ´ᴗ`)づ♡', category: 'grateful', tags: ['tysm', 'thanks', 'hug'] },
+        next: { text: '(⁎˃ᴗ˂⁎)♡', score: 0.7603 },
+      },
+      ray: {
+        query: 'so hyped',
+        rows: [
+          { text: 'ヾ(≧∇≦)ﾉ☆', category: 'happy', tags: ['ecstatic', 'so happy', 'fangirl', 'yay'] },
+          { text: 'ヾ(≧▽≦)ﾉ', category: 'happy', tags: ['yay', 'hype', 'happy', 'celebrate'] },
+          { text: 'ヾ(˃̀ᴗ˂́)ﾉ🔥', category: 'resolute', tags: ['cheering', 'hype', 'fighting', 'fired up'] },
+        ],
+      },
+    },
     footerData: (count, version) => `${count} kaomoji · data ${version}`,
     footerStatus: 'Service status ↗',
   },
@@ -222,6 +296,33 @@ export const COPY: Record<Locale, LocaleCopy> = {
     termNote: '# 先頭だけクリップボードへ',
     rayPaste: '貼り付け',
     rayCopy: 'コピー',
+    demo: {
+      cli: {
+        query: '帰りたい',
+        flags: '-n 4 -l ja',
+        rows: [
+          { text: '(´・ω・`)', category: 'blank', tags: ['しょぼん', 'がっかり', '帰りたい'] },
+          { text: '（ ˊ࿁ˋ ）…', category: 'tired', tags: ['疲れた', 'しんどい', 'ぐったり'] },
+          { text: 'ᕕ( ᐛ )ᕗ', category: 'work', tags: ['定時退社', '帰宅', '退勤'] },
+          { text: '(´ー`)…', category: 'blank', tags: ['虚無', '遠い目', 'おつ'] },
+        ],
+        oneQuery: '笑顔だけど内心ブチギレ',
+        one: '( ◡‿◡ )#',
+      },
+      api: {
+        lang: 'ja',
+        top: { text: '(´•ᴗ•;ก) 💦', category: 'conflicted', tags: ['恐縮', 'ありがたいけど重い', 'あざす'] },
+        next: { text: '✧(˘ω˘)✧♡', score: 0.7564 },
+      },
+      ray: {
+        query: 'テンション上がる',
+        rows: [
+          { text: 'ヾ(≧▽≦)ﾉ', category: 'happy', tags: ['わーい', '嬉しい', 'やったー', 'yay'] },
+          { text: '( •̀ᴗ•́ )🔥', category: 'resolute', tags: ['気合', 'ファイト', 'よっしゃ', 'motivated'] },
+          { text: 'ヾ(≧∇≦)ﾉ☆', category: 'happy', tags: ['きゃー', 'やったー', 'テンション高い', '嬉しい'] },
+        ],
+      },
+    },
     footerData: (count, version) => `顔文字 ${count}件 · データ ${version}`,
     footerStatus: 'サービス状況 ↗',
   },

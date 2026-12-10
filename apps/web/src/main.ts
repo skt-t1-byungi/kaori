@@ -115,7 +115,10 @@ const emptyActions = byId<HTMLDivElement>('empty-actions');
 const anyTitleEl = byId<HTMLHeadingElement>('any-title');
 const anySubEl = byId<HTMLParagraphElement>('any-sub');
 const anyCols = byId<HTMLDivElement>('any-cols');
-const termNote = byId<HTMLSpanElement>('term-note');
+const termBody = byId<HTMLDivElement>('term-body');
+const jsonBody = byId<HTMLDivElement>('json-body');
+const rayQuery = byId<HTMLSpanElement>('ray-query');
+const rayRows = byId<HTMLDivElement>('ray-rows');
 const rayPaste = byId<HTMLSpanElement>('ray-paste');
 const rayCopy = byId<HTMLSpanElement>('ray-copy');
 const footerData = byId<HTMLSpanElement>('footer-data');
@@ -453,6 +456,44 @@ function syncChips(): void {
   }
 }
 
+/** Fill the three example windows with this locale's real sessions (`COPY[locale].demo`). */
+function renderDemo(): void {
+  const { demo, apiQuery, termNote } = t();
+  const { top, next } = demo.api;
+  const span = (className: string | undefined, text: string) => el('span', className, text);
+  const kaori = (className: string | undefined, args: string, flags: string) =>
+    el('div', className, span('p', '$'), ` kaori ${args} `, span('f', flags));
+  termBody.replaceChildren(
+    kaori(undefined, demo.cli.query, demo.cli.flags),
+    ...demo.cli.rows.map((hit, i) =>
+      el('div', 'row', span('d', `${i + 1}.`), span('k', hit.text), el('span', undefined, span('c', `[${hit.category}]`), ' ', span('m', hit.tags.join(' · ')))),
+    ),
+    kaori('gap', `"${demo.cli.oneQuery}"`, '-1'),
+    el('div', undefined, span('k', demo.cli.one)),
+    kaori('gap', apiQuery, '-1 | pbcopy'),
+    el('div', 'd', span(undefined, termNote), ' → ', span('k', top.text)),
+    el('div', 'gap', span('p', '$'), ' ', el('span', 'cursor')),
+  );
+  const x = (text: string) => span('x', text);
+  const key = (name: string) => span('k', JSON.stringify(name));
+  const str = (value: string, className = 's') => span(className, JSON.stringify(value));
+  const indent = (n: number) => '\u00a0'.repeat(n);
+  const query = `/v1/search?q=${apiQuery}&limit=2${demo.api.lang ? `&lang=${demo.api.lang}` : ''}`;
+  jsonBody.replaceChildren(
+    el('div', 'req', span('get', 'GET'), span(undefined, query), span('ok', '200 OK')),
+    el('div', undefined, x('{'), ' ', key('mode'), x(':'), ' ', str('semantic'), x(',')),
+    el('div', undefined, indent(2), key('results'), x(': [')),
+    el('div', undefined, indent(4), x('{'), ' ', key('text'), x(':'), ' ', str(top.text, 's kao'), x(','), ' ', key('category'), x(':'), ' ', str(top.category), x(',')),
+    el('div', undefined, indent(6), key('tags'), x(': ['), ...top.tags.flatMap((tag, i) => (i ? [x(','), ' ', str(tag)] : [str(tag)])), x('] },')),
+    el('div', undefined, indent(4), x('{'), ' ', key('text'), x(':'), ' ', str(next.text, 's kao'), x(','), ' ', key('score'), x(':'), ' ', span('n', next.score.toFixed(3)), x(', … }')),
+    el('div', undefined, x('] }')),
+  );
+  rayQuery.textContent = demo.ray.query;
+  rayRows.replaceChildren(
+    ...demo.ray.rows.map((hit, i) => el('div', i ? 'lrow' : 'lrow sel', span('kao', hit.text), span('tags', hit.tags.join(' · ')), span('acc', hit.category))),
+  );
+}
+
 function renderAnywhere(): void {
   const c = t();
   const curl = `curl -sG "${location.origin}/v1/search" --data-urlencode "q=${c.apiQuery}"`;
@@ -519,7 +560,7 @@ function applyLocale(next: Locale, notifyClient: boolean): void {
   hintEl.replaceChildren(a, el('kbd', undefined, k1), b, el('kbd', undefined, k2));
   anyTitleEl.textContent = c.anyTitle;
   anySubEl.textContent = c.anySub;
-  termNote.textContent = c.termNote;
+  renderDemo();
   rayPaste.textContent = c.rayPaste;
   rayCopy.textContent = c.rayCopy;
   footerStatus.textContent = c.footerStatus;
