@@ -17,13 +17,13 @@
 
 ```bash
 $ kaori "겉으론 웃는데 속으론 빡침" -1 | pbcopy
-（ˆᴗˆ）#
+(◡‿◡)💢
 
 $ kaori "smiling politely while screaming inside" -1
 (◡‿◡)💢
 
 $ kaori "笑顔だけど内心ブチギレ" -1
-( ◡‿◡ )#
+(◡‿◡)💢
 
 $ kaori "表面微笑内心崩溃" -1
 ( ˆᴗˆ )💢

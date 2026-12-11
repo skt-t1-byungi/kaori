@@ -14,7 +14,7 @@ export interface DemoHit {
 
 /**
  * The three example windows, copied from real CLI and API output for this locale's queries
- * (en/ja: production bundle 2026.12.08; zh-hans/zh-hant: bundle 2026.12.11). The terminal's `<apiQuery> -1 | pbcopy` line prints `api.top.text`.
+ * (production bundle 2026.12.11). The terminal's `<apiQuery> -1 | pbcopy` line prints `api.top.text`.
  */
 export interface LocaleDemo {
   /** `kaori <query> <flags>`: four TTY rows with three tags each; then `kaori "<oneQuery>" -1` prints `one`. */
@@ -144,21 +144,21 @@ export const COPY: Record<Locale, LocaleCopy> = {
         rows: [
           { text: 'ᕕ( ᐛ )ᕗ', category: 'work', tags: ['퇴근 런', '해방', 'leaving work'] },
           { text: '(´ー`)…', category: 'blank', tags: ['해탈', '현타', 'resigned'] },
+          { text: '┐(￣ヘ￣;)┌ 💀', category: 'tired', tags: ['좀비', '과로', 'burnt out'] },
           { text: '（×﹏×）🙏', category: 'work', tags: ['야근', '멘붕', 'ded'] },
-          { text: '（ ˊ࿁ˋ ）…', category: 'tired', tags: ['기진맥진', '지침', 'drained'] },
         ],
         oneQuery: '笑顔だけど内心ブチギレ',
-        one: '( ◡‿◡ )#',
+        one: '(◡‿◡)💢',
       },
       api: {
-        top: { text: '(=⁎ᵕᴗᵕ⁎=)🙏', category: 'grateful', tags: ['고양이', '감사', 'ㄱㅅ'] },
-        next: { text: '(_ _*) ✨', score: 0.8624 },
+        top: { text: '(=˘▽˘=)♡', category: 'grateful', tags: ['ㄱㅅ', '감사', 'tysm'] },
+        next: { text: '(=⁎ᵕᴗᵕ⁎=)🙏', score: 0.8544 },
       },
       ray: {
         query: '신난다',
         rows: [
-          { text: 'ヾ(≧▽≦)ﾉ', category: 'happy', tags: ['신남', 'ㄴㅇㅅ', 'ㅊㅋ', '칼퇴'] },
           { text: '(≧▽≦)', category: 'happy', tags: ['신남', '최고', '행복', '대박'] },
+          { text: 'ヾ(≧▽≦)ﾉ', category: 'happy', tags: ['신남', 'ㄴㅇㅅ', 'ㅊㅋ', '칼퇴'] },
           { text: '٩( ᐛ )و', category: 'happy', tags: ['씐나', '야호', '신남', '유쾌'] },
         ],
       },
@@ -231,24 +231,24 @@ export const COPY: Record<Locale, LocaleCopy> = {
         flags: '-n 4 -l en',
         rows: [
           { text: '( ´△｀)💨', category: 'tired', tags: ['weary', 'sigh', 'tired'] },
-          { text: '(－_－)zz', category: 'tired', tags: ['exhausted', 'sleepy', 'knocked out'] },
           { text: '(=_=)', category: 'tired', tags: ['tired', 'sleepy', 'unamused'] },
-          { text: '（ ˊ࿁ˋ ）…', category: 'tired', tags: ['drained', 'exhausted', 'no energy'] },
+          { text: '(－_－)zz', category: 'tired', tags: ['exhausted', 'sleepy', 'knocked out'] },
+          { text: '(×_×;)', category: 'tired', tags: ['knocked out', 'dead tired', 'exhausted'] },
         ],
         oneQuery: 'smiling politely while screaming inside',
         one: '(◡‿◡)💢',
       },
       api: {
         lang: 'en',
-        top: { text: '(づ´ᴗ`)づ♡', category: 'grateful', tags: ['tysm', 'thanks', 'hug'] },
-        next: { text: '(⁎˃ᴗ˂⁎)♡', score: 0.7603 },
+        top: { text: '(づ｡•́ᴗ•̀｡)づ♡', category: 'grateful', tags: ['warm hug', 'tysm', 'sending love'] },
+        next: { text: '(づ´ᴗ`)づ♡', score: 0.753 },
       },
       ray: {
         query: 'so hyped',
         rows: [
           { text: 'ヾ(≧∇≦)ﾉ☆', category: 'happy', tags: ['ecstatic', 'so happy', 'fangirl', 'yay'] },
           { text: 'ヾ(≧▽≦)ﾉ', category: 'happy', tags: ['yay', 'hype', 'happy', 'celebrate'] },
-          { text: 'ヾ(˃̀ᴗ˂́)ﾉ🔥', category: 'resolute', tags: ['cheering', 'hype', 'fighting', 'fired up'] },
+          { text: '( ﾟ∀ﾟ)o彡ﾟ', category: 'playful', tags: ['hype', 'chant', 'cheer', 'lets go'] },
         ],
       },
     },
@@ -325,18 +325,18 @@ export const COPY: Record<Locale, LocaleCopy> = {
           { text: '(´ー`)…', category: 'blank', tags: ['虚無', '遠い目', 'おつ'] },
         ],
         oneQuery: '笑顔だけど内心ブチギレ',
-        one: '( ◡‿◡ )#',
+        one: '(◡‿◡)💢',
       },
       api: {
         lang: 'ja',
-        top: { text: '(´•ᴗ•;ก) 💦', category: 'conflicted', tags: ['恐縮', 'ありがたいけど重い', 'あざす'] },
-        next: { text: '✧(˘ω˘)✧♡', score: 0.7564 },
+        top: { text: '(づ｡•́ᴗ•̀｡)づ🙏', category: 'grateful', tags: ['ありがとう', '感謝', 'あざす'] },
+        next: { text: '(´•ᴗ•;ก) 💦', score: 0.7477 },
       },
       ray: {
         query: 'テンション上がる',
         rows: [
-          { text: 'ヾ(≧▽≦)ﾉ', category: 'happy', tags: ['わーい', '嬉しい', 'やったー', 'yay'] },
           { text: '( •̀ᴗ•́ )🔥', category: 'resolute', tags: ['気合', 'ファイト', 'よっしゃ', 'motivated'] },
+          { text: 'ヾ(≧▽≦)ﾉ', category: 'happy', tags: ['わーい', '嬉しい', 'やったー', 'yay'] },
           { text: 'ヾ(≧∇≦)ﾉ☆', category: 'happy', tags: ['きゃー', 'やったー', 'テンション高い', '嬉しい'] },
         ],
       },
