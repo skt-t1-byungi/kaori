@@ -3,6 +3,12 @@
   "name": "kaori",
   "main": "src/index.ts",
   "compatibility_date": "2026-01-15",
+  "routes": [
+    {
+      "pattern": "kaori.byungi.dev",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "../web/dist",
     "binding": "ASSETS",

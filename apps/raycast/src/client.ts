@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { SearchMode } from '@kaori/contract';
 import { normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
 
-export const DEFAULT_API_URL = 'https://kaori.spanby.workers.dev';
+export const DEFAULT_API_URL = 'https://kaori.byungi.dev';
 export const DEFAULT_INBOX_PATH = '~/github/kaori/data/factory/inbox.jsonl';
 export const DEBOUNCE_MS = 250;
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;

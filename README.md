@@ -7,7 +7,7 @@
 말의 기분으로 찾는 다국어 카모지 검색기  
 `한국어` · `English` · `日本語`
 
-**[지금 써보기 → kaori.spanby.workers.dev](https://kaori.spanby.workers.dev)**
+**[지금 써보기 → kaori.byungi.dev](https://kaori.byungi.dev)**
 
 </div>
 
@@ -31,7 +31,7 @@ $ kaori "ㅇㅇ" -1
 
 ## Web
 
-[kaori.spanby.workers.dev](https://kaori.spanby.workers.dev) 에서 바로 검색하고, 마음에 드는 얼굴을 눌러 복사할 수 있어요.  
+[kaori.byungi.dev](https://kaori.byungi.dev) 에서 바로 검색하고, 마음에 드는 얼굴을 눌러 복사할 수 있어요.  
 한국어 · English · 日本語를 자유롭게 섞어 써도 됩니다.
 
 ## CLI
@@ -50,7 +50,7 @@ kaori "고마워" -1 | pbcopy
 API 키 없이 바로 호출해서 쓸 수 있어요.
 
 ```bash
-curl -sG "https://kaori.spanby.workers.dev/v1/search" \
+curl -sG "https://kaori.byungi.dev/v1/search" \
   --data-urlencode "q=눈치 보며 PR 리뷰" \
   --data-urlencode "limit=5"
 ```

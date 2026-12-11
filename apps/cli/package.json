@@ -2,6 +2,12 @@
   "name": "kaori-cli",
   "version": "0.1.0",
   "description": "Multilingual semantic kaomoji search CLI for kaori",
+  "homepage": "https://kaori.byungi.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/skt-t1-byungi/kaori.git",
+    "directory": "apps/cli"
+  },
   "license": "MIT",
   "type": "module",
   "bin": {

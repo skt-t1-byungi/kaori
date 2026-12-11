@@ -77,7 +77,7 @@ export const buildEdgeCacheRequest = (
   q: string,
 ): Request =>
   new Request(
-    `https://kaori.cache.internal/v1/search?${new URLSearchParams({ v: bundleVersion, lang, limit: String(limit), q })}`,
+    `https://kaori.byungi.dev/_cache/v1/search?${new URLSearchParams({ v: bundleVersion, lang, limit: String(limit), q })}`,
   );
 
 export const getClientIp = (headers: Headers): string =>

@@ -79,7 +79,7 @@ describe('@kaori/raycast client', () => {
     });
 
     expect(expandHome('~/inbox.jsonl', '/Users/demo')).toBe('/Users/demo/inbox.jsonl');
-    expect(resolveApiUrl('javascript:alert(1)')).toBe('https://kaori.spanby.workers.dev');
+    expect(resolveApiUrl('javascript:alert(1)')).toBe('https://kaori.byungi.dev');
 
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-ray-'));
     try {

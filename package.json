@@ -3,6 +3,11 @@
   "private": true,
   "version": "0.1.0",
   "description": "Multilingual semantic kaomoji search on Cloudflare Workers Free ($0 ceiling)",
+  "homepage": "https://kaori.byungi.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/skt-t1-byungi/kaori.git"
+  },
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@11.17.0",

@@ -23,7 +23,7 @@
       "description": "kaori Worker endpoint URL",
       "type": "textfield",
       "required": false,
-      "default": "https://kaori.spanby.workers.dev"
+      "default": "https://kaori.byungi.dev"
     },
     {
       "name": "lang",

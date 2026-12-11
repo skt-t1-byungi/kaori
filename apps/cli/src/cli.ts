@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import stringWidth from 'string-width';
 
-export const DEFAULT_API_URL = 'https://kaori.spanby.workers.dev';
+export const DEFAULT_API_URL = 'https://kaori.byungi.dev';
 export const CLI_VERSION = '0.1.0';
 const REQUEST_TIMEOUT_MS = 15_000;
 
