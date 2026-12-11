@@ -71,6 +71,13 @@ a { color: var(--ink); }
 .display { font-family: var(--font-display); font-weight: 400; }
 html[lang='en'] .display { font-family: var(--font-brand); font-weight: 600; letter-spacing: -0.01em; }
 html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-display); font-weight: 800; letter-spacing: -0.01em; }
+/* Japanese and Chinese pages skip the Korean fonts in --font-sans (and each other's), whose Han glyphs would mix shapes and weights. */
+html[lang='ja'] { --font-sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans JP', system-ui, sans-serif; }
+html[lang='zh-hans'] { --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif; }
+html[lang='zh-hant'] { --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif; }
+html[lang^='zh'] .display { font-family: var(--font-sans); font-weight: 600; }
+/* keep-all suits Korean words; Chinese has no spaces, so it would only break at punctuation. */
+html[lang^='zh'] * { word-break: normal; }
 
 /* Header + wordmark */
 .topbar { background: var(--cream); border-bottom: 1.5px solid var(--cream-line); }
@@ -98,12 +105,11 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
 .nav-link { font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 @media (hover: hover) { .nav-link:hover { color: var(--pink-hover); } }
 
-.lang-switch { display: inline-flex; gap: 2px; padding: 4px; border: 1.5px solid var(--cream-line); border-radius: 999px; background: #fffcf5; }
-.gh-link {
+.gh-link,
+.lang-picker {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 51px;
   height: 51px;
   flex-shrink: 0;
   border: 1.5px solid var(--cream-line);
@@ -112,22 +118,25 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
   color: var(--ink-soft);
   transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
 }
-@media (hover: hover) { .gh-link:hover { color: var(--ink); background: var(--white); border-color: #dec9b5; } }
-.lang-btn {
-  min-width: 44px;
-  height: 40px;
-  padding: 0 12px;
+.gh-link { width: 51px; }
+@media (hover: hover) { :is(.gh-link, .lang-picker):hover { color: var(--ink); background: var(--white); border-color: #dec9b5; } }
+.lang-picker { position: relative; }
+.lang-picker:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.lang-picker select {
+  appearance: none;
+  height: 100%;
+  padding: 0 38px 0 42px;
   border: 0;
-  border-radius: 999px;
+  border-radius: inherit;
   background: transparent;
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1;
-  transition: background-color 140ms ease, color 140ms ease;
+  color: inherit;
+  font: 800 14px/1 var(--font-sans);
+  cursor: pointer;
 }
-.lang-btn:hover { color: var(--ink); }
-.lang-btn[aria-pressed='true'] { background: var(--pink); color: var(--ink); }
+.lang-picker select:focus-visible { outline: none; }
+.lang-globe, .lang-chevron { position: absolute; pointer-events: none; }
+.lang-globe { left: 16px; }
+.lang-chevron { right: 15px; }
 
 /* Dotted canvas */
 .canvas {
@@ -190,7 +199,7 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
 }
 .search-shell:focus-within { box-shadow: 0 6px 0 var(--pink-shadow), 0 0 0 5px rgba(248, 103, 150, 0.16); }
 .search-leading { flex-shrink: 0; color: #9a8485; }
-.search-input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 18px; font-weight: 500; outline: none; }
+.search-input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 18px; font-weight: 500; outline: none; text-overflow: ellipsis; }
 .search-input::placeholder { color: var(--ink-mute); opacity: 1; }
 .search-input::-webkit-search-decoration,
 .search-input::-webkit-search-cancel-button { appearance: none; }
@@ -497,6 +506,12 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
   .container { padding-inline: 16px; }
   .topbar-inner { height: 64px; }
   .wordmark { font-size: 28px; }
+  .top-actions { gap: 8px; }
+  .gh-link, .lang-picker { height: 44px; }
+  .gh-link { width: 44px; }
+  .lang-picker select { padding: 0 32px 0 36px; }
+  .lang-globe { left: 13px; }
+  .lang-chevron { right: 12px; }
   .nav-link, .hint, .deco { display: none; }
   .canvas { padding: 56px 0 88px; }
   .title-stage { padding: 0; }

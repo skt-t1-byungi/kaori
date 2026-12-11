@@ -1,5 +1,5 @@
 import { estimateDisplayCells, normalizeQuery } from '@kaori/contract/text';
-import { COPY, detectInitialLocale, type ChannelId, type Locale } from './i18n.js';
+import { COPY, detectInitialLocale, isLocale, type ChannelId, type Locale } from './i18n.js';
 import {
   DEFAULT_LIMIT,
   KaoriSearchClient,
@@ -100,7 +100,7 @@ const storage = {
 
 const brandResetBtn = byId<HTMLButtonElement>('brand-reset');
 const navLink = byId<HTMLAnchorElement>('nav-link');
-const langButtons = [...document.querySelectorAll<HTMLButtonElement>('.lang-btn')];
+const langSelect = byId<HTMLSelectElement>('lang-select');
 const heroTitleEl = byId<HTMLHeadingElement>('hero-title');
 const heroSubEl = byId<HTMLParagraphElement>('hero-sub');
 const searchForm = byId<HTMLFormElement>('search-form');
@@ -596,7 +596,7 @@ function applyLocale(next: Locale, notifyClient: boolean): void {
   rayPaste.textContent = c.rayPaste;
   rayCopy.textContent = c.rayCopy;
   footerStatus.textContent = c.footerStatus;
-  for (const b2 of langButtons) b2.setAttribute('aria-pressed', String(b2.dataset.lang === next));
+  langSelect.value = next;
   renderChips();
   syncChips();
   renderAnywhere();
@@ -661,12 +661,14 @@ function resetHome(): void {
 
 const client = new KaoriSearchClient(applyState, locale);
 
-for (const btn of langButtons) {
-  btn.addEventListener('click', () => {
-    const next = btn.dataset.lang;
-    if (next === 'ko' || next === 'en' || next === 'ja') applyLocale(next, true);
-  });
-}
+// A mouse pick should not leave the keyboard focus ring on the picker.
+let pickedByPointer = false;
+langSelect.addEventListener('pointerdown', () => (pickedByPointer = true));
+langSelect.addEventListener('keydown', () => (pickedByPointer = false));
+langSelect.addEventListener('change', () => {
+  if (isLocale(langSelect.value)) applyLocale(langSelect.value, true);
+  if (pickedByPointer) langSelect.blur();
+});
 
 const cycleFace = () => {
   faceIndex = (faceIndex + 1) % FACES.length;
@@ -746,6 +748,7 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
+  if (e.target === langSelect) return; // arrows, Space and Enter pick a language natively
   const list = visibleCards();
   if (mod || e.altKey || e.shiftKey || list.length === 0) return;
   const active = document.activeElement;
