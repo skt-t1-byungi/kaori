@@ -80,11 +80,15 @@ export function sendCopyTelemetry(params: {
   }
 }
 
+/** Composition text worth searching mid-IME on Chinese pages: Hangul or kana, not pinyin letters or Zhuyin. */
+const SEARCHABLE_COMPOSITION = /[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
 export class KaoriSearchClient {
   private readonly cache = new Map<string, { mode: SearchMode; items: DisplayItem[] }>();
   private debounceTimer: number | null = null;
   private activeAbort: AbortController | null = null;
   private isComposing = false;
+  private compositionText = '';
   /** Normalized query that is scheduled (debounce) or on the wire, so a repeat of it is not restarted. */
   private pendingQ: string | null = null;
   private requestSeq = 0;
@@ -115,16 +119,20 @@ export class KaoriSearchClient {
     await this.fetchDefault();
   }
 
-  setComposing(composing: boolean): void {
+  setComposing(composing: boolean, text = ''): void {
     this.isComposing = composing;
+    this.compositionText = text;
   }
 
   /**
    * Debounce on every input, composition included: a Korean IME keeps the last syllable open until
    * another key, so waiting for `compositionend` would stall the search after the user stops typing.
-   * Whatever is on screen is searched once typing pauses for DEBOUNCE_MS.
+   * Whatever is on screen is searched once typing pauses for DEBOUNCE_MS. On Chinese pages a pinyin or
+   * Zhuyin composition waits for `compositionend` instead: until a candidate is picked it is not the query.
+   * (Other pages keep searching it, since Android keyboards compose plain Latin words too.)
    */
   onInput(rawValue: string): void {
+    if (this.isComposing && this.lang.startsWith('zh') && !SEARCHABLE_COMPOSITION.test(this.compositionText)) return;
     this.currentQuery = rawValue;
     const q = normalizeQuery(rawValue);
     // Same text already scheduled or on the wire (e.g. compositionend right after a pause): keep it.

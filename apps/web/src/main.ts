@@ -696,6 +696,7 @@ searchForm.addEventListener('submit', (e) => {
   client.searchImmediate(searchInput.value);
 });
 searchInput.addEventListener('compositionstart', () => client.setComposing(true));
+searchInput.addEventListener('compositionupdate', (e) => client.setComposing(true, e.data));
 searchInput.addEventListener('compositionend', () => {
   keyboardActive = false;
   updateClearBtn();
