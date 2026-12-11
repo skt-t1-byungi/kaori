@@ -94,10 +94,25 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
 }
 
 .top-right { display: flex; align-items: center; gap: 22px; }
+.top-actions { display: inline-flex; align-items: center; gap: 10px; }
 .nav-link { font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 @media (hover: hover) { .nav-link:hover { color: var(--pink-hover); } }
 
 .lang-switch { display: inline-flex; gap: 2px; padding: 4px; border: 1.5px solid var(--cream-line); border-radius: 999px; background: #fffcf5; }
+.gh-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 51px;
+  height: 51px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--cream-line);
+  border-radius: 999px;
+  background: #fffcf5;
+  color: var(--ink-soft);
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+@media (hover: hover) { .gh-link:hover { color: var(--ink); background: var(--white); border-color: #dec9b5; } }
 .lang-btn {
   min-width: 44px;
   height: 40px;
@@ -449,6 +464,8 @@ html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Goth
 .cmd-btn:hover:not(:disabled) { color: var(--ink); background: #fff4ec; }
 .cmd-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .cmd-btn[data-done='true'] { color: #2e9c78; }
+.any-source { align-self: flex-start; font-size: 13px; font-weight: 700; color: #7a6567; text-decoration: none; transition: color 140ms ease; }
+@media (hover: hover) { .any-source:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
 
 /* Footer */
 .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 72px; padding-top: 22px; border-top: 1px solid rgba(56, 40, 41, 0.12); font-size: 14px; color: #7a6567; }

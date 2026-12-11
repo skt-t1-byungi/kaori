@@ -63,6 +63,7 @@ export interface LocaleCopy {
   anySub: string;
   live: string;
   soon: string;
+  installFromSource: string;
   channels: Readonly<Record<ChannelId, { name: string; line: string; action: string }>>;
   rayChip: string;
   apiQuery: string;
@@ -123,6 +124,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     anySub: '직접 만든 봇에서는 지금 바로, 터미널과 런처에서는 곧 웹과 똑같이 찾을 수 있어요. 가입이나 API 키는 필요 없어요.',
     live: '바로 써요',
     soon: '곧 나와요',
+    installFromSource: 'GitHub에서 직접 설치 ↗',
     channels: {
       cli: { name: '터미널', line: '커밋 메시지나 PR 코멘트를 쓰다가, 터미널에서 바로 꺼내요.', action: '설치 명령 복사' },
       api: { name: 'HTTP API', line: '봇이나 앱, 단축어에서 주소 하나만 부르면 돼요.', action: 'curl 명령 복사' },
@@ -210,6 +212,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     anySub: 'Use the same search from your own bot today, and from the terminal and your launcher soon. No sign-up, no API key.',
     live: 'Live',
     soon: 'Coming soon',
+    installFromSource: 'Install from source on GitHub ↗',
     channels: {
       cli: { name: 'Terminal', line: 'Grab one mid-commit or mid-review without leaving the terminal.', action: 'Copy install command' },
       api: { name: 'HTTP API', line: 'Call one URL from your bot, app, or shortcut.', action: 'Copy curl command' },
@@ -298,6 +301,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     anySub: '自作のボットからは今すぐ、ターミナルとランチャーからはまもなく、Webと同じように検索できます。登録もAPIキーも要りません。',
     live: '利用できます',
     soon: 'まもなく公開',
+    installFromSource: 'GitHubから手動インストール ↗',
     channels: {
       cli: { name: 'ターミナル', line: 'コミットやPRコメントを書きながら、ターミナルからそのまま。', action: 'インストールコマンドをコピー' },
       api: { name: 'HTTP API', line: 'ボットやアプリ、ショートカットからURLをひとつ呼ぶだけ。', action: 'curlコマンドをコピー' },

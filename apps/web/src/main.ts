@@ -15,6 +15,12 @@ const STAGGER_MS = 28;
 const RISE_MS = 340;
 const FACES = ['(=´ω`*=)♥', '(ﾉ´ з `)ノ♡', '(✿◠‿◠)', '✧(´∀`*)✧', '|•ω•`)っ'] as const;
 const RELEASED: Record<ChannelId, boolean> = { cli: false, api: true, ray: false };
+const REPO_URL = 'https://github.com/skt-t1-byungi/kaori';
+const CHANNEL_DOCS: Record<ChannelId, string> = {
+  cli: `${REPO_URL}#cli`,
+  api: `${REPO_URL}#http-api`,
+  ray: `${REPO_URL}#raycast`,
+};
 const RAYCAST_STORE_URL = 'https://www.raycast.com/store';
 
 /** Category → card tone: the shadow and label dot say the mood family at a glance. */
@@ -533,6 +539,13 @@ function renderAnywhere(): void {
     const cmd = el('div', 'cmd', code, btn);
     cmd.dataset.soon = String(!live);
     const col = el('div', 'any-col', head, el('p', 'any-line', ch.line), cmd);
+    if (!live) {
+      const sourceLink = el('a', 'any-source', c.installFromSource);
+      sourceLink.href = CHANNEL_DOCS[id];
+      sourceLink.target = '_blank';
+      sourceLink.rel = 'noopener noreferrer';
+      col.append(sourceLink);
+    }
     col.style.setProperty('--win-tone', `var(--${id === 'cli' ? 'mint' : id === 'api' ? 'sky' : 'coral'})`);
     return col;
   };
