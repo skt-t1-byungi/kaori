@@ -33,7 +33,7 @@ Usage:
 Options:
   -1, --first               Print only the top result (raw text, no ANSI)
   -n, --limit <1..20>       Number of results (default: 8)
-  -l, --lang <locale>       Preferred tag locale (default: auto)
+  -l, --lang <locale>       Preferred tag locale: ko, en, ja, zh-hans, zh-hant (default: auto)
   -p, --plain               Print raw kaomoji text only (automatic when piped)
   -j, --json                Print raw JSON API response
   -u, --url <base>          Override API base URL (env: KAORI_API_URL)

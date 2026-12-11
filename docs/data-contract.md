@@ -8,7 +8,7 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 | 파일 | 역할 | 크기 (500 / 1,500개) |
 | :--- | :--- | :--- |
 | `manifest.json` | 모델 ID, `input_field`, 프롬프트, 차원, 양자화, 점수 임계치, SHA-256, 실측 `eval_scores` | `<2KB` |
-| `catalog.json` | 카모지 본문, 다국어 태그(`ko`·`en`·`ja` + 확장 로케일), 고유 다국어 캡션, 렌더 폭 메타 | `~380KB` / `~1.1MB` |
+| `catalog.json` | 카모지 본문, 다국어 태그(`ko`·`en`·`ja`·`zh-hans`·`zh-hant` + 확장 로케일), 고유 다국어 캡션, 렌더 폭 메타 | `~520KB` / `~1.6MB` |
 | `vectors_int8.bin` | `count × dims` 바이트 연속 `Int8Array` *(차원 무관 고정 파일명)* | `375KB` / `1.1MB` *(768d)* |
 
 ### `manifest.json`
@@ -16,7 +16,7 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 ```json
 {
   "schema_version": "1.0.0",
-  "bundle_version": "2026.12.08",
+  "bundle_version": "2026.12.11",
   "count": 500,
   "embedding": {
     "model": "@cf/google/embeddinggemma-2",
@@ -43,16 +43,18 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
     "vectors_byte_length": 384000
   },
   "eval_scores": {
-    "scope": "catalog-500-trilingual-exact-gold",
-    "eval_set_size": 168,
-    "hit_at_1": 0.3214,
-    "hit_at_5": 0.7262,
-    "mrr_at_10": 0.486,
-    "ko_hit_at_5": 0.7667,
+    "scope": "catalog-500-multilingual-exact-gold",
+    "eval_set_size": 216,
+    "hit_at_1": 0.3333,
+    "hit_at_5": 0.7269,
+    "mrr_at_10": 0.4825,
+    "ko_hit_at_5": 0.8,
     "en_hit_at_5": 0.625,
     "ja_hit_at_5": 0.625,
-    "category_hit_at_5": 0.9643,
-    "category_mrr_at_10": 0.8591
+    "zh_hans_hit_at_5": 0.6667,
+    "zh_hant_hit_at_5": 0.625,
+    "category_hit_at_5": 0.9676,
+    "category_mrr_at_10": 0.8673
   }
 }
 ```
@@ -65,13 +67,13 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 
 - `id`: `string` (`1..64자`, 형식 비고정)
 - `category`: `string` (`1..32자`, 고정 enum 없음 — 카탈로그 데이터로 자유 확장)
-- `tags`: `{ ko: string[], en: string[], ja: string[], [locale: string]: string[] }` *(추가 로케일 자동 인덱싱)*
+- `tags`: `{ ko: string[], en: string[], ja: string[], [locale: string]: string[] }` *(추가 로케일 자동 인덱싱)*. `zh-hans`는 시드(`seed_500.json`)에 직접 쓰고, `zh-hant`는 번들 빌드가 `zh-hans`를 OpenCC(`cn → twp`, 대만식 어휘)로 바꿔 만든다. 시드에 `zh-hant` 태그가 따로 있으면 합친다.
 - `caption`: `string` (`8..320자`, **전체 번들 내 100% 고유** `<KO>. <EN>.` 이중언어 뉘앙스 설명)
 - `source`: `string` (`1..32자`)
 
 ### 양자화 · 순수 코사인 점수 공식
 
-1. 언어 중립 문서 텍스트(`buildDocText`): `<doc_instruction><caption> | <all locale tags joined by ", ">`
+1. 언어 중립 문서 텍스트(`buildDocText`): `<doc_instruction><caption> | <all locale tags joined by ", ">`. 태그는 시드에 있는 것만 쓰고, 빌드가 파생한 `zh-hant`는 넣지 않는다. 간체와 겹치는 사본이라 넣었을 때 평가에서 한국어·일본어 적중이 내려갔다. `zh-hant`는 결과 표시, 완전 일치 가산, 키워드 대체 검색에 쓴다.
 2. `manifest.embedding.model`에서 실수 벡터 $v \in \mathbb{R}^{\text{raw\_dims}}$ 추출 (필요 시 상위 `dims` 절단)
 3. L2 정규화: $\hat{v} = v / \|v\|_2$
 4. `int8` 양자화: $q_i = \operatorname{clamp}(\operatorname{round}(\hat{v}_i \cdot 127), -127, 127)$
@@ -93,6 +95,7 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 | `GET /v1/health` | 번들 버전, 항목 수, 모델 ID, 차원, AI 바인딩 활성 여부 |
 | `POST /v1/events/copy` | `{ id, rank, query?, mode? }` Zero-PII 복사 이벤트 기록 (최대 `4KB`, 미등록 `id`는 `400`) |
 
+- **`lang`:** 생략하거나 잘못된 값이면 `auto`다. 중국어 태그(`zh`, `zh-CN`, `zh_TW`, `zh-Hant-HK` 등)는 `zh-hans`·`zh-hant`로 맞춘다. `zh-TW`·`zh-HK`·`zh-MO`·`zh-Hant*`는 번체, 나머지는 간체다.
 - **검색 결과 항목:** `{ id, text, score, category, tags, caption? }`. `tags`는 `lang` 우선 지역화 태그 최대 4개, `caption`은 카탈로그 이중언어 캡션 중 한 언어 절반(`ko`·`auto`는 한국어, 그 밖의 로케일은 영어)이다. 한국어 절반은 "뒤에 한글이 남지 않는 첫 문장 경계"에서 자르므로 한국어 문장 안의 영문 단어(`AI가` 등)에서 끊기지 않는다. `caption`은 선택 필드라 이전 응답·클라이언트와 호환된다.
 - **응답 헤더:** `X-Cache: HIT | MISS`, `X-Kaori-Mode: semantic | lexical-fallback | default`, `X-Kaori-Bundle: <version>`, `X-Content-Type-Options: nosniff` (`OPTIONS` 포함)
 - **쿼리 정규화:** Unicode `NFC` → C0/DEL 제어문자(`[\x00-\x1f\x7f]`) 공백 치환 → `trim` → 연속 공백 축약 → Unicode 소문자(`.toLowerCase()`) → 최대 `64` 코드포인트 절단.

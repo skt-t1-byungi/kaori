@@ -5,7 +5,7 @@
 **``(=´ω`*=)♥``**
 
 기분을 적으면, 카모지가 찾아와요  
-`한국어` · `English` · `日本語`
+`한국어` · `English` · `日本語` · `简体中文` · `繁體中文`
 
 **[지금 써보기 → kaori.byungi.dev](https://kaori.byungi.dev)**
 
@@ -25,6 +25,9 @@ $ kaori "smiling politely while screaming inside" -1
 $ kaori "笑顔だけど内心ブチギレ" -1
 ( ◡‿◡ )#
 
+$ kaori "表面微笑内心崩溃" -1
+( ˆᴗˆ )💢
+
 $ kaori "ㅇㅇ" -1
 (o^-^)b
 ```
@@ -33,7 +36,7 @@ $ kaori "ㅇㅇ" -1
 
 | 채널 | 바로 쓰기 | 설명 |
 | --- | --- | --- |
-| **Web** | [kaori.byungi.dev](https://kaori.byungi.dev) | 바로 검색하고 클릭해서 복사 *(한·영·일 혼용)* |
+| **Web** | [kaori.byungi.dev](https://kaori.byungi.dev) | 바로 검색하고 클릭해서 복사 *(한·영·일·중 혼용)* |
 | **CLI** | `kaori` / `kao` *(Node 22+)* | 터미널 검색 & 파이프 복사 → [설치](#cli) |
 | **HTTP API** | `GET /v1/search` | API 키 없이 바로 호출 → [예시](#http-api) |
 | **Raycast** | Import Extension → [`apps/raycast`](apps/raycast) | 검색 후 `Enter`로 바로 붙여넣기 |
@@ -64,6 +67,7 @@ curl -sG "https://kaori.byungi.dev/v1/search" \
 
 - **인메모리 임베딩 검색:** 배포 전과 검색 시에 같은 모델을 써서, 별도 벡터 DB 없이 메모리에서 바로 비슷한 카모지를 찾아요.
 - **로컬 폴백:** 이메일·URL·키·전화번호·64자 초과 입력이나 AI 오류 시에는 검색어를 AI로 보내지 않고, 저장된 설명·태그의 글자 일치로 바로 찾아요.
+- **번체 자동 변환:** 중국어 태그는 간체로만 쓰고, 번체 태그는 배포 전에 OpenCC로 바꿔 만들어요. 视频 → 影片처럼 대만식 단어까지 바꿔서 번체 화면에서도 어색하지 않아요.
 
 ### 임베딩 모델
 

@@ -7,6 +7,8 @@
  *   - manifest.json
  *   - catalog.json
  *   - vectors_int8.bin   (dimension-agnostic filename; `manifest.json` owns `dims`)
+ * `tags.zh-hant` is derived here from the hand-written `tags.zh-hans` (OpenCC, Taiwan phrasing),
+ * plus any extra `zh-hant` tags the seed carries; it serves display and exact/lexical matching, not embeddings.
  *
  * Usage:
  *   pnpm factory:bundle [--model=embeddinggemma-2|bge-m3|@cf/...] [--dims=N] [--bundle-version=YYYY.MM.DD] [--eval=path.json] [--no-cache]
@@ -17,6 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as OpenCC from 'opencc-js/cn2t';
 import { QUANTIZATION_SCALE, buildDocText, quantizeInt8 } from '../../packages/contract/dist/quantization.js';
 
 const PRESETS = {
@@ -60,6 +63,15 @@ const preset = PRESETS[modelKey] ?? {
 const bundleVersion = arg('bundle-version') ?? new Date().toISOString().slice(0, 10).replace(/-/g, '.');
 const exactTagBoost = arg('exact-tag-boost') !== undefined ? Number(arg('exact-tag-boost')) : (preset.exactTagBoost ?? 0);
 const evalPath = arg('eval');
+
+const toTraditional = OpenCC.Converter({ from: 'cn', to: 'twp' });
+
+function withTraditionalTags(item) {
+  const hans = item.tags['zh-hans'];
+  if (!hans?.length) throw new Error(`${item.id}: missing tags.zh-hans`);
+  const hant = [...new Set([...hans.map(toTraditional), ...(item.tags['zh-hant'] ?? [])])];
+  return { ...item, tags: { ...item.tags, 'zh-hant': hant } };
+}
 
 const sha256Hex = (input) => crypto.createHash('sha256').update(input).digest('hex');
 
@@ -126,8 +138,10 @@ async function embedBatch(auth, texts, attempt = 1) {
 
 async function main() {
   if (!fs.existsSync(SEED_PATH)) throw new Error(`Missing ${SEED_PATH}.`);
-  const catalog = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
-  const docTexts = catalog.map((it) => `${preset.docInstruction}${buildDocText(it)}`);
+  const seed = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
+  // Embed hand-written tags only: the derived zh-hant copy of zh-hans lowered ko/ja recall in eval.
+  const docTexts = seed.map((it) => `${preset.docInstruction}${buildDocText(it)}`);
+  const catalog = seed.map(withTraditionalTags);
   const contentHash = sha256Hex(JSON.stringify({ model: preset.model, docTexts })).slice(0, 16);
   const slug = preset.model.split('/').at(-1).replace(/[^a-z0-9_-]/gi, '_');
   fs.mkdirSync(CACHE_DIR, { recursive: true });

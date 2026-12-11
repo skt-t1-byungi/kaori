@@ -24,5 +24,8 @@
     "review": "pnpm --filter @kaori/contract build && node tools/factory/review-workbench.mjs",
     "dev:api": "pnpm --filter @kaori/api dev",
     "dev:web": "pnpm --filter @kaori/web dev"
+  },
+  "devDependencies": {
+    "opencc-js": "1.4.2"
   }
 }

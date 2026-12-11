@@ -74,6 +74,8 @@ export const ManifestSchema = z.object({
     ko_hit_at_5: z.number().min(0).max(1).optional(),
     en_hit_at_5: z.number().min(0).max(1).optional(),
     ja_hit_at_5: z.number().min(0).max(1).optional(),
+    zh_hans_hit_at_5: z.number().min(0).max(1).optional(),
+    zh_hant_hit_at_5: z.number().min(0).max(1).optional(),
     category_hit_at_5: z.number().min(0).max(1).optional(),
     category_mrr_at_10: z.number().min(0).max(1).optional(),
   }),

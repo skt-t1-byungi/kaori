@@ -134,19 +134,22 @@ console.log(
   `  EXACT-GOLD (n=${idStat.groups.all.n}): H@1=${pct(idStat.groups.all, 'h1')} H@5=${pct(idStat.groups.all, 'h5')} MRR@10=${pct(idStat.groups.all, 'rr')}` +
   ` | KO=${pct(idStat.groups.ko, 'h5')} (A=${pct(idStat.groups['ko:direct'], 'h5')} B=${pct(idStat.groups['ko:slang'], 'h5')} C=${pct(idStat.groups['ko:ironic'], 'h5')} D=${pct(idStat.groups['ko:dev'], 'h5')})` +
   ` | EN=${pct(idStat.groups.en, 'h5')} (slang=${pct(idStat.groups['en:slang'], 'h5')})` +
-  ` | JA=${pct(idStat.groups.ja, 'h5')} (slang=${pct(idStat.groups['ja:slang'], 'h5')})`
+  ` | JA=${pct(idStat.groups.ja, 'h5')} (slang=${pct(idStat.groups['ja:slang'], 'h5')})` +
+  ` | ZH-HANS=${pct(idStat.groups['zh-hans'], 'h5')} (slang=${pct(idStat.groups['zh-hans:slang'], 'h5')})` +
+  ` | ZH-HANT=${pct(idStat.groups['zh-hant'], 'h5')} (slang=${pct(idStat.groups['zh-hant:slang'], 'h5')})`
 );
 console.log(
   `  CATEGORY   (n=${catStat.groups.all.n}): H@1=${pct(catStat.groups.all, 'h1')} H@5=${pct(catStat.groups.all, 'h5')} MRR@10=${pct(catStat.groups.all, 'rr')}` +
   ` | KO=${pct(catStat.groups.ko, 'h5')} (B=${pct(catStat.groups['ko:slang'], 'h5')} C=${pct(catStat.groups['ko:ironic'], 'h5')})` +
-  ` | EN=${pct(catStat.groups.en, 'h5')} | JA=${pct(catStat.groups.ja, 'h5')}`
+  ` | EN=${pct(catStat.groups.en, 'h5')} | JA=${pct(catStat.groups.ja, 'h5')}` +
+  ` | ZH-HANS=${pct(catStat.groups['zh-hans'], 'h5')} | ZH-HANT=${pct(catStat.groups['zh-hant'], 'h5')}`
 );
 const ts = idStat.topScores;
 console.log(`  top1 score quantiles: min=${ts[0].toFixed(3)} p10=${ts[Math.floor(ts.length * 0.1)].toFixed(3)} p50=${ts[Math.floor(ts.length * 0.5)].toFixed(3)} max=${ts.at(-1).toFixed(3)}`);
 
 // Stamp strict exact-gold metrics with explicit scope so manifest never overstates quality
 const evalScores = {
-  scope: `catalog-${catalog.length}-trilingual-exact-gold`,
+  scope: `catalog-${catalog.length}-multilingual-exact-gold`,
   eval_set_size: idStat.groups.all.n,
   hit_at_1: r3(idStat.groups.all, 'h1'),
   hit_at_5: r3(idStat.groups.all, 'h5'),
@@ -154,6 +157,8 @@ const evalScores = {
   ko_hit_at_5: r3(idStat.groups.ko, 'h5'),
   en_hit_at_5: r3(idStat.groups.en, 'h5'),
   ja_hit_at_5: r3(idStat.groups.ja, 'h5'),
+  zh_hans_hit_at_5: r3(idStat.groups['zh-hans'], 'h5'),
+  zh_hant_hit_at_5: r3(idStat.groups['zh-hant'], 'h5'),
   category_hit_at_5: r3(catStat.groups.all, 'h5'),
   category_mrr_at_10: r3(catStat.groups.all, 'rr'),
 };

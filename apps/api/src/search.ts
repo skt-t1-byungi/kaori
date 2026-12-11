@@ -1,4 +1,5 @@
 import {
+  chineseScript,
   computeLexicalFallbackScore,
   hasExactTag,
   quantizeInt8,
@@ -27,7 +28,8 @@ const DEFAULT_LANG_FALLBACK = ['ko', 'en', 'ja'] as const;
 
 export const parseSearchLang = (raw: string | undefined | null): SearchLang => {
   const clean = raw?.trim().toLowerCase();
-  return clean && /^[a-z]{2,8}$/.test(clean) ? clean : 'auto';
+  if (!clean) return 'auto';
+  return chineseScript(clean) ?? (/^[a-z]{2,8}$/.test(clean) ? clean : 'auto');
 };
 
 export function clampInt(

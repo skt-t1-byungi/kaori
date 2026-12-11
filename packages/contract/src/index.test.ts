@@ -4,6 +4,7 @@ import {
   ManifestSchema,
   buildDocText,
   checkKaomojiHygiene,
+  chineseScript,
   computeLexicalFallbackScore,
   hasExactTag,
   int8RowCosine,
@@ -109,6 +110,12 @@ describe('text normalization, hygiene, PII scrubbing, and loose contracts', () =
     ]) {
       expect(scrubTelemetryQuery(secret), secret).toBeNull();
     }
+  });
+
+  it('maps any Chinese locale tag to its script and leaves other tags alone', () => {
+    expect(['zh', 'zh-CN', 'zh_SG', 'zh-Hans-HK', ' ZH '].map(chineseScript)).toEqual(Array(5).fill('zh-hans'));
+    expect(['zh-TW', 'zh_hk', 'zh-MO', 'zh-Hant', 'zh-Hant-CN'].map(chineseScript)).toEqual(Array(5).fill('zh-hant'));
+    expect(['ja', 'en-US', 'zhx', 'ko', ''].map(chineseScript)).toEqual(Array(5).fill(null));
   });
 
   it('enforces Wave 0A hygiene filters while preserving clean accents', () => {

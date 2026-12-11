@@ -36,7 +36,9 @@
         { "title": "Auto (KO + EN)", "value": "auto" },
         { "title": "Korean", "value": "ko" },
         { "title": "English", "value": "en" },
-        { "title": "Japanese", "value": "ja" }
+        { "title": "Japanese", "value": "ja" },
+        { "title": "Chinese (Simplified)", "value": "zh-hans" },
+        { "title": "Chinese (Traditional)", "value": "zh-hant" }
       ]
     },
     {

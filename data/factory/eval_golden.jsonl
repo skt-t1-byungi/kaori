@@ -166,3 +166,51 @@
 {"id":"ja_22","lang":"ja","bucket":"dev","query":"テスト全部通った","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090"],"gold_categories":["resolute","happy","grateful"]}
 {"id":"ja_23","lang":"ja","bucket":"dev","query":"長い会議で疲れた","gold_ids":["kao_0180","kao_0179"],"gold_categories":["work","tired"]}
 {"id":"ja_24","lang":"ja","bucket":"dev","query":"仕事中にこっそりサボる","gold_ids":["kao_0181","kao_0098","kao_0153"],"gold_categories":["work","shy","blank"]}
+{"id":"zh_hans_01","lang":"zh-hans","bucket":"direct","query":"好开心","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0072"],"gold_categories":["happy"]}
+{"id":"zh_hans_02","lang":"zh-hans","bucket":"direct","query":"太感谢了","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
+{"id":"zh_hans_03","lang":"zh-hans","bucket":"direct","query":"害羞 脸红","gold_ids":["kao_0095","kao_0097"],"gold_categories":["shy"]}
+{"id":"zh_hans_04","lang":"zh-hans","bucket":"direct","query":"难过 想哭","gold_ids":["kao_0102","kao_0103","kao_0025"],"gold_categories":["sad"]}
+{"id":"zh_hans_05","lang":"zh-hans","bucket":"direct","query":"气死了 掀桌","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0110"],"gold_categories":["angry"]}
+{"id":"zh_hans_06","lang":"zh-hans","bucket":"direct","query":"困了 晚安","gold_ids":["kao_0036","kao_0144","kao_0145"],"gold_categories":["tired"]}
+{"id":"zh_hans_07","lang":"zh-hans","bucket":"slang","query":"感恩","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
+{"id":"zh_hans_08","lang":"zh-hans","bucket":"slang","query":"无语","gold_ids":["kao_0118","kao_0120","kao_0117"],"gold_categories":["frustrated","blank"]}
+{"id":"zh_hans_09","lang":"zh-hans","bucket":"slang","query":"确实 说得对","gold_ids":["kao_0190","kao_0090","kao_0189"],"gold_categories":["resolute","grateful"]}
+{"id":"zh_hans_10","lang":"zh-hans","bucket":"slang","query":"累麻了","gold_ids":["kao_0146"],"gold_categories":["tired","frustrated"]}
+{"id":"zh_hans_11","lang":"zh-hans","bucket":"slang","query":"xswl","gold_ids":["kao_0159","kao_0162","kao_0160"],"gold_categories":["playful"]}
+{"id":"zh_hans_12","lang":"zh-hans","bucket":"slang","query":"呜呜呜","gold_ids":["kao_0025"],"gold_categories":["sad"]}
+{"id":"zh_hans_13","lang":"zh-hans","bucket":"ironic","query":"表面微笑内心崩溃","gold_ids":["kao_0125","kao_0126","kao_0197"],"gold_categories":["ironic","conflicted"]}
+{"id":"zh_hans_14","lang":"zh-hans","bucket":"ironic","query":"全炸了 但我没事","gold_ids":["kao_0126","kao_0177","kao_0130"],"gold_categories":["ironic","work"]}
+{"id":"zh_hans_15","lang":"zh-hans","bucket":"ironic","query":"笑着笑着就哭了","gold_ids":["kao_0129","kao_0126","kao_0127"],"gold_categories":["ironic"]}
+{"id":"zh_hans_16","lang":"zh-hans","bucket":"ironic","query":"好好好 你说得都对","gold_ids":["kao_0127","kao_0120","kao_0130","kao_0178"],"gold_categories":["ironic","frustrated","work"]}
+{"id":"zh_hans_17","lang":"zh-hans","bucket":"ironic","query":"一切尽在掌握 坏笑","gold_ids":["kao_0128","kao_0162"],"gold_categories":["ironic","playful"]}
+{"id":"zh_hans_18","lang":"zh-hans","bucket":"ironic","query":"灵魂出窍 放空","gold_ids":["kao_0007","kao_0151","kao_0154"],"gold_categories":["blank"]}
+{"id":"zh_hans_19","lang":"zh-hans","bucket":"dev","query":"周五线上服务器崩了","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139"],"gold_categories":["work","surprised"]}
+{"id":"zh_hans_20","lang":"zh-hans","bucket":"dev","query":"小心翼翼求大佬看下PR","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170"],"gold_categories":["begging","shy"]}
+{"id":"zh_hans_21","lang":"zh-hans","bucket":"dev","query":"在我电脑上是好的","gold_ids":["kao_0178","kao_0127"],"gold_categories":["work","ironic"]}
+{"id":"zh_hans_22","lang":"zh-hans","bucket":"dev","query":"测试全部通过了","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090"],"gold_categories":["resolute","happy","grateful"]}
+{"id":"zh_hans_23","lang":"zh-hans","bucket":"dev","query":"开了两小时的会 好累","gold_ids":["kao_0180","kao_0179","kao_0153"],"gold_categories":["work","tired","blank"]}
+{"id":"zh_hans_24","lang":"zh-hans","bucket":"dev","query":"上班偷偷摸鱼","gold_ids":["kao_0181","kao_0098","kao_0153"],"gold_categories":["work","shy","blank"]}
+{"id":"zh_hant_01","lang":"zh-hant","bucket":"direct","query":"超開心","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0072"],"gold_categories":["happy"]}
+{"id":"zh_hant_02","lang":"zh-hant","bucket":"direct","query":"真的很謝謝你","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
+{"id":"zh_hant_03","lang":"zh-hant","bucket":"direct","query":"好害羞 臉紅","gold_ids":["kao_0095","kao_0097"],"gold_categories":["shy"]}
+{"id":"zh_hant_04","lang":"zh-hant","bucket":"direct","query":"好難過 想哭","gold_ids":["kao_0102","kao_0103","kao_0025"],"gold_categories":["sad"]}
+{"id":"zh_hant_05","lang":"zh-hant","bucket":"direct","query":"氣死 翻桌","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0110"],"gold_categories":["angry"]}
+{"id":"zh_hant_06","lang":"zh-hant","bucket":"direct","query":"好睏 晚安","gold_ids":["kao_0036","kao_0144","kao_0145"],"gold_categories":["tired"]}
+{"id":"zh_hant_07","lang":"zh-hant","bucket":"slang","query":"謝啦","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
+{"id":"zh_hant_08","lang":"zh-hant","bucket":"slang","query":"很無言","gold_ids":["kao_0118","kao_0120","kao_0117"],"gold_categories":["frustrated","blank"]}
+{"id":"zh_hant_09","lang":"zh-hant","bucket":"slang","query":"+1 說得對","gold_ids":["kao_0190","kao_0090","kao_0189"],"gold_categories":["resolute","grateful"]}
+{"id":"zh_hant_10","lang":"zh-hant","bucket":"slang","query":"累到快掛了","gold_ids":["kao_0146"],"gold_categories":["tired","frustrated"]}
+{"id":"zh_hant_11","lang":"zh-hant","bucket":"slang","query":"笑死","gold_ids":["kao_0159","kao_0162","kao_0160"],"gold_categories":["playful"]}
+{"id":"zh_hant_12","lang":"zh-hant","bucket":"slang","query":"嗚嗚嗚","gold_ids":["kao_0025"],"gold_categories":["sad"]}
+{"id":"zh_hant_13","lang":"zh-hant","bucket":"ironic","query":"表面微笑 內心崩潰","gold_ids":["kao_0125","kao_0126","kao_0197"],"gold_categories":["ironic","conflicted"]}
+{"id":"zh_hant_14","lang":"zh-hant","bucket":"ironic","query":"全部燒起來了 但我很好","gold_ids":["kao_0126","kao_0177","kao_0130"],"gold_categories":["ironic","work"]}
+{"id":"zh_hant_15","lang":"zh-hant","bucket":"ironic","query":"笑著笑著就哭了","gold_ids":["kao_0129","kao_0126","kao_0127"],"gold_categories":["ironic"]}
+{"id":"zh_hant_16","lang":"zh-hant","bucket":"ironic","query":"好啦好啦 你說的都對","gold_ids":["kao_0127","kao_0120","kao_0130","kao_0178"],"gold_categories":["ironic","frustrated","work"]}
+{"id":"zh_hant_17","lang":"zh-hant","bucket":"ironic","query":"一切都在計畫之中 壞笑","gold_ids":["kao_0128","kao_0162"],"gold_categories":["ironic","playful"]}
+{"id":"zh_hant_18","lang":"zh-hant","bucket":"ironic","query":"靈魂出竅 放空中","gold_ids":["kao_0007","kao_0151","kao_0154"],"gold_categories":["blank"]}
+{"id":"zh_hant_19","lang":"zh-hant","bucket":"dev","query":"禮拜五正式機掛了","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139"],"gold_categories":["work","surprised"]}
+{"id":"zh_hant_20","lang":"zh-hant","bucket":"dev","query":"偷偷拜託大大幫忙看PR","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170"],"gold_categories":["begging","shy"]}
+{"id":"zh_hant_21","lang":"zh-hant","bucket":"dev","query":"在我電腦上是好的啊","gold_ids":["kao_0178","kao_0127"],"gold_categories":["work","ironic"]}
+{"id":"zh_hant_22","lang":"zh-hant","bucket":"dev","query":"測試全部通過了","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090"],"gold_categories":["resolute","happy","grateful"]}
+{"id":"zh_hant_23","lang":"zh-hant","bucket":"dev","query":"開了兩小時的會 好累","gold_ids":["kao_0180","kao_0179","kao_0153"],"gold_categories":["work","tired","blank"]}
+{"id":"zh_hant_24","lang":"zh-hant","bucket":"dev","query":"上班當薪水小偷","gold_ids":["kao_0181","kao_0098","kao_0153"],"gold_categories":["work","shy","blank"]}

@@ -25,6 +25,14 @@
         "衝撃",
         "ハッ",
         "マジか"
+      ],
+      "zh-hans": [
+        "愣住",
+        "惊呆了",
+        "突然想起",
+        "等等",
+        "瞪大眼",
+        "什么情况"
       ]
     },
     "caption": "동공이 또렷하게 커진 ⊙ 눈과 느낌표로 갑작스러운 놀람이나 아차 싶은 순간을 포착한다. Wide concentric eyes snapping open in sudden shock or realization.",
@@ -63,6 +71,14 @@
         "やばい",
         "大惨事",
         "絶望"
+      ],
+      "zh-hans": [
+        "电脑炸了",
+        "代码没了",
+        "AI翻车",
+        "生产事故",
+        "心态崩了",
+        "慌得一批"
       ]
     },
     "caption": "식은땀을 흘리며 입을 떡 벌린 채 폭발하는 노트북으로 손을 뻗는 대형 사고 패닉이다. Sweating jaw-drop reaching toward an exploding laptop in prod-crash panic.",
@@ -100,6 +116,14 @@
         "そっと",
         "お願い",
         "ひょっこり"
+      ],
+      "zh-hans": [
+        "探头",
+        "偷偷递过来",
+        "小心翼翼",
+        "帮忙看看",
+        "代码评审",
+        "求通过"
       ]
     },
     "caption": "벽 뒤에 반쯤 숨어 고양이 입으로 슬쩍 내다보며 작은 손으로 무언가를 조심스레 내민다. Peeking shyly from behind a wall while holding something out.",
@@ -137,6 +161,14 @@
         "感謝",
         "猫",
         "ほっこり"
+      ],
+      "zh-hans": [
+        "谢谢喵",
+        "猫猫",
+        "比心",
+        "暖暖的",
+        "感动",
+        "爱心"
       ]
     },
     "caption": "볼을 붉힌 고양이 얼굴이 나른하게 웃으며 진한 하트로 포근한 감사를 전한다. Blushing whiskered cat beaming softly with a solid heart of warm gratitude.",
@@ -174,6 +206,14 @@
         "そっと",
         "お願い",
         "しょぼん"
+      ],
+      "zh-hans": [
+        "弱弱地问",
+        "麻烦看一下",
+        "递给你",
+        "求帮忙",
+        "怯生生",
+        "可以吗"
       ]
     },
     "caption": "처진 눈썹과 순한 ω 입매로 한 손을 뻗어 자료나 부탁을 넌지시 건네는 모습이다. Softly wilted face reaching one hand out to tentatively pass a request.",
@@ -211,6 +251,14 @@
         "やったー",
         "お祝い",
         "わーい"
+      ],
+      "zh-hans": [
+        "撒花",
+        "放礼炮",
+        "上线成功",
+        "好耶",
+        "庆祝",
+        "大功告成"
       ]
     },
     "caption": "양팔을 한쪽으로 신나게 휘두르며 폭죽을 터뜨려 축하와 성공의 환호를 띄운다. Tossing both arms up with a party popper to celebrate a big win.",
@@ -247,6 +295,14 @@
         "虚無",
         "無言",
         "ぼーっと"
+      ],
+      "zh-hans": [
+        "面无表情",
+        "发呆",
+        "空虚",
+        "冷漠脸",
+        "麻木",
+        "我是谁我在哪"
       ]
     },
     "caption": "작은 점눈과 일자 입이 여백 속에 덩그러니 놓여 감정선이 꺼진 무표정이다. Tiny dot eyes and a flat dash mouth in pure deadpan emptiness.",
@@ -284,6 +340,14 @@
         "感動",
         "うれしい",
         "きゅん"
+      ],
+      "zh-hans": [
+        "谢谢啦",
+        "爱了爱了",
+        "开心死了",
+        "超感动",
+        "好幸福",
+        "眯眼笑"
       ]
     },
     "caption": "별빛 볼터치에 눈을 꾹 감고 환히 웃으며 빈 하트를 띄워 들뜬 감동을 보인다. Squinting bright grin with starry cheeks and an open heart of thanks.",
@@ -321,6 +385,14 @@
         "嬉しい",
         "満足",
         "ルンルン"
+      ],
+      "zh-hans": [
+        "闪闪发光",
+        "美滋滋",
+        "满足",
+        "得意",
+        "自豪",
+        "开心"
       ]
     },
     "caption": "양옆에 다이아 반짝이를 띄운 채 붉은 볼로 해맑게 웃어 뿌듯한 기분이 감돈다. Radiant blushing smile framed by twin diamond sparkles of satisfaction.",
@@ -358,6 +430,14 @@
         "やったー",
         "バンザイ",
         "嬉しい"
+      ],
+      "zh-hans": [
+        "好耶",
+        "解放了",
+        "准时下班",
+        "终于结束了",
+        "举手欢呼",
+        "收工"
       ]
     },
     "caption": "부드러운 반달 눈으로 양팔을 시원하게 벌려 올린 군더더기 없는 만세 환호다. Classic soft-eyed cheer throwing both arms wide open in pure relief.",
@@ -396,6 +476,14 @@
         "祈り",
         "お願いします",
         "無理"
+      ],
+      "zh-hans": [
+        "求求了",
+        "哭死",
+        "跪求",
+        "服务器挂了",
+        "呜呜呜",
+        "救救孩子"
       ]
     },
     "caption": "식은땀과 굵은 눈물을 줄줄 쏟으며 합장해 제발 살려 달라고 처절하게 빈다. Bawling ugly tears with sweat and praying hands in desperate begging.",
@@ -432,6 +520,14 @@
         "虚無",
         "えっ",
         "沈黙"
+      ],
+      "zh-hans": [
+        "无语",
+        "沉默",
+        "尴尬",
+        "冷场",
+        "说不出话",
+        "空气突然安静"
       ]
     },
     "caption": "또렷한 점눈과 직선 입 끝에 말줄임표가 붙어 할 말을 잃은 침묵을 남긴다. Blank stare trailed by an ellipsis for speechless awkward silence.",
@@ -469,6 +565,14 @@
         "愛想笑い",
         "中指",
         "イラッ"
+      ],
+      "zh-hans": [
+        "竖中指",
+        "表面笑嘻嘻",
+        "阴阳怪气",
+        "绝交",
+        "去你的",
+        "微笑"
       ]
     },
     "caption": "곱게 볼을 붉히며 상냥하게 웃는 얼굴 옆에 가운뎃손가락을 꽂은 살벌한 반어 미소다. Sweet blushing smile paired with a blunt middle finger of pure spite.",
@@ -505,6 +609,14 @@
         "疲れた",
         "だるい",
         "しんどい"
+      ],
+      "zh-hans": [
+        "好累",
+        "困了",
+        "没电了",
+        "无精打采",
+        "没劲",
+        "疲惫"
       ]
     },
     "caption": "납작하게 감긴 두 눈과 낮은 입선으로 의욕이 바닥난 나른한 피로를 드러낸다. Flat half-shut eyes showing low-battery drowsiness and quiet fatigue.",
@@ -542,6 +654,14 @@
         "わーい",
         "やったー",
         "嬉しい"
+      ],
+      "zh-hans": [
+        "闪亮登场",
+        "星光闪闪",
+        "噔噔噔",
+        "绝了",
+        "超开心",
+        "欢呼"
       ]
     },
     "caption": "별가루 궤적을 흩뿌리며 한 손을 번쩍 들어 반짝임을 날리는 화려한 환호다. Scattering stardust trails while waving brightly with a sparkle burst.",
@@ -578,6 +698,14 @@
         "焦り",
         "びっくり",
         "やばい"
+      ],
+      "zh-hans": [
+        "小熊",
+        "慌了",
+        "冒冷汗",
+        "吓一跳",
+        "手忙脚乱",
+        "完了完了"
       ]
     },
     "caption": "둥근 귀 곰돌이가 눈을 동그랗게 뜬 채 땀방울을 튀기며 깜짝 놀라 허둥댄다. Wide-eyed bear flashing sweat drops in cute flustered panic.",
@@ -614,6 +742,14 @@
         "びっくり",
         "ええっ",
         "ガーン"
+      ],
+      "zh-hans": [
+        "震惊",
+        "啊这",
+        "我去",
+        "什么鬼",
+        "不敢相信",
+        "惊掉下巴"
       ]
     },
     "caption": "번쩍하는 충격 기호 Σ와 크게 벌린 Д 입으로 만화처럼 경악을 터뜨린다. Sharp comic-style shock mark and gaping mouth in loud disbelief.",
@@ -650,6 +786,14 @@
         "ぼーっと",
         "真顔",
         "虚無"
+      ],
+      "zh-hans": [
+        "呆猫",
+        "放空",
+        "摸鱼",
+        "一脸懵",
+        "呆萌",
+        "发呆猫猫"
       ]
     },
     "caption": "양옆 수염을 단 고양이가 작은 점눈과 ㅅ 입매로 뚱하게 앉아 멍을 때린다. Whiskered cat sitting blankly with tiny dot eyes and a clueless snout.",
@@ -688,6 +832,14 @@
         "障害",
         "サイレン",
         "やばい"
+      ],
+      "zh-hans": [
+        "服务器崩了",
+        "线上故障",
+        "救火",
+        "拉警报",
+        "紧急修复",
+        "全员出动"
       ]
     },
     "caption": "사이렌 경광등을 옆에 두고 두 팔을 직각으로 치켜든 긴급 장애 비명이다. Flailing bent arms beside a flashing siren for emergency alert panic.",
@@ -725,6 +877,14 @@
         "わーい",
         "ファイト",
         "嬉しい"
+      ],
+      "zh-hans": [
+        "握拳",
+        "冲啊",
+        "太棒了",
+        "成功了",
+        "干劲满满",
+        "燃起来了"
       ]
     },
     "caption": "둥근 양팔을 주먹 쥐듯 번쩍 들고 활짝 웃어 기세 좋은 파이팅을 뿜어낸다. Pumping both fists up with a wide beaming grin of triumph and hype.",
@@ -762,6 +922,14 @@
         "すみません",
         "冷や汗",
         "ぴえん"
+      ],
+      "zh-hans": [
+        "对不起",
+        "抱歉",
+        "不好意思",
+        "我错了",
+        "为难",
+        "冒汗"
       ]
     },
     "caption": "팔자 눈썹으로 축 처진 얼굴 옆에 식은땀을 흘리며 미안하고 난처해한다. Droopy brows and a single bead of sweat showing sheepish apology.",
@@ -798,6 +966,14 @@
         "ぷんぷん",
         "すねる",
         "悔しい"
+      ],
+      "zh-hans": [
+        "嘟嘴",
+        "哼哼",
+        "闹别扭",
+        "委屈",
+        "撒娇",
+        "不开心"
       ]
     },
     "caption": "찌푸린 눈썹에 입술을 삐죽 내밀고 양손을 모은 채 앙증맞게 토라져 있다. Puckered pout with furrowed brows and tucked hands sulking cutely.",
@@ -835,6 +1011,14 @@
         "やったー",
         "テンション高い",
         "嬉しい"
+      ],
+      "zh-hans": [
+        "啊啊啊",
+        "尖叫",
+        "超激动",
+        "疯狂打call",
+        "嗑到了",
+        "上头"
       ]
     },
     "caption": "눈을 질끈 감고 입을 크게 벌려 양손을 흔들며 별을 띄우는 하이텐션 환호다. High-energy squealing grin waving wildly with a star of excitement.",
@@ -872,6 +1056,14 @@
         "虚無",
         "ふふ",
         "まったり"
+      ],
+      "zh-hans": [
+        "佛系",
+        "淡定",
+        "看开了",
+        "岁月静好",
+        "心如止水",
+        "无所谓"
       ]
     },
     "caption": "넓은 여백 속에 눈꺼풀을 스르르 내리고 옅은 미소를 머금은 해탈한 표정이다. Serene face with heavy lids and a faint smile of zen detachment.",
@@ -909,6 +1101,14 @@
         "しょんぼり",
         "悔しい",
         "悲しい"
+      ],
+      "zh-hans": [
+        "委屈巴巴",
+        "难过",
+        "想哭",
+        "忍住不哭",
+        "不公平",
+        "呜呜"
       ]
     },
     "caption": "축 처진 눈매와 뾰족하게 꺾인 입술로 울먹이기 직전의 서운함을 꾹 참는다. Soft downturned brows and an inverted-V frown holding back frustration.",
@@ -945,6 +1145,14 @@
         "がっかり",
         "帰りたい",
         "しゅん"
+      ],
+      "zh-hans": [
+        "失落",
+        "沮丧",
+        "想回家",
+        "蔫了",
+        "叹气",
+        "有点失望"
       ]
     },
     "caption": "처진 눈썹과 고양이 입의 원조 쇼봉 얼굴로 쓸쓸함과 아쉬움을 담담히 비춘다. Classic shobon face with drooping brows for mild gloom or letdown.",
@@ -982,6 +1190,14 @@
         "イラッ",
         "怒り",
         "愛想笑い"
+      ],
+      "zh-hans": [
+        "笑着生气",
+        "呵呵",
+        "拳头硬了",
+        "憋着火",
+        "假笑",
+        "快忍不住了"
       ]
     },
     "caption": "크게 웃는 ▽ 입과 붉은 볼 옆에 핏줄 마크를 띄운 인내심 한계의 웃는 분노다. Big rosy-cheeked grin with a throbbing anger vein close to snapping.",
@@ -1019,6 +1235,14 @@
         "泣き",
         "祈り",
         "助けて"
+      ],
+      "zh-hans": [
+        "救命啊",
+        "帮帮我",
+        "大哭",
+        "拜托了",
+        "求助",
+        "泪奔"
       ]
     },
     "caption": "두 줄기 눈물을 흘리며 Д 모양으로 울부짖고 합장해 절박하게 도움을 빈다. Streaming eyes and a wailing mouth joined by praying hands in plea.",
@@ -1055,6 +1279,14 @@
         "そっと",
         "様子見",
         "冷や汗"
+      ],
+      "zh-hans": [
+        "探头探脑",
+        "默默观察",
+        "潜水",
+        "紧张",
+        "捏把汗",
+        "看看情况"
       ]
     },
     "caption": "문틀 너머로 무표정한 눈만 빼꼼 내민 채 식은땀을 흘리며 눈치를 살핀다. Cautiously peeking past a doorframe with a nervous drop of sweat.",
@@ -1092,6 +1324,14 @@
         "やっほー",
         "こんにちは",
         "嬉しい"
+      ],
+      "zh-hans": [
+        "哈喽",
+        "你好呀",
+        "嗨嗨",
+        "来啦",
+        "举手",
+        "元气满满"
       ]
     },
     "caption": "반짝이는 둥근 눈과 붉은 볼로 한 손을 경쾌하게 들어 인사하거나 응답한다. Bright wide-eyed smile raising one hand in a cheerful wave or greeting.",
@@ -1130,6 +1370,14 @@
         "パニック",
         "バタンキュー",
         "やばい"
+      ],
+      "zh-hans": [
+        "晕了",
+        "头大",
+        "扛不住了",
+        "崩溃",
+        "芭比Q了",
+        "要死了"
       ]
     },
     "caption": "X자 눈과 떨리는 물결 입에 땀방울을 튀기며 감당 못 할 상황에 쩔쩔맨다. X-eyes, wavy mouth, and sweat splash totally overwhelmed and wiped out.",
@@ -1167,6 +1415,14 @@
         "わーい",
         "退勤",
         "ご機嫌"
+      ],
+      "zh-hans": [
+        "下班啦",
+        "溜了溜了",
+        "出发",
+        "雀跃",
+        "得意洋洋",
+        "走路带风"
       ]
     },
     "caption": "반짝이를 달고 양팔을 크게 휘저으며 성큼성큼 내달리는 해맑은 발걸음이다. Strutting forward with swinging arms, goofy grin, and a fresh sparkle.",
@@ -1204,6 +1460,14 @@
         "ありがとう",
         "おめでとう",
         "感謝"
+      ],
+      "zh-hans": [
+        "送花",
+        "恭喜恭喜",
+        "谢谢你",
+        "扑过去",
+        "花束",
+        "感谢有你"
       ]
     },
     "caption": "눈웃음 가득한 얼굴로 양팔을 벌려 달려들며 꽃다발을 안겨 주는 감사 인사다. Open-armed joyful hug presenting a flower bouquet of thanks or congrats.",
@@ -1241,6 +1505,14 @@
         "あざす",
         "ハイタッチ",
         "感謝"
+      ],
+      "zh-hans": [
+        "击掌",
+        "感谢",
+        "合作愉快",
+        "双手合十",
+        "谢谢大家",
+        "一起加油"
       ]
     },
     "caption": "별빛 아래 눈을 감고 웃으며 손바닥을 맞대 하이파이브나 감사 합장을 나눈다. Gentle closed-eye smile clapping hands together in thanks or high-five.",
@@ -1278,6 +1550,14 @@
         "あはは",
         "ごめん",
         "照れ"
+      ],
+      "zh-hans": [
+        "尬笑",
+        "苦笑",
+        "哈哈哈",
+        "糗大了",
+        "尴尬而不失礼貌",
+        "打哈哈"
       ]
     },
     "caption": "환한 웃음 뒤에 땀 한 방울을 붙여 민망함이나 작은 실수를 가볍게 웃어넘긴다. Upbeat smile with a single sweat drop laughing off an awkward slip.",
@@ -1315,6 +1595,14 @@
         "爆睡",
         "眠い",
         "昼寝"
+      ],
+      "zh-hans": [
+        "睡觉",
+        "晚安",
+        "睡着了",
+        "午睡",
+        "呼呼大睡",
+        "秒睡"
       ]
     },
     "caption": "가로줄 눈을 꾹 감고 옆으로 zzZ 숨소리를 띄운 채 조용히 깊은 잠에 빠졌다. Firmly shut eyes drifting off to steady zzZ sleep.",
@@ -1352,6 +1640,14 @@
         "すみません",
         "照れ",
         "ポリポリ"
+      ],
+      "zh-hans": [
+        "挠头",
+        "抱歉抱歉",
+        "嘿嘿",
+        "难为情",
+        "羞愧",
+        "失礼了"
       ]
     },
     "caption": "둥근 눈웃음에 식은땀을 흘리며 머리를 긁적이는 쑥스럽고 예의 바른 사과다. Polite curved smile scratching the head with sweat in bashful apology.",
@@ -1389,6 +1685,14 @@
         "ペコリ",
         "お願いします",
         "すみません"
+      ],
+      "zh-hans": [
+        "土下座",
+        "跪谢",
+        "拜托拜托",
+        "万分感谢",
+        "深表歉意",
+        "五体投地"
       ]
     },
     "caption": "바닥에 양손과 이마를 대고 깊이 엎드리는 큰절로 감사·사과·부탁을 전한다. Deep traditional dogeza bow showing sincere gratitude, apology, or respect.",
@@ -1426,6 +1730,14 @@
         "やばい",
         "焦り",
         "えっ"
+      ],
+      "zh-hans": [
+        "不妙",
+        "糟了",
+        "预感不好",
+        "有点慌",
+        "出事了",
+        "心里一惊"
       ]
     },
     "caption": "작게 뜬 두 눈과 떨리는 ﹏ 입매, 느낌표로 아찔한 이상 징후에 얼어붙는다. Tight wide eyes, quivering mouth, and alert mark sensing sudden trouble.",
@@ -1462,6 +1774,14 @@
         "ぷんすか",
         "悔しい",
         "もう"
+      ],
+      "zh-hans": [
+        "不服",
+        "抗议",
+        "凭什么",
+        "好气哦",
+        "冤枉",
+        "气鼓鼓"
       ]
     },
     "caption": "눈을 꾹 찡그리고 입을 내민 채 느낌표를 터뜨려 억울하다고 귀엽게 항의한다. Scrunched eyes and a sharp pout snapping back with cute indignation.",
@@ -1499,6 +1819,14 @@
         "ほっこり",
         "ありがとう",
         "嬉しい"
+      ],
+      "zh-hans": [
+        "微笑",
+        "欣慰",
+        "谢啦",
+        "幸福",
+        "暖心",
+        "姨母笑"
       ]
     },
     "caption": "별표 볼터치와 온화한 ∀ 미소로 꾸밈없이 흐뭇하고 따뜻한 호감을 보낸다. Warm understated smile with rosy asterisk cheeks showing quiet fondness.",
@@ -1536,6 +1864,14 @@
         "おつ",
         "しんどい",
         "限界"
+      ],
+      "zh-hans": [
+        "累死了",
+        "已阵亡",
+        "身体被掏空",
+        "熬夜加班",
+        "躺尸",
+        "精疲力尽"
       ]
     },
     "caption": "고개를 푹 떨군 채 졸다 못해 해골까지 띄워 완전히 방전·기절한 상태다. Slumped face nodding off into a skull of total burnout and exhaustion.",
@@ -1573,6 +1909,14 @@
         "キリッ",
         "やる気",
         "本気"
+      ],
+      "zh-hans": [
+        "小熊",
+        "认真脸",
+        "下定决心",
+        "坚持住",
+        "不认输",
+        "拼了"
       ]
     },
     "caption": "각진 눈썹의 곰 얼굴이 ω 입을 앙다물고 진지하게 결의를 다진다. Determined bear with sharp brows showing serious grit or bold resolve.",
@@ -1610,6 +1954,14 @@
         "バンザイ",
         "やったー",
         "草"
+      ],
+      "zh-hans": [
+        "万岁",
+        "完蛋了",
+        "放弃挣扎",
+        "摆烂",
+        "笑死",
+        "随便吧"
       ]
     },
     "caption": "두 팔을 하늘로 번쩍 든 고전 만세 동작으로 환호와 체념 섞인 반어를 함께 담는다. Arms-high classic cheer doubling as ironic 'we are doomed' surrender.",
@@ -1647,6 +1999,14 @@
         "ノリノリ",
         "ご機嫌",
         "ダンス"
+      ],
+      "zh-hans": [
+        "跳舞",
+        "摇摆",
+        "蹦迪",
+        "嗨起来",
+        "心情好",
+        "律动"
       ]
     },
     "caption": "눈을 감고 음표에 맞춰 양팔을 같은 방향으로 물결치듯 흔들며 흥겹게 춤춘다. Swaying both arms with closed eyes and a music note in carefree groove.",
@@ -1684,6 +2044,14 @@
         "フン",
         "ムカッ",
         "おこ"
+      ],
+      "zh-hans": [
+        "气呼呼",
+        "生气",
+        "不爽",
+        "鼻子冒气",
+        "气到冒烟",
+        "炸毛"
       ]
     },
     "caption": "날 선 눈썹과 볼터치로 코김을 씩 내뿜으며 씩씩대듯 삐지고 분해한다. Flushed angry brows huffing out a puff of steam in feisty irritation.",
@@ -1720,6 +2088,14 @@
         "ぷんぷん",
         "むー",
         "不機嫌"
+      ],
+      "zh-hans": [
+        "猫猫生气",
+        "高冷",
+        "臭脸",
+        "不高兴",
+        "嫌弃",
+        "闹脾气"
       ]
     },
     "caption": "치켜뜬 눈썹과 뾰로통한 з 입을 한 고양이가 새침하게 심술을 부린다. Whiskered cat pouting fiercely with angled brows in sassy annoyance.",
@@ -1757,6 +2133,14 @@
         "イェーイ",
         "やったー",
         "ご機嫌"
+      ],
+      "zh-hans": [
+        "耶耶耶",
+        "沙雕",
+        "欢乐",
+        "嘿嘿嘿",
+        "乐呵呵",
+        "兴奋"
       ]
     },
     "caption": "양손을 번쩍 든 채 엉뚱하고 유쾌한 ᐛ 미소로 들뜬 기분을 전한다. Goofy grinning cheer raising both stubby arms in bouncy excitement.",
@@ -1794,6 +2178,14 @@
         "眠い",
         "おやすみ",
         "すやすや"
+      ],
+      "zh-hans": [
+        "打瞌睡",
+        "眼皮打架",
+        "饭后犯困",
+        "迷迷糊糊",
+        "昏昏欲睡",
+        "小憩"
       ]
     },
     "caption": "물결 입매와 붉은 볼로 입맛을 다시며 나른하고 포근하게 꾸벅꾸벅 존다. Blushing squiggle mouth peacefully dozing off with cozy lowercase zzz.",
@@ -1830,6 +2222,14 @@
         "むっ",
         "不満",
         "ブー"
+      ],
+      "zh-hans": [
+        "哼",
+        "不满",
+        "嘀咕",
+        "抱怨",
+        "烦死了",
+        "不乐意"
       ]
     },
     "caption": "군더더기 없이 치켜뜬 눈썹과 삐죽한 입술만으로 짧고 앙칼지게 투덜댄다. Compact sharp-browed pout for a quick blunt huff of annoyance.",
@@ -1867,6 +2267,14 @@
         "ほっこり",
         "嬉しい",
         "鼻歌"
+      ],
+      "zh-hans": [
+        "哼小曲",
+        "治愈",
+        "小确幸",
+        "软萌",
+        "开心",
+        "惬意"
       ]
     },
     "caption": "양손을 볼 옆에 모으고 말랑한 고양이 미소로 콧노래를 흥얼거린다. Cuddly tucked hands and a soft smile humming happily with a note.",
@@ -1904,6 +2312,14 @@
         "寝起き",
         "ぼんやり",
         "妄想"
+      ],
+      "zh-hans": [
+        "揉眼睛",
+        "刚睡醒",
+        "迷迷瞪瞪",
+        "走神",
+        "做白日梦",
+        "神游"
       ]
     },
     "caption": "한쪽 눈을 비비며 몽롱한 생각 구름을 띄워 잠이 덜 깼거나 딴생각에 잠긴다. Rubbing one sleepy eye under drifting daydream bubbles half-awake.",
@@ -1942,6 +2358,14 @@
         "ブチギレ",
         "無理",
         "やばい"
+      ],
+      "zh-hans": [
+        "掀桌",
+        "不干了",
+        "暴怒",
+        "气炸了",
+        "受够了",
+        "发飙"
       ]
     },
     "caption": "네모나게 입을 벌리고 소리치며 책상을 통째로 뒤집어엎는 폭발적 급발진이다. Classic screaming table flip hurling the desk midair in dramatic rage.",
@@ -1979,6 +2403,14 @@
         "照れ",
         "えへへ",
         "敬礼"
+      ],
+      "zh-hans": [
+        "收到",
+        "遵命",
+        "好嘞",
+        "敬礼",
+        "了解",
+        "明白"
       ]
     },
     "caption": "넉넉하게 웃으며 한 손으로 경례하듯 이마를 짚거나 머리를 긁적이는 머쓱함이다. Easygoing grin with a casual salute or sheepish brow scratch.",
@@ -2016,6 +2448,14 @@
         "ありがとう",
         "感謝",
         "大好き"
+      ],
+      "zh-hans": [
+        "贴贴",
+        "爱你哟",
+        "好感动",
+        "谢谢亲",
+        "拥抱",
+        "温柔"
       ]
     },
     "caption": "촉촉하게 처진 눈매로 배시시 웃으며 두 팔 벌려 하트 포옹을 건넨다. Tender downturned smile stretching both arms out for a warm heart hug.",
@@ -2053,6 +2493,14 @@
         "嬉しい",
         "ご機嫌",
         "わーい"
+      ],
+      "zh-hans": [
+        "开心猫猫",
+        "喵喵喵",
+        "欢快",
+        "好心情",
+        "嘻嘻",
+        "愉快"
       ]
     },
     "caption": "반달 눈웃음의 고양이가 음표를 띄우며 경쾌하고 밝게 반긴다. Cheerful whiskered cat grinning wide with a jaunty musical note.",
@@ -2090,6 +2538,14 @@
         "呆然",
         "しんどい",
         "やばい"
+      ],
+      "zh-hans": [
+        "灵魂出窍",
+        "傻眼",
+        "吓傻了",
+        "绝望",
+        "人麻了",
+        "呆若木鸡"
       ]
     },
     "caption": "초점 풀린 멍한 눈과 쩍 벌어진 입으로 넋이 쏙 빠진 탈진형 충격이다. Hollow wide eyes and slack jaw frozen in soul-leaving disbelief.",
@@ -2127,6 +2583,14 @@
         "冷や汗",
         "ごめん",
         "気まずい"
+      ],
+      "zh-hans": [
+        "猫猫冒汗",
+        "心虚",
+        "尴尬",
+        "抱歉啦",
+        "看脸色",
+        "汗颜"
       ]
     },
     "caption": "수염이 돋은 고양이가 조용히 식은땀을 흘리며 멋쩍게 눈치를 살핀다. Whiskered cat quietly sweating in mild embarrassment or awkwardness.",
@@ -2163,6 +2627,14 @@
         "マジで",
         "焦り",
         "唖然"
+      ],
+      "zh-hans": [
+        "目瞪口呆",
+        "懵了",
+        "离谱",
+        "措手不及",
+        "啥情况",
+        "汗流浃背"
       ]
     },
     "caption": "동그란 두 눈과 네모 입을 벌린 채 식은땀을 흘려 예상 밖 소식에 벙찐다. Round eyes, square gaping mouth, and sweat caught completely off guard.",
@@ -2199,6 +2671,14 @@
         "眠い",
         "疲れた",
         "まったり"
+      ],
+      "zh-hans": [
+        "猫猫睡觉",
+        "眯眼",
+        "慵懒",
+        "休息中",
+        "躺平",
+        "打盹"
       ]
     },
     "caption": "두 눈을 일자로 꼭 감은 고양이가 식빵 굽듯 나른하게 쉬거나 졸고 있다. Whiskered cat shutting its eyes tight in sleepy unbothered rest.",
@@ -2236,6 +2716,14 @@
         "しんどい",
         "ぐったり",
         "帰りたい"
+      ],
+      "zh-hans": [
+        "累瘫了",
+        "没力气",
+        "不想说话",
+        "想下班",
+        "身心俱疲",
+        "虚脱"
       ]
     },
     "caption": "축 처진 눈과 뭉개진 입매 끝에 말줄임표가 이어져 말할 힘조차 빠진 모습이다. Droopy tired face trailing into dots, too exhausted to speak.",
@@ -2273,6 +2761,14 @@
         "絶望",
         "無理",
         "草"
+      ],
+      "zh-hans": [
+        "嚎啕大哭",
+        "我裂开了",
+        "绝望",
+        "太惨了",
+        "哭笑不得",
+        "泪流满面"
       ]
     },
     "caption": "기묘한 괄호 얼굴에 굵은 눈물과 식은땀을 쏟아내는 과장된 대오열·절규다. Over-the-top cursed sobbing face drowning in grotesque dramatic despair.",
@@ -2310,6 +2806,14 @@
         "心配",
         "冷や汗",
         "すみません"
+      ],
+      "zh-hans": [
+        "担心",
+        "不安",
+        "忐忑",
+        "怎么办",
+        "真抱歉",
+        "发愁"
       ]
     },
     "caption": "순한 쇼봉 얼굴에 식은땀 한 방울이 맺혀 조심스레 걱정하거나 미안해한다. Gentle shobon cat-mouth with a sweat drop looking worried or sorry.",
@@ -2347,6 +2851,14 @@
         "びっくり",
         "パニック",
         "やばい"
+      ],
+      "zh-hans": [
+        "吓死了",
+        "妈呀",
+        "害怕",
+        "惊慌失措",
+        "瑟瑟发抖",
+        "救命"
       ]
     },
     "caption": "양손을 얼굴 쪽으로 움츠린 채 땀을 흘리며 입을 쩍 벌려 화들짝 놀란다. Cowering hands pulled tight with a sweating gasp in startled alarm.",
@@ -2384,6 +2896,14 @@
         "圧",
         "イラッ",
         "真顔キレ"
+      ],
+      "zh-hans": [
+        "核善的微笑",
+        "冷笑",
+        "皮笑肉不笑",
+        "你再说一遍",
+        "黑化",
+        "压迫感"
       ]
     },
     "caption": "동그란 점눈으로 태연하게 웃는 옆에 핏줄이 불끈 솟은 서늘한 정색 분노다. Dead-calm dot-eyed smile with an anger vein radiating cold rage.",
@@ -2420,6 +2940,14 @@
         "びっくり",
         "すごい",
         "ええっ"
+      ],
+      "zh-hans": [
+        "哇塞",
+        "天哪",
+        "好厉害",
+        "惊叹",
+        "大开眼界",
+        "牛啊"
       ]
     },
     "caption": "커다란 동그라미 입과 치켜든 양팔로 우와 하고 터뜨리는 순수한 경탄이다. Big O-shaped gasp with raised arms in genuine surprise or amazement.",
@@ -2456,6 +2984,14 @@
         "すねる",
         "我慢",
         "ぷんぷん"
+      ],
+      "zh-hans": [
+        "倔强",
+        "生闷气",
+        "不理你",
+        "憋着",
+        "嘴硬",
+        "忍着不说"
       ]
     },
     "caption": "양손을 꾹 모으고 눈을 일자로 감은 채 입을 오물거리며 고집스럽게 토라진다. Eyes shut tight, crinkled grumpy mouth, and tucked arms stubbornly sulking.",
@@ -2493,6 +3029,14 @@
         "お願いします",
         "共有",
         "確認願い"
+      ],
+      "zh-hans": [
+        "请查收",
+        "交文档",
+        "交作业",
+        "麻烦审阅",
+        "同步一下",
+        "资料来了"
       ]
     },
     "caption": "순한 고양이 입으로 한 손을 작게 흔들며 문서 한 장을 슬쩍 제출·공유한다. Polite little wave casually handing over a document for review.",
@@ -2530,6 +3074,14 @@
         "不満",
         "むっ",
         "悔しい"
+      ],
+      "zh-hans": [
+        "不满意",
+        "皱眉",
+        "很不爽",
+        "严肃脸",
+        "黑脸",
+        "不接受"
       ]
     },
     "caption": "날카롭게 내려앉은 눈썹과 깊게 굽은 ╭╮ 입매로 단호하게 불만을 표출한다. Sharp slanted brows and a deep downturned frown of firm displeasure.",
@@ -2565,6 +3117,14 @@
         "嬉しい",
         "ニコニコ",
         "るんるん"
+      ],
+      "zh-hans": [
+        "开心",
+        "幸福",
+        "笑眯眯",
+        "好消息",
+        "甜甜的笑",
+        "心情超好"
       ]
     },
     "caption": "기분이 좋아서 볼이 발그레해진 환한 웃음. 좋은 소식을 들었을 때나 밝게 답할 때 쓴다. Rosy-cheeked radiant smile for happy news or warm replies.",
@@ -2601,6 +3161,14 @@
         "やったー",
         "わーい",
         "よっしゃ"
+      ],
+      "zh-hans": [
+        "好耶",
+        "部署成功",
+        "搞定了",
+        "欢呼",
+        "稳了",
+        "大赢特赢"
       ]
     },
     "caption": "두 팔을 번쩍 들고 반짝이며 환호하는 모습. 기대하던 일이 성사됐거나 배포에 성공했을 때 어울린다. Sparkling arms-up cheer for big wins or smooth deploys.",
@@ -2635,6 +3203,14 @@
         "るんるん",
         "上機嫌",
         "ご機嫌"
+      ],
+      "zh-hans": [
+        "哼着歌",
+        "悠哉悠哉",
+        "轻松",
+        "心情不错",
+        "小开心",
+        "运气不错"
       ]
     },
     "caption": "콧노래가 절로 나올 만큼 가볍고 기분 좋은 상태. 예상 밖의 작은 만족을 느낄 때 쓴다. Lighthearted humming smile for cozy everyday wins.",
@@ -2670,6 +3246,14 @@
         "テンション高い",
         "最高",
         "わくわく"
+      ],
+      "zh-hans": [
+        "开心到飞起",
+        "超兴奋",
+        "期待满满",
+        "周末快乐",
+        "嗨翻天",
+        "蹦起来"
       ]
     },
     "caption": "기쁨을 주체하지 못하고 몸을 흔들며 들뜬 모습. 주말 약속이나 큰 선물을 받았을 때 쓴다. Overjoyed bouncy hype for weekend plans or surprises.",
@@ -2706,6 +3290,14 @@
         "ほのぼの",
         "嬉しいな",
         "ラッキー"
+      ],
+      "zh-hans": [
+        "小熊",
+        "意外之喜",
+        "好运",
+        "还不错嘛",
+        "血赚",
+        "暗爽"
       ]
     },
     "caption": "담백하지만 반짝이는 곰돌이 표정. 별 기대 없이 지켜보다가 은근히 좋은 결과를 얻었을 때 어울린다. Calm sparkling bear smile for pleasant surprises.",
@@ -2740,6 +3332,14 @@
         "にっこり",
         "やっほー",
         "はーい"
+      ],
+      "zh-hans": [
+        "挥挥手",
+        "在吗",
+        "好呀",
+        "温柔一笑",
+        "同意",
+        "聊聊"
       ]
     },
     "caption": "부드럽게 웃으며 손을 흔드는 표정. 기분 좋게 대화를 시작하거나 밝게 동의할 때 쓴다. Soft smiling wave to start a chat warmly or chime in.",
@@ -2775,6 +3375,14 @@
         "ルンルン",
         "花咲く",
         "最高"
+      ],
+      "zh-hans": [
+        "太爽了",
+        "解脱了",
+        "终于搞定",
+        "心花怒放",
+        "快乐似神仙",
+        "人生巅峰"
       ]
     },
     "caption": "꽃이 피듯 활짝 웃으며 춤추는 모습. 묵은 숙제를 깔끔하게 정리했거나 큰 이득을 봤을 때 쓴다. Blooming dancing joy after finishing overdue tasks.",
@@ -2811,6 +3419,14 @@
         "よしっ",
         "ドヤ",
         "神"
+      ],
+      "zh-hans": [
+        "做到了",
+        "完美收工",
+        "厉害吧",
+        "成就感",
+        "打卡完成",
+        "yyds"
       ]
     },
     "caption": "주먹을 쥐고 눈을 반짝이는 뿌듯한 표정. 어려운 작업을 끝내거나 성능을 크게 끌어올렸을 때 쓴다. Sparkling fist-pump pride after nailing a tough task.",
@@ -2846,6 +3462,14 @@
         "ちゅ",
         "尊い",
         "きゅん"
+      ],
+      "zh-hans": [
+        "亲亲",
+        "么么哒",
+        "爱你",
+        "甜蜜",
+        "秀恩爱",
+        "情侣"
       ]
     },
     "caption": "다정하게 입을 맞추며 애정을 듬뿍 표현하는 모습. 연인이나 아주 친한 사이에서 마음을 전할 때 쓴다. Tender loving kiss full of affection for someone close.",
@@ -2880,6 +3504,14 @@
         "ハグ",
         "尊い",
         "よしよし"
+      ],
+      "zh-hans": [
+        "抱抱",
+        "安慰你",
+        "摸摸头",
+        "没事的",
+        "拍拍",
+        "陪着你"
       ]
     },
     "caption": "두 팔을 벌려 다정하게 꼭 안아 주는 모습. 힘든 친구를 위로하거나 애정을 담아 반길 때 쓴다. Open-armed warm hug for comfort or a fond greeting.",
@@ -2914,6 +3546,14 @@
         "投げキッス",
         "きゅん",
         "尊い"
+      ],
+      "zh-hans": [
+        "飞吻",
+        "啾咪",
+        "笔芯",
+        "我爱你",
+        "mua",
+        "送你小心心"
       ]
     },
     "caption": "입술을 내밀어 하트를 날리는 고전 애정 표현. 가볍고 귀엽게 사랑을 전할 때 자주 쓴다. Classic cute heart-blowing kiss to share playful love.",
@@ -2949,6 +3589,14 @@
         "ありがとう涙",
         "尊い",
         "感涙"
+      ],
+      "zh-hans": [
+        "感动哭了",
+        "泪目",
+        "大恩大德",
+        "破防了",
+        "太感谢了",
+        "真心感谢"
       ]
     },
     "caption": "눈물을 훔치며 진심으로 감격하는 모습. 누군가의 큰 도움에 가슴이 벅찰 때 쓴다. Teary-eyed heartfelt gratitude when touched by big help.",
@@ -2984,6 +3632,14 @@
         "応援",
         "ファイト",
         "がんばれ"
+      ],
+      "zh-hans": [
+        "加油",
+        "冲鸭",
+        "你可以的",
+        "为你打气",
+        "必胜",
+        "稳住"
       ]
     },
     "caption": "눈을 반짝이며 힘차게 격려하는 모습. 면접이나 발표, 배포를 앞둔 동료를 응원할 때 쓴다. Starry-eyed pep talk cheer before a launch or interview.",
@@ -3018,6 +3674,14 @@
         "甘え",
         "尊い",
         "かわいい"
+      ],
+      "zh-hans": [
+        "猫爪",
+        "卖萌",
+        "撒娇",
+        "蹭蹭",
+        "可爱",
+        "喵呜"
       ]
     },
     "caption": "앞발을 들고 애교 부리는 고양이. 친한 사람에게 다정하게 치대거나 반갑게 인사할 때 쓴다. Paws-up affectionate kitty acting cute with close friends.",
@@ -3051,6 +3715,14 @@
         "ツンデレ",
         "本当はありがとう",
         "あざす"
+      ],
+      "zh-hans": [
+        "傲娇",
+        "口嫌体正直",
+        "嘴硬心软",
+        "谢了啦",
+        "其实很感动",
+        "别扭"
       ]
     },
     "caption": "입술을 뾰루퉁 내밀었지만 옆에는 하트가 떠 있는 표정. 겉으론 툴툴대도 속으론 깊이 감사할 때 쓴다. Pouty face with a tiny heart for tsundere gratitude.",
@@ -3086,6 +3758,14 @@
         "ありがとう",
         "感謝",
         "あざす"
+      ],
+      "zh-hans": [
+        "鞠躬",
+        "谢谢",
+        "多谢",
+        "感谢帮忙",
+        "谢谢您",
+        "低头致谢"
       ]
     },
     "caption": "공손하게 고개를 숙여 감사를 전하는 표정. 도움을 준 동료나 친구에게 진심을 담아 인사할 때 쓴다. Polite sparkling bow to thank a friend or teammate.",
@@ -3122,6 +3802,14 @@
         "助かる",
         "あざす",
         "神"
+      ],
+      "zh-hans": [
+        "多亏了你",
+        "救星",
+        "谢谢大佬",
+        "得救了",
+        "感激不尽",
+        "3Q"
       ]
     },
     "caption": "환한 웃음과 함께 두 손을 모으는 감사 표현. 빠른 리뷰나 친절한 답변을 받았을 때 슬랙에서 쓰기 좋다. Warm beaming smile with folded hands for quick help.",
@@ -3156,6 +3844,14 @@
         "おめでとう",
         "花束",
         "おめ"
+      ],
+      "zh-hans": [
+        "恭喜",
+        "祝贺",
+        "送你小花",
+        "生日快乐",
+        "升职加薪",
+        "成功上岸"
       ]
     },
     "caption": "작은 꽃을 건네며 축하하는 모습. 승진, 합격, 생일, 출시 같은 경사를 챙길 때 어울린다. Smiling wave handing over a flower for milestones.",
@@ -3190,6 +3886,14 @@
         "お祝い",
         "パチパチ",
         "おめ"
+      ],
+      "zh-hans": [
+        "撒彩带",
+        "派对",
+        "庆祝一下",
+        "鼓掌",
+        "喜大普奔",
+        "放烟花"
       ]
     },
     "caption": "반짝이는 폭죽을 터뜨리며 기쁘게 축하하는 모습. 팀 마일스톤 달성이나 기쁜 소식에 쓴다. Joyful confetti sparkle burst for celebrating good news.",
@@ -3224,6 +3928,14 @@
         "お疲れ様",
         "お茶どうぞ",
         "おつ"
+      ],
+      "zh-hans": [
+        "辛苦了",
+        "请喝茶",
+        "歇会儿",
+        "加班辛苦了",
+        "关心你",
+        "大家辛苦"
       ]
     },
     "caption": "따뜻한 찻잔을 건네며 노고를 다독이는 모습. 야근이나 힘든 작업을 마친 동료에게 감사를 표할 때 쓴다. Offering warm tea to appreciate someone's hard work.",
@@ -3259,6 +3971,14 @@
         "いいね",
         "ナイス",
         "了解"
+      ],
+      "zh-hans": [
+        "点赞",
+        "通过",
+        "没问题",
+        "可以可以",
+        "干得漂亮",
+        "批准"
       ]
     },
     "caption": "기분 좋게 주먹을 들어 올리며 엄지척하는 느낌의 반응. 잘 짠 코드나 완벽한 제안에 호응할 때 쓴다. Upbeat fist-up approval for clean code or solid ideas.",
@@ -3297,6 +4017,14 @@
         "オーケー",
         "了解",
         "さすが"
+      ],
+      "zh-hans": [
+        "完美",
+        "竖大拇指",
+        "靠谱",
+        "妥了",
+        "666",
+        "绝绝子"
       ]
     },
     "caption": "딱 떨어지는 결과물에 오케이 사인을 보내는 모습. 따로 말 안 해도 척척 깔끔하게 해냈을 때 어울린다. Crisp sparkling thumbs-up for spotless execution.",
@@ -3332,6 +4060,14 @@
         "こんにちは",
         "やあ",
         "ども"
+      ],
+      "zh-hans": [
+        "你好",
+        "大家好",
+        "好久不见",
+        "问好",
+        "冒个泡",
+        "打招呼"
       ]
     },
     "caption": "밝게 한 손을 들어 올리는 기본 인사. 채팅방에 처음 들어오거나 오랜만에 안부를 물을 때 쓴다. Friendly basic hand wave for saying hi or checking in.",
@@ -3367,6 +4103,14 @@
         "おはよう",
         "来たよ",
         "おは"
+      ],
+      "zh-hans": [
+        "早上好",
+        "早安",
+        "小熊挥手",
+        "上班打卡",
+        "报到",
+        "我来啦"
       ]
     },
     "caption": "씩씩하게 손을 흔들며 나타나는 곰돌이. 반갑게 맞이하거나 아침 출근 인사를 건넬 때 쓴다. Energetic bear waving hello for morning check-ins.",
@@ -3401,6 +4145,14 @@
         "バイバイ",
         "またね",
         "おつ"
+      ],
+      "zh-hans": [
+        "再见",
+        "拜拜",
+        "下次见",
+        "先走啦",
+        "回见",
+        "88"
       ]
     },
     "caption": "손을 살랑살랑 흔들며 배웅하는 작별 인사. 대화를 마무리하거나 헤어질 때 부드럽게 쓴다. Gentle waving goodbye to wrap up a chat or head out.",
@@ -3433,6 +4185,14 @@
         "恥ずかしい",
         "照れ",
         "照れる"
+      ],
+      "zh-hans": [
+        "害羞",
+        "脸红",
+        "羞羞",
+        "满脸通红",
+        "不敢抬头",
+        "害臊"
       ]
     },
     "caption": "얼굴 전체가 새빨개져 고개를 못 드는 표정. 갑작스러운 호감 표현이나 민망한 상황에서 쓴다. Deep full-face blush when shy or caught off guard.",
@@ -3469,6 +4229,14 @@
         "あはは",
         "てへぺろ",
         "すまん"
+      ],
+      "zh-hans": [
+        "手滑了",
+        "打错字",
+        "小失误",
+        "流汗",
+        "不好意思哈",
+        "笑着道歉"
       ]
     },
     "caption": "식은땀을 한 방울 흘리며 머쓱하게 웃는 표정. 아주 작은 오타를 고치거나 가볍게 실수했을 때 쓴다. Sheepish sweat smile for tiny typos or minor slip-ups.",
@@ -3502,6 +4270,14 @@
         "ぽっ",
         "もじもじ",
         "きゅん"
+      ],
+      "zh-hans": [
+        "小鹿乱撞",
+        "脸红心跳",
+        "暗恋",
+        "扭扭捏捏",
+        "心动",
+        "嘟嘴"
       ]
     },
     "caption": "볼이 달아올라 입을 오므린 표정. 부끄러운 속마음을 살짝 내비칠 때 어울린다. Flushed pucker-lipped face hinting at shy affection.",
@@ -3534,6 +4310,14 @@
         "ちらっ",
         "ひょっこり",
         "様子見"
+      ],
+      "zh-hans": [
+        "躲在墙后",
+        "偷看",
+        "悄悄冒头",
+        "打扰一下",
+        "在忙吗",
+        "不敢打扰"
       ]
     },
     "caption": "벽 뒤에 숨어서 눈만 살짝 내밀고 살피는 모습. 바쁜 사람 눈치를 보며 조심스럽게 말을 걸 때 쓴다. Peeking shyly over a wall to check in without interrupting.",
@@ -3567,6 +4351,14 @@
         "恐る恐る",
         "おずおず",
         "あのー"
+      ],
+      "zh-hans": [
+        "那个",
+        "欲言又止",
+        "犹犹豫豫",
+        "不好意思开口",
+        "怯怯的",
+        "有个请求"
       ]
     },
     "caption": "작은 땀을 흘리며 조심스레 눈치를 살피는 모습. 부탁을 꺼내기 전에 망설일 때 쓰기 좋다. Nervous little sweat smile when hesitant to ask a favor.",
@@ -3600,6 +4392,14 @@
         "いやーん",
         "照れ隠し",
         "照れる"
+      ],
+      "zh-hans": [
+        "捂脸",
+        "过奖了",
+        "哪里哪里",
+        "被夸了",
+        "害羞死了",
+        "讨厌啦"
       ]
     },
     "caption": "손 틈새로 슬쩍 보며 얼굴을 감싸는 모습. 좋은 평가를 받아 부끄러움을 감출 때 쓴다. Covering face and peeking through fingers when flattered.",
@@ -3636,6 +4436,14 @@
         "やっちゃった",
         "ごめん",
         "すまん"
+      ],
+      "zh-hans": [
+        "诶嘿",
+        "不好意思",
+        "手滑了",
+        "小失误",
+        "憨笑",
+        "打错字了"
       ]
     },
     "caption": "눈을 질끈 감고 멋쩍게 웃는 표정. 한 줄짜리 사소한 수정이나 귀여운 실수를 올릴 때 어울린다. Squinting teehee grin after a harmless mistake or quick fix.",
@@ -3669,6 +4477,13 @@
         "涙",
         "しょぼん",
         "ぴえん"
+      ],
+      "zh-hans": [
+        "默默流泪",
+        "泪流满面",
+        "难过",
+        "伤心",
+        "遗憾"
       ]
     },
     "caption": "두 눈에서 눈물이 조용히 흘러내리는 모습. 차분하게 슬픔이나 아쉬움을 전할 때 쓴다. Quiet streaming tears expressing calm sadness or regret.",
@@ -3703,6 +4518,14 @@
         "号泣",
         "うわーん",
         "ぴえん"
+      ],
+      "zh-hans": [
+        "嚎啕大哭",
+        "哭惨了",
+        "呜呜呜",
+        "破防了",
+        "大哭",
+        "委屈哭了"
       ]
     },
     "caption": "눈물이 사방으로 튈 만큼 크게 엉엉 우는 모습. 정말 억울하거나 크게 좌절했을 때 쓴다. Bawling uncontrollably with flying tears in full despair.",
@@ -3736,6 +4559,14 @@
         "寂しい",
         "ひとりぼっち",
         "ぴえん"
+      ],
+      "zh-hans": [
+        "孤单",
+        "寂寞",
+        "没人理",
+        "已读不回",
+        "一个人",
+        "失落"
       ]
     },
     "caption": "조용히 고개를 떨군 쓸쓸한 표정. 아무도 답이 없거나 혼자 남겨진 기분이 들 때 쓴다. Downcast lonely expression when left hanging or alone.",
@@ -3769,6 +4600,13 @@
         "ぽつん",
         "さみしい",
         "しょんぼり"
+      ],
+      "zh-hans": [
+        "蹲墙角",
+        "画圈圈",
+        "落寞",
+        "空落落",
+        "emo了"
       ]
     },
     "caption": "구석에 웅크려 앉은 듯한 적적한 모습. 외롭거나 마음이 헛헛할 때 어울린다. Curled up alone in a corner feeling empty and blue.",
@@ -3805,6 +4643,14 @@
         "すみません",
         "ごめん",
         "ぴえん"
+      ],
+      "zh-hans": [
+        "对不起",
+        "哭着道歉",
+        "我错了",
+        "抱歉",
+        "来晚了",
+        "求原谅"
       ]
     },
     "caption": "두 손을 모으고 눈물로 사과하는 모습. 늦었거나 실수했을 때 미안한 마음을 진하게 전한다. Tearful hands-together apology for running late or slipping up.",
@@ -3840,6 +4686,14 @@
         "つらい",
         "ぴえん",
         "しんどい"
+      ],
+      "zh-hans": [
+        "心疼",
+        "心碎",
+        "呜呜",
+        "好难过",
+        "可怜兮兮",
+        "抱抱"
       ]
     },
     "caption": "가슴이 아파 훌쩍이는 전형적인 울상. 안타까운 일에 공감하거나 씁쓸하게 슬퍼할 때 쓴다. Classic teary sniffling face for sympathy or heartbreak.",
@@ -3874,6 +4728,14 @@
         "ぷんすか",
         "激怒",
         "キレそう"
+      ],
+      "zh-hans": [
+        "生气",
+        "气炸了",
+        "怒吼",
+        "发火",
+        "暴怒",
+        "火大"
       ]
     },
     "caption": "불꽃이 튈 만큼 버럭 화를 내는 표정. 어이없는 일에 강하게 항의하거나 분노할 때 쓴다. Fiery yelling outburst when protesting something outrageous.",
@@ -3908,6 +4770,13 @@
         "イライラ",
         "ぶち切れ",
         "ムカつく"
+      ],
+      "zh-hans": [
+        "气到发抖",
+        "咬牙切齿",
+        "血压飙升",
+        "气死我了",
+        "青筋暴起"
       ]
     },
     "caption": "이마에 핏줄이 서고 이를 악문 채 떨리는 표정. 몹시 불쾌하고 열이 올라 분이 안 풀릴 때 쓴다. Clenched teeth and throbbing vein trembling with rage.",
@@ -3943,6 +4812,14 @@
         "ブチギレ",
         "暴走",
         "やばい"
+      ],
+      "zh-hans": [
+        "暴走",
+        "发疯",
+        "抓狂",
+        "失控",
+        "突然爆发",
+        "怒不可遏"
       ]
     },
     "caption": "갑자기 이성의 끈이 끊어져 폭주하는 모습. 예상 못 한 순간에 급격히 흥분하거나 폭발할 때 쓴다. Snapping into sudden berserk rage out of nowhere.",
@@ -3976,6 +4853,13 @@
         "むっ",
         "おこ",
         "ぷんぷん"
+      ],
+      "zh-hans": [
+        "哼",
+        "不爽",
+        "气鼓鼓",
+        "小脾气",
+        "有点烦"
       ]
     },
     "caption": "코를 씩씩거리며 불만을 드러내는 표정. 사소하게 거슬리거나 짜증이 날 때 귀엽게 쓴다. Cute huffing glare for mild everyday annoyance.",
@@ -4008,6 +4892,13 @@
         "シャー",
         "怒り猫",
         "威嚇"
+      ],
+      "zh-hans": [
+        "炸毛",
+        "哈气",
+        "猫猫生气",
+        "别惹我",
+        "凶巴巴"
       ]
     },
     "caption": "눈을 치켜뜨고 으르렁대는 고양이. 건드리면 물 것 같은 날 선 기분을 표현할 때 쓴다. Narrow-eyed hissing cat warning everyone to back off.",
@@ -4041,6 +4932,13 @@
         "ぶー",
         "不満",
         "もやもや"
+      ],
+      "zh-hans": [
+        "不满",
+        "撇嘴",
+        "郁闷",
+        "又变卦",
+        "不高兴"
       ]
     },
     "caption": "입을 삐죽이며 눈을 가늘게 뜬 불만 표정. 계속 번복되거나 성가신 일이 생겼을 때 쓴다. Sour pouting squint when plans keep changing endlessly.",
@@ -4076,6 +4974,14 @@
         "大暴れ",
         "無理",
         "ちゃぶ台返し"
+      ],
+      "zh-hans": [
+        "掀桌",
+        "双重掀桌",
+        "彻底崩溃",
+        "不干了",
+        "毁灭吧",
+        "我裂开了"
       ]
     },
     "caption": "양옆 책상을 전부 집어던지는 대폭발. 머지 충돌이나 대규모 장애처럼 감당이 안 될 때 쓴다. Double table-flip meltdown for total chaos or conflicts.",
@@ -4108,6 +5014,14 @@
         "覚悟しろ",
         "ヤンデレ",
         "許さん"
+      ],
+      "zh-hans": [
+        "小心点",
+        "威胁",
+        "病娇",
+        "你完了",
+        "笑里藏刀",
+        "等着瞧"
       ]
     },
     "caption": "웃는 얼굴로 장난스럽게 경고하는 밈 표정. 친구가 약 올리거나 얄미운 소리를 할 때 받아친다. Smiling meme face issuing a playful mock threat.",
@@ -4143,6 +5057,14 @@
         "お断り",
         "絶縁",
         "無理"
+      ],
+      "zh-hans": [
+        "拒绝",
+        "绝交",
+        "拉黑",
+        "断联",
+        "免谈",
+        "到此为止"
       ]
     },
     "caption": "고개를 돌리고 벽을 치듯 단호하게 막는 모습. 더 이상 상대하지 않고 관계를 끊을 때 쓴다. Firm wall-up rejection when cutting someone off cold.",
@@ -4176,6 +5098,14 @@
         "うーん",
         "納得いかない",
         "モヤる"
+      ],
+      "zh-hans": [
+        "不服",
+        "委屈",
+        "想不通",
+        "凭什么",
+        "挑刺",
+        "皱眉"
       ]
     },
     "caption": "미간을 찌푸린 채 납득이 안 된다는 표정. 말도 안 되는 트집이나 답답한 상황을 마주했을 때 쓴다. Furrowed-brow frown facing nitpicks or unfair logic.",
@@ -4209,6 +5139,14 @@
         "やれやれ",
         "頭抱える",
         "はぁ"
+      ],
+      "zh-hans": [
+        "扶额",
+        "无语",
+        "离谱",
+        "叹气",
+        "我服了",
+        "什么鬼"
       ]
     },
     "caption": "한 손으로 이마를 짚으며 한숨 쉬는 모습. AI가 코드를 엉뚱하게 고쳤거나 황당한 실수를 봤을 때 쓴다. Classic weary facepalm over baffling bugs or blunders.",
@@ -4241,6 +5179,13 @@
         "くそっ",
         "もー",
         "しんどい"
+      ],
+      "zh-hans": [
+        "烦死了",
+        "头疼",
+        "啧",
+        "心累",
+        "哎呀"
       ]
     },
     "caption": "눈을 질끈 감고 머리 아파하는 모습. 은근히 약 오르고 짜증 나는 일이 생겼을 때 쓴다. Wincing headache grimace at petty, grating annoyances.",
@@ -4275,6 +5220,13 @@
         "ジト目",
         "あきれ",
         "呆れ"
+      ],
+      "zh-hans": [
+        "翻白眼",
+        "嫌弃",
+        "鄙视",
+        "又来了",
+        "死鱼眼"
       ]
     },
     "caption": "눈을 반쯤 감고 지겹다는 듯 쳐다보는 표정. 얄미운 장난이나 반복되는 실수에 킹받을 때 쓴다. Half-lidded unamused glare at repeated jokes or errors.",
@@ -4309,6 +5261,14 @@
         "なんでだよ",
         "理不尽",
         "無理"
+      ],
+      "zh-hans": [
+        "为什么是我",
+        "凭什么啊",
+        "太不公平",
+        "倒霉",
+        "水逆",
+        "抗议"
       ]
     },
     "caption": "두 손을 들고 말도 안 된다며 항변하는 모습. 유독 나한테만 불운이나 억지 상황이 겹칠 때 쓴다. Hands-up rant protesting absurd bad luck piling on.",
@@ -4341,6 +5301,13 @@
         "うわぁぁ",
         "もどかしい",
         "じれったい"
+      ],
+      "zh-hans": [
+        "急死了",
+        "干着急",
+        "坐立不安",
+        "憋得慌",
+        "跺脚"
       ]
     },
     "caption": "제자리에서 발을 동동 구르며 답답해하는 모습. 말도 못 하고 속만 끓일 때 쓴다. Restlessly squirming in place with bottled-up frustration.",
@@ -4373,6 +5340,13 @@
         "やれやれ",
         "ため息",
         "はぁ"
+      ],
+      "zh-hans": [
+        "摇头",
+        "唉",
+        "又改需求",
+        "无可奈何",
+        "受够了"
       ]
     },
     "caption": "눈을 감고 고개를 절레절레 젓는 깊은 한숨 표정. 요구사항이 또 바뀌거나 반복되는 문제에 질렸을 때 쓴다. Eyes-closed head shake sighing over shifting specs.",
@@ -4407,6 +5381,14 @@
         "むかつく",
         "いじけ",
         "不満"
+      ],
+      "zh-hans": [
+        "闹别扭",
+        "不服气",
+        "嘀嘀咕咕",
+        "憋屈",
+        "不公平",
+        "小怨念"
       ]
     },
     "caption": "고개를 비스듬히 틀고 뾰루퉁하게 째려보는 표정. 조금 약 오르고 불합리하게 느껴질 때 쓴다. Salty sideways glare when feeling slighted or annoyed.",
@@ -4441,6 +5423,14 @@
         "笑顔で怒る",
         "ニコッ",
         "ブチギレ"
+      ],
+      "zh-hans": [
+        "微笑",
+        "呵呵",
+        "笑着生气",
+        "假笑",
+        "我没生气",
+        "皮笑肉不笑"
       ]
     },
     "caption": "입꼬리는 곱게 올라갔지만 관자놀이에 핏줄이 선 표정. 예의상 웃어 주지만 속에서는 화가 치밀 때 쓴다. Polite smile with a pulsing vein hiding quiet fury.",
@@ -4475,6 +5465,14 @@
         "大丈夫じゃない",
         "修羅場笑顔",
         "やばい"
+      ],
+      "zh-hans": [
+        "没事我很好",
+        "强颜欢笑",
+        "火烧眉毛",
+        "想离职",
+        "假装淡定",
+        "笑着崩溃"
       ]
     },
     "caption": "주변에 불이 났는데도 해맑게 웃는 밈 표정. 난장판 속에서 이성을 붙잡고 태연한 척할 때 쓴다. Serene smile amidst flames pretending everything is okay.",
@@ -4508,6 +5506,14 @@
         "苦笑い",
         "ははは",
         "草"
+      ],
+      "zh-hans": [
+        "尬笑",
+        "干笑",
+        "苦笑",
+        "打哈哈",
+        "尴尬",
+        "额"
       ]
     },
     "caption": "따지기도 애매해 작게 땀 흘리며 넘기는 웃음. 정색하기는 껄끄러운 농담이나 상황을 무마할 때 쓴다. Mild sweat chuckle smoothing over an awkward moment.",
@@ -4541,6 +5547,14 @@
         "ニヤリ",
         "計画通り",
         "しめしめ"
+      ],
+      "zh-hans": [
+        "计划通",
+        "坏笑",
+        "嘿嘿嘿",
+        "一切尽在掌握",
+        "得逞",
+        "奸笑"
       ]
     },
     "caption": "한쪽 입꼬리를 슬쩍 올린 여유로운 표정. 겉으론 안 드러냈지만 속으로 원하던 전개가 됐을 때 쓴다. Sly knowing smirk when things unfold right as planned.",
@@ -4577,6 +5591,13 @@
         "切ない笑い",
         "草",
         "わろた"
+      ],
+      "zh-hans": [
+        "哭笑不得",
+        "笑中带泪",
+        "又哭又笑",
+        "心酸",
+        "悲喜交加"
       ]
     },
     "caption": "눈물이 줄줄 흐르는데 입은 활짝 웃고 있는 표정. 어이없고 서글픈데 동시에 웃음이 터질 때 쓴다. Wide grin with streaming tears for tragicomic moments.",
@@ -4611,6 +5632,14 @@
         "悟り",
         "達観",
         "無"
+      ],
+      "zh-hans": [
+        "看开了",
+        "随它去吧",
+        "爱咋咋地",
+        "点根烟",
+        "看破红尘",
+        "累了"
       ]
     },
     "caption": "모든 걸 내려놓고 멀리 바라보는 듯한 달관 표정. 오래 버티다 결국 마음의 평화를 얻었을 때 쓴다. Detached zen puff after enduring enough to let it all go.",
@@ -4644,6 +5673,13 @@
         "フッ",
         "あきれ顔",
         "草"
+      ],
+      "zh-hans": [
+        "呵",
+        "冷笑",
+        "我笑了",
+        "嗤之以鼻",
+        "无言以对"
       ]
     },
     "caption": "한쪽 눈썹을 올리고 힘없이 바라보는 건조한 표정. 말이 안 나와 피식 헛웃음만 날 때 쓴다. Dry deadpan scoff when something is too absurd to answer.",
@@ -4676,6 +5712,14 @@
         "知らんぷり",
         "とぼけ",
         "すっとぼけ"
+      ],
+      "zh-hans": [
+        "装傻",
+        "吹口哨",
+        "不关我事",
+        "假装无事",
+        "没看见",
+        "不是我"
       ]
     },
     "caption": "휘파람을 불며 천연덕스럽게 딴청 피우는 모습. 사실을 알거나 실수하고도 태연히 넘어가려 할 때 쓴다. Casually whistling away while playing totally innocent.",
@@ -4709,6 +5753,13 @@
         "羨ましい拍手",
         "複雑",
         "おめ"
+      ],
+      "zh-hans": [
+        "酸了",
+        "柠檬精",
+        "羡慕",
+        "违心鼓掌",
+        "恭喜恭喜"
       ]
     },
     "caption": "눈을 감고 점잖게 손뼉 치며 보내는 미묘한 반응. 남의 경사가 좋으면서도 은근히 부러울 때 쓴다. Eyes-closed polite applause mixing congrats with envy.",
@@ -4742,6 +5793,13 @@
         "棒読みいいね",
         "無感情",
         "はいはい"
+      ],
+      "zh-hans": [
+        "敷衍",
+        "好好好",
+        "随便吧",
+        "行行行",
+        "没感情点赞"
       ]
     },
     "caption": "무표정으로 엄지만 툭 들어 올리는 모습. 속으로 공감은 안 되지만 대화를 끝내려 일단 맞장구칠 때 쓴다. Blank-faced half-hearted thumbs-up just to move on.",
@@ -4775,6 +5833,13 @@
         "びっくり",
         "えっ",
         "やばい"
+      ],
+      "zh-hans": [
+        "震惊",
+        "吓一跳",
+        "啊这",
+        "惊呆了",
+        "瞪眼"
       ]
     },
     "caption": "눈이 동그래져 땀을 흘리는 당황 표정. 예상 못 한 소식이나 갑작스러운 질문에 멈칫할 때 쓴다. Wide-eyed sweating shock at unexpected news or questions.",
@@ -4809,6 +5874,13 @@
         "ガーン",
         "衝撃",
         "やばい"
+      ],
+      "zh-hans": [
+        "目瞪口呆",
+        "大惊失色",
+        "天塌了",
+        "惊掉下巴",
+        "祖传代码"
       ]
     },
     "caption": "얼굴빛이 사색이 되어 뒤로 물러나는 충격 표정. 오래된 난해한 코드를 열었거나 큰 사고를 봤을 때 쓴다. Pale jaw-dropping horror facing legacy code or disasters.",
@@ -4842,6 +5914,14 @@
         "ガクブル",
         "怖い",
         "やばい"
+      ],
+      "zh-hans": [
+        "瑟瑟发抖",
+        "好怕",
+        "吓死了",
+        "害怕",
+        "半夜告警",
+        "救命"
       ]
     },
     "caption": "온몸이 떨릴 만큼 무섭고 긴장된 모습. 밤중 알림이나 엄청난 실수를 직감했을 때 쓴다. Shaking in terror at late-night alerts or grave mistakes.",
@@ -4875,6 +5955,14 @@
         "あっ",
         "気づいた",
         "なるほど"
+      ],
+      "zh-hans": [
+        "啊对了",
+        "恍然大悟",
+        "原来如此",
+        "灵光一闪",
+        "找到原因了",
+        "等等"
       ]
     },
     "caption": "입을 딱 벌리고 느낌표를 띄우는 표정. 버그의 진짜 원인을 찾았거나 뒤늦게 상황을 파악했을 때 쓴다. Open-mouthed eureka gasp upon spotting the root cause.",
@@ -4909,6 +5997,13 @@
         "冷や汗",
         "やばい",
         "あぶな"
+      ],
+      "zh-hans": [
+        "冷汗直冒",
+        "好险",
+        "差点翻车",
+        "捏把汗",
+        "惊魂未定"
       ]
     },
     "caption": "이마의 식은땀을 닦아 내며 아찔해하는 모습. 운영 DB에 잘못된 명령을 칠 뻔했을 때 어울린다. Wiping cold sweat after a close call on production.",
@@ -4943,6 +6038,14 @@
         "ぐるぐる",
         "混乱",
         "無理"
+      ],
+      "zh-hans": [
+        "头晕眼花",
+        "懵了",
+        "忙晕了",
+        "脑子一团乱",
+        "CPU干烧了",
+        "信息过载"
       ]
     },
     "caption": "눈이 빙글빙글 돌며 정신이 혼미해진 표정. 갑자기 일이 몰리거나 복잡한 에러 로그에 휩싸였을 때 쓴다. Spiral-eyed dizzy overwhelm buried in tasks or logs.",
@@ -4976,6 +6079,14 @@
         "ビクビク",
         "不安",
         "ドキドキ"
+      ],
+      "zh-hans": [
+        "紧张",
+        "忐忑",
+        "好慌",
+        "心慌慌",
+        "等结果",
+        "周五上线"
       ]
     },
     "caption": "어깨를 움츠린 채 불안하게 떨고 있는 모습. 금요일 늦은 배포나 결과 발표를 기다릴 때 쓴다. Huddled trembling nerves awaiting Friday deploys or results.",
@@ -5012,6 +6123,14 @@
         "死んだ",
         "オワタ",
         "やばい"
+      ],
+      "zh-hans": [
+        "寄了",
+        "完蛋",
+        "凉了",
+        "没救了",
+        "我死了",
+        "芭比Q了"
       ]
     },
     "caption": "충격을 받고 해골과 함께 쓰러진 밈 표정. 테스트가 전부 깨지거나 되돌리기 막막할 때 쓴다. Collapsed skull meme when everything breaks beyond repair.",
@@ -5045,6 +6164,14 @@
         "え、マジ？",
         "凍りつく",
         "やばい"
+      ],
+      "zh-hans": [
+        "冷场",
+        "气氛凝固",
+        "愣住了",
+        "空气突然安静",
+        "突然严肃",
+        "不敢说话"
       ]
     },
     "caption": "농담인 줄 알았던 말에 표정이 굳으며 땀 흘리는 모습. 분위기가 갑자기 진지해져 난처할 때 쓴다. Frozen awkward sweat when a remark turns dead serious.",
@@ -5077,6 +6204,13 @@
         "おやすみ",
         "ぐっすり",
         "すやすや"
+      ],
+      "zh-hans": [
+        "晚安",
+        "睡觉",
+        "好梦",
+        "安睡",
+        "睡着了"
       ]
     },
     "caption": "포근하게 눈을 감고 잠자리에 든 표정. 밤늦게 잘 자라고 다정하게 인사할 때 쓴다. Peaceful eyes-closed doze to wish someone a warm goodnight.",
@@ -5109,6 +6243,14 @@
         "ふわぁ",
         "あくび",
         "眠い"
+      ],
+      "zh-hans": [
+        "打哈欠",
+        "困",
+        "早安",
+        "没睡醒",
+        "犯困",
+        "早上好"
       ]
     },
     "caption": "입을 크게 벌려 하품하는 나른한 표정. 이른 아침 회의나 잠이 덜 깼을 때 쓴다. Wide drowsy yawn during early calls or groggy mornings.",
@@ -5144,6 +6286,14 @@
         "クタクタ",
         "しんどい",
         "無理"
+      ],
+      "zh-hans": [
+        "累死了",
+        "过劳",
+        "被掏空",
+        "灵魂出窍",
+        "想辞职",
+        "社畜"
       ]
     },
     "caption": "기진맥진해서 어깨를 축 늘어뜨린 과로 상태. 연속 야근이나 끝없는 일정에 지쳤을 때 쓴다. Slumped exhausted zombie after endless overtime shifts.",
@@ -5176,6 +6326,14 @@
         "おやすみなさい",
         "ねむねむ",
         "おやすみ"
+      ],
+      "zh-hans": [
+        "钻被窝",
+        "睡了睡了",
+        "晚安啦",
+        "要睡了",
+        "下线睡觉",
+        "困困"
       ]
     },
     "caption": "포근하게 웅크리고 잠드는 귀여운 모습. 하루를 마무리하며 잘 자라는 인사를 보낼 때 쓴다. Cozy curled-up snooze for signing off at bedtime.",
@@ -5208,6 +6366,13 @@
         "ほっ",
         "よかった",
         "おつ"
+      ],
+      "zh-hans": [
+        "松了口气",
+        "呼",
+        "还好还好",
+        "放心了",
+        "幸好"
       ]
     },
     "caption": "긴장이 풀리며 길게 숨을 내쉬는 모습. 아슬아슬한 장애를 복구하거나 큰일을 무사히 넘겼을 때 쓴다. Long relieved exhale after recovering from a tight spot.",
@@ -5241,6 +6406,13 @@
         "コーヒー必須",
         "眠気覚まし",
         "しんどい"
+      ],
+      "zh-hans": [
+        "续命咖啡",
+        "来杯咖啡",
+        "困到不行",
+        "提神",
+        "熬夜续命"
       ]
     },
     "caption": "반쯤 감긴 눈으로 커피 잔에 의지해 버티는 모습. 밤샘 작업이나 이른 출근길에 쓴다. Half-asleep clinging to a mug during all-nighters or mornings.",
@@ -5273,6 +6445,13 @@
         "一安心",
         "助かった",
         "よかった"
+      ],
+      "zh-hans": [
+        "得救了",
+        "化险为夷",
+        "有惊无险",
+        "终于没事了",
+        "吓死宝宝了"
       ]
     },
     "caption": "식은땀을 훔치며 안도의 미소를 짓는 모습. 무사히 위기를 넘겨 마음이 놓였을 때 쓴다. Sweaty sighing smile once a crisis is safely behind you.",
@@ -5307,6 +6486,13 @@
         "フリーズ",
         "思考停止",
         "無"
+      ],
+      "zh-hans": [
+        "大脑宕机",
+        "加载中",
+        "卡住了",
+        "发呆",
+        "反应不过来"
       ]
     },
     "caption": "동그란 눈으로 허공을 보며 멈춰 버린 상태. 머리가 하얘지거나 무한 로딩을 바라볼 때 쓴다. Blank round-eyed stare frozen mid-thought or loading.",
@@ -5339,6 +6525,14 @@
         "スン",
         "無我の境地",
         "悟り"
+      ],
+      "zh-hans": [
+        "心如止水",
+        "佛系",
+        "无欲无求",
+        "平静",
+        "已经麻了",
+        "超脱"
       ]
     },
     "caption": "눈을 고요히 감고 세속을 떠난 듯한 표정. 화낼 힘마저 사라져 모든 걸 초월했을 때 쓴다. Serene closed-eye trance too tired to even get mad.",
@@ -5372,6 +6566,14 @@
         "暇",
         "ゴロゴロ",
         "だるい"
+      ],
+      "zh-hans": [
+        "无聊",
+        "打滚",
+        "闲得慌",
+        "无所事事",
+        "躺平",
+        "瘫着"
       ]
     },
     "caption": "바닥에 누워 이리저리 뒹구는 모습. 할 일이 없어 시간이 느리게 갈 때 쓴다. Sprawled on the floor rolling around in lazy boredom.",
@@ -5405,6 +6607,14 @@
         "虚無",
         "賢者タイム",
         "ぼーっと"
+      ],
+      "zh-hans": [
+        "怀疑人生",
+        "放空",
+        "出神",
+        "虚无",
+        "想太多",
+        "人间不值得"
       ]
     },
     "caption": "먼 산을 보며 공허한 생각에 잠긴 모습. 갑자기 내가 지금 뭘 하고 있나 싶을 때 쓴다. Gazing into space lost in hollow existential doubt.",
@@ -5439,6 +6649,14 @@
         "あれ？",
         "忘れた",
         "はてな"
+      ],
+      "zh-hans": [
+        "忘了",
+        "啥来着",
+        "金鱼记忆",
+        "问号脸",
+        "一脸懵",
+        "我是谁我在哪"
       ]
     },
     "caption": "머리 위에 물음표를 띄우고 멍하니 멈춘 표정. 하려던 말이나 방금 본 내용이 뚝 끊겼을 때 쓴다. Blank face with a question mark after blanking out.",
@@ -5471,6 +6689,14 @@
         "真顔",
         "じーっ",
         "無言"
+      ],
+      "zh-hans": [
+        "面无表情",
+        "严肃脸",
+        "死盯",
+        "凝视",
+        "一本正经",
+        "脑子空空"
       ]
     },
     "caption": "엄청 깊은 고민을 하는 것처럼 보이지만 사실 속은 텅 빈 무표정. 진지해 보일 때 밈으로 쓴다. Intense stone-cold stare hiding zero thoughts inside.",
@@ -5503,6 +6729,14 @@
         "ふーん",
         "無関心",
         "へー"
+      ],
+      "zh-hans": [
+        "就这",
+        "无所谓",
+        "没感觉",
+        "一般般",
+        "冷淡",
+        "不感兴趣"
       ]
     },
     "caption": "눈을 일자로 뜨고 심드렁하게 반응하는 표정. 대수롭지 않게 덤덤한 태도를 보일 때 쓴다. Flat straight-eyed gaze giving an unimpressed shrug.",
@@ -5536,6 +6770,14 @@
         "待ちくたびれ",
         "退屈",
         "待機"
+      ],
+      "zh-hans": [
+        "等好久",
+        "编译中",
+        "排队中",
+        "等到睡着",
+        "干等",
+        "漫长等待"
       ]
     },
     "caption": "고개를 숙인 채 한없이 기다리며 지루해하는 모습. 느린 빌드나 긴 대기를 견딜 때 쓴다. Head down dozing through slow builds or long queues.",
@@ -5571,6 +6813,14 @@
         "わろた",
         "草",
         "www"
+      ],
+      "zh-hans": [
+        "哈哈哈",
+        "笑死",
+        "xswl",
+        "笑疯了",
+        "捧腹大笑",
+        "笑到拍桌"
       ]
     },
     "caption": "배를 잡고 바닥을 치며 크게 웃는 모습. 진짜 웃긴 드립이나 짤을 봤을 때 쓴다. Floor-slapping belly laugh at genuinely hilarious jokes.",
@@ -5603,6 +6853,14 @@
         "へへ",
         "ふふ",
         "ニコニコ"
+      ],
+      "zh-hans": [
+        "嘻嘻",
+        "笑眯眯",
+        "乐呵呵",
+        "开心",
+        "友好",
+        "温馨"
       ]
     },
     "caption": "부담 없이 부드럽게 웃는 표정. 대화 분위기를 누그러뜨리거나 다정하게 웃을 때 쓴다. Easygoing friendly smile to keep the chat warm and light.",
@@ -5636,6 +6894,13 @@
         "にゃー",
         "ねこ",
         "かわいい"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "喵喵",
+        "调皮猫",
+        "可爱",
+        "卖萌"
       ]
     },
     "caption": "살짝 장난기가 서린 귀여운 고양이 표정. 가볍게 농담하거나 친근하게 대답할 때 쓴다. Mischievous cute kitty face for light banter or replies.",
@@ -5672,6 +6937,14 @@
         "イジリ",
         "草",
         "わろた"
+      ],
+      "zh-hans": [
+        "指着你笑",
+        "嘲笑",
+        "逮到了",
+        "笑死我了",
+        "糗大了",
+        "哈哈哈哈"
       ]
     },
     "caption": "손가락으로 콕 가리키며 유쾌하게 웃는 모습. 친구의 귀여운 실수를 보고 빵 터졌을 때 쓴다. Playfully pointing and laughing at a friend's slip-up.",
@@ -5708,6 +6981,14 @@
         "ダッシュ",
         "逃走",
         "退勤"
+      ],
+      "zh-hans": [
+        "溜了溜了",
+        "跑路",
+        "狂奔",
+        "撤了",
+        "火速离开",
+        "先走了"
       ]
     },
     "caption": "먼지를 일으키며 빠르게 달려 나가는 모습. 정시에 칼같이 빠져나가거나 급히 이동할 때 쓴다. Full-speed dash kicking up dust to head out fast.",
@@ -5741,6 +7022,13 @@
         "お腹すいた",
         "おいしそう",
         "もぐもぐ"
+      ],
+      "zh-hans": [
+        "饿了",
+        "流口水",
+        "馋了",
+        "好想吃",
+        "看着好香"
       ]
     },
     "caption": "입맛을 다시며 군침을 흘리는 표정. 점심 메뉴를 고르거나 야식이 몹시 당길 때 쓴다. Lip-licking hungry face craving lunch or midnight snacks.",
@@ -5773,6 +7061,14 @@
         "気になる",
         "教えて",
         "わくわく"
+      ],
+      "zh-hans": [
+        "好奇",
+        "然后呢",
+        "快说",
+        "八卦",
+        "展开说说",
+        "求细节"
       ]
     },
     "caption": "몸을 앞으로 기울여 눈을 반짝이는 호기심 표정. 뒷이야기나 새로운 정보가 궁금할 때 쓴다. Leaning in eagerly with bright eyes wanting the details.",
@@ -5806,6 +7102,14 @@
         "ウインク",
         "任せて",
         "ポジティブ"
+      ],
+      "zh-hans": [
+        "眨眼",
+        "抛媚眼",
+        "交给我",
+        "小意思",
+        "因祸得福",
+        "往好处想"
       ]
     },
     "caption": "한쪽 눈을 찡긋하며 별을 날리는 유쾌한 윙크. 꼬인 상황도 재치 있게 긍정으로 바꿀 때 쓴다. Smooth starry wink turning messy moments upbeat.",
@@ -5839,6 +7143,13 @@
         "お願い",
         "祈り",
         "たのむ"
+      ],
+      "zh-hans": [
+        "拜托",
+        "求你了",
+        "保佑",
+        "祈祷",
+        "双手合十"
       ]
     },
     "caption": "두 손을 꼭 모으고 간절히 비는 모습. 긴급 패치가 무사히 지나가길 기도하거나 부탁할 때 쓴다. Hands clasped in earnest prayer for a favor or hotfix.",
@@ -5873,6 +7184,14 @@
         "土下座",
         "反省",
         "ごめん"
+      ],
+      "zh-hans": [
+        "orz",
+        "跪了",
+        "土下座",
+        "五体投地",
+        "失意体前屈",
+        "彻底认输"
       ]
     },
     "caption": "바닥에 엎드려 깊이 고개 숙이는 동작. 큰 실수를 사과하거나 완전히 무너졌을 때 쓴다. Deep prostrating bow in full apology or utter defeat.",
@@ -5907,6 +7226,14 @@
         "提出",
         "確認お願いします",
         "レビュー依頼"
+      ],
+      "zh-hans": [
+        "交作业",
+        "请过目",
+        "帮忙看下",
+        "代码评审",
+        "提交审核",
+        "小心翼翼"
       ]
     },
     "caption": "두 손으로 문서를 조심스레 내미는 모습. 눈치를 보며 PR이나 보고서 리뷰를 요청할 때 딱 맞다. Timidly holding out a doc when requesting a PR review.",
@@ -5940,6 +7267,14 @@
         "はい",
         "質問",
         "すみません"
+      ],
+      "zh-hans": [
+        "举手",
+        "提问",
+        "那个",
+        "请问",
+        "打扰一下",
+        "我有问题"
       ]
     },
     "caption": "조용히 한 손을 들어 존재를 알리는 모습. 회의 중 끼어들거나 가볍게 물어볼 때 쓴다. Quietly raising one hand to chime in or ask a question.",
@@ -5975,6 +7310,14 @@
         "ぺこり",
         "ごめん",
         "すまん"
+      ],
+      "zh-hans": [
+        "非常抱歉",
+        "鞠躬道歉",
+        "实在不好意思",
+        "给您添麻烦了",
+        "对不住",
+        "深表歉意"
       ]
     },
     "caption": "땀을 흘리며 납작 엎드려 사과하는 정중한 표현. 일정 지연이나 실수를 빠르게 사과할 때 쓴다. Polite sweating deep bow apologizing for delays or errors.",
@@ -6008,6 +7351,14 @@
         "よろしくお願いします",
         "お辞儀",
         "あざす"
+      ],
+      "zh-hans": [
+        "拜托了",
+        "麻烦了",
+        "谢谢",
+        "鞠躬",
+        "请多关照",
+        "感谢"
       ]
     },
     "caption": "두 손을 바닥에 대고 공손히 고개 숙이는 모습. 협업을 요청하거나 정중히 감사를 전할 때 쓴다. Respectful low bow when thanking or asking for help.",
@@ -6042,6 +7393,14 @@
         "願う",
         "うまくいきますように",
         "祈願"
+      ],
+      "zh-hans": [
+        "许愿",
+        "好运",
+        "祝顺利",
+        "锦鲤",
+        "一切顺利",
+        "希望"
       ]
     },
     "caption": "반짝이는 마음으로 잘 풀리기를 비는 모습. 추첨, 배포, 시험 앞에서 가볍게 기원할 때 쓴다. Bright hopeful wish crossing fingers for good luck.",
@@ -6076,6 +7435,13 @@
         "頼む",
         "通ってくれ",
         "お願い"
+      ],
+      "zh-hans": [
+        "求求了",
+        "一定要过",
+        "保佑不报错",
+        "别崩啊",
+        "紧张祈祷"
       ]
     },
     "caption": "식은땀을 흘리며 절박하게 두 손을 모으는 모습. 핫픽스 배포나 CI 통과를 초조하게 빌 때 쓴다. Sweating desperate prayer hoping CI or hotfixes pass.",
@@ -6108,6 +7474,14 @@
         "お腹ぺこぺこ",
         "ごはん",
         "腹減った"
+      ],
+      "zh-hans": [
+        "饿饿",
+        "饭饭",
+        "求投喂",
+        "饿死了",
+        "干饭",
+        "什么时候吃饭"
       ]
     },
     "caption": "입술을 핥으며 간절히 먹을 것을 바라는 모습. 배에서 꼬르륵 소리가 나거나 식사 시간을 기다릴 때 쓴다. Starving hands-together plea waiting for mealtime.",
@@ -6140,6 +7514,14 @@
         "爆速実装",
         "コーディング",
         "作業中"
+      ],
+      "zh-hans": [
+        "敲代码",
+        "疯狂打字",
+        "专注工作",
+        "爆肝",
+        "埋头苦干",
+        "赶进度"
       ]
     },
     "caption": "책상 앞에서 눈을 번뜩이며 몰입해 써 내려가는 모습. 빠르게 기능을 구현하거나 급한 수정을 칠 때 쓴다. Focused intense typing when shipping features fast.",
@@ -6176,6 +7558,14 @@
         "やばい",
         "無理",
         "オワタ"
+      ],
+      "zh-hans": [
+        "服务器崩了",
+        "宕机了",
+        "线上故障",
+        "救火",
+        "紧急",
+        "炸了"
       ]
     },
     "caption": "모니터가 불타오르며 패닉에 빠진 모습. 운영 서버가 갑자기 죽거나 대규모 오류가 터졌을 때 쓴다. Panicking next to a burning screen during an outage.",
@@ -6210,6 +7600,13 @@
         "知らんけど",
         "お手上げ",
         "わからん"
+      ],
+      "zh-hans": [
+        "摊手",
+        "不知道",
+        "谁知道呢",
+        "无所谓啦",
+        "我这边没问题"
       ]
     },
     "caption": "양손을 벌리고 어깨를 으쓱하는 만능 표정. 내 환경에선 멀쩡한데 왜 안 되는지 모를 때 자주 쓴다. Classic carefree shrug when you genuinely have no clue.",
@@ -6246,6 +7643,14 @@
         "徹夜",
         "しんどい",
         "おつ"
+      ],
+      "zh-hans": [
+        "加班",
+        "通宵",
+        "熬夜加班",
+        "赶死线",
+        "累趴了",
+        "打工人"
       ]
     },
     "caption": "화면 앞에 앉은 채 지쳐 쓰러진 모습. 퇴근이 미뤄지고 늦은 밤까지 일해야 할 때 쓴다. Knocked out in front of a laptop pulling late overtime.",
@@ -6280,6 +7685,14 @@
         "お疲れ",
         "おつ",
         "しんどい"
+      ],
+      "zh-hans": [
+        "开会",
+        "无聊会议",
+        "会议好长",
+        "托腮",
+        "开不完的会",
+        "听不下去"
       ]
     },
     "caption": "턱을 괴고 끝없는 말줄임표만 바라보는 지친 표정. 결론 없이 길어지는 회의에 기력이 빠질 때 쓴다. Chin on hand drained by an endless meandering meeting.",
@@ -6315,6 +7728,13 @@
         "サボり",
         "息抜き",
         "こっそり"
+      ],
+      "zh-hans": [
+        "摸鱼",
+        "偷懒",
+        "偷偷休息",
+        "划水",
+        "带薪摸鱼"
       ]
     },
     "caption": "파티션 뒤에서 슬쩍 딴짓하며 쉬는 모습. 근무 중에 몰래 채팅하거나 잠깐 숨 돌릴 때 쓴다. Humming behind a cubicle wall sneaking a quick break.",
@@ -6351,6 +7771,14 @@
         "帰宅",
         "退勤",
         "おつ"
+      ],
+      "zh-hans": [
+        "下班",
+        "下班啦",
+        "准时下班",
+        "回家",
+        "解放了",
+        "自由"
       ]
     },
     "caption": "발걸음도 가볍게 휘파람 불며 빠져나가는 모습. 업무를 마치고 당당하게 퇴근할 때 쓴다. Joyful carefree strut happily clocking out on time.",
@@ -6386,6 +7814,14 @@
         "リリース完了",
         "デプロイ成功",
         "よっしゃ"
+      ],
+      "zh-hans": [
+        "上线成功",
+        "发布",
+        "部署成功",
+        "撒花",
+        "庆祝",
+        "好耶"
       ]
     },
     "caption": "반짝이는 별가루를 뿌리며 환호하는 모습. 프로덕션 배포나 릴리즈가 깔끔히 끝났을 때 쓴다. Tossing sparkles in celebration of a smooth release.",
@@ -6418,6 +7854,14 @@
         "調査中",
         "デバッグ",
         "検証"
+      ],
+      "zh-hans": [
+        "排查",
+        "调试",
+        "找bug",
+        "查原因",
+        "仔细看",
+        "放大镜"
       ]
     },
     "caption": "돋보기를 들이대고 꼼꼼하게 단서를 찾는 모습. 숨은 버그를 추적하거나 로그를 파고들 때 쓴다. Peering through a lens hunting down bugs and clues.",
@@ -6451,6 +7895,14 @@
         "応急処置",
         "暫定対応",
         "ホットフィックス"
+      ],
+      "zh-hans": [
+        "打补丁",
+        "临时修复",
+        "先凑合",
+        "应急",
+        "治标不治本",
+        "热修复"
       ]
     },
     "caption": "어색하게 웃으며 구급 반창고를 슬쩍 붙이는 모습. 근본 수정 대신 급하게 임시 조치로 막아 둘 때 쓴다. Sheepish smile slapping a quick band-aid patch on it.",
@@ -6487,6 +7939,14 @@
         "やるぞ",
         "不屈",
         "ガチ"
+      ],
+      "zh-hans": [
+        "加油",
+        "冲鸭",
+        "绝不放弃",
+        "燃起来了",
+        "拼了",
+        "冲冲冲"
       ]
     },
     "caption": "불꽃을 등에 업고 두 주먹을 불끈 쥔 모습. 실패해도 다시 일어서 끝까지 밀어붙일 때 쓴다. Fired-up clenched fists pushing through without quitting.",
@@ -6521,6 +7981,14 @@
         "耐える",
         "ガチホ",
         "踏ん張る"
+      ],
+      "zh-hans": [
+        "坚持到底",
+        "撑住",
+        "硬扛",
+        "稳住",
+        "守住",
+        "熬过去"
       ]
     },
     "caption": "단단한 방패처럼 흔들리지 않고 자리를 지키는 모습. 힘든 시기를 묵묵히 견뎌 내야 할 때 쓴다. Steadfast stance holding firm through tough stretches.",
@@ -6555,6 +8023,14 @@
         "意識高い",
         "頑張る",
         "朝活"
+      ],
+      "zh-hans": [
+        "自律",
+        "充实的一天",
+        "打卡",
+        "运动完",
+        "元气满满",
+        "认真"
       ]
     },
     "caption": "눈빛이 또렷하게 빛나는 성실한 곰돌이. 아침 루틴이나 운동, 공부를 멋지게 해낼 때 쓴다. Sharp-eyed diligent bear crushing routines or workouts.",
@@ -6588,6 +8064,14 @@
         "了解",
         "ラジャー",
         "りょ"
+      ],
+      "zh-hans": [
+        "收到",
+        "遵命",
+        "明白",
+        "敬礼",
+        "马上办",
+        "了解"
       ]
     },
     "caption": "각 잡힌 경례로 깔끔하게 답하는 모습. 요청 사항을 접수하고 바로 착수하겠다고 할 때 쓴다. Crisp salute confirming you're on the task right away.",
@@ -6625,6 +8109,14 @@
         "それな",
         "同意",
         "わかる"
+      ],
+      "zh-hans": [
+        "确实",
+        "说得对",
+        "就是这样",
+        "有道理",
+        "同意",
+        "一针见血"
       ]
     },
     "caption": "고개를 끄덕이며 손가락으로 딱 짚어 주는 모습. 상대 말에 전적으로 공감하거나 팩트로 인정할 때 쓴다. Calm nod pointing right at pure truth and agreement.",
@@ -6659,6 +8151,14 @@
         "クリア",
         "合格",
         "よっしゃ"
+      ],
+      "zh-hans": [
+        "通过",
+        "测试通过",
+        "搞定",
+        "完成",
+        "全绿",
+        "胜利"
       ]
     },
     "caption": "두 팔 벌려 당당히 성공을 알리는 모습. 기준치를 모두 넘기고 테스트를 통과했을 때 쓴다. Confident victory pose celebrating green checks passed.",
@@ -6697,6 +8197,14 @@
         "確か",
         "それな",
         "ガチ"
+      ],
+      "zh-hans": [
+        "真的",
+        "靠谱",
+        "没毛病",
+        "实锤",
+        "认真的",
+        "点个赞"
       ]
     },
     "caption": "과장 없이 묵직하게 엄지를 세우는 표정. 진짜 그렇다고 담백하게 동조할 때 쓴다. Understated solid thumbs-up backing a point for real.",
@@ -6730,6 +8238,14 @@
         "スッキリ",
         "改善",
         "きれい"
+      ],
+      "zh-hans": [
+        "重构",
+        "清爽",
+        "干净了",
+        "舒服",
+        "优化",
+        "整洁"
       ]
     },
     "caption": "묵은 때를 벗겨 낸 듯 산뜻하게 주먹 쥔 모습. 얽힌 코드를 깔끔하게 재정비했을 때 쓴다. Sparkling crisp fist-pump after refactoring tangled code.",
@@ -6763,6 +8279,14 @@
         "お掃除",
         "整理整頓",
         "スッキリ"
+      ],
+      "zh-hans": [
+        "大扫除",
+        "清理",
+        "整理",
+        "收拾干净",
+        "清空",
+        "断舍离"
       ]
     },
     "caption": "시원하게 먼지를 털어 내며 웃는 모습. 낡은 코드나 묵은 이슈를 싹 비워 냈을 때 쓴다. Cheerfully sweeping away stale issues and legacy dust.",
@@ -6800,6 +8324,13 @@
         "了解",
         "りょ",
         "それな"
+      ],
+      "zh-hans": [
+        "好的",
+        "嗯嗯",
+        "可以呀",
+        "没问题",
+        "OK"
       ]
     },
     "caption": "부드럽게 웃으며 가볍게 엄지를 올리는 모습. 짧고 긍정적으로 수락할 때 쓰기 좋다. Easy warm thumbs-up for quick casual confirmation.",
@@ -6832,6 +8363,14 @@
         "恐縮",
         "ありがたいけど重い",
         "あざす"
+      ],
+      "zh-hans": [
+        "受宠若惊",
+        "不敢当",
+        "太客气了",
+        "过奖了",
+        "有点压力",
+        "惶恐"
       ]
     },
     "caption": "머리 뒤를 긁적이며 어색하게 웃는 모습. 상대의 호의가 과해서 약간 무겁게 느껴질 때 쓴다. Head-scratching sweat smile feeling overwhelmed by kindness.",
@@ -6865,6 +8404,14 @@
         "平気なフリ",
         "大丈夫",
         "しんどい"
+      ],
+      "zh-hans": [
+        "我没事",
+        "强撑",
+        "表面没事",
+        "内心崩溃",
+        "还能撑",
+        "死撑"
       ]
     },
     "caption": "눈썹이 축 처져 울 것 같은데 엄지만 들어 보이는 표정. 말로는 문제없다 했지만 속은 전혀 아닐 때 쓴다. Droopy-browed thumbs-up masking quiet internal distress.",
@@ -6897,6 +8444,14 @@
         "ちょっと寂しい",
         "まあいいけど",
         "しょぼん"
+      ],
+      "zh-hans": [
+        "有点失落",
+        "小委屈",
+        "没关系",
+        "无所谓了",
+        "心里难受",
+        "好吧"
       ]
     },
     "caption": "티를 크게 내지 않으려 무덤덤하게 굳은 표정. 마음 한구석이 쓸쓸하지만 아무렇지 않게 넘길 때 쓴다. Guarded plain look playing off quiet disappointment.",
@@ -6930,6 +8485,14 @@
         "断りづらい",
         "困ったな",
         "無理"
+      ],
+      "zh-hans": [
+        "为难",
+        "犹豫",
+        "不好拒绝",
+        "纠结",
+        "左右为难",
+        "怎么办"
       ]
     },
     "caption": "고개를 숙인 채 식은땀을 흘리며 망설이는 표정. 선뜻 받아들이기 어려운데 딱 잘라 말하기 난처할 때 쓴다. Sweating downcast hesitation when it's tough to say no.",
@@ -6962,6 +8525,14 @@
         "しぶしぶ",
         "仕方ない",
         "だるい"
+      ],
+      "zh-hans": [
+        "不情愿",
+        "勉强",
+        "行吧",
+        "拖拖拉拉",
+        "被迫营业",
+        "磨磨蹭蹭"
       ]
     },
     "caption": "마음은 전혀 없지만 몸을 일으켜 터덜터덜 움직이는 모습. 내키지 않는 일을 어쩔 수 없이 시작할 때 쓴다. Dragging feet reluctantly toward an unwanted chore.",
@@ -6997,6 +8568,14 @@
         "まだあるの",
         "乾いた笑い",
         "しんどい"
+      ],
+      "zh-hans": [
+        "无奈笑",
+        "又来活了",
+        "心累",
+        "没完没了",
+        "打工人",
+        "想辞职"
       ]
     },
     "caption": "숨이 턱 막혀 힘없는 웃음만 흘리는 모습. 마무리됐다 싶을 때 할 일이 또 생기거나 허무할 때 쓴다. Hollow breathless chuckle when more work pops up late.",
@@ -7030,6 +8609,13 @@
         "ちら見",
         "実は気になる",
         "ツンデレ"
+      ],
+      "zh-hans": [
+        "偷看",
+        "傲娇",
+        "偷偷关心",
+        "瞄一眼",
+        "口是心非"
       ]
     },
     "caption": "모르는 체하면서 슬쩍 시선을 두는 표정. 대수롭지 않게 굴지만 속으로는 계속 마음이 쓰일 때 쓴다. Sneaky side glance pretending not to care while caring.",
@@ -7064,6 +8650,13 @@
         "ごめんけど",
         "もやもや",
         "ごめん"
+      ],
+      "zh-hans": [
+        "对不起嘛",
+        "有点委屈",
+        "不服气",
+        "嘟嘴",
+        "勉强道歉"
       ]
     },
     "caption": "미안해서 땀은 나지만 입술이 살짝 나온 표정. 내 잘못도 인정하지만 한편으론 분한 마음이 남을 때 쓴다. Sweaty pouty half-apology while still mildly defensive.",
@@ -7097,6 +8690,14 @@
         "やんわり拒否",
         "ここまで",
         "遠慮します"
+      ],
+      "zh-hans": [
+        "婉拒",
+        "礼貌拒绝",
+        "不用了",
+        "到此为止",
+        "保持距离",
+        "谢绝"
       ]
     },
     "caption": "온화하게 눈을 감고 한 손을 부드럽게 세우는 모습. 감정 상하지 않게 예의를 갖춰 선을 그을 때 쓴다. Serene raised palm setting a polite, gentle boundary.",
@@ -7130,6 +8731,13 @@
         "平静を装う",
         "ドキドキ",
         "冷や汗"
+      ],
+      "zh-hans": [
+        "表面淡定",
+        "慌得一批",
+        "冷汗",
+        "紧张",
+        "故作镇定"
       ]
     },
     "caption": "표정은 아무 변화 없는데 옆으로 땀 한 방울이 흐르는 모습. 침착한 척하지만 속으로 심장이 뛸 때 쓴다. Deadpan poker face betrayed by one nervous sweat drop.",
@@ -7164,6 +8772,14 @@
         "最高",
         "やったー",
         "神"
+      ],
+      "zh-hans": [
+        "开心",
+        "太棒了",
+        "超爽",
+        "笑开花",
+        "兴奋",
+        "绝了"
       ]
     },
     "caption": "너무 신나고 만족스러울 때 눈을 찡긋 감고 크게 웃는 표정. Wide ecstatic grin with squinting eyes of pure delight.",
@@ -7198,6 +8814,14 @@
         "キラキラ",
         "わくわく",
         "神"
+      ],
+      "zh-hans": [
+        "星星眼",
+        "哇塞",
+        "期待",
+        "惊艳",
+        "好厉害",
+        "两眼放光"
       ]
     },
     "caption": "멋진 아이디어나 좋은 소식에 눈이 반짝반짝 빛나는 감탄 표정. Starry-eyed awe beaming at brilliant ideas or great news.",
@@ -7233,6 +8857,14 @@
         "やった",
         "よっしゃ",
         "神"
+      ],
+      "zh-hans": [
+        "成功了",
+        "搞定",
+        "胜利",
+        "上线成功",
+        "稳了",
+        "太牛了"
       ]
     },
     "caption": "어려운 작업을 마치고 주먹을 불끈 쥐며 반짝 기뻐하는 표정. Sparkling fist-pump celebrating a hard-earned victory.",
@@ -7270,6 +8902,14 @@
         "やったー",
         "嬉しい",
         "定時退社"
+      ],
+      "zh-hans": [
+        "欢呼",
+        "周五",
+        "准点下班",
+        "好耶",
+        "周末快乐",
+        "开心到飞起"
       ]
     },
     "caption": "양팔을 번쩍 들고 신나게 환호할 때 쓰는 발랄한 카모지. Cheerfully raising both arms to celebrate Friday vibes or clocking out on time.",
@@ -7304,6 +8944,14 @@
         "ようこそ",
         "やっほー",
         "おはよう"
+      ],
+      "zh-hans": [
+        "欢迎",
+        "你好",
+        "嗨",
+        "早上好",
+        "热烈欢迎",
+        "挥手"
       ]
     },
     "caption": "두 팔 벌려 반갑게 맞이하거나 기쁜 소식에 손 흔드는 카모지. Waving warmly with open arms to welcome someone or celebrate good news.",
@@ -7339,6 +8987,14 @@
         "きらきら",
         "おめでとう",
         "ラッキー"
+      ],
+      "zh-hans": [
+        "撒花",
+        "恭喜",
+        "好运",
+        "魔法",
+        "闪闪发光",
+        "锦鲤附体"
       ]
     },
     "caption": "별빛을 흩뿌리며 축하하거나 기분 좋은 행운을 나눌 때 쓰는 대표 카모지. Classic sparkle-tossing kaomoji for celebrating wins and sharing lucky vibes.",
@@ -7374,6 +9030,14 @@
         "るんるん",
         "おつ",
         "ご機嫌"
+      ],
+      "zh-hans": [
+        "哼歌",
+        "悠闲",
+        "下班",
+        "拜拜",
+        "惬意",
+        "心情好"
       ]
     },
     "caption": "콧노래를 흥얼거리며 가볍게 퇴근하거나 여유로울 때 쓰는 카모지. Humming a tune while heading home on time in a carefree mood.",
@@ -7409,6 +9073,14 @@
         "にこにこ",
         "こんにちは",
         "ほっこり"
+      ],
+      "zh-hans": [
+        "微笑",
+        "打招呼",
+        "嗨嗨",
+        "温暖",
+        "乐呵呵",
+        "正能量"
       ]
     },
     "caption": "온화하고 밝게 웃으며 긍정적인 분위기를 전하는 카모지. Beaming with a gentle, cheerful smile to greet someone and spread positivity.",
@@ -7444,6 +9116,14 @@
         "おめでとう",
         "パーティー",
         "リリース"
+      ],
+      "zh-hans": [
+        "庆祝",
+        "派对",
+        "发布上线",
+        "恭喜恭喜",
+        "生日快乐",
+        "里程碑"
       ]
     },
     "caption": "프로젝트 출시·생일·합격을 신나게 축하할 때 쓰는 파티 카모지. Starry-eyed party popper for celebrating a launch, birthday, or big milestone.",
@@ -7478,6 +9158,14 @@
         "お祝い",
         "おめでとう",
         "おつ"
+      ],
+      "zh-hans": [
+        "辛苦了",
+        "干得漂亮",
+        "祝贺",
+        "礼花",
+        "为你鼓掌",
+        "给力"
       ]
     },
     "caption": "축하 폭죽을 건네며 동료의 성과를 가볍게 축하하는 카모지. Casually handing over a party popper to congratulate a teammate's win.",
@@ -7514,6 +9202,14 @@
         "やった",
         "神",
         "最高"
+      ],
+      "zh-hans": [
+        "万岁",
+        "大成功",
+        "大获全胜",
+        "超出预期",
+        "赢麻了",
+        "中大奖"
       ]
     },
     "caption": "기대 이상으로 잘 풀려 만세를 부르며 환호할 때 쓰는 카모지. Throwing hands up with sparkles when something turns out better than expected.",
@@ -7548,6 +9244,14 @@
         "大好き",
         "尊い",
         "らぶ"
+      ],
+      "zh-hans": [
+        "爱你",
+        "喜欢你",
+        "爱心",
+        "好幸福",
+        "满满的爱",
+        "暖心"
       ]
     },
     "caption": "마음이 따뜻하고 애정이 가득할 때 쓰는 부드러운 하트 카모지. Soft, glowing heart face for expressing warm affection and fondness.",
@@ -7582,6 +9286,14 @@
         "一目惚れ",
         "尊い",
         "推し"
+      ],
+      "zh-hans": [
+        "花痴",
+        "本命",
+        "追星",
+        "爱了爱了",
+        "眼冒爱心",
+        "一见钟情"
       ]
     },
     "caption": "너무 마음에 드는 결과물이나 최애를 보고 눈이 하트가 됐을 때. Heart-eyed fangirling over a favorite person, character, or amazing work.",
@@ -7616,6 +9328,13 @@
         "ちゅ",
         "仲良し",
         "大好き"
+      ],
+      "zh-hans": [
+        "亲亲",
+        "么么哒",
+        "甜蜜",
+        "亲密",
+        "啵一个"
       ]
     },
     "caption": "친근하고 다정하게 애정을 표현할 때 쓰는 카모지. Leaning in with a sweet, playful kiss to show warm closeness.",
@@ -7649,6 +9368,14 @@
         "ぎゅー",
         "ハグ",
         "応援"
+      ],
+      "zh-hans": [
+        "抱抱",
+        "求抱抱",
+        "爱你哟",
+        "加油",
+        "安慰",
+        "送你爱心"
       ]
     },
     "caption": "하트와 함께 와락 안아 주며 다정하게 응원하는 카모지. Reaching out for a big warm hug with a heart to cheer someone on.",
@@ -7683,6 +9410,14 @@
         "きゅん",
         "尊い",
         "かわいい"
+      ],
+      "zh-hans": [
+        "心动",
+        "好可爱",
+        "被萌到",
+        "珍惜",
+        "谢谢你",
+        "小鹿乱撞"
       ]
     },
     "caption": "너무 귀엽거나 고마워서 두 손을 모으고 설렐 때 쓰는 카모지. Clasping hands with fluttering excitement over something adorable or sweet.",
@@ -7716,6 +9451,14 @@
         "うっとり",
         "ほわほわ",
         "幸せ"
+      ],
+      "zh-hans": [
+        "想你了",
+        "回忆",
+        "美滋滋",
+        "幸福",
+        "思念",
+        "白日梦"
       ]
     },
     "caption": "좋은 기억이나 사람을 떠올리며 흐뭇하게 하트를 띄우는 카모지. Daydreaming fondly with a floating heart about someone or a happy memory.",
@@ -7750,6 +9493,14 @@
         "しあわせ",
         "癒し",
         "尊い"
+      ],
+      "zh-hans": [
+        "温馨",
+        "幸福感",
+        "治愈",
+        "小确幸",
+        "岁月静好",
+        "暖洋洋"
       ]
     },
     "caption": "잔잔하고 따뜻한 행복감을 전할 때 쓰는 감성 카모지. Peaceful, cozy heart trail capturing quiet everyday bliss and warmth.",
@@ -7782,6 +9533,14 @@
         "ラブ",
         "あざす",
         "投げキッス"
+      ],
+      "zh-hans": [
+        "飞吻",
+        "比心",
+        "谢啦",
+        "发射爱心",
+        "示好",
+        "3Q"
       ]
     },
     "caption": "가볍게 하트를 날리며 고마움이나 호감을 전하는 카모지. Blowing a casual heart kiss to share gratitude or friendly affection.",
@@ -7818,6 +9577,14 @@
         "おつ",
         "あざす",
         "お疲れ様"
+      ],
+      "zh-hans": [
+        "击掌",
+        "合作愉快",
+        "搞定收工",
+        "好队友",
+        "多亏你了",
+        "故障修复"
       ]
     },
     "caption": "함께 문제를 해결하거나 장애를 복구한 뒤 서로 수고했다고 인사할 때. High-fiving a teammate after solving a tricky bug or recovering from an outage.",
@@ -7854,6 +9621,14 @@
         "ぺこり",
         "あざす",
         "すみません"
+      ],
+      "zh-hans": [
+        "鞠躬",
+        "感谢",
+        "对不起",
+        "拜托了",
+        "郑重道歉",
+        "失礼了"
       ]
     },
     "caption": "깊이 고개 숙여 감사나 죄송함을 표현하는 깔끔한 인사 카모지. Clean deep bow for showing sincere gratitude, respect, or an apology.",
@@ -7889,6 +9664,14 @@
         "あざす",
         "尊い",
         "感謝"
+      ],
+      "zh-hans": [
+        "感动",
+        "谢谢",
+        "被暖到",
+        "幸好有你",
+        "太感谢了",
+        "松了口气"
       ]
     },
     "caption": "챙김을 받아 마음이 몽글몽글하고 고마울 때 쓰는 카모지. Warmly touched and grateful after someone goes out of their way to help.",
@@ -7923,6 +9706,14 @@
         "ありがとうございます",
         "あざす",
         "感謝"
+      ],
+      "zh-hans": [
+        "双手合十",
+        "拜托拜托",
+        "求求了",
+        "多谢",
+        "感恩",
+        "万分感谢"
       ]
     },
     "caption": "온화하게 눈을 감고 두 손 모아 진심으로 감사할 때. Softly closing eyes with pressed palms to say thank you or ask kindly.",
@@ -7959,6 +9750,14 @@
         "おつ",
         "あざす",
         "ナイス"
+      ],
+      "zh-hans": [
+        "干杯",
+        "团队合作",
+        "发版成功",
+        "辛苦大家",
+        "并肩作战",
+        "好搭档"
       ]
     },
     "caption": "같이 페어프로그래밍하거나 큰 배포를 끝내고 축하·감사할 때. Cheering together after finishing pair programming or shipping a big release.",
@@ -7992,6 +9791,13 @@
         "恥ずかしい",
         "照れ",
         "ひぃ"
+      ],
+      "zh-hans": [
+        "害羞",
+        "捂脸",
+        "别看我",
+        "难为情",
+        "羞死了"
       ]
     },
     "caption": "칭찬을 받거나 민망한 실수에 두 손으로 얼굴을 살짝 가릴 때. Covering face bashfully after a compliment or a small awkward slip.",
@@ -8025,6 +9831,14 @@
         "てれる",
         "えへへ",
         "照れる"
+      ],
+      "zh-hans": [
+        "脸红",
+        "被夸了",
+        "腼腆",
+        "嘿嘿",
+        "受宠若惊",
+        "开心又害羞"
       ]
     },
     "caption": "칭찬받아서 기분 좋으면서도 수줍을 때 쓰는 클래식 볼터치 카모지. Classic blushing smile when flattered and happily embarrassed by praise.",
@@ -8058,6 +9872,14 @@
         "赤面",
         "恥ずかしすぎる",
         "照れ"
+      ],
+      "zh-hans": [
+        "满脸通红",
+        "过奖了",
+        "不知所措",
+        "害羞到爆",
+        "受之有愧",
+        "脸红心跳"
       ]
     },
     "caption": "과분한 칭찬을 받아 얼굴이 새빨개져 몸 둘 바를 모를 때. Turning bright red and completely flustered from overwhelming praise.",
@@ -8093,6 +9915,14 @@
         "あはは",
         "汗",
         "すみません"
+      ],
+      "zh-hans": [
+        "尴尬笑",
+        "哈哈哈",
+        "不好意思",
+        "手滑了",
+        "小失误",
+        "流汗"
       ]
     },
     "caption": "가벼운 실수에 땀 흘리며 머쓱하게 웃어넘길 때. Laughing off a minor mistake nervously with a sweat drop.",
@@ -8127,6 +9957,14 @@
         "てへぺろ",
         "恐縮",
         "えへへ"
+      ],
+      "zh-hans": [
+        "挠头",
+        "憨笑",
+        "惭愧",
+        "抱歉抱歉",
+        "哪里哪里",
+        "汗颜"
       ]
     },
     "caption": "머리를 긁적이며 겸연쩍게 웃거나 칭찬을 쑥스럽게 받을 때. Scratching head sheepishly to smile off a slip-up or modest praise.",
@@ -8161,6 +9999,14 @@
         "ごめんね",
         "すまん",
         "ぴえん"
+      ],
+      "zh-hans": [
+        "抱歉",
+        "我错了",
+        "心虚",
+        "看脸色",
+        "卖萌道歉",
+        "小声认错"
       ]
     },
     "caption": "실수해서 살짝 미안하고 눈치 보일 때 쓰는 귀여운 사과 카모지. Cute sweating pout when feeling apologetic and reading the room after a goof.",
@@ -8194,6 +10040,14 @@
         "もじもじ",
         "てれ",
         "ありがとう"
+      ],
+      "zh-hans": [
+        "羞涩",
+        "扭扭捏捏",
+        "偷笑",
+        "谢谢啦",
+        "小害羞",
+        "捂眼"
       ]
     },
     "caption": "눈가를 살짝 가리며 수줍게 웃을 때 쓰는 카모지. Smiling timidly while lightly hiding your eyes in bashful gratitude.",
@@ -8228,6 +10082,14 @@
         "ポリポリ",
         "うっかり",
         "ごめん"
+      ],
+      "zh-hans": [
+        "打错字",
+        "错别字",
+        "粗心",
+        "就改一行",
+        "尴尬一笑",
+        "低级错误"
       ]
     },
     "caption": "1줄 오타 PR을 올리고 민망하게 머리를 긁적일 때. Sheepishly rubbing your head after opening a tiny one-line typo fix PR.",
@@ -8261,6 +10123,14 @@
         "泣く",
         "ぴえん",
         "悲しい"
+      ],
+      "zh-hans": [
+        "难过",
+        "哭了",
+        "呜呜呜",
+        "流泪",
+        "伤心",
+        "哭哭"
       ]
     },
     "caption": "담백하고 직관적으로 슬픔이나 아쉬움을 전하는 정통 눈물 카모지. Classic minimalist streaming-tears face for plain sadness or disappointment.",
@@ -8294,6 +10164,14 @@
         "しくしく",
         "ぴえん",
         "かなしい"
+      ],
+      "zh-hans": [
+        "眼泪汪汪",
+        "嘤嘤嘤",
+        "难受",
+        "小声哭",
+        "有点伤心",
+        "鼻子酸"
       ]
     },
     "caption": "과하지 않게 살짝 눈물짓는 담백한 슬픔 카모지. Understated teary eyes for a quiet, subtle expression of regret or sadness.",
@@ -8328,6 +10206,14 @@
         "号泣",
         "やばい",
         "おわた"
+      ],
+      "zh-hans": [
+        "嚎啕大哭",
+        "哇的一声哭了",
+        "完蛋了",
+        "崩溃",
+        "凉凉",
+        "我裂开了"
       ]
     },
     "caption": "큰일 났거나 너무 아쉬워서 엉엉 울 때 쓰는 카모지. Wailing out loud when something goes terribly wrong or feels devastating.",
@@ -8361,6 +10247,14 @@
         "悲しい",
         "ぴえん",
         "つらい"
+      ],
+      "zh-hans": [
+        "委屈",
+        "冤枉",
+        "心酸",
+        "不公平",
+        "破防了",
+        "想哭"
       ]
     },
     "caption": "억울하고 서러워서 눈물이 핑 돌 때 쓰는 카모지. Welling up with tears from feeling wronged, unfair luck, or hurt.",
@@ -8394,6 +10288,14 @@
         "うるうる",
         "ぴえん",
         "ぐすん"
+      ],
+      "zh-hans": [
+        "擦眼泪",
+        "抽泣",
+        "低落",
+        "默默流泪",
+        "心里难受",
+        "emo了"
       ]
     },
     "caption": "눈물을 훔치며 조용히 속상해할 때 쓰는 카모지. Quietly wiping away tears while feeling quietly upset or low.",
@@ -8427,6 +10329,14 @@
         "しょんぼり",
         "ぴえん",
         "寂しい"
+      ],
+      "zh-hans": [
+        "孤单",
+        "寂寞",
+        "被冷落",
+        "失落",
+        "没人理我",
+        "委屈巴巴"
       ]
     },
     "caption": "서운하거나 외로워서 소매로 눈물을 훔치는 카모지. Dabbing tears with a sleeve when feeling lonely, left out, or hurt.",
@@ -8462,6 +10372,14 @@
         "しんどい",
         "尊い",
         "泣きそう"
+      ],
+      "zh-hans": [
+        "忍住不哭",
+        "泪目",
+        "感动哭了",
+        "撑住",
+        "太难了",
+        "压力山大"
       ]
     },
     "caption": "울음을 꾹 참거나 너무 힘들어서 눈물이 고일 때. Trembling and holding back tears from exhaustion, stress, or being deeply moved.",
@@ -8495,6 +10413,14 @@
         "かなしい",
         "ぴえん",
         "しょぼん"
+      ],
+      "zh-hans": [
+        "沮丧",
+        "垂头丧气",
+        "失望",
+        "不开心",
+        "蔫了",
+        "瘪嘴"
       ]
     },
     "caption": "기운 없이 시무룩하게 눈물을 떨어뜨리는 카모지. Drooping with a downcast frown and a sad little tear when feeling bummed.",
@@ -8528,6 +10454,14 @@
         "落ち込む",
         "しょんぼり",
         "憂鬱"
+      ],
+      "zh-hans": [
+        "消沉",
+        "丧",
+        "闷闷不乐",
+        "提不起劲",
+        "忧郁",
+        "灰心"
       ]
     },
     "caption": "조용히 눈을 내리깔고 실망하거나 가라앉았을 때. Lowering eyes quietly in low spirits, gloom, or muted disappointment.",
@@ -8562,6 +10496,14 @@
         "涙",
         "ぴえん",
         "残念"
+      ],
+      "zh-hans": [
+        "可惜",
+        "遗憾",
+        "失败了",
+        "一滴泪",
+        "白忙一场",
+        "落空"
       ]
     },
     "caption": "아쉬운 결과에 조용히 눈물 한 방울 흘릴 때. Shedding a single quiet teardrop over a disappointing outcome or failure.",
@@ -8596,6 +10538,14 @@
         "激怒",
         "ブチギレ",
         "おこ"
+      ],
+      "zh-hans": [
+        "暴怒",
+        "气炸了",
+        "愤怒",
+        "咬牙切齿",
+        "火大",
+        "忍无可忍"
       ]
     },
     "caption": "진짜 끝까지 화가 치밀어 올라 부들부들 떨 때 쓰는 강한 분노 카모지. Seething with pure rage and clenched teeth when pushed past the limit.",
@@ -8630,6 +10580,14 @@
         "ちゃぶ台返し",
         "無理",
         "キレた"
+      ],
+      "zh-hans": [
+        "掀桌",
+        "不干了",
+        "暴走",
+        "气疯了",
+        "撂挑子",
+        "爆发"
       ]
     },
     "caption": "참다못해 책상을 확 엎어 버리고 싶을 때 쓰는 대표 밈 카모지. Iconic table-flip meme face for losing patience and wanting to rage quit.",
@@ -8664,6 +10622,14 @@
         "怒る",
         "おい",
         "ふざけんな"
+      ],
+      "zh-hans": [
+        "生气",
+        "怒吼",
+        "抗议",
+        "喂",
+        "凭什么",
+        "开什么玩笑"
       ]
     },
     "caption": "말도 안 되는 소리에 버럭 화내며 따질 때. Snapping back and shouting in protest at something ridiculous.",
@@ -8697,6 +10663,14 @@
         "むかつく",
         "ブチギレ",
         "無理"
+      ],
+      "zh-hans": [
+        "气死了",
+        "去你的",
+        "受够了",
+        "绝交",
+        "竖中指",
+        "烦死了"
       ]
     },
     "caption": "친한 사이에서 억까나 버그에 거칠게 분노를 터뜨릴 때. Venting unfiltered anger at unfair nonsense or nasty bugs among close friends.",
@@ -8730,6 +10704,13 @@
         "ぷんすか",
         "激おこ",
         "怒"
+      ],
+      "zh-hans": [
+        "怒火中烧",
+        "火冒三丈",
+        "冒火",
+        "炸毛",
+        "怒气冲冲"
       ]
     },
     "caption": "열불이 나서 항의할 때 쓰는 불꽃 분노 카모지. Fiery angry protest when completely heated and steaming mad.",
@@ -8764,6 +10745,14 @@
         "ジタバタ",
         "むー",
         "いやだ"
+      ],
+      "zh-hans": [
+        "跺脚",
+        "撒娇",
+        "耍赖",
+        "哼",
+        "不要嘛",
+        "气鼓鼓"
       ]
     },
     "caption": "화가 나면서도 귀엽게 발 동동 구르며 짜증 낼 때. Flailing playfully in a cute mini tantrum when annoyed or feeling wronged.",
@@ -8798,6 +10787,14 @@
         "はぁ？",
         "やばい",
         "イラッ"
+      ],
+      "zh-hans": [
+        "离谱",
+        "什么鬼",
+        "太过分了",
+        "青筋暴起",
+        "气人",
+        "无理要求"
       ]
     },
     "caption": "어이없는 요구나 억까에 핏대가 솟을 때. Veins popping in outrage over an absurd request or blatantly unfair situation.",
@@ -8831,6 +10828,14 @@
         "睨む",
         "激怒",
         "許さん"
+      ],
+      "zh-hans": [
+        "瞪眼",
+        "杀气腾腾",
+        "死亡凝视",
+        "饶不了你",
+        "恶狠狠",
+        "黑脸"
       ]
     },
     "caption": "이를 악물고 무섭게 노려볼 때 쓰는 카모지. Shooting a menacing, gritted-teeth glare full of intense fury.",
@@ -8864,6 +10869,14 @@
         "ふぅ",
         "ため息",
         "もやもや"
+      ],
+      "zh-hans": [
+        "叹气",
+        "憋屈",
+        "郁闷",
+        "唉",
+        "闹别扭",
+        "好气哦"
       ]
     },
     "caption": "억울하고 답답해서 작게 한숨 쉴 때. Letting out a tiny frustrated sigh with a pout when feeling stuck or treated unfairly.",
@@ -8897,6 +10910,14 @@
         "じとー",
         "呆れ",
         "またか"
+      ],
+      "zh-hans": [
+        "又来了",
+        "无语",
+        "翻白眼",
+        "服了",
+        "看腻了",
+        "嫌弃"
       ]
     },
     "caption": "또 같은 문제가 터졌거나 헛소리를 들었을 때 질린 눈빛. Giving a deadpan, unamused side-eye when the exact same issue happens again.",
@@ -8930,6 +10951,14 @@
         "うーん",
         "無理",
         "イライラ"
+      ],
+      "zh-hans": [
+        "头疼",
+        "烦躁",
+        "皱眉",
+        "说不通",
+        "卡住了",
+        "鸡同鸭讲"
       ]
     },
     "caption": "말이 안 통하거나 버그가 안 풀려 미간을 찌푸릴 때. Furrowing your brow in annoyance over a stubborn bug or frustrating talk.",
@@ -8964,6 +10993,14 @@
         "くそっ",
         "惜しい",
         "やらかした"
+      ],
+      "zh-hans": [
+        "可恶",
+        "差一点",
+        "失手",
+        "搞砸了",
+        "啧",
+        "懊恼"
       ]
     },
     "caption": "아깝게 실패했거나 실수해서 한숨 쉴 때. Wincing and exhaling sharply after a frustrating miss or silly mistake.",
@@ -8997,6 +11034,14 @@
         "むっ",
         "不満",
         "ぷい"
+      ],
+      "zh-hans": [
+        "不满",
+        "不服",
+        "不爽",
+        "怀疑",
+        "噘嘴",
+        "一言不发"
       ]
     },
     "caption": "마음에 들지 않지만 조용히 입을 다물고 불만을 드러낼 때. Tight-lipped pout showing quiet dissatisfaction without saying a word.",
@@ -9031,6 +11076,14 @@
         "やれやれ",
         "無理",
         "諦め"
+      ],
+      "zh-hans": [
+        "算了",
+        "放弃",
+        "认命",
+        "随便吧",
+        "爱咋咋地",
+        "无奈"
       ]
     },
     "caption": "고개를 저으며 어쩔 수 없이 체념할 때. Shaking head in quiet resignation when there is nothing left to do.",
@@ -9064,6 +11117,14 @@
         "落ち着け",
         "冷静",
         "戻す"
+      ],
+      "zh-hans": [
+        "冷静",
+        "放回桌子",
+        "消气了",
+        "忍了",
+        "收拾残局",
+        "深呼吸"
       ]
     },
     "caption": "화를 삭이고 엎었던 책상을 다시 조용히 내려놓을 때 쓰는 유머 카모지. Playfully setting the flipped table back down after cooling off.",
@@ -9097,6 +11158,14 @@
         "ぐぬぬ",
         "我慢",
         "イラッ"
+      ],
+      "zh-hans": [
+        "拳头硬了",
+        "握拳",
+        "强忍怒火",
+        "憋着",
+        "气到发抖",
+        "快忍不住了"
       ]
     },
     "caption": "참으면서도 주먹에 힘이 꽉 들어갈 때. Clenching fists with a pulsing vein while barely holding your temper together.",
@@ -9131,6 +11200,14 @@
         "笑顔の圧",
         "圧",
         "ニコッ"
+      ],
+      "zh-hans": [
+        "微笑杀人",
+        "笑里藏刀",
+        "威胁",
+        "腹黑",
+        "呵呵",
+        "核善的微笑"
       ]
     },
     "caption": "온화하게 웃으면서 조용히 압박을 넣는 반어 카모지. Sweet, serene smile holding a knife for playful passive-aggressive pressure.",
@@ -9164,6 +11241,14 @@
         "ニコッ怒",
         "キレそう",
         "笑顔"
+      ],
+      "zh-hans": [
+        "好的呢",
+        "假笑",
+        "笑着生气",
+        "礼貌微笑",
+        "皮笑肉不笑",
+        "呵呵哒"
       ]
     },
     "caption": "꽃을 달고 친절하게 웃지만 관자놀이에 핏대가 선 반어 카모지. Polite flower-crowned smile hiding a throbbing vein of irritation.",
@@ -9197,6 +11282,14 @@
         "苦笑い",
         "草",
         "わろた"
+      ],
+      "zh-hans": [
+        "苦笑",
+        "强颜欢笑",
+        "笑着哭",
+        "我没事",
+        "尬笑",
+        "一点都不好"
       ]
     },
     "caption": "웃고 있지만 사실 전혀 안 괜찮고 헛웃음만 나올 때. Grinning awkwardly through pain when things are definitely not okay.",
@@ -9230,6 +11323,14 @@
         "ニヤリ",
         "草",
         "ニヤニヤ"
+      ],
+      "zh-hans": [
+        "坏笑",
+        "猥琐笑",
+        "意味深长",
+        "你懂的",
+        "嘿嘿嘿",
+        "坏心眼"
       ]
     },
     "caption": "의미심장하게 능글맞은 미소로 장난치거나 눈치 줄 때. Classic sly Lenny face for teasing jokes and knowing smirks.",
@@ -9264,6 +11365,14 @@
         "ドヤ顔",
         "草",
         "高みの見物"
+      ],
+      "zh-hans": [
+        "吃瓜",
+        "看戏",
+        "我就说吧",
+        "得意",
+        "悠哉喝茶",
+        "幸灾乐祸"
       ]
     },
     "caption": "내 예상대로 흘러가거나 남의 삽질을 여유롭게 관전할 때. Smugly sipping tea while watching your prediction play out.",
@@ -9298,6 +11407,14 @@
         "なんとかなる",
         "炎上",
         "悟り"
+      ],
+      "zh-hans": [
+        "一切都好",
+        "淡定",
+        "着火了",
+        "没事没事",
+        "稳住",
+        "佛系"
       ]
     },
     "caption": "주변이 다 불타는데 평온하게 웃고 있는 This is fine 감성. Serene smile surrounded by flames channeling total 'this is fine' energy.",
@@ -9330,6 +11447,14 @@
         "へー怒",
         "イラッ",
         "あーはいはい"
+      ],
+      "zh-hans": [
+        "冷笑",
+        "嘲讽",
+        "气笑了",
+        "哦是吗",
+        "暗暗生气",
+        "阴阳怪气"
       ]
     },
     "caption": "어이없는 말에 씩 웃어넘기며 속으로 빡칠 때. Flashing a dry sarcastic grin while secretly fuming at nonsense.",
@@ -9362,6 +11487,14 @@
         "いいね怒",
         "はいはい",
         "了解"
+      ],
+      "zh-hans": [
+        "好好好",
+        "行吧",
+        "你说得对",
+        "勉强点赞",
+        "敷衍",
+        "反话"
       ]
     },
     "caption": "진심은 아니지만 일단 엄지 척 올려주며 참을 때. Reluctantly giving a sarcastic thumbs-up while gritting your teeth inside.",
@@ -9395,6 +11528,14 @@
         "ドヤ",
         "どや顔",
         "満足"
+      ],
+      "zh-hans": [
+        "嘚瑟",
+        "暗爽",
+        "小骄傲",
+        "得意洋洋",
+        "完美",
+        "拿捏了"
       ]
     },
     "caption": "조용히 거만하고 뿌듯한 표정을 지을 때. Quietly smug, self-satisfied smirk after pulling something off cleanly.",
@@ -9430,6 +11571,14 @@
         "ははは",
         "苦笑",
         "気まずい"
+      ],
+      "zh-hans": [
+        "尴尬",
+        "为难",
+        "干笑",
+        "尬住了",
+        "不好拒绝",
+        "额"
       ]
     },
     "caption": "부담스럽거나 거절하기 애매해서 웃으며 땀 흘릴 때. Sweating nervously behind a polite smile when put on the spot.",
@@ -9462,6 +11611,13 @@
         "おっ",
         "びっくり",
         "えっ"
+      ],
+      "zh-hans": [
+        "惊讶",
+        "哦哦",
+        "咦",
+        "吃惊",
+        "哇哦"
       ]
     },
     "caption": "짧고 깔끔하게 깜짝 놀랐을 때 쓰는 미니멀 카모지. Compact, clean surprised face for a light gasp or quick 'oh!' moment.",
@@ -9495,6 +11651,14 @@
         "えっ",
         "やばい",
         "まじか"
+      ],
+      "zh-hans": [
+        "震惊",
+        "真的假的",
+        "什么",
+        "吓一跳",
+        "天哪",
+        "我去"
       ]
     },
     "caption": "뜻밖의 소식이나 버그 재현에 깜짝 놀랄 때. Startled gasp upon hearing unexpected news or catching a rare bug.",
@@ -9528,6 +11692,14 @@
         "おおー",
         "すごい",
         "びっくり"
+      ],
+      "zh-hans": [
+        "哇",
+        "太强了",
+        "惊呆了",
+        "牛啊",
+        "惊叹",
+        "大开眼界"
       ]
     },
     "caption": "양손을 벌리며 크게 놀라거나 감탄할 때. Throwing both hands up in wide-eyed amazement or awe.",
@@ -9561,6 +11733,14 @@
         "ガーン",
         "やばい",
         "絶句"
+      ],
+      "zh-hans": [
+        "惊恐",
+        "脸都白了",
+        "石化",
+        "大脑宕机",
+        "屎山代码",
+        "吓死"
       ]
     },
     "caption": "레거시 코드나 실수를 보고 새파랗게 질려 굳었을 때. Turning pale and frozen in horror at scary legacy code or a major blunder.",
@@ -9594,6 +11774,14 @@
         "ぽかん",
         "は？",
         "意味不明"
+      ],
+      "zh-hans": [
+        "懵了",
+        "问号脸",
+        "什么情况",
+        "看不懂",
+        "迷惑",
+        "离大谱"
       ]
     },
     "caption": "이해할 수 없는 현상을 보고 눈이 짝짝이로 커졌을 때. Baffled asymmetric stare when witnessing something utterly incomprehensible.",
@@ -9627,6 +11815,14 @@
         "はっ",
         "あっ",
         "びくっ"
+      ],
+      "zh-hans": [
+        "糟了",
+        "坏了",
+        "一激灵",
+        "猛然想起",
+        "惊吓",
+        "啊这"
       ]
     },
     "caption": "갑작스러운 알림이나 실수를 깨닫고 멈칫할 때. Freezing mid-step in sudden alarm upon noticing a ping or slip-up.",
@@ -9661,6 +11857,14 @@
         "まずい",
         "やばい",
         "冷や汗"
+      ],
+      "zh-hans": [
+        "慌了",
+        "冷汗直冒",
+        "大事不妙",
+        "要完",
+        "删库跑路",
+        "惊魂未定"
       ]
     },
     "caption": "프로덕션 DB 실수 직전처럼 식은땀 나게 놀랄 때. Breaking into a cold sweat during a near-miss panic like touching prod DB.",
@@ -9695,6 +11899,14 @@
         "爆発",
         "やばい",
         "ドッカーン"
+      ],
+      "zh-hans": [
+        "炸了",
+        "构建失败",
+        "系统崩了",
+        "爆炸",
+        "慌乱",
+        "芭比Q了"
       ]
     },
     "caption": "무언가 요란하게 터졌을 때 두 팔 들고 놀라는 카모지. Flailing both arms in dramatic panic when a build or system blows up.",
@@ -9728,6 +11940,14 @@
         "ぽかーん",
         "唖然",
         "えっ"
+      ],
+      "zh-hans": [
+        "目瞪口呆",
+        "傻眼",
+        "说不出话",
+        "呆住了",
+        "无语住了",
+        "下巴掉了"
       ]
     },
     "caption": "너무 놀라거나 어이없어서 입을 벌리고 멍하니 쳐다볼 때. Staring open-mouthed in stunned, speechless disbelief.",
@@ -9762,6 +11982,14 @@
         "ぐーぐー",
         "おやすみ",
         "睡眠"
+      ],
+      "zh-hans": [
+        "睡觉",
+        "晚安",
+        "呼呼大睡",
+        "睡着了",
+        "休息",
+        "zzz"
       ]
     },
     "caption": "가장 깔끔하고 호환성 좋은 수면 카모지. Clean, classic ASCII-safe sleeping face for logging off to get some rest.",
@@ -9795,6 +12023,14 @@
         "ふわぁ",
         "眠い",
         "うとうと"
+      ],
+      "zh-hans": [
+        "打哈欠",
+        "犯困",
+        "晕碳",
+        "打瞌睡",
+        "开会睡着",
+        "下午好困"
       ]
     },
     "caption": "회의 중이나 오후에 입 벌리고 꾸벅꾸벅 졸 때. Yawning and dozing off mid-meeting during an afternoon food coma.",
@@ -9829,6 +12065,14 @@
         "ばたんきゅー",
         "しんどい",
         "無理"
+      ],
+      "zh-hans": [
+        "累死了",
+        "没电了",
+        "过劳",
+        "阵亡",
+        "累趴了",
+        "肝不动了"
       ]
     },
     "caption": "완전히 체력이 방전되어 기절 직전일 때. Battery completely drained and about to collapse from overwork.",
@@ -9864,6 +12108,14 @@
         "寝落ち",
         "おやすみ",
         "撃沈"
+      ],
+      "zh-hans": [
+        "趴桌睡",
+        "秒睡",
+        "累倒了",
+        "倒头就睡",
+        "熬不住了",
+        "午睡"
       ]
     },
     "caption": "책상에 그대로 엎드려 잠들어 버린 상태. Face-planted onto the desk and fast asleep after a long day.",
@@ -9899,6 +12151,14 @@
         "一息",
         "おはよう",
         "休憩"
+      ],
+      "zh-hans": [
+        "咖啡续命",
+        "早安",
+        "休息一下",
+        "充电",
+        "下午茶",
+        "提神"
       ]
     },
     "caption": "커피 한 잔 마시며 카페인으로 영혼을 충전할 때. Peacefully recharging with a warm cup of coffee during a morning or work break.",
@@ -9935,6 +12195,14 @@
         "しんどい",
         "無理",
         "おつ"
+      ],
+      "zh-hans": [
+        "累瘫了",
+        "加班",
+        "精疲力尽",
+        "社畜",
+        "被掏空",
+        "不想上班"
       ]
     },
     "caption": "바닥에 납작 엎드려 땀 흘리며 지쳐 있을 때. Flattened on the floor sweating and utterly worn out from overtime.",
@@ -9968,6 +12236,14 @@
         "はぁ",
         "しんどい",
         "だるい"
+      ],
+      "zh-hans": [
+        "好累",
+        "懒得动",
+        "长叹一口气",
+        "没劲",
+        "疲惫",
+        "好麻烦"
       ]
     },
     "caption": "피곤하고 귀찮아서 길게 한숨 쉴 때. Letting out a long, weary sigh when low on energy and unmotivated.",
@@ -10002,6 +12278,14 @@
         "だらだら",
         "のんびり",
         "まったり"
+      ],
+      "zh-hans": [
+        "摸鱼",
+        "划水",
+        "摆烂",
+        "懒洋洋",
+        "葛优躺",
+        "啥也不想干"
       ]
     },
     "caption": "나른하게 축 늘어져서 아무것도 안 하고 싶을 때. Melting lazily and drifting along with zero desire to do anything.",
@@ -10036,6 +12320,14 @@
         "お布団",
         "おやすみ",
         "ぬくぬく"
+      ],
+      "zh-hans": [
+        "钻被窝",
+        "赖床",
+        "好舒服",
+        "下班躺平",
+        "人床合一",
+        "暖和"
       ]
     },
     "caption": "이불 속에 쏙 들어가 침대와 한 몸이 됐을 때. Tucked snugly under the blanket becoming one with your bed.",
@@ -10068,6 +12360,14 @@
         "真顔",
         "無表情",
         "すん"
+      ],
+      "zh-hans": [
+        "面无表情",
+        "冷漠脸",
+        "嗯",
+        "扑克脸",
+        "安静",
+        "无感"
       ]
     },
     "caption": "아무 감정도 싣지 않은 깔끔한 무표정 카모지. Crisp neutral poker face with zero emotion attached.",
@@ -10101,6 +12401,14 @@
         "ぼー",
         "待機",
         "無"
+      ],
+      "zh-hans": [
+        "发呆",
+        "放空",
+        "等待中",
+        "等编译",
+        "神游",
+        "大脑空白"
       ]
     },
     "caption": "빌드 끝나길 기다리며 멍하니 화면을 볼 때. Zoning out and staring blankly at the screen while waiting for a build.",
@@ -10134,6 +12442,14 @@
         "退屈",
         "暇",
         "だるい"
+      ],
+      "zh-hans": [
+        "无聊",
+        "没意思",
+        "懒得理",
+        "又开会",
+        "随便",
+        "重复劳动"
       ]
     },
     "caption": "끝없는 회의나 반복 작업에 지루하고 귀찮을 때. Flat, half-lidded boredom during endless meetings or repetitive chores.",
@@ -10168,6 +12484,14 @@
         "虚無",
         "しんどい",
         "はぁ"
+      ],
+      "zh-hans": [
+        "空虚",
+        "虚无",
+        "人间不值得",
+        "泄气",
+        "怀疑人生",
+        "无所谓"
       ]
     },
     "caption": "허무하게 바람 빠지는 현타 순간. Hollow sigh capturing that deflated moment of sudden existential emptiness.",
@@ -10201,6 +12525,14 @@
         "無",
         "無心",
         "瞑想"
+      ],
+      "zh-hans": [
+        "沉默",
+        "冥想",
+        "心如止水",
+        "默默忍受",
+        "闭目养神",
+        "看破红尘"
       ]
     },
     "caption": "눈을 감고 무념무상으로 현실을 견딜 때. Eyes closed in stoic zen silence, enduring reality without a thought.",
@@ -10233,6 +12565,14 @@
         "考え中",
         "ふむ",
         "冷静"
+      ],
+      "zh-hans": [
+        "思考",
+        "想一想",
+        "沉思",
+        "若有所思",
+        "认真",
+        "琢磨"
       ]
     },
     "caption": "조용히 생각을 정리하거나 고민할 때. Calmly closing eyes to gather your thoughts and reflect quietly.",
@@ -10265,6 +12605,14 @@
         "じー",
         "ガン見",
         "観察"
+      ],
+      "zh-hans": [
+        "盯",
+        "盯着看",
+        "观察中",
+        "围观",
+        "眨眨眼",
+        "目不转睛"
       ]
     },
     "caption": "눈을 동그랗게 뜨고 가만히 쳐다볼 때. Wide round eyes silently observing and taking it all in.",
@@ -10298,6 +12646,14 @@
         "きょとん",
         "ほえ",
         "しらーん"
+      ],
+      "zh-hans": [
+        "懵懂",
+        "无辜",
+        "不知道",
+        "装傻",
+        "呆萌",
+        "一脸天真"
       ]
     },
     "caption": "아무것도 모른다는 듯 귀엽게 멍한 표정. Adorably clueless blank face acting like you know nothing at all.",
@@ -10331,6 +12687,14 @@
         "沈黙",
         "シーン",
         "気まずい"
+      ],
+      "zh-hans": [
+        "冷场",
+        "尴尬",
+        "无话可说",
+        "气氛凝固",
+        "突然安静",
+        "鸦雀无声"
       ]
     },
     "caption": "갑자기 분위기가 조용해졌을 때 쓰는 한국 감성 무표정. Korean-style deadpan stare for when the chat suddenly goes awkward and silent.",
@@ -10365,6 +12729,14 @@
         "悟り",
         "解脱",
         "虚無"
+      ],
+      "zh-hans": [
+        "佛系",
+        "看淡了",
+        "无欲无求",
+        "心如止水",
+        "淡定",
+        "随缘"
       ]
     },
     "caption": "모든 것을 내려놓고 초연하게 해탈했을 때. Utterly serene and detached after letting go of all worldly stress.",
@@ -10401,6 +12773,13 @@
         "おいおい",
         "やれやれ",
         "じゃね"
+      ],
+      "zh-hans": [
+        "斜眼看你",
+        "去去去",
+        "调侃",
+        "拜拜",
+        "得了吧"
       ]
     },
     "caption": "장난스럽게 눈 흘기며 손짓할 때. Playfully giving side-eye and waving someone off in banter.",
@@ -10434,6 +12813,14 @@
         "てへぺろ",
         "あっかんべー",
         "えへ"
+      ],
+      "zh-hans": [
+        "吐舌头",
+        "略略略",
+        "调皮",
+        "嘿嘿",
+        "手滑了",
+        "卖萌"
       ]
     },
     "caption": "혀를 살짝 내밀며 귀엽게 장난치거나 실수를 무마할 때. Playful cheeky tongue-out grin to joke around or soften a small slip.",
@@ -10467,6 +12854,13 @@
         "ウィンク",
         "キラッ",
         "了解"
+      ],
+      "zh-hans": [
+        "眨眼",
+        "了解",
+        "懂了",
+        "二次元",
+        "俏皮"
       ]
     },
     "caption": "경쾌하게 윙크하며 별을 띄우는 오타쿠 감성 카모지. Peppy anime-style star wink to say gotcha with playful flair.",
@@ -10502,6 +12896,14 @@
         "それな",
         "わかりみ",
         "ナイス"
+      ],
+      "zh-hans": [
+        "说得对",
+        "就是就是",
+        "没毛病",
+        "妙啊",
+        "确实",
+        "指你"
       ]
     },
     "caption": "상대 말이 딱 맞거나 센스 있을 때 핑거건으로 가리킬 때. Shooting enthusiastic finger guns to agree enthusiastically or hype a clever point.",
@@ -10535,6 +12937,13 @@
         "お前な",
         "それな",
         "さすが"
+      ],
+      "zh-hans": [
+        "彼此彼此",
+        "你也是",
+        "互夸",
+        "还是你厉害",
+        "你最棒"
       ]
     },
     "caption": "핑거건으로 유쾌하게 화답할 때. Firing cheerful finger guns right back to return a compliment or vibe.",
@@ -10569,6 +12978,14 @@
         "ダンス",
         "ノリノリ",
         "楽しい"
+      ],
+      "zh-hans": [
+        "跳舞",
+        "扭来扭去",
+        "嗨起来",
+        "开心",
+        "摇摆",
+        "美滋滋"
       ]
     },
     "caption": "리듬 타듯 흔들흔들 신나게 춤추는 카모지. Swaying happily from side to side while grooving and vibing out.",
@@ -10603,6 +13020,13 @@
         "イケイケ",
         "やばい",
         "ノリノリ"
+      ],
+      "zh-hans": [
+        "墨镜",
+        "酷毙了",
+        "蹦迪",
+        "嘚瑟",
+        "帅炸了"
       ]
     },
     "caption": "선글라스 끼고 신나게 폼 잡으며 리듬 탈 때. Rocking shades with pure swagger and grooving like you nailed it.",
@@ -10636,6 +13060,13 @@
         "わっしょい",
         "わろた",
         "盛り上がる"
+      ],
+      "zh-hans": [
+        "打call",
+        "应援",
+        "起哄",
+        "气氛组",
+        "嗨翻了"
       ]
     },
     "caption": "2ch·니코동 감성으로 신나게 분위기 띄우며 응원할 때. Classic retro forum hype chant pumping up the energy in chat.",
@@ -10669,6 +13100,13 @@
         "お任せ",
         "了解",
         "完璧"
+      ],
+      "zh-hans": [
+        "交给我",
+        "搞定",
+        "稳了",
+        "完美",
+        "眨眼一笑"
       ]
     },
     "caption": "자신감 있게 윙크하며 깔끔하게 처리했을 때. Sparkly confident wink after handling a task smoothly on your own.",
@@ -10703,6 +13141,13 @@
         "じゃーん",
         "完成",
         "共有"
+      ],
+      "zh-hans": [
+        "锵锵",
+        "登场",
+        "新功能上线",
+        "公布",
+        "惊喜"
       ]
     },
     "caption": "새 기능이나 결과물을 짠! 하고 공개할 때. Ta-da sparkle reveal when sharing a brand-new feature or finished result.",
@@ -10736,6 +13181,14 @@
         "口笛",
         "とぼけ",
         "しらばっくれ"
+      ],
+      "zh-hans": [
+        "吹口哨",
+        "装傻",
+        "假装没看见",
+        "摸鱼",
+        "若无其事",
+        "悠哉"
       ]
     },
     "caption": "휘파람 불며 천연덕스럽게 모른 척하거나 여유 부릴 때. Whistling innocently to act casual, pretend you saw nothing, or slack off.",
@@ -10769,6 +13222,13 @@
         "てへ",
         "てへぺろ",
         "えへへ"
+      ],
+      "zh-hans": [
+        "嘻嘻",
+        "淘气",
+        "吐舌眨眼",
+        "蒙混过关",
+        "小恶作剧"
       ]
     },
     "caption": "장난스럽게 윙크+메롱으로 가볍게 넘길 때. Playful 'tehe' wink and blep to brush off a tiny mischief.",
@@ -10802,6 +13262,13 @@
         "お願い",
         "ぴえん",
         "頼む"
+      ],
+      "zh-hans": [
+        "求求了",
+        "拜托拜托",
+        "可怜巴巴",
+        "球球了",
+        "双手合十"
       ]
     },
     "caption": "간절한 눈빛으로 두 손 모아 부탁할 때. Pleading puppy eyes with pressed hands when asking a sincere favor.",
@@ -10836,6 +13303,13 @@
         "助けて",
         "ぴえん",
         "しんどい"
+      ],
+      "zh-hans": [
+        "救命",
+        "救救我",
+        "呜呜呜",
+        "帮帮我",
+        "撑不住了"
       ]
     },
     "caption": "도와달라고 울먹이며 매달릴 때. Teary-eyed clinging plea when desperately asking someone to rescue you.",
@@ -10870,6 +13344,13 @@
         "そっと差し出す",
         "ちらっ",
         "レビュー依頼"
+      ],
+      "zh-hans": [
+        "偷瞄",
+        "偷偷递上",
+        "提PR",
+        "帮忙看看",
+        "小心翼翼"
       ]
     },
     "caption": "벽 뒤에서 눈치 보며 링크나 PR을 슬쩍 내밀 때. Peeking shyly from behind a wall to quietly slide over a PR or link.",
@@ -10904,6 +13385,13 @@
         "頼む",
         "お願い",
         "祈る"
+      ],
+      "zh-hans": [
+        "保佑保佑",
+        "求过",
+        "祈祷",
+        "千万别挂",
+        "跪求"
       ]
     },
     "caption": "CI 통과나 핫픽스 성공을 눈 질끈 감고 빌 때. Squeezing eyes shut and praying hard for CI to pass or a hotfix to work.",
@@ -10936,6 +13424,13 @@
         "そーっ",
         "ちらっ",
         "ひょっこり"
+      ],
+      "zh-hans": [
+        "探头探脑",
+        "潜水",
+        "冒个泡",
+        "有人吗",
+        "悄悄地"
       ]
     },
     "caption": "조용한 채널에 눈치 보며 슬쩍 들어올 때. Tip-toeing and peeking cautiously into a quiet chat channel.",
@@ -10970,6 +13465,13 @@
         "お願いします",
         "恐縮",
         "すみません"
+      ],
+      "zh-hans": [
+        "不好意思",
+        "麻烦了",
+        "打扰了",
+        "厚着脸皮",
+        "求帮忙"
       ]
     },
     "caption": "어려운 요청을 조심스럽게 건넬 때. Hesitantly reaching out with folded hands to make a tough request.",
@@ -11003,6 +13505,13 @@
         "ひょっこり",
         "質問",
         "共有"
+      ],
+      "zh-hans": [
+        "举手提问",
+        "我有个问题",
+        "分享一下",
+        "露个脸",
+        "哈喽"
       ]
     },
     "caption": "살짝 얼굴 내밀며 손 들고 질문·공유할 때. Popping out cheerfully from behind a wall to raise a hand or share an update.",
@@ -11036,6 +13545,13 @@
         "作業中",
         "開発",
         "カタカタ"
+      ],
+      "zh-hans": [
+        "写代码",
+        "敲代码",
+        "工作中",
+        "码农",
+        "专心"
       ]
     },
     "caption": "노트북 앞에 앉아 차분하게 개발·작업 중일 때. Sitting calmly at the laptop focused on coding or everyday work.",
@@ -11069,6 +13585,13 @@
         "頑張る",
         "作業",
         "気合"
+      ],
+      "zh-hans": [
+        "肝代码",
+        "改bug",
+        "开干",
+        "卷起来",
+        "全神贯注"
       ]
     },
     "caption": "의지를 불태우며 코딩이나 디버깅에 돌입할 때. Locking in with pumped fists to grind through coding or debugging.",
@@ -11103,6 +13626,13 @@
         "いいね",
         "了解",
         "承認"
+      ],
+      "zh-hans": [
+        "点赞",
+        "没问题",
+        "可以的",
+        "LGTM",
+        "批准"
       ]
     },
     "caption": "PR 승인이나 깔끔한 확인을 보낼 때 쓰는 담백한 LGTM. Simple, friendly thumbs-up for approving a PR or confirming cleanly.",
@@ -11140,6 +13670,13 @@
         "了解",
         "ナイス",
         "最高"
+      ],
+      "zh-hans": [
+        "牛啊",
+        "绝了",
+        "完美通过",
+        "代码真干净",
+        "可以上线"
       ]
     },
     "caption": "깔끔한 PR을 기분 좋게 승인할 때 쓰는 반짝 LGTM. Enthusiastic sparkling thumbs-up for approving a super clean pull request.",
@@ -11175,6 +13712,14 @@
         "PC投げ",
         "無理",
         "エラー"
+      ],
+      "zh-hans": [
+        "砸电脑",
+        "编译失败",
+        "代码冲突",
+        "崩溃",
+        "不干了",
+        "心态崩了"
       ]
     },
     "caption": "이유 없는 빌드 에러나 머지 충돌에 노트북 던지고 싶을 때. Ready to hurl your laptop across the room over bizarre build errors or merge conflicts.",
@@ -11208,6 +13753,13 @@
         "お疲れコーヒー",
         "おつ",
         "差し入れ"
+      ],
+      "zh-hans": [
+        "咖啡",
+        "辛苦了",
+        "歇一会",
+        "续命",
+        "打工人加油"
       ]
     },
     "caption": "고생하는 동료에게 조용히 커피 한 잔 건넬 때. Quietly offering a warm cup of coffee to a hardworking teammate.",
@@ -11242,6 +13794,13 @@
         "メモ",
         "記録",
         "議事録"
+      ],
+      "zh-hans": [
+        "记笔记",
+        "会议纪要",
+        "写文档",
+        "记下了",
+        "做记录"
       ]
     },
     "caption": "회의 내용을 받아 적거나 문서를 정리할 때. Jotting down meeting notes, action items, or writing documentation.",
@@ -11278,6 +13837,14 @@
         "やばい",
         "障害",
         "緊急"
+      ],
+      "zh-hans": [
+        "服务器崩了",
+        "告警",
+        "线上事故",
+        "值班",
+        "紧急",
+        "出大事了"
       ]
     },
     "caption": "장애 사이렌이나 온콜 호출이 울려 급히 뛰어갈 때. Panicking over a flashing incident siren or urgent on-call alert.",
@@ -11311,6 +13878,13 @@
         "修正中",
         "対応中",
         "応急処置"
+      ],
+      "zh-hans": [
+        "救火",
+        "紧急修复",
+        "打补丁",
+        "临时方案",
+        "先凑合"
       ]
     },
     "caption": "일단 급한 불부터 끄며 임시 방편·핫픽스 적용 중일 때. Sweating with a wrench while putting out fires with a quick hotfix.",
@@ -11345,6 +13919,13 @@
         "待機中",
         "待ち",
         "少々お待ちを"
+      ],
+      "zh-hans": [
+        "等待中",
+        "加载中",
+        "等编译",
+        "稍等片刻",
+        "耐心等"
       ]
     },
     "caption": "CI·빌드·배포가 끝나길 차분히 기다릴 때. Patiently waiting with an hourglass for CI checks, builds, or deploys to finish.",
@@ -11380,6 +13961,13 @@
         "了解",
         "ラジャー",
         "承知"
+      ],
+      "zh-hans": [
+        "收到",
+        "遵命",
+        "明白",
+        "敬礼",
+        "马上办"
       ]
     },
     "caption": "요청을 깔끔하게 수락하고 처리하겠다고 경례할 때. Crisp salute confirming you are on it and will handle the task.",
@@ -11414,6 +14002,13 @@
         "急げ",
         "ダッシュ",
         "ただいま移動中"
+      ],
+      "zh-hans": [
+        "赶路",
+        "冲冲冲",
+        "溜了溜了",
+        "来不及了",
+        "赶着上班"
       ]
     },
     "caption": "허둥지둥 급하게 뛰어갈 때 쓰는 귀여운 카모지. Scurrying along in a cute hurry to make a meeting, commute, or dash away.",
@@ -11447,6 +14042,13 @@
         "ファイト",
         "頑張れ",
         "応援"
+      ],
+      "zh-hans": [
+        "加油",
+        "冲鸭",
+        "冲冲冲",
+        "你可以的",
+        "奋斗"
       ]
     },
     "caption": "가장 깔끔하고 범용적인 파이팅·응원 카모지. Clean all-purpose raised-fists face for cheering someone on or staying determined.",
@@ -11480,6 +14082,13 @@
         "シャキーン",
         "キリッ",
         "気合"
+      ],
+      "zh-hans": [
+        "认真脸",
+        "严肃",
+        "准备就绪",
+        "有自信",
+        "一本正经"
       ]
     },
     "caption": "눈썹을 치켜올리며 비장하게 각오를 다질 때. Sharp determined brows locking in with serious confidence and resolve.",
@@ -11516,6 +14125,13 @@
         "力こぶ",
         "マッチョ",
         "頼もしい"
+      ],
+      "zh-hans": [
+        "秀肌肉",
+        "健身打卡",
+        "大力士",
+        "有我在",
+        "稳如老狗"
       ]
     },
     "caption": "양팔 근육을 뽐내며 든든하게 맡겨 달라고 할 때. Flexing both arms proudly after a workout or to reassure everyone you got this.",
@@ -11552,6 +14168,13 @@
         "ドヤッ",
         "キリッ",
         "完璧"
+      ],
+      "zh-hans": [
+        "骄傲",
+        "得意",
+        "厉害吧",
+        "大功告成",
+        "求表扬"
       ]
     },
     "caption": "성능 개선이나 큰 작업을 멋지게 끝내고 뿌듯할 때. Sparkling proud face after shipping a big win or major performance boost.",
@@ -11586,6 +14209,13 @@
         "燃える",
         "本気",
         "頑張る"
+      ],
+      "zh-hans": [
+        "赶ddl",
+        "燃起来了",
+        "冲刺",
+        "拼了",
+        "火力全开"
       ]
     },
     "caption": "마감이나 어려운 이슈를 불태우며 돌파할 때. Going all in with blazing determination to push through a deadline.",
@@ -11619,6 +14249,13 @@
         "がんばれ",
         "よしっ",
         "ファイト"
+      ],
+      "zh-hans": [
+        "加油鸭",
+        "给你打气",
+        "元气满满",
+        "冲啊",
+        "棒棒哒"
       ]
     },
     "caption": "한국 커뮤니티에서 사랑받는 특유의 씩씩한 아자! 카모지. Beloved Korean-community peppy fist pump bursting with bright encouragement.",
@@ -11652,6 +14289,13 @@
         "踏ん張る",
         "耐える",
         "気合"
+      ],
+      "zh-hans": [
+        "坚持住",
+        "硬撑",
+        "顶住",
+        "咬牙坚持",
+        "压力山大"
       ]
     },
     "caption": "식은땀 나지만 끝까지 버텨 내겠다고 다짐할 때. Sweating under pressure yet vowing to hang in there until the very end.",
@@ -11685,6 +14329,13 @@
         "はてな",
         "疑問",
         "どういうこと"
+      ],
+      "zh-hans": [
+        "疑惑",
+        "啥意思",
+        "没看懂",
+        "歪头",
+        "问号"
       ]
     },
     "caption": "이해가 잘 안 가거나 스펙이 모호해서 고개 갸웃할 때. Tilting head with a question mark when a spec or explanation feels unclear.",
@@ -11718,6 +14369,13 @@
         "むむむ",
         "悩み中",
         "うーん"
+      ],
+      "zh-hans": [
+        "纠结",
+        "沉思",
+        "选择困难症",
+        "两难",
+        "想想"
       ]
     },
     "caption": "두 대안 사이에서 심각하게 고민할 때. Furrowed deep in thought while weighing two tricky options.",
@@ -11751,6 +14409,13 @@
         "困った",
         "無理",
         "気まずい"
+      ],
+      "zh-hans": [
+        "为难",
+        "不好意思拒绝",
+        "有压力",
+        "尴尬",
+        "心累"
       ]
     },
     "caption": "거절하고 싶지만 말 꺼내기 어렵고 부담스러울 때. Sweating uneasily when you feel pressured and find it hard to say no.",
@@ -11784,6 +14449,13 @@
         "やれやれ",
         "知らん",
         "お手上げ"
+      ],
+      "zh-hans": [
+        "摊手",
+        "无奈",
+        "不知道",
+        "我也没办法",
+        "爱咋咋地"
       ]
     },
     "caption": "어깨를 으쓱하며 나도 모르겠다고 넘길 때. Classic shrug saying you have no idea and cannot really help it.",
@@ -11817,6 +14489,13 @@
         "ん？",
         "あれ？",
         "はて"
+      ],
+      "zh-hans": [
+        "咦",
+        "懵了",
+        "想不起来了",
+        "脑子短路",
+        "什么情况"
       ]
     },
     "caption": "방금 생각했던 걸 까먹었거나 상대 말이 의아할 때. Blank little question face when you forget your thought or hear something puzzling.",
@@ -11850,6 +14529,13 @@
         "切ない",
         "ぴえん",
         "もやもや"
+      ],
+      "zh-hans": [
+        "委屈",
+        "小失落",
+        "心里不是滋味",
+        "有点受伤",
+        "可怜"
       ]
     },
     "caption": "화내긴 애매한데 은근히 서운하고 미묘할 때. Soft bittersweet frown when it feels too small to get mad over yet still stings.",
@@ -11884,6 +14570,13 @@
         "うーむ",
         "微妙",
         "どうだろ"
+      ],
+      "zh-hans": [
+        "一言难尽",
+        "微妙",
+        "不好说",
+        "犹豫",
+        "怀疑"
       ]
     },
     "caption": "좋다고 하기에도 싫다고 하기에도 미묘해서 망설일 때. Skeptical sideways mouth hesitating over a mixed or borderline choice.",
@@ -11917,6 +14610,13 @@
         "どきっ",
         "焦り",
         "マジか"
+      ],
+      "zh-hans": [
+        "愣住",
+        "你认真的",
+        "慌了",
+        "当真了",
+        "尬住了"
       ]
     },
     "caption": "장난인 줄 알았는데 진심이라 순간 당황·긴장할 때. Flustered freeze realizing someone was dead serious instead of joking.",
@@ -11952,6 +14652,14 @@
         "大好き",
         "尊い",
         "キュン"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "喜欢你",
+        "爱你",
+        "蹭蹭",
+        "心动",
+        "贴贴"
       ]
     },
     "caption": "한쪽 볼에 별 홍조(*)를 띠고 ω 입매로 사르르 녹는 수염 고양이의 하트(♡) 애정 표현. Whiskered cat blushing on one cheek with a cozy heart for warm, affectionate replies.",
@@ -11987,6 +14695,14 @@
         "ぴえん",
         "悲しい",
         "しょんぼり"
+      ],
+      "zh-hans": [
+        "猫猫哭",
+        "伤心",
+        "委屈巴巴",
+        "呜呜",
+        "难过",
+        "可惜"
       ]
     },
     "caption": "눈가에 눈물 한 방울(;)을 매달고 서럽게 입술을 모은 시무룩한 냥이. Droopy-browed cat with a single tear bead for gentle disappointment or soft apologies.",
@@ -12022,6 +14738,13 @@
         "怒り",
         "むかつく",
         "ブチギレ"
+      ],
+      "zh-hans": [
+        "炸毛",
+        "猫猫生气",
+        "哈气",
+        "暴躁",
+        "气炸了"
       ]
     },
     "caption": "입을 Д로 쩍 벌려 하악질하며 핏줄(💢)을 띄운 극대노 고양이. Hissing whiskered cat with a wide shouting mouth and anger vein for full-blown rants.",
@@ -12057,6 +14780,13 @@
         "気合",
         "ファイト",
         "やる気"
+      ],
+      "zh-hans": [
+        "认真猫",
+        "专注",
+        "斗志满满",
+        "拼一把",
+        "不服输"
       ]
     },
     "caption": "일자 입을 꾹 다물고 반짝이(✧)를 번뜩이며 각오를 다지는 진지한 고양이. Flat-mouthed cat with fierce brows and a sharp sparkle for locking in on hard tasks.",
@@ -12092,6 +14822,13 @@
         "微妙",
         "困惑",
         "やばい"
+      ],
+      "zh-hans": [
+        "尴尬猫",
+        "冒冷汗",
+        "不知所措",
+        "汗流浃背",
+        "麻了"
       ]
     },
     "caption": "동그란 점눈으로 정면을 응시하며 식은땀(;)을 흘리는 난처한 냥이. Wide-dot cat sweating awkwardly when caught between tricky options or weird news.",
@@ -12127,6 +14864,13 @@
         "ウィンク",
         "了解",
         "イタズラ"
+      ],
+      "zh-hans": [
+        "眨眼猫",
+        "皮一下",
+        "开玩笑啦",
+        "好哒",
+        "逗你玩"
       ]
     },
     "caption": "한쪽 눈을 찡긋 감고 별(☆)을 날리며 능청스럽게 농담하는 고양이. Winking cat tossing a bright star for cheeky banter or breezy acknowledgments.",
@@ -12162,6 +14906,13 @@
         "お願い",
         "チラッ",
         "すみません"
+      ],
+      "zh-hans": [
+        "伸猫爪",
+        "求review",
+        "小声求助",
+        "打扰一下",
+        "拜托啦"
       ]
     },
     "caption": "식은땀(;)을 삐질 흘리며 조심스레 작은 앞발(っ)을 내미는 부탁 냥이. Nervous whiskered cat holding out a tiny paw to slip in a gentle request or PR link.",
@@ -12197,6 +14948,13 @@
         "照れ",
         "えへへ",
         "ごめん"
+      ],
+      "zh-hans": [
+        "害羞猫",
+        "腼腆",
+        "憨笑",
+        "抱歉啦",
+        "乖巧"
       ]
     },
     "caption": "순한 팔자 눈썹에 ᴗ 미소를 띤 채 머쓱하게 웃어 보이는 아기 고양이. Soft-browed cat with a meek little smile for shy thanks or sheepish reactions.",
@@ -12232,6 +14990,13 @@
         "あざす",
         "ありがとう",
         "感謝"
+      ],
+      "zh-hans": [
+        "谢谢",
+        "感恩",
+        "感动",
+        "小确幸",
+        "谢谢喵"
       ]
     },
     "caption": "두 눈을 편안히 감고 ▽로 활짝 웃으며 하트(♡)를 건네는 감사 고양이. Eyes-closed smiling cat beaming with a heart to send warm gratitude in chat.",
@@ -12267,6 +15032,13 @@
         "眠い",
         "疲れた",
         "しんどい"
+      ],
+      "zh-hans": [
+        "累死了",
+        "没电了",
+        "犯困",
+        "电量不足",
+        "不想上班"
       ]
     },
     "caption": "통통한 전각 괄호 안에서 눈을 일자로 꾹 감고 방전된 피곤한 얼굴. Full-width face with flat closed eyes radiating low-battery afternoon fatigue.",
@@ -12302,6 +15074,13 @@
         "笑顔怒",
         "皮肉",
         "無理"
+      ],
+      "zh-hans": [
+        "呵呵",
+        "阴阳怪气",
+        "皮笑肉不笑",
+        "微笑猫",
+        "忍住"
       ]
     },
     "caption": "반달 눈웃음 뒤에 핏줄(💢)을 숨긴 채 참는 중인 살벌한 냥이. Sweetly grinning cat paired with an anger vein for icy passive-aggressive replies.",
@@ -12337,6 +15116,13 @@
         "虚無",
         "真顔",
         "無"
+      ],
+      "zh-hans": [
+        "发呆",
+        "放空",
+        "大脑宕机",
+        "灵魂出窍",
+        "面无表情"
       ]
     },
     "caption": "위쪽에 뜬 작은 점눈(˙)과 일자 입으로 영혼이 증발한 전각 무표정. High-dotted wide face staring into the void when brain cells suddenly stop loading.",
@@ -12372,6 +15158,13 @@
         "ぷんぷん",
         "悔しい",
         "むー"
+      ],
+      "zh-hans": [
+        "气鼓鼓",
+        "不公平",
+        "哼",
+        "撅嘴",
+        "委屈猫"
       ]
     },
     "caption": "눈썹을 바짝 좁히고 입꼬리를 ╭╮로 쭉 내린 억울한 뾰로통 고양이. Pouting cat with furrowed brows and an exaggerated frown for unfair moments.",
@@ -12409,6 +15202,13 @@
         "お願い",
         "やばい",
         "無理"
+      ],
+      "zh-hans": [
+        "上线保佑",
+        "线上出事了",
+        "猫猫崩溃",
+        "急哭了",
+        "别出bug"
       ]
     },
     "caption": "양 볼에 눈물땀을 흘리며 Д로 절규하듯 합장(🙏)하는 장애 대응 냥이. Panicking teary cat clasping hands in desperation before a hotfix or prod deploy.",
@@ -12444,6 +15244,13 @@
         "びっくり",
         "衝撃",
         "やばい"
+      ],
+      "zh-hans": [
+        "震惊猫",
+        "吓一跳",
+        "惊呆了",
+        "什么鬼",
+        "反转了"
       ]
     },
     "caption": "네모난 입(ロ)을 쩍 벌리고 느낌표(!)와 함께 화들짝 놀란 고양이. Square-mouthed cat gasping with an exclamation mark at sudden plot twists or bugs.",
@@ -12479,6 +15286,13 @@
         "嬉しい",
         "わーい",
         "ニコニコ"
+      ],
+      "zh-hans": [
+        "开心猫",
+        "笑嘻嘻",
+        "早安",
+        "好心情",
+        "喵"
       ]
     },
     "caption": "뾰족한 ^ 눈웃음과 시원한 ▽ 입매로 꾸밈없이 반갑게 웃는 명랑한 냥이. Classic smiling cat with crisp caret eyes for upbeat, effortless good vibes.",
@@ -12514,6 +15328,13 @@
         "ちゅ",
         "ぎゅー",
         "大好き"
+      ],
+      "zh-hans": [
+        "亲亲",
+        "抱抱",
+        "么么哒",
+        "爱你哟",
+        "飞吻"
       ]
     },
     "caption": "두 팔(づ)을 쭉 뻗어 눈 감고 뽀뽀(³)와 하트(♡)를 날리는 애정 공세. Outstretched arms leaning in for a puckered kiss and floating heart hug.",
@@ -12549,6 +15370,13 @@
         "ぴえん",
         "泣き",
         "つらい"
+      ],
+      "zh-hans": [
+        "哭笑不得",
+        "泪奔",
+        "笑着哭",
+        "感动哭了",
+        "破防了"
       ]
     },
     "caption": "양눈에서 눈물(；)이 쏟아지는데 입은 ▽로 벌어진 웃프고 서러운 울보. Wide-faced sobber mixing pouring tears with an open mouth for bittersweet chaos.",
@@ -12584,6 +15412,13 @@
         "怒り",
         "むかつく",
         "イライラ"
+      ],
+      "zh-hans": [
+        "咬牙切齿",
+        "火大",
+        "忍无可忍",
+        "烦死了",
+        "气到发抖"
       ]
     },
     "caption": "이를 益자로 부득부득 악물고 핏줄(💢)을 세운 전각 괄호 분노 표정. Gritted-teeth full-width face with fierce brows and an anger mark for seething rage.",
@@ -12619,6 +15454,13 @@
         "気合",
         "ドヤ",
         "ファイト"
+      ],
+      "zh-hans": [
+        "状态拉满",
+        "自信满满",
+        "干劲十足",
+        "必胜",
+        "满血复活"
       ]
     },
     "caption": "야무진 ω 입매에 결연한 눈빛과 반짝이(✧)를 더한 자신만만 의지 표정. Round resolute face with a crisp sparkle ready to crush goals or cheer on a sprint.",
@@ -12654,6 +15496,13 @@
         "うーん",
         "微妙",
         "悩み"
+      ],
+      "zh-hans": [
+        "嗯哼",
+        "一般般",
+        "还行吧",
+        "兴趣不大",
+        "再说吧"
       ]
     },
     "caption": "눈을 반쯤 감고 입을 ～로 비죽이며 시큰둥하게 고민하는 느긋한 전각 얼굴. Half-lidded wide face with a wavy mouth mulling over a lukewarm proposal.",
@@ -12689,6 +15538,13 @@
         "てへぺろ",
         "ウィンク",
         "キラッ"
+      ],
+      "zh-hans": [
+        "机智如我",
+        "轻松拿捏",
+        "眨个眼",
+        "开玩笑的啦",
+        "运气真好"
       ]
     },
     "caption": "경쾌한 ゝω・ 윙크에 별(☆)을 곁들여 장난스럽게 한 건 넘기는 표정. Classic anime-style wink with a crisp star for breezy jokes or smooth saves.",
@@ -12724,6 +15580,13 @@
         "お願い",
         "ちょうだい",
         "助けて"
+      ],
+      "zh-hans": [
+        "搭把手",
+        "撒娇",
+        "求你啦",
+        "可怜兮兮",
+        "求助"
       ]
     },
     "caption": "애처로운 팔자 눈썹으로 두 팔과 작은 손(っ)까지 뻗어 매달리는 부탁. Reach-out arms and puppy-dog brows gently coaxing someone to lend a hand.",
@@ -12759,6 +15622,13 @@
         "ごめん",
         "しょぼん",
         "照れ"
+      ],
+      "zh-hans": [
+        "对不起嘛",
+        "小声道歉",
+        "怂了",
+        "蔫了",
+        "我错了"
       ]
     },
     "caption": "축 처진 눈썹과 조그만 ω 입으로 괜히 미안해하며 움츠린 전각 표정. Meek full-width face with drooping brows for tiny slip-ups or bashful apologies.",
@@ -12794,6 +15664,13 @@
         "ありがとう",
         "感謝",
         "ほっこり"
+      ],
+      "zh-hans": [
+        "真心感谢",
+        "暖心",
+        "感激不尽",
+        "谢谢你",
+        "温柔"
       ]
     },
     "caption": "양 볼에 보송한 홍조(⁎)를 띠고 고요히 눈을 내리깔아 전하는 하트(♡) 감사. Softly blushing face with serene lowered eyes and a heart for heartfelt thanks.",
@@ -12829,6 +15706,13 @@
         "眠い",
         "おやすみ",
         "うとうと"
+      ],
+      "zh-hans": [
+        "困了",
+        "打瞌睡",
+        "午睡",
+        "晚安",
+        "迷迷糊糊"
       ]
     },
     "caption": "넉넉한 여백 속에 속눈썹(ᵕ)을 푹 내리고 꾸벅꾸벅 졸음에 잠긴 얼굴. Airy padded face with heavy drooping lids drifting straight toward a nap.",
@@ -12863,6 +15747,13 @@
         "笑顔怒",
         "皮肉",
         "イラッ"
+      ],
+      "zh-hans": [
+        "笑里藏刀",
+        "保持微笑",
+        "耐心耗尽",
+        "我没生气",
+        "呵呵哒"
       ]
     },
     "caption": "해맑은 ◠ω◠ 미소 옆에 핏줄(💢)을 딱 붙여 둔 달콤살벌한 반어 표정. Extra-sweet cat-mouth smile undercut by an anger vein when patience hits zero.",
@@ -12898,6 +15789,13 @@
         "真顔",
         "無言",
         "虚無"
+      ],
+      "zh-hans": [
+        "无语",
+        "冷漠脸",
+        "盯",
+        "没话说",
+        "呃"
       ]
     },
     "caption": "넓은 여백 가운데 또렷한 점눈(•)으로 할 말을 잃고 정지한 깔끔한 정색. Spaced-out minimalist stare for deadpan reactions when no commentary is needed.",
@@ -12933,6 +15831,13 @@
         "ぐぬぬ",
         "悔しい",
         "くそー"
+      ],
+      "zh-hans": [
+        "可恶",
+        "憋屈",
+        "不甘心",
+        "抓狂",
+        "啊啊啊"
       ]
     },
     "caption": "눈을 질끈 감고 입을 ⤙로 꽉 앙다문 채 분함을 꾹 삼키는 전각 얼굴. Tightly squeezed eyes and clenched mouth holding back a wave of petty annoyance.",
@@ -12969,6 +15874,13 @@
         "無理",
         "障害",
         "仕事"
+      ],
+      "zh-hans": [
+        "累瘫了",
+        "通宵加班",
+        "求别宕机",
+        "打工人",
+        "我裂开了"
       ]
     },
     "caption": "눈이 ×로 기절 직전인 채 합장(🙏)하며 빌고 있는 야근·장애 탈진 표정. Dizzy X-eyed burnout face praying hands together for builds or servers to recover.",
@@ -13004,6 +15916,13 @@
         "びっくり",
         "衝撃",
         "えっ"
+      ],
+      "zh-hans": [
+        "瞳孔地震",
+        "目瞪口呆",
+        "不敢相信",
+        "啊这",
+        "傻眼"
       ]
     },
     "caption": "동공이 콕 박힌 왕눈(⊙)을 부릅뜨고 얼어붙어 느낌표(!)를 띄운 충격. Bullseye-wide eyes locked in sheer disbelief with a sharp exclamation mark.",
@@ -13039,6 +15958,14 @@
         "わーい",
         "嬉しい",
         "やったー"
+      ],
+      "zh-hans": [
+        "好耶",
+        "下班啦",
+        "万岁",
+        "庆祝",
+        "太开心了",
+        "周五快乐"
       ]
     },
     "caption": "두 팔을 ヾ ﾉ로 번쩍 치켜들고 ≧▽≦로 환호하는 텐션 최고조 기쁨. Arms flung high with bursting joy eyes for celebrating wins or Friday sign-offs.",
@@ -13074,6 +16001,13 @@
         "尊い",
         "大好き",
         "キュン"
+      ],
+      "zh-hans": [
+        "花痴",
+        "爱了爱了",
+        "本命",
+        "上头",
+        "磕到了"
       ]
     },
     "caption": "두 눈까지 하트(♡)로 물든 채 바깥으로 하트를 하나 더 띄운 완전 반함. Full heart-eyes grin with a trailing heart for total obsession or fan reactions.",
@@ -13109,6 +16043,13 @@
         "ぴえん",
         "悲しい",
         "泣き"
+      ],
+      "zh-hans": [
+        "哭哭",
+        "泪目",
+        "嘤嘤嘤",
+        "难受",
+        "想哭"
       ]
     },
     "caption": "여유 있는 괄호 안에서 T자 눈물을 줄줄 흘리며 훌쩍이는 아기 같은 울상. Padded face streaming vertical T-tears with a tiny wobble mouth for soft sobs.",
@@ -13144,6 +16085,13 @@
         "ぷんぷん",
         "むかつく",
         "怒り"
+      ],
+      "zh-hans": [
+        "不爽",
+        "闹脾气",
+        "吐槽",
+        "生气",
+        "臭脸"
       ]
     },
     "caption": "입을 へ자로 삐죽 꺾고 핏줄(💢)을 띄운 투덜투덜 심통 난 얼굴. Spaced scowl with an inverted-V mouth and anger mark for grumpy complaints.",
@@ -13179,6 +16127,13 @@
         "シャキーン",
         "気合",
         "ドヤ"
+      ],
+      "zh-hans": [
+        "看我的",
+        "整装待发",
+        "信心十足",
+        "开工",
+        "放心吧"
       ]
     },
     "caption": "당당하게 눈썹을 세운 클래식 ｀・ω・´ 정면 응시에 반짝이(✧)를 더한 비장미. Iconic proud-browed face gleaming with a sparkle for ready-for-action announcements.",
@@ -13214,6 +16169,13 @@
         "悩み",
         "不安",
         "うーん"
+      ],
+      "zh-hans": [
+        "担心",
+        "不安",
+        "有点慌",
+        "这样好吗",
+        "有个坏消息"
       ]
     },
     "caption": "아담한 괄호 속에 처진 눈과 일자 입만 담은 담백한 걱정과 망설임. Compact worried face with slanted brows for quiet hesitation or awkward updates.",
@@ -13249,6 +16211,13 @@
         "了解",
         "ウィンク",
         "おつ"
+      ],
+      "zh-hans": [
+        "妥了",
+        "好嘞",
+        "拿下",
+        "收工",
+        "潇洒"
       ]
     },
     "caption": "한쪽 눈썹에 장난기를 싣고 씩 웃으며 윙크와 별(☆)을 건네는 쿨한 여유. Breezy padded wink with one confident brow and a star for slick sign-offs.",
@@ -13284,6 +16253,13 @@
         "お願い",
         "ぴえん",
         "すみません"
+      ],
+      "zh-hans": [
+        "拜托了",
+        "求你了",
+        "急求",
+        "苦苦哀求",
+        "抱歉打扰"
       ]
     },
     "caption": "눈을 질끈 감고 부들부들 떨며 작은 손(っ)을 뻗는 간절한 애원. Scrunched-up pleading face reaching out a tiny hand when asking a tough favor.",
@@ -13319,6 +16295,13 @@
         "照れ",
         "恥ずかしい",
         "ポッ"
+      ],
+      "zh-hans": [
+        "脸红",
+        "害羞",
+        "不好意思啦",
+        "被夸了",
+        "羞羞"
       ]
     },
     "caption": "눈 대신 사선 홍조(〃)가 잔뜩 올라와 어쩔 줄 모르는 부끄럼쟁이. Flustered double-slash blush with a tiny mouth for reacting to warm compliments.",
@@ -13354,6 +16337,13 @@
         "あざす",
         "ありがとう",
         "感謝"
+      ],
+      "zh-hans": [
+        "谢啦",
+        "多亏有你",
+        "感谢抱抱",
+        "送你小心心",
+        "暖暖的"
       ]
     },
     "caption": "따스한 미소를 띠고 두 팔(づ) 벌려 하트(♡)를 쏙 안겨 주는 다정한 감사. Warm outstretched hug handing over a heart to thank a helpful teammate.",
@@ -13389,6 +16379,13 @@
         "すやぁ",
         "おやすみ",
         "眠い"
+      ],
+      "zh-hans": [
+        "睡着了",
+        "安详",
+        "岁月静好",
+        "做个好梦",
+        "休息一下"
       ]
     },
     "caption": "군더더기 없는 괄호 안에서 두 눈 감고 평화롭게 스르르 잠든 휴식 표정. Crisp peaceful closed-eye face evoking deep calm, zoning out, or bedtime.",
@@ -13424,6 +16421,13 @@
         "笑顔怒",
         "皮肉",
         "草"
+      ],
+      "zh-hans": [
+        "栓Q",
+        "我谢谢你",
+        "好家伙",
+        "服了你了",
+        "离谱"
       ]
     },
     "caption": "천진난만한 ˆᴗˆ 눈웃음 옆에 핏줄(💢)을 달아 어이없음을 꼬집는 표정. Bright innocent-looking smile sabotaged by an anger mark for salty sarcasm.",
@@ -13459,6 +16463,13 @@
         "虚無",
         "悟り",
         "しんどい"
+      ],
+      "zh-hans": [
+        "摆烂",
+        "躺平",
+        "无所谓",
+        "毁灭吧",
+        "不想动"
       ]
     },
     "caption": "초점 없이 납작한 눈꺼풀(‾)과 무심한 입매로 만사를 달관한 해탈 표정. Heavy flat-lidded face radiating unbothered apathy and end-of-day detachment.",
@@ -13494,6 +16505,13 @@
         "悔しい",
         "しょんぼり",
         "ぷんぷん"
+      ],
+      "zh-hans": [
+        "倒霉",
+        "郁闷",
+        "不开心",
+        "唉",
+        "好惨"
       ]
     },
     "caption": "뾰족하게 솟은 ︿ 입과 처진 눈으로 시무룩하게 억울함을 호소하는 얼굴. Padded frown with a peaked mouth and slanted eyes for mild sulking or bad luck.",
@@ -13531,6 +16549,13 @@
         "開発",
         "お願い",
         "やばい"
+      ],
+      "zh-hans": [
+        "瑟瑟发抖",
+        "等结果",
+        "发版",
+        "等审核",
+        "紧张"
       ]
     },
     "caption": "동그란 눈이 떨리는 채(°﹏°) 합장(🙏)하며 배포 무사 통과를 비는 실무자. Trembling wide-eyed face clasping hands nervously while waiting on CI or review.",
@@ -13566,6 +16591,13 @@
         "衝撃",
         "びっくり",
         "やばい"
+      ],
+      "zh-hans": [
+        "我的天",
+        "惊了",
+        "下巴掉了",
+        "完蛋了",
+        "人傻了"
       ]
     },
     "caption": "턱이 빠지듯 Д로 입을 벌리고 느낌표(!)와 함께 멘붕 온 경악 얼굴. Jaw-dropped shouting face with an exclamation mark for sudden prod surprises.",
@@ -13601,6 +16633,13 @@
         "嬉しい",
         "キラキラ",
         "わーい"
+      ],
+      "zh-hans": [
+        "闪闪发光",
+        "好消息",
+        "喜大普奔",
+        "恭喜恭喜",
+        "乐开花"
       ]
     },
     "caption": "양옆 반짝임(✧)을 두르고 ∀ 입으로 환하게 빛나는 뿌듯한 기쁨. Dual-sparkle beaming grin overflowing with fresh joy, pride, or good news.",
@@ -13636,6 +16675,13 @@
         "大好き",
         "キュン",
         "かわいい"
+      ],
+      "zh-hans": [
+        "星星眼",
+        "好喜欢",
+        "可爱",
+        "纯真",
+        "比心"
       ]
     },
     "caption": "초롱초롱한 큰 눈(◕)으로 해맑게 웃으며 하트(♡)를 건네는 순수한 호감. Bright glistening eyes with a gentle smile and heart for earnest affection.",
@@ -13671,6 +16717,13 @@
         "ぴえん",
         "くま",
         "悲しい"
+      ],
+      "zh-hans": [
+        "小熊",
+        "泪汪汪",
+        "心疼",
+        "要哭了",
+        "安慰"
       ]
     },
     "caption": "둥근 곰돌이 귀(ʕʔ)에 눈물방울(•̥)을 그렁그렁 매달고 울먹이는 아기 곰. Teary-eyed bear holding back glistening drops for tender sympathy or sad news.",
@@ -13706,6 +16759,13 @@
         "ブチギレ",
         "怒り",
         "むかつく"
+      ],
+      "zh-hans": [
+        "暴怒",
+        "怒火中烧",
+        "要爆炸了",
+        "忍不了",
+        "发飙"
       ]
     },
     "caption": "눈을 동그랗게 치켜뜨고 皿자로 이를 드러낸 채 폭발 직전인 핏줄(💢) 분노. Compact rage face with stark round eyes, bared teeth, and a popping anger vein.",
@@ -13741,6 +16801,13 @@
         "ファイト",
         "気合",
         "了解"
+      ],
+      "zh-hans": [
+        "加油哦",
+        "相信自己",
+        "冲就完了",
+        "打气",
+        "自律"
       ]
     },
     "caption": "또렷한 눈썹에 자신 있는 ᴗ 미소와 반짝이(✧)를 더한 산뜻한 파이팅. Neat energetic grin with determined brows and a sparkle for quick pep talks.",
@@ -13776,6 +16843,13 @@
         "チラッ",
         "はてな",
         "気になる"
+      ],
+      "zh-hans": [
+        "探头",
+        "偷偷问",
+        "确认一下",
+        "好奇",
+        "弱弱问一句"
       ]
     },
     "caption": "벽(|) 뒤에서 반쪽 얼굴만 빼꼼 내밀고 물음표(?)를 띄우며 조심스레 묻는 모습. Peeking around a wall with a question mark to chime in or double-check a detail.",
@@ -13811,6 +16885,13 @@
         "てへぺろ",
         "イタズラ",
         "草"
+      ],
+      "zh-hans": [
+        "略略略",
+        "吐舌头",
+        "调皮",
+        "嘿嘿",
+        "开玩笑啦"
       ]
     },
     "caption": "눈을 찡긋 감고 혀(ڡ)를 쏙 내민 채 별(☆)과 함께 능청 부리는 메롱 표정. Cheeky tongue-out wink with a star for owning a harmless goof or teasing a friend.",
@@ -13846,6 +16927,13 @@
         "チラッ",
         "お願い",
         "すみません"
+      ],
+      "zh-hans": [
+        "偷瞄",
+        "弱弱地问",
+        "拜托了",
+        "代码评审",
+        "打扰一下"
       ]
     },
     "caption": "벽(|) 뒤에 숨어 식은땀(;)을 흘리며 팔(つ)만 쓱 내밀어 부탁하는 엿보기. Hiding behind a wall while sweating and extending a hand to drop a shy request.",
@@ -13881,6 +16969,13 @@
         "てへ",
         "チラッ",
         "ごめん"
+      ],
+      "zh-hans": [
+        "尴尬",
+        "尬笑",
+        "不好意思",
+        "躲起来",
+        "小失误"
       ]
     },
     "caption": "벽(|) 뒤로 슬쩍 몸을 숨긴 채 식은땀(;) 흘리며 멋쩍게 헤헤 웃는 얼굴. Sheepish grin with a sweat drop peeking from the edge after a tiny faux pas.",
@@ -13916,6 +17011,14 @@
         "ありがとう",
         "感謝",
         "尊い"
+      ],
+      "zh-hans": [
+        "感动",
+        "谢谢你",
+        "比心",
+        "暖心",
+        "感恩",
+        "泪目"
       ]
     },
     "caption": "동그란 볼점(｡)을 띄우고 뭉클한 눈웃음으로 하트(♡)를 건네는 감동 감사. Soft cheek-dotted face with touched brows and a heart for sincere gratitude.",
@@ -13952,6 +17055,13 @@
         "眠い",
         "疲れた",
         "おつ"
+      ],
+      "zh-hans": [
+        "小熊",
+        "困了",
+        "累趴",
+        "冬眠",
+        "电量不足"
       ]
     },
     "caption": "곰돌이 귀를 단 채 길게 감은 눈(－_－)으로 동면 직전까지 지친 모습. Drowsy flat-eyed bear ready to hibernate right after a draining meeting.",
@@ -13986,6 +17096,13 @@
         "笑顔怒",
         "皮肉",
         "無理"
+      ],
+      "zh-hans": [
+        "呵呵",
+        "微笑",
+        "气笑了",
+        "表面平静",
+        "内心咆哮"
       ]
     },
     "caption": "온화하게 눈(◡)을 내리감고 미소 짓지만 핏줄(💢)이 선 고요한 분노. Serene closed-eye smile contrasted with an anger vein for polite inner screaming.",
@@ -14021,6 +17138,14 @@
         "くま",
         "虚無",
         "まったり"
+      ],
+      "zh-hans": [
+        "小熊",
+        "发呆",
+        "放空",
+        "摸鱼",
+        "佛系",
+        "无所事事"
       ]
     },
     "caption": "멍한 시선과 길쭉한 입(ー)으로 아무 생각 없이 앉아 있는 느긋한 곰돌이. Chill blank-faced bear floating through an uneventful afternoon with zero thoughts.",
@@ -14056,6 +17181,13 @@
         "ぷんぷん",
         "ぶー",
         "悔しい"
+      ],
+      "zh-hans": [
+        "哼唧",
+        "嘟嘴",
+        "委屈",
+        "不要嘛",
+        "闹脾气"
       ]
     },
     "caption": "눈을 찡긋 감고 입술을 ε로 삐죽 내밀며 귀엽게 툴툴대는 삐짐 표정. Compact face scrunched up with pursed lips for playful pouting or whining.",
@@ -14092,6 +17224,13 @@
         "お願い",
         "助けて",
         "仕事"
+      ],
+      "zh-hans": [
+        "求求了",
+        "救命",
+        "紧急修复",
+        "服务器崩了",
+        "回滚"
       ]
     },
     "caption": "세모 입(△)으로 울먹이며 두 손 모아(🙏) 구원을 요청하는 긴급 업무 기도. Small triangle-mouthed cry paired with praying hands for urgent saves or rollbacks.",
@@ -14127,6 +17266,13 @@
         "びっくり",
         "衝撃",
         "マジか"
+      ],
+      "zh-hans": [
+        "震惊",
+        "啊这",
+        "惊呆",
+        "吓一跳",
+        "真的假的"
       ]
     },
     "caption": "입이 커다란 네모(□)가 되도록 얼떨떨하게 놀라 느낌표(!)를 터뜨린 표정. Crisp square-mouthed gasp with an exclamation mark for clean sudden shocks.",
@@ -14162,6 +17308,13 @@
         "わろた",
         "嬉しい",
         "笑顔"
+      ],
+      "zh-hans": [
+        "哈哈哈",
+        "开心",
+        "大笑",
+        "笑死",
+        "快乐"
       ]
     },
     "caption": "둥근 전각 얼굴로 입(ᗜ)을 크게 벌려 하하 웃는 햇살 같은 미소. Full-width bright grin with a wide cheerful mouth for genuine laughter and joy.",
@@ -14197,6 +17350,13 @@
         "尊い",
         "大好き",
         "ほっこり"
+      ],
+      "zh-hans": [
+        "喜欢",
+        "心动",
+        "温暖",
+        "小确幸",
+        "爱你"
       ]
     },
     "caption": "양옆 반짝임(✧) 속에서 나긋하게 눈웃음 지으며 하트(♡)를 전하는 설렘. Sparkle-framed gentle smile and heart radiating wholesome warmth and adoration.",
@@ -14232,6 +17392,14 @@
         "ぴえん",
         "悲しい",
         "つらい"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "呜呜呜",
+        "难过",
+        "心碎",
+        "哭笑不得",
+        "无言以对"
       ]
     },
     "caption": "눈물(；)을 뚝뚝 흘리다 말줄임표(…)로 말을 삼키는 여운 깊은 울보 냥이. Weeping whiskered cat trailing off with an ellipsis after heartbreaking news.",
@@ -14267,6 +17435,13 @@
         "くま",
         "怒り",
         "むかつく"
+      ],
+      "zh-hans": [
+        "小熊",
+        "气死了",
+        "龇牙咧嘴",
+        "炸毛",
+        "怒吼"
       ]
     },
     "caption": "눈을 질끈 찡그리고 이빨(皿)을 드러내며 으르렁대는 핏줄(💢) 곰돌이. Growling bear with clenched eyes, bared teeth, and an anger vein on full roar.",
@@ -14302,6 +17477,13 @@
         "ファイト",
         "気合",
         "応援"
+      ],
+      "zh-hans": [
+        "加油",
+        "冲鸭",
+        "打气",
+        "元气满满",
+        "啦啦队"
       ]
     },
     "caption": "두 팔을 흔들며 통통한 볼(๑)과 ㅂ 입매, 반짝이(✧)로 기합을 넣는 응원단장. Arms-up mascot with rosy cheeks, fierce brows, and a sparkle cheering at max volume.",
@@ -14337,6 +17519,14 @@
         "うーん",
         "微妙",
         "悩み"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "纠结",
+        "为难",
+        "这个嘛",
+        "犹豫",
+        "一言难尽"
       ]
     },
     "caption": "반쯤 감은 눈(￣～￣) 바깥에 식은땀(;)을 흘리며 끙끙 고민하는 고양이. Half-lidded cat with a wavy mouth and outer sweat drop weighing an awkward call.",
@@ -14372,6 +17562,13 @@
         "るんるん",
         "わーい",
         "おつ"
+      ],
+      "zh-hans": [
+        "哼小曲",
+        "美滋滋",
+        "准点下班",
+        "溜了溜了",
+        "悠哉"
       ]
     },
     "caption": "두 팔을 흔들며 휘파람 불듯 입술(³)을 내밀고 별(☆)을 띄우는 콧노래 기분. Carefree arms-up face whistling a tune with a flying star for jubilant banter.",
@@ -14407,6 +17604,13 @@
         "お願い",
         "どうぞ",
         "ねこ"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "伸爪子",
+        "拜托啦",
+        "给你",
+        "帮个小忙"
       ]
     },
     "caption": "순둥한 눈웃음으로 앞발(つ)을 슬며시 뻗어 살갑게 부탁·건네기 하는 냥이. Gentle-browed cat extending a friendly paw to share a link or ask a small favor.",
@@ -14442,6 +17646,13 @@
         "ごめん",
         "すみません",
         "照れ"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "对不起",
+        "抱歉",
+        "不好意思",
+        "我错了"
       ]
     },
     "caption": "시무룩한 고양이 얼굴 바깥에 식은땀(;) 한 방울을 흘리는 민망한 사과. Droopy-eyed cat with a trailing sweat drop for admitting a small mistake gently.",
@@ -14477,6 +17688,13 @@
         "ありがとう",
         "あざす",
         "感謝"
+      ],
+      "zh-hans": [
+        "谢谢",
+        "多谢",
+        "感激不尽",
+        "拜托了",
+        "双手合十"
       ]
     },
     "caption": "두 손을 人자로 곱게 모으고 환히 웃으며 하트(♡)로 인사하는 정중한 감사. Clasped-hands smiling face with a heart for gracious thanks or polite requests.",
@@ -14512,6 +17730,13 @@
         "おやすみ",
         "眠い",
         "すやぁ"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "晚安",
+        "睡着了",
+        "困死了",
+        "呼呼大睡"
       ]
     },
     "caption": "눈을 일자로 꼭 감고 옆에 zz를 띄운 채 곯아떨어진 낮잠 고양이. Whiskered cat fast asleep with flat eyes and trailing z's for signing off at night.",
@@ -14547,6 +17772,13 @@
         "くま",
         "笑顔怒",
         "皮肉"
+      ],
+      "zh-hans": [
+        "小熊",
+        "阴阳怪气",
+        "笑里藏刀",
+        "呵呵",
+        "表面笑嘻嘻"
       ]
     },
     "caption": "순진한 곰돌이 미소(•‿•) 옆에 핏줄(💢)을 콕 붙여 둔 뼈 있는 정색. Dead-sweet dot-eyed bear with a sudden anger vein when humor turns to irritation.",
@@ -14582,6 +17814,13 @@
         "虚無",
         "真顔",
         "無言"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "无语",
+        "沉默",
+        "大脑宕机",
+        "面无表情"
       ]
     },
     "caption": "멍한 점눈(˙-˙)에 말줄임표(…)까지 더해 할 말을 완전히 잃은 침묵 냥이. Blank high-dotted cat trailing off into awkward silence when words fail completely.",
@@ -14617,6 +17856,13 @@
         "ぷんぷん",
         "悔しい",
         "くま"
+      ],
+      "zh-hans": [
+        "小熊",
+        "生闷气",
+        "委屈巴巴",
+        "不公平",
+        "闹别扭"
       ]
     },
     "caption": "입을 삐죽 내민 채 억울하게 토라진 곰돌이, 억까에 가볍게 삐질 때. Puckered-lip bear pouting with furrowed brows over petty unfairness.",
@@ -14653,6 +17899,13 @@
         "炎上",
         "しんどい",
         "やばい"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "线上事故",
+        "救火",
+        "通宵加班",
+        "心态崩了"
       ]
     },
     "caption": "눈이 핑 돈 채 불꽃 옆에서 버티는 고양이, 서버 장애·긴급 핫픽스 불 끄기. Cross-eyed whiskered cat amid flames, surviving a production fire.",
@@ -14688,6 +17941,13 @@
         "びっくり",
         "衝撃",
         "やばい"
+      ],
+      "zh-hans": [
+        "小熊",
+        "吓傻了",
+        "震惊",
+        "什么情况",
+        "大脑空白"
       ]
     },
     "caption": "입을 쩍 벌리고 깜짝 놀라 얼어붙은 곰돌이, 황당한 소식이나 급작스런 에러에. Wide-mouthed bear gasping in shock at unexpected errors or sudden news.",
@@ -14723,6 +17983,13 @@
         "嬉しい",
         "にっこり",
         "笑顔"
+      ],
+      "zh-hans": [
+        "开心",
+        "好耶",
+        "亮晶晶",
+        "嘻嘻",
+        "好消息"
       ]
     },
     "caption": "초롱초롱한 눈망울로 여유롭게 미소 짓는 얼굴, 기분 좋은 소식과 가벼운 호응에. Airy bright-eyed smile for warm replies and upbeat chat news.",
@@ -14758,6 +18025,14 @@
         "大好き",
         "ちゅっ",
         "尊い"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "亲亲",
+        "么么哒",
+        "爱你",
+        "飞吻",
+        "撒娇"
       ]
     },
     "caption": "감은 눈으로 입술을 쭉 내밀어 뽀뽀 하트를 날리는 고양이, 애정 듬뿍 답장에. Eyes-closed whiskered cat blowing a kiss with a solid heart.",
@@ -14793,6 +18068,13 @@
         "ぴえん",
         "泣き",
         "悲しい"
+      ],
+      "zh-hans": [
+        "呜呜",
+        "委屈",
+        "想哭",
+        "心酸",
+        "哽咽"
       ]
     },
     "caption": "T자 눈물을 뚝뚝 흘리며 말끝을 흐리는 울상, 서럽거나 아쉬워 말이 안 나올 때. Full-width weeping face with trailing ellipsis for quiet heartache.",
@@ -14828,6 +18110,13 @@
         "激怒",
         "むかつく",
         "怒り"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "气炸了",
+        "暴躁",
+        "咬牙切齿",
+        "忍无可忍"
       ]
     },
     "caption": "이를 악물고 눈썹을 치켜세운 격노 고양이, 도저히 못 참을 빡침과 급발진에. Whiskered cat gritting its teeth in fury with an angry exclamation.",
@@ -14863,6 +18152,13 @@
         "気合",
         "ファイト",
         "やる気"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "燃起来了",
+        "斗志满满",
+        "冲刺",
+        "自律"
       ]
     },
     "caption": "결연한 눈빛에 투지를 불태우는 고양이, 마감 돌입·갓생 다짐과 파이팅에. Determined whiskered cat fired up with flames for crunch time.",
@@ -14898,6 +18194,13 @@
         "悩み",
         "微妙",
         "うーん"
+      ],
+      "zh-hans": [
+        "纠结",
+        "犹豫不决",
+        "选择困难",
+        "让我想想",
+        "流汗"
       ]
     },
     "caption": "지그시 감은 눈 옆에 진땀 한 방울 맺힌 고민상, 애매한 선택지 앞 망설임에. Squinting rounded face with a sweat drop weighing tricky options.",
@@ -14933,6 +18236,13 @@
         "キラキラ",
         "イタズラ",
         "草"
+      ],
+      "zh-hans": [
+        "闪亮登场",
+        "嘚瑟",
+        "得意",
+        "皮一下",
+        "卖萌"
       ]
     },
     "caption": "양옆 반짝임과 별을 두른 깜찍한 ω 입매, 능청스럽고 들뜬 장난기에. Minimal cat-mouth glyph wrapped in sparkles and a trailing star.",
@@ -14968,6 +18278,13 @@
         "お願い",
         "チラッ",
         "よろしく"
+      ],
+      "zh-hans": [
+        "求求你",
+        "拜托",
+        "伸手",
+        "帮帮忙",
+        "眼巴巴"
       ]
     },
     "caption": "처진 눈썹으로 조심스레 손을 내미는 표정, PR 리뷰나 작은 도움을 부탁할 때. Puppy-eyed face extending a tiny hand for a gentle favor.",
@@ -15003,6 +18320,13 @@
         "照れ",
         "恥ずかしい",
         "ごめん"
+      ],
+      "zh-hans": [
+        "害羞",
+        "脸红",
+        "羞羞",
+        "不好意思",
+        "腼腆"
       ]
     },
     "caption": "두 볼을 붉힌 채 살짝 진땀 빼는 수줍은 표정, 칭찬받거나 민망할 때. Rosy blushing face with a shy sweat drop after a compliment.",
@@ -15039,6 +18363,13 @@
         "感謝",
         "あざす",
         "尊い"
+      ],
+      "zh-hans": [
+        "感谢",
+        "谢啦",
+        "被温暖到",
+        "幸福",
+        "感激"
       ]
     },
     "caption": "평온히 반짝이며 빈 하트를 곁들인 감사 표정, 따뜻한 배려에 감동했을 때. Serene sparkling face with an open heart for warm appreciation.",
@@ -15074,6 +18405,13 @@
         "眠い",
         "おやすみ",
         "疲れた"
+      ],
+      "zh-hans": [
+        "打瞌睡",
+        "饭困",
+        "午睡",
+        "犯困",
+        "没电了"
       ]
     },
     "caption": "무거운 눈꺼풀이 감겨 꾸벅꾸벅 조는 얼굴, 점심 식곤증이나 퇴근 전 방전 때. Drowsy face nodding off with soft lowercase zz sleep marks.",
@@ -15109,6 +18447,13 @@
         "笑顔怒",
         "皮肉",
         "しんどい"
+      ],
+      "zh-hans": [
+        "呵呵哒",
+        "强颜欢笑",
+        "青筋暴起",
+        "皮笑肉不笑",
+        "我忍"
       ]
     },
     "caption": "해맑게 웃으면서 옆에 핏대(#)가 솟은 반어 미소, 킹받지만 참아야 할 때. Cheerful caret-eyed grin paired with a twitching anger vein mark.",
@@ -15144,6 +18489,13 @@
         "真顔",
         "虚無",
         "無理"
+      ],
+      "zh-hans": [
+        "面无表情",
+        "无语",
+        "想离职",
+        "心累",
+        "愣住"
       ]
     },
     "caption": "아무 감정 없이 정면을 응시하며 침묵하는 무표정, 갑작스런 현타나 뇌정지에. Deadpan dot-eyed stare trailing off into awkward silence.",
@@ -15179,6 +18531,13 @@
         "くそっ",
         "悔しい",
         "ぷんぷん"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "烦死了",
+        "憋屈",
+        "可恶",
+        "抓狂"
       ]
     },
     "caption": "미간을 찡그리고 입을 꼭 다문 채 씩씩대는 고양이, 억울하고 답답한 투정에. Scrunched whiskered cat biting back frustration with an exclamation.",
@@ -15214,6 +18573,13 @@
         "障害",
         "炎上",
         "やばい"
+      ],
+      "zh-hans": [
+        "上线翻车",
+        "报错了",
+        "慌了",
+        "着火了",
+        "完蛋了"
       ]
     },
     "caption": "동공이 커져 떨며 불길을 바라보는 표정, 배포 직후 에러가 터졌을 때. Wide-eyed trembling face staring down flames during a live incident.",
@@ -15249,6 +18615,13 @@
         "びっくり",
         "衝撃",
         "マジか"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "瞳孔地震",
+        "震惊",
+        "难以置信",
+        "目瞪口呆"
       ]
     },
     "caption": "왕방울만 한 ⊙ 눈을 뜬 고양이의 이중 느낌표, 역대급 충격 소식에. Bug-eyed whiskered cat frozen with double bangs in disbelief.",
@@ -15284,6 +18657,13 @@
         "嬉しい",
         "わーい",
         "わろた"
+      ],
+      "zh-hans": [
+        "开心",
+        "哈哈",
+        "太好了",
+        "乐呵呵",
+        "爽"
       ]
     },
     "caption": "산뜻한 눈웃음과 활짝 연 입이 깔끔한 미소, 좋은 일에 경쾌하게 반길 때. Compact open-mouthed grin for effortless upbeat reactions.",
@@ -15320,6 +18700,13 @@
         "大好き",
         "キュン",
         "尊い"
+      ],
+      "zh-hans": [
+        "抱抱",
+        "贴贴",
+        "花痴",
+        "最爱你",
+        "欢迎欢迎"
       ]
     },
     "caption": "하트 눈을 반짝이며 두 팔 벌려 안으러 달려가는 표정, 격한 애정·환영에. Heart-eyed hugger rushing in with open arms and an extra heart.",
@@ -15355,6 +18742,13 @@
         "ぴえん",
         "悲しい",
         "泣き"
+      ],
+      "zh-hans": [
+        "哭唧唧",
+        "抽泣",
+        "难过",
+        "伤心",
+        "沮丧"
       ]
     },
     "caption": "여백 있는 괄호 안에서 입 벌리고 훌쩍이는 울상, 힘 빠지고 속상할 때. Spaced sobbing face with soft ellipsis for deflated, teary moments.",
@@ -15390,6 +18784,13 @@
         "怒り",
         "むかつく",
         "ぷんすか"
+      ],
+      "zh-hans": [
+        "哼",
+        "生气",
+        "不满",
+        "瞪你",
+        "臭脸"
       ]
     },
     "caption": "입꼬리를 'へ' 자로 꾹 내리고 흘겨보는 표정, 단호하게 불만을 표할 때. Scowling face with a sharp downturned frown and curt exclamation.",
@@ -15425,6 +18826,13 @@
         "シャキーン",
         "気合",
         "ファイト"
+      ],
+      "zh-hans": [
+        "认真",
+        "拼了",
+        "干就完了",
+        "斗志",
+        "准备就绪"
       ]
     },
     "caption": "비장한 눈썹에 불꽃을 얹은 정석 투지, 어려운 과제에 뛰어들 때. Classic sharp-browed face boosted by a fiery flame for big tasks.",
@@ -15460,6 +18868,13 @@
         "困った",
         "悩み",
         "微妙"
+      ],
+      "zh-hans": [
+        "为难",
+        "尴尬",
+        "不知道怎么说",
+        "犹豫",
+        "紧张"
       ]
     },
     "caption": "근심 어린 눈썹으로 식은땀을 흘리며 망설이는 표정, 거절이나 피드백이 애매할 때. Spaced furrowed face with a nervous sweat drop over awkward choices.",
@@ -15495,6 +18910,13 @@
         "ウィンク",
         "るんるん",
         "了解"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "眨眼",
+        "收到",
+        "没问题",
+        "哼歌"
       ]
     },
     "caption": "콧노래 음표를 달고 윙크하는 고양이, 가벼운 농담이나 쿨한 승인에. Whiskered cat winking with a musical note for breezy banter.",
@@ -15530,6 +18952,13 @@
         "お願い",
         "ぴえん",
         "助けて"
+      ],
+      "zh-hans": [
+        "求求了",
+        "救救孩子",
+        "急急急",
+        "求你了",
+        "抱大腿"
       ]
     },
     "caption": "질끈 감은 얼굴로 두 팔에 손까지 뻗어 매달리는 표정, 급한 부탁을 애원할 때. Desperate scrunched face reaching out eagerly with pleading arms.",
@@ -15565,6 +18994,13 @@
         "照れ",
         "えへへ",
         "恥ずかしい"
+      ],
+      "zh-hans": [
+        "嘿嘿嘿",
+        "被夸了",
+        "过奖了",
+        "脸红红",
+        "受宠若惊"
       ]
     },
     "caption": "발그레한 볼로 헤실헤실 웃으며 머쓱해하는 표정, 과분한 칭찬을 받을 때. Blushing open-smile face with a bashful sweat drop when praised.",
@@ -15600,6 +19036,13 @@
         "ありがとう",
         "感謝",
         "あざす"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "谢谢您",
+        "鞠躬",
+        "万分感谢",
+        "礼貌"
       ]
     },
     "caption": "볼을 살짝 물들이고 두 손을 공손히 모은 고양이, 정중하고 다정한 감사 인사에. Soft-blushing whiskered cat bowing with folded hands in thanks.",
@@ -15635,6 +19078,13 @@
         "すやすや",
         "おやすみ",
         "眠い"
+      ],
+      "zh-hans": [
+        "晚安",
+        "好梦",
+        "睡得香",
+        "休息一下",
+        "慵懒"
       ]
     },
     "caption": "편안한 ˘ω˘ 미소를 띤 채 스르르 잠든 표정, 꿀잠 예고나 나른한 휴식에. Peaceful spaced face drifting off with gentle zz sleep vibes.",
@@ -15670,6 +19120,13 @@
         "笑顔怒",
         "皮肉",
         "無理"
+      ],
+      "zh-hans": [
+        "保持微笑",
+        "心平气和",
+        "我不生气",
+        "淡定",
+        "忍住"
       ]
     },
     "caption": "보살처럼 웃지만 핏대(#)가 선 미소, 이너피스를 되뇌며 참을 때. Zen closed-eye smile undercut by a sharp anger vein mark.",
@@ -15705,6 +19162,13 @@
         "虚無",
         "しんどい",
         "呆れ"
+      ],
+      "zh-hans": [
+        "放空",
+        "累麻了",
+        "躺平",
+        "生无可恋",
+        "麻木"
       ]
     },
     "caption": "반쯤 풀린 눈으로 넋을 놓고 바라보는 얼굴, 나른한 무력감과 탈진 상태에. Half-lidded spaced face zoning out with a tired trailing ellipsis.",
@@ -15740,6 +19204,13 @@
         "悔しい",
         "むー",
         "ぷんぷん"
+      ],
+      "zh-hans": [
+        "委屈",
+        "不服",
+        "凭什么",
+        "抗议",
+        "冤枉"
       ]
     },
     "caption": "세모꼴로 입을 찡그리고 억울함을 호소하는 표정, 납득 안 가는 억까 항의에. Peaked frown with tilted brows protesting something plainly unfair.",
@@ -15776,6 +19247,13 @@
         "残業",
         "ぴえん",
         "しんどい"
+      ],
+      "zh-hans": [
+        "哭着加班",
+        "赶ddl",
+        "打工人",
+        "崩溃",
+        "火烧眉毛"
       ]
     },
     "caption": "세모 입으로 엉엉 울며 불길 속을 버티는 표정, 터진 일정과 장애 야근 때. Tearful triangle-mouthed face weeping amid burning deadlines.",
@@ -15811,6 +19289,13 @@
         "衝撃",
         "びっくり",
         "やばい"
+      ],
+      "zh-hans": [
+        "惊呆了",
+        "天哪",
+        "大型翻车",
+        "离谱",
+        "下巴掉了"
       ]
     },
     "caption": "둥근 눈과 커다란 입으로 경악하는 이중 느낌표, 믿기 힘든 대참사 소식에. Jaw-dropped hollow-eyed shock amplified by double exclamation marks.",
@@ -15846,6 +19331,13 @@
         "わーい",
         "嬉しい",
         "最高"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "太开心了",
+        "恭喜恭喜",
+        "运气爆棚",
+        "好耶"
       ]
     },
     "caption": "찡긋 접힌 눈으로 환하게 웃으며 흥얼대는 고양이, 최고의 희소식·축하에. Ecstatic whiskered cat beaming wide with a lively musical note.",
@@ -15881,6 +19373,13 @@
         "大好き",
         "キュン",
         "可愛い"
+      ],
+      "zh-hans": [
+        "喜欢你",
+        "爱心",
+        "可爱",
+        "送你小心心",
+        "支持你"
       ]
     },
     "caption": "맑고 큰 눈망울로 순수하게 웃으며 하트를 건네는 얼굴, 담백한 호감·응원에. Glossy bright-eyed smile sending a clean solid heart.",
@@ -15916,6 +19415,13 @@
         "ぴえん",
         "うるうる",
         "悲しい"
+      ],
+      "zh-hans": [
+        "泪汪汪",
+        "可怜兮兮",
+        "要哭了",
+        "蔫了",
+        "失落"
       ]
     },
     "caption": "눈물방울이 눈가에 매달려 글썽이는 울상, 속상해서 기운이 쏙 빠질 때. Compact face with tiny glistening teardrops trailing off softly.",
@@ -15951,6 +19457,13 @@
         "激怒",
         "むかつく",
         "やばい"
+      ],
+      "zh-hans": [
+        "气疯了",
+        "太过分了",
+        "拉黑",
+        "怒火中烧",
+        "要疯了"
       ]
     },
     "caption": "부릅뜬 눈으로 이를 드러낸 채 부들대는 표정, 어처구니없는 상황에 분노할 때. Wide-eyed spaced face baring gritted teeth in raw disbelief.",
@@ -15986,6 +19499,13 @@
         "気合",
         "ファイト",
         "よっしゃ"
+      ],
+      "zh-hans": [
+        "自信满满",
+        "我可以",
+        "稳了",
+        "正能量",
+        "热血"
       ]
     },
     "caption": "자신만만하게 웃으며 불꽃을 켜는 열정 얼굴, 해낼 수 있다는 긍정 에너지에. Upbeat determined smile radiating spark and can-do fire.",
@@ -16021,6 +19541,13 @@
         "はてな",
         "困惑",
         "微妙"
+      ],
+      "zh-hans": [
+        "疑问",
+        "啥意思",
+        "一脸懵",
+        "没看懂",
+        "为什么"
       ]
     },
     "caption": "물음표를 띄우고 식은땀을 흘리는 갸웃 표정, 이해 안 가는 요청에 되물을 때. Compact flat face with a question mark and sweat drop asking why.",
@@ -16056,6 +19583,13 @@
         "ウィンク",
         "了解",
         "余裕"
+      ],
+      "zh-hans": [
+        "眨眼",
+        "搞定",
+        "拿捏了",
+        "小菜一碟",
+        "轻松"
       ]
     },
     "caption": "한쪽 눈썹을 세워 당당히 윙크하고 음표를 날리는 얼굴, 일을 척척 해냈을 때. Confident full-width wink paired with a buoyant musical note.",
@@ -16091,6 +19625,13 @@
         "チラッ",
         "お願い",
         "すみません"
+      ],
+      "zh-hans": [
+        "探头",
+        "请教一下",
+        "冒昧打扰",
+        "拜托",
+        "有个问题"
       ]
     },
     "caption": "벽 뒤로 반쪽만 내밀고 두 손 모아 비는 표정, 바쁜 동료에게 슬쩍 질문할 때. Shy wall-peeker with folded hands sliding in for a quick favor.",
@@ -16126,6 +19667,13 @@
         "苦笑い",
         "ごめん",
         "照れ"
+      ],
+      "zh-hans": [
+        "苦笑",
+        "失误",
+        "手滑了",
+        "冒冷汗",
+        "被发现了"
       ]
     },
     "caption": "어색하게 웃으며 진땀을 두 방울이나 흘리는 표정, 작은 실수를 들켰을 때. Wry grinning face sweating twice over a minor slip-up.",
@@ -16161,6 +19709,13 @@
         "ありがとう",
         "感謝",
         "あざす"
+      ],
+      "zh-hans": [
+        "谢谢",
+        "真心感谢",
+        "拜托您了",
+        "合掌",
+        "温和"
       ]
     },
     "caption": "순하게 웃으며 합장한 따뜻한 얼굴, 담백하고 진심 어린 감사·부탁 인사에. Gentle soft-browed smile with folded hands for sincere gratitude.",
@@ -16196,6 +19751,13 @@
         "眠い",
         "疲れた",
         "おやすみ"
+      ],
+      "zh-hans": [
+        "累死了",
+        "秒睡",
+        "昏睡",
+        "困成狗",
+        "倒头就睡"
       ]
     },
     "caption": "일자로 꾹 감은 눈으로 기절하듯 잠든 얼굴, 깊은 피로와 졸음이 몰려올 때. Flat-eyed exhausted sleeper passed out hard with zz marks.",
@@ -16231,6 +19793,13 @@
         "真顔笑顔",
         "笑顔怒",
         "皮肉"
+      ],
+      "zh-hans": [
+        "职业假笑",
+        "礼貌微笑",
+        "营业模式",
+        "心如死灰",
+        "面带微笑"
       ]
     },
     "caption": "입만 올린 정적인 미소에 핏대(#)가 뜬 표정, 정중한 분노·사회적 미소에. Unblinking polite smile paired with a crisp anger hash mark.",
@@ -16266,6 +19835,13 @@
         "虚無",
         "遠い目",
         "おつ"
+      ],
+      "zh-hans": [
+        "看开了",
+        "算了",
+        "随便吧",
+        "佛了",
+        "下班吧"
       ]
     },
     "caption": "길게 다문 입으로 멀거니 먼 산을 보는 표정, 맥 빠지고 해탈한 순간에. Resigned classic face gazing blankly into the distance with ellipsis.",
@@ -16301,6 +19877,13 @@
         "ぷんぷん",
         "むー",
         "悔しい"
+      ],
+      "zh-hans": [
+        "哼",
+        "撒娇",
+        "人家不依",
+        "噘嘴",
+        "气鼓鼓"
       ]
     },
     "caption": "꽉 감은 눈으로 입술을 쭉 내밀어 투정 부리는 얼굴, 애교 섞인 삐짐에. Spaced scrunched face poking out pouty lips in cute protest.",
@@ -16336,6 +19919,13 @@
         "仕事",
         "開発",
         "気合"
+      ],
+      "zh-hans": [
+        "敲代码",
+        "专注模式",
+        "搬砖",
+        "开干",
+        "效率拉满"
       ]
     },
     "caption": "군더더기 없이 다부진 눈빛에 불꽃을 켠 작업 모드, 집중 코딩·빠른 처리 선언에. Compact locked-in face with a flame signaling full focus mode.",
@@ -16371,6 +19961,13 @@
         "びっくり",
         "衝撃",
         "えっ"
+      ],
+      "zh-hans": [
+        "惊呆",
+        "神反转",
+        "愣住了",
+        "我的天",
+        "出大问题"
       ]
     },
     "caption": "네모나게 입이 떡 벌어진 채 굳어버린 표정, 예상 밖 반전이나 대형 버그에. Spaced square-mouthed gasp frozen behind double exclamation points.",
@@ -16406,6 +20003,13 @@
         "わーい",
         "嬉しい",
         "おつ"
+      ],
+      "zh-hans": [
+        "万岁",
+        "下班啦",
+        "庆祝",
+        "上线成功",
+        "考过了"
       ]
     },
     "caption": "두 팔을 번쩍 흔들며 콧노래를 부르는 만세 표정, 칼퇴·합격·배포 성공에. Cheerful waving arms and music note celebrating a sweet win.",
@@ -16441,6 +20045,13 @@
         "ほっこり",
         "大好き",
         "癒し"
+      ],
+      "zh-hans": [
+        "治愈",
+        "温柔",
+        "暖暖的",
+        "爱你哟",
+        "小幸福"
       ]
     },
     "caption": "포근하게 눈꼬리를 내리며 하트를 띄운 미소, 고마움과 다정한 안부에. Soft spaced smile with warm drooping eyes and a solid heart.",
@@ -16476,6 +20087,13 @@
         "ぴえん",
         "泣き",
         "悲しい"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "流泪猫猫头",
+        "哭哭",
+        "伤心",
+        "泪流满面"
       ]
     },
     "caption": "줄줄 흐르는 눈물에 물방울까지 더한 고양이, 서럽고 축 처진 기분에. Tear-streaked whiskered cat paired with an extra blue teardrop.",
@@ -16511,6 +20129,13 @@
         "怒り",
         "むかつく",
         "無理"
+      ],
+      "zh-hans": [
+        "磨牙",
+        "受够了",
+        "爆发了",
+        "气死我了",
+        "可恶啊"
       ]
     },
     "caption": "질끈 감고 이를 바득바득 가는 분노 표정, 참았던 화가 팍 터질 때. Tight compact face grinding teeth with a sharp outburst bang.",
@@ -16546,6 +20171,13 @@
         "ファイト",
         "気合",
         "よし"
+      ],
+      "zh-hans": [
+        "奋斗",
+        "今日打卡",
+        "目标达成",
+        "鼓足干劲",
+        "冲冲冲"
       ]
     },
     "caption": "볼을 빵빵하게 부풀려 의지를 불태우는 파이팅 표정, 오늘의 목표 완주 선언에. Puffed-cheek determined face lit up with flames for goal crushing.",
@@ -16581,6 +20213,13 @@
         "チラッ",
         "悩み",
         "微妙"
+      ],
+      "zh-hans": [
+        "偷偷观察",
+        "察言观色",
+        "犹豫",
+        "气氛尴尬",
+        "不敢说"
       ]
     },
     "caption": "벽 뒤에서 살짝 얼굴을 내밀고 진땀 빼며 살피는 표정, 분위기·의견이 애매할 때. Wall-peeking face with furrowed brows sweating over an unsure vibe.",
@@ -16616,6 +20255,13 @@
         "てへぺろ",
         "イタズラ",
         "草"
+      ],
+      "zh-hans": [
+        "吐舌卖萌",
+        "嘻嘻",
+        "失误了嘛",
+        "装傻",
+        "俏皮"
       ]
     },
     "caption": "혀를 살짝 내밀고 찡긋 웃는 데헷 표정, 장난이나 귀여운 실수 무마에. Cheeky tongue-out face humming a note to play off a goof.",
@@ -16651,6 +20297,13 @@
         "お願い",
         "よろしく",
         "猫"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "求求啦",
+        "合十",
+        "帮忙看看代码",
+        "卑微"
       ]
     },
     "caption": "두 손을 꼭 모으고 애처롭게 올려다보는 고양이, 리뷰·도움 요청할 때. Puppy-eyed whiskered cat clasping hands together for a polite ask.",
@@ -16686,6 +20339,13 @@
         "チラッ",
         "ごめん",
         "照れ"
+      ],
+      "zh-hans": [
+        "探头",
+        "迟到了",
+        "对不起",
+        "偷偷溜进来",
+        "心虚"
       ]
     },
     "caption": "벽 뒤로 반쯤 숨어 진땀 흘리며 웃는 표정, 지각·실수 후 눈치 보며 인사할 때. Wall-peeker flashing an awkward sweaty grin while sneaking back in.",
@@ -16722,6 +20382,13 @@
         "感謝",
         "あざす",
         "尊い"
+      ],
+      "zh-hans": [
+        "感激涕零",
+        "救命恩人",
+        "谢谢大佬",
+        "抱抱",
+        "太感动了"
       ]
     },
     "caption": "울컥한 미소로 두 팔을 벌리고 합장까지 더한 감사 표정, 큰 도움에 감동할 때. Touched hugging face with folded hands expressing heartfelt thanks.",
@@ -16757,6 +20424,13 @@
         "疲れた",
         "しんどい",
         "おやすみ"
+      ],
+      "zh-hans": [
+        "小熊",
+        "累瘫",
+        "阵亡",
+        "电量耗尽",
+        "睡死过去"
       ]
     },
     "caption": "X자 눈으로 곯아떨어진 곰돌이, 체력 완전 방전·기절 수면 예고에. Knocked-out bear with X-eyes fast asleep after total exhaustion.",
@@ -16792,6 +20466,13 @@
         "笑顔怒",
         "皮肉",
         "くま"
+      ],
+      "zh-hans": [
+        "小熊",
+        "笑着生气",
+        "表面乖巧",
+        "内心不爽",
+        "呵呵呵"
       ]
     },
     "caption": "순진무구하게 웃는 곰돌이 옆에 핏대(#)가 번쩍, 귀엽지만 단단히 빡쳤을 때. Innocent-looking smiling bear sporting a sharp anger vein mark.",
@@ -16827,6 +20508,13 @@
         "真顔",
         "虚無",
         "くま"
+      ],
+      "zh-hans": [
+        "小熊",
+        "发愣",
+        "懒得理",
+        "无话可说",
+        "呆住"
       ]
     },
     "caption": "말없이 멍하니 앞만 쳐다보는 무표정 곰돌이, 할 말을 잃었거나 귀찮을 때. Blank-faced bear staring quietly ahead with a trailing ellipsis.",
@@ -16862,6 +20550,13 @@
         "ぷんぷん",
         "悔しい",
         "むー"
+      ],
+      "zh-hans": [
+        "切",
+        "不服气",
+        "嘟囔",
+        "发牢骚",
+        "冤死了"
       ]
     },
     "caption": "간결한 괄호 안에서 입을 삐죽이며 툴툴대는 표정, 짤막하게 억울함을 어필할 때. Crisp compact face with sharp brows and a snappy pouty bang.",
@@ -16898,6 +20593,13 @@
         "障害",
         "緊急",
         "やばい"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "告警",
+        "紧急情况",
+        "线上故障",
+        "拉响警报"
       ]
     },
     "caption": "사이렌 옆에서 바짝 얼어붙은 고양이, 긴급 장애 알림·비상 호출을 띄울 때. Panicked whiskered cat sounding a siren for urgent alerts.",
@@ -16933,6 +20635,13 @@
         "びっくり",
         "衝撃",
         "マジか"
+      ],
+      "zh-hans": [
+        "吓死我了",
+        "妈呀",
+        "什么鬼",
+        "真的吗",
+        "震撼"
       ]
     },
     "caption": "전통의 ﾟДﾟ 경악 얼굴에 느낌표 둘을 붙인 충격 반응, 짤막하고 강한 놀람에. Classic compact jaw-drop glyph accented by double exclamation marks.",
@@ -16968,6 +20677,13 @@
         "わーい",
         "嬉しい",
         "キラキラ"
+      ],
+      "zh-hans": [
+        "撒花",
+        "大获成功",
+        "欢呼",
+        "yyds",
+        "开派对"
       ]
     },
     "caption": "반짝임과 음표를 동시에 터뜨리며 활짝 웃는 얼굴, 대성공·축하 파티 무드에. Radiant laughing face bursting with sparkles and a cheerful note.",
@@ -17003,6 +20719,13 @@
         "キュン",
         "尊い",
         "大好き"
+      ],
+      "zh-hans": [
+        "心动",
+        "爱了爱了",
+        "本命",
+        "激动",
+        "脸红心跳"
       ]
     },
     "caption": "붉힌 볼로 반짝이며 하트를 뿜는 설렘 표정, 최애 칭찬이나 감격스러운 호응에. Blushing squeezed-eye smile glowing with sparkles and a heart.",
@@ -17038,6 +20761,13 @@
         "ぴえん",
         "泣き",
         "悲しい"
+      ],
+      "zh-hans": [
+        "大哭",
+        "好遗憾",
+        "掉眼泪",
+        "心痛",
+        "泪崩"
       ]
     },
     "caption": "훌쩍이는 울상에 파란 눈물방울까지 뚝 떨어진 얼굴, 짙은 아쉬움에. Full-width weeping face accented with a vivid blue teardrop.",
@@ -17073,6 +20803,13 @@
         "怒り",
         "むかつく",
         "ぷんぷん"
+      ],
+      "zh-hans": [
+        "小熊",
+        "生气了",
+        "气呼呼",
+        "不爽",
+        "别惹我"
       ]
     },
     "caption": "눈썹을 세우고 입술을 꾹 다문 채 뿔난 곰돌이, 단단히 화났음을 알릴 때. Grouchy bear clamping its mouth shut with angry brows and a bang.",
@@ -17108,6 +20845,13 @@
         "ファイト",
         "気合",
         "応援"
+      ],
+      "zh-hans": [
+        "鼓舞士气",
+        "出发",
+        "冲啊",
+        "团队加油",
+        "热血沸腾"
       ]
     },
     "caption": "두 팔을 치켜들고 불꽃 열정으로 응원하는 표정, 팀 사기 충전과 출발 구호에. Arms-raised hype face smiling fiercely beside a roaring flame.",
@@ -17143,6 +20887,13 @@
         "悩み",
         "はてな",
         "うーん"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "思考中",
+        "想不通",
+        "迷惑",
+        "这需求啥意思"
       ]
     },
     "caption": "눈을 감은 채 물음표를 띄운 고양이, 아리송한 스펙을 곱씹어 볼 때. Eyes-closed whiskered cat tilting a question mark in quiet doubt.",
@@ -17178,6 +20929,13 @@
         "るんるん",
         "草",
         "わろた"
+      ],
+      "zh-hans": [
+        "跳舞",
+        "扭一扭",
+        "嗨起来",
+        "摸鱼中",
+        "蹦迪"
       ]
     },
     "caption": "동글동글 ω 입만 남긴 채 두 팔 흔들며 춤추는 표정, 엉뚱하고 신난 딴청에. Minimal eyeless cat-mouth dancing with waving arms and a note.",
@@ -17213,6 +20971,13 @@
         "お願い",
         "祈り",
         "ぴえん"
+      ],
+      "zh-hans": [
+        "祈祷",
+        "保佑",
+        "上线顺利",
+        "千万别出bug",
+        "许愿"
       ]
     },
     "caption": "두 손 모아 질끈 감고 간절히 기도하는 얼굴, 배포 성공·승인 기원에. Tightly scrunched face clasping hands together in an earnest plea.",
@@ -17248,6 +21013,13 @@
         "照れ",
         "ごめん",
         "恥ずかしい"
+      ],
+      "zh-hans": [
+        "猫猫",
+        "羞死了",
+        "脸红",
+        "慌张",
+        "不好意思嘛"
       ]
     },
     "caption": "빨개진 볼로 땀방울을 튀기는 고양이, 민망한 실수나 수줍은 사과에. Blushing whiskered cat with bright sweat drops when flustered.",
@@ -17284,6 +21056,13 @@
         "あざす",
         "おつ",
         "感謝"
+      ],
+      "zh-hans": [
+        "谢谢",
+        "辛苦了",
+        "感谢",
+        "安心",
+        "平和"
       ]
     },
     "caption": "곱게 감은 눈으로 합장한 단정한 감사 표정, 업무·일상 어디든 깔끔한 고마움에. Clean serene face with folded hands for everyday gratitude.",

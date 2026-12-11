@@ -42,7 +42,13 @@ function createTestBundle(opts: {
       id: 'kao_0001',
       text: '(=´ω`*=)♥',
       category: 'grateful',
-      tags: { ko: ['감사', '고마워', 'ㄱㅅ', '감동'], en: ['thanks', 'grateful', 'tysm'], ja: ['ありがとう', 'あざす'] },
+      tags: {
+        ko: ['감사', '고마워', 'ㄱㅅ', '감동'],
+        en: ['thanks', 'grateful', 'tysm'],
+        ja: ['ありがとう', 'あざす'],
+        'zh-hans': ['谢谢', '感恩'],
+        'zh-hant': ['謝謝', '感恩'],
+      },
       caption: '따뜻하게 고마움을 전하는 고양이 미소. Warm cat smile expressing thanks.',
       traits: { has_emoji: false, rich_unicode: false, display_cells: 9, chat_width_px: 92 },
       source: 'wave0a_keep',
@@ -210,6 +216,18 @@ describe('@kaori/api', () => {
       await (await createApp(createTestBundle({ exactTagBoost: 0.05 })).fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent('정말 ㄱㅅ해요')}&limit=2`), tieAi)).json(),
     );
     expect(phrase.results[0]?.id).toBe('kao_0002');
+  });
+
+  it('serves zh-hans / zh-hant tags for Chinese locale aliases, and Traditional queries match without AI', async () => {
+    const app = createApp(createTestBundle());
+    const search = async (q: string, lang: string) =>
+      SearchResponseSchema.parse(await (await app.fetch(new Request(`http://kaori.test/v1/search?q=${encodeURIComponent(q)}&limit=1&lang=${lang}`), {})).json());
+    const hant = await search('謝謝', 'zh-TW');
+    expect(hant.mode).toBe('lexical-fallback');
+    expect(hant.results[0]?.id).toBe('kao_0001');
+    expect(hant.results[0]?.tags.slice(0, 2)).toEqual(['謝謝', '感恩']);
+    expect(hant.results[0]?.caption).toBe('Warm cat smile expressing thanks');
+    expect((await search('谢谢', 'zh-CN')).results[0]?.tags[0]).toBe('谢谢');
   });
 
   it('extracts vectors across all Workers AI and OpenAI response shapes', () => {

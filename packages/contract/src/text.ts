@@ -75,6 +75,13 @@ export function checkKaomojiHygiene(text: string): string[] {
 
 export const hasPictographicEmoji = (text: string): boolean => /\p{Extended_Pictographic}/u.test(text);
 
+/** Any Chinese BCP 47 tag (`zh`, `zh-CN`, `zh_TW`, `zh-Hant-HK`, ...) → the catalog's script locale; `null` otherwise. */
+export function chineseScript(tag: string): 'zh-hans' | 'zh-hant' | null {
+  const t = tag.trim().toLowerCase().replace(/_/g, '-');
+  if (t !== 'zh' && !t.startsWith('zh-')) return null;
+  return /^zh-(hant|tw|hk|mo)\b/.test(t) ? 'zh-hant' : 'zh-hans';
+}
+
 /**
  * Split a bilingual `<KO>. <EN>.` caption. The English half starts at the first sentence break
  * after which no Hangul remains, so Latin words inside the Korean half ("AI가 …") do not split early.

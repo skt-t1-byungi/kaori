@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "bundle_version": "2026.12.08",
+  "bundle_version": "2026.12.11",
   "count": 500,
   "embedding": {
     "model": "@cf/google/embeddinggemma-2",
@@ -22,20 +22,22 @@
   },
   "artifacts": {
     "vectors_file": "vectors_int8.bin",
-    "catalog_sha256": "ff1a751fc272b3552b9c7a8858e98632b5ed02381503db158694d74153c6adb7",
-    "vectors_sha256": "2b46ea4f22ba335a6f2003342f263f66ce8516a851cd15215c0fcb58ac4048f4",
+    "catalog_sha256": "07afe2a05416120f2b1142355a5f5464e379b0ae0fe5ff4d125727e6d4b24c39",
+    "vectors_sha256": "71571b0301188faf46b2978d87666015c2427386019ed54a49e2bd029d47cb8a",
     "vectors_byte_length": 384000
   },
   "eval_scores": {
-    "scope": "catalog-500-trilingual-exact-gold",
-    "eval_set_size": 168,
-    "hit_at_1": 0.3214,
-    "hit_at_5": 0.7262,
-    "mrr_at_10": 0.486,
-    "ko_hit_at_5": 0.7667,
+    "scope": "catalog-500-multilingual-exact-gold",
+    "eval_set_size": 216,
+    "hit_at_1": 0.3333,
+    "hit_at_5": 0.7269,
+    "mrr_at_10": 0.4825,
+    "ko_hit_at_5": 0.8,
     "en_hit_at_5": 0.625,
     "ja_hit_at_5": 0.625,
-    "category_hit_at_5": 0.9643,
-    "category_mrr_at_10": 0.8591
+    "zh_hans_hit_at_5": 0.6667,
+    "zh_hant_hit_at_5": 0.625,
+    "category_hit_at_5": 0.9676,
+    "category_mrr_at_10": 0.8673
   }
 }
