@@ -61,28 +61,21 @@ Raycast에서 **Import Extension** → [`apps/raycast`](apps/raycast) 폴더를 
 
 ## 어떻게 동작하나요
 
-```mermaid
-flowchart TB
-    subgraph build["배포 전 (카탈로그 변경 시 1회)"]
-        direction LR
-        C["카모지 500개<br/>catalog.json"] --> M1["임베딩 모델<br/>embeddinggemma-2"]
-        M1 -->|"int8 압축"| F[("vectors_int8.bin<br/>375KB 정적 파일")]
-    end
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+  <img alt="kaori 임베딩 검색 구조도" src="docs/architecture-light.svg" width="898">
+</picture>
 
-    subgraph runtime["검색 시 (요청 처리)"]
-        direction LR
-        Q["사용자 검색어<br/>Web · CLI · Raycast"] --> CA{"캐시 확인"}
-        CA -->|"HIT"| R["상위 카모지 반환"]
-        CA -->|"MISS"| M2["임베딩 모델<br/>embeddinggemma-2"]
-        M2 --> D["코사인 유사도 비교<br/>(500×768 내적)"]
-        D --> R
-    end
+> 배포 전과 검색 시에 같은 모델을 써서, 별도 벡터 DB 없이 메모리에서 바로 비슷한 카모지를 찾아요.  
+> 이메일·URL·키·전화번호·64자 초과 입력이나 AI 오류 시에는 검색어를 AI로 보내지 않고, 저장된 설명·태그의 글자 일치로 바로 찾아요.
 
-    F -.->|"Worker 부팅 시<br/>메모리 로드"| D
-```
+### 임베딩 모델
 
-> 배포 전·검색 시 모두 같은 Google `embeddinggemma-2`(Workers AI)를 쓰며, 동의어 사전·벡터 DB 없이 태그 완전일치(`+0.05`)만 더해요.  
-> 민감 입력(이메일·URL·키·전화번호·64자 초과)이나 AI 오류·한도 초과 시에는 임베딩 호출 없이 로컬 텍스트 매칭으로 응답합니다.
+[`@cf/google/embeddinggemma-2`](https://developers.cloudflare.com/workers-ai/models/embeddinggemma-2/) — [Google 발표](https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2/) · [Hugging Face](https://huggingface.co/google/embeddinggemma-2)
+
+- **출시 · 라이선스:** 2026-10-06 · Apache 2.0 · Gemma 4 기반 오픈웨이트
+- **특징 · 사양:** 전체 멀티모달 740M 중 텍스트 인코더 270M 사용 · 100+ 언어 · 8,192 토큰 · 768차원 *(MRL로 512 / 256 / 128차원 축소 가능)*
+- **선택 기준:** Cloudflare Workers AI 내장(별도 서버·API 키 없음, `$0.0017 / 1M` 토큰), `int8` 기준 1,000건당 약 `750 KB`, 자체 한·영·일 평가(168쿼리)에서 `bge-m3` · `qwen3-embedding-0.6b` 대비 정확도·초성 처리 우위
 
 ---
 
