@@ -29,14 +29,16 @@ $ kaori "ㅇㅇ" -1
 (o^-^)b
 ```
 
-## Web
+## 사용하기
 
-[kaori.byungi.dev](https://kaori.byungi.dev) 에서 바로 검색하고, 마음에 드는 얼굴을 눌러 복사할 수 있어요.  
-한국어 · English · 日本語를 자유롭게 섞어 써도 됩니다.
+| 채널 | 바로 쓰기 | 설명 |
+| --- | --- | --- |
+| **Web** | [kaori.byungi.dev](https://kaori.byungi.dev) | 바로 검색하고 클릭해서 복사 *(한·영·일 혼용)* |
+| **CLI** | `kaori` / `kao` *(Node 22+)* | 터미널 검색 & 파이프 복사 → [설치](#cli) |
+| **HTTP API** | `GET /v1/search` | API 키 없이 바로 호출 → [예시](#http-api) |
+| **Raycast** | Import Extension → [`apps/raycast`](apps/raycast) | 검색 후 `Enter`로 바로 붙여넣기 |
 
-## CLI
-
-터미널에서 바로 찾고 파이프로 클립보드에 넘길 수 있어요. *(별칭 `kao`, Node 22+)*
+### CLI
 
 ```bash
 pnpm install && pnpm build
@@ -45,19 +47,13 @@ cd apps/cli && npm link
 kaori "고마워" -1 | pbcopy
 ```
 
-## HTTP API
-
-API 키 없이 바로 호출해서 쓸 수 있어요.
+### HTTP API
 
 ```bash
 curl -sG "https://kaori.byungi.dev/v1/search" \
   --data-urlencode "q=눈치 보며 PR 리뷰" \
   --data-urlencode "limit=5"
 ```
-
-## Raycast
-
-Raycast에서 **Import Extension** → [`apps/raycast`](apps/raycast) 폴더를 열면 `Enter`로 바로 붙여넣을 수 있어요.
 
 ## 어떻게 동작하나요
 
@@ -66,16 +62,19 @@ Raycast에서 **Import Extension** → [`apps/raycast`](apps/raycast) 폴더를 
   <img alt="kaori 임베딩 검색 구조도" src="docs/architecture-light.svg" width="898">
 </picture>
 
-> 배포 전과 검색 시에 같은 모델을 써서, 별도 벡터 DB 없이 메모리에서 바로 비슷한 카모지를 찾아요.  
-> 이메일·URL·키·전화번호·64자 초과 입력이나 AI 오류 시에는 검색어를 AI로 보내지 않고, 저장된 설명·태그의 글자 일치로 바로 찾아요.
+- **인메모리 임베딩 검색:** 배포 전과 검색 시에 같은 모델을 써서, 별도 벡터 DB 없이 메모리에서 바로 비슷한 카모지를 찾아요.
+- **로컬 폴백:** 이메일·URL·키·전화번호·64자 초과 입력이나 AI 오류 시에는 검색어를 AI로 보내지 않고, 저장된 설명·태그의 글자 일치로 바로 찾아요.
 
 ### 임베딩 모델
 
 [`@cf/google/embeddinggemma-2`](https://developers.cloudflare.com/workers-ai/models/embeddinggemma-2/) — [Google 발표](https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2/) · [Hugging Face](https://huggingface.co/google/embeddinggemma-2)
 
-- **출시 · 라이선스:** 2026-10-06 · Apache 2.0 · Gemma 4 기반 오픈웨이트
-- **특징 · 사양:** 전체 멀티모달 740M 중 텍스트 인코더 270M 사용 · 100+ 언어 · 8,192 토큰 · 768차원 *(MRL로 512 / 256 / 128차원 축소 가능)*
-- **선택 기준:** Cloudflare Workers AI 내장(별도 서버·API 키 없음, `$0.0017 / 1M` 토큰), `int8` 기준 1,000건당 약 `750 KB`, 자체 한·영·일 평가(168쿼리)에서 `bge-m3` · `qwen3-embedding-0.6b` 대비 정확도·초성 처리 우위
+| 항목 | 내용 |
+| --- | --- |
+| **출시 · 라이선스** | 2026-10-06 · Apache 2.0 · Gemma 4 기반 오픈웨이트 |
+| **사양** | 텍스트 인코더 270M *(전체 멀티모달 740M)* · 100+ 언어 · 8,192 토큰 · 768차원 *(MRL 512 / 256 / 128)* |
+| **운영 비용 · 크기** | Cloudflare Workers AI 내장 *(별도 서버·API 키 없음, `$0.0017 / 1M` 토큰)* · `int8` 1,000건당 약 `750 KB` |
+| **선정 근거** | 자체 한·영·일 평가(168쿼리)에서 `bge-m3` · `qwen3-embedding-0.6b` 대비 정확도·초성 처리 우위 |
 
 ---
 
