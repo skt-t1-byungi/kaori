@@ -80,18 +80,20 @@ curl -sG "https://kaori.byungi.dev/v1/search" \
 
 ## 로컬에서 개발하기
 
-전체 워크스페이스에는 Node.js 22.22.2 이상과 `package.json`에 지정된 pnpm을 권장합니다. 저장소 루트에서 `pnpm install` 후 실행하세요.
+Astro 7을 포함한 전체 워크스페이스에는 Node.js 22.23.4 이상과 `package.json`에 지정된 pnpm이 필요합니다. 저장소 루트에서 `pnpm install` 후 실행하세요.
 
 | 명령 | 동작 |
 | --- | --- |
 | `pnpm dev:api` | 웹을 빌드한 뒤 로컬 Worker에서 웹과 API를 함께 제공합니다. 기본 주소는 `http://127.0.0.1:8787`입니다. |
-| `pnpm dev:web` | 별도 터미널에서 실행하면 Vite가 변경을 반영하고 `/v1`을 로컬 Worker로 전달합니다. |
+| `pnpm dev:web` | 별도 터미널에서 실행하면 Astro 개발 서버가 변경을 반영하고 `/v1`을 로컬 Worker로 전달합니다. |
 | `pnpm test` · `pnpm typecheck` · `pnpm build` | 테스트, 타입 검사, 전체 빌드를 각각 실행합니다. |
 | `pnpm validate:bundle` | 저장소에 포함된 카탈로그와 벡터의 무결성을 확인합니다. |
 
 로컬 Worker는 Cloudflare 로그인 없이 기본 추천과 키워드 검색을 제공합니다. 이때 `/v1/health`의 `ai_binding`은 `false`입니다. Wrangler가 로컬 환경의 AI·D1 바인딩 누락을 경고할 수 있습니다. 해당 환경에서는 두 서비스를 사용하지 않습니다.
 
-자체 호스팅 시 루트 `.env`에 `KAORI_SITE_URL=https://kaori.example.org`를 지정하면 빌드된 canonical과 Open Graph 주소가 바뀝니다. 사이트는 도메인 루트에 배포하세요. `KAORI_API_URL`은 개발 프록시 대상을 바꿉니다. 배포한 웹은 같은 도메인의 `/v1`을 사용합니다. Cloudflare에 배포하려면 [Worker 설정](apps/api/wrangler.jsonc)의 `routes`를 본인 도메인으로 바꾸거나 제거하고, [D1 바인딩과 마이그레이션](docs/data-contract.md#telemetry)을 확인하세요.
+웹은 Astro로 한국어(`/`), 영어(`/en/`), 일본어(`/ja/`), 중국어 간체(`/zh-hans/`)와 번체(`/zh-hant/`) 페이지를 미리 만듭니다. 언어별 주소를 그대로 공유할 수 있습니다. 정적 파일 서버는 하위 디렉터리의 `index.html`을 제공하고, 없는 경로에는 404를 반환해야 합니다. 사이트맵은 `/sitemap-index.xml`에 생성됩니다.
+
+자체 호스팅 시 루트 `.env`에 `KAORI_SITE_URL=https://kaori.example.org`를 지정하면 canonical, hreflang, Open Graph, 사이트맵과 robots.txt에 해당 주소를 사용합니다. 사이트는 도메인 루트에 배포하세요. `KAORI_API_URL`은 개발 프록시 대상을 바꿉니다. 배포한 웹은 같은 도메인의 `/v1`을 사용합니다. Cloudflare에 배포하려면 [Worker 설정](apps/api/wrangler.jsonc)의 `routes`를 본인 도메인으로 바꾸거나 제거하고, [D1 바인딩과 마이그레이션](docs/data-contract.md#telemetry)을 확인하세요.
 
 ## 어떻게 동작하나요
 

@@ -1,0 +1,15 @@
+---
+interface Props {
+  name: 'cli' | 'api' | 'ray' | 'copy' | 'check' | 'link';
+  size?: number;
+}
+const { name, size = 16 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {name === 'cli' && <><path d="m4.5 6.5 4.2 3.5-4.2 3.5" /><path d="M10.5 14h5" /></>}
+  {name === 'api' && <><circle cx="10" cy="10" r="7.2" /><path d="M2.8 10h14.4" /><path d="M10 2.8a11 11 0 0 1 0 14.4 11 11 0 0 1 0-14.4Z" /></>}
+  {name === 'ray' && <><path d="M7.5 7.5V5.2a2.2 2.2 0 1 0-2.2 2.3H14.7a2.2 2.2 0 1 0-2.2-2.3v9.6a2.2 2.2 0 1 0 2.2-2.3H5.3a2.2 2.2 0 1 0 2.2 2.3V7.5Z" /></>}
+  {name === 'copy' && <><rect x="6.5" y="6.5" width="10" height="10" rx="2.5"/><path d="M13.5 6.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v7A1.5 1.5 0 0 0 5 13.5h1.5"/></>}
+  {name === 'check' && <><path d="m4.5 10.5 3.5 3.5 7.5-8"/></>}
+  {name === 'link' && <><path d="M7 13 13.5 6.5M8 6.5h5.5V12"/></>}
+</svg>

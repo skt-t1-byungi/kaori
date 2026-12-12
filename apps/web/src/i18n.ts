@@ -1,8 +1,15 @@
-import { chineseScript } from '@kaori/contract/text';
+export const languages = [
+  { code: 'ko', label: '한국어' },
+  { code: 'en', label: 'English' },
+  { code: 'ja', label: '日本語' },
+  { code: 'zh-hans', label: '简体中文' },
+  { code: 'zh-hant', label: '繁體中文' },
+] as const;
 
-export type Locale = 'ko' | 'en' | 'ja' | 'zh-hans' | 'zh-hant';
+export type Locale = (typeof languages)[number]['code'];
+export const localePath = (code: Locale) => code === 'ko' ? '/' : `/${code}/`;
 export type ChipTone = 'yellow' | 'mint' | 'sky' | 'coral' | 'lilac';
-export type MoodChip = { id: string; label: string; tone: ChipTone };
+export type MoodChip = { label: string; tone: ChipTone };
 export type ChannelId = 'cli' | 'api' | 'ray';
 
 /** One search hit as a demo window prints it. */
@@ -25,19 +32,7 @@ export interface LocaleDemo {
   ray: { query: string; rows: readonly DemoHit[] };
 }
 
-export interface LocaleCopy {
-  title: string;
-  description: string;
-  homeLabel: string;
-  navLabel: string;
-  headline: string;
-  sub: string;
-  placeholder: string;
-  searchLabel: string;
-  searchSubmitLabel: string;
-  clearLabel: string;
-  chips: readonly MoodChip[];
-  resultsLabel: string;
+interface SearchCopy {
   statusIdle: string;
   statusSearching: (q: string) => string;
   statusDone: (q: string, n: number) => string;
@@ -61,6 +56,22 @@ export interface LocaleCopy {
   retryLabel: string;
   srCopied: (text: string) => string;
   categories: Readonly<Record<string, string>>;
+  footerData: (count: number, version: string) => string;
+}
+
+export interface LocaleCopy {
+  title: string;
+  description: string;
+  homeLabel: string;
+  navLabel: string;
+  headline: string;
+  sub: string;
+  placeholder: string;
+  searchLabel: string;
+  searchSubmitLabel: string;
+  clearLabel: string;
+  chips: readonly MoodChip[];
+  resultsLabel: string;
   anyTitle: string;
   anySub: string;
   live: string;
@@ -72,7 +83,6 @@ export interface LocaleCopy {
   rayPaste: string;
   rayCopy: string;
   demo: LocaleDemo;
-  footerData: (count: number, version: string) => string;
   footerStatus: string;
 }
 
@@ -89,38 +99,13 @@ export const COPY: Record<Locale, LocaleCopy> = {
     searchSubmitLabel: '찾기',
     clearLabel: '검색어 지우기',
     chips: [
-      { id: 'excited', label: '신난다', tone: 'yellow' },
-      { id: 'thanks', label: '고마워', tone: 'mint' },
-      { id: 'shy', label: '머쓱', tone: 'sky' },
-      { id: 'ironic', label: '겉으론 웃는데 속으론 빡침', tone: 'coral' },
-      { id: 'tired', label: '퇴근하고 싶다', tone: 'lilac' },
+      { label: '신난다', tone: 'yellow' },
+      { label: '고마워', tone: 'mint' },
+      { label: '머쓱', tone: 'sky' },
+      { label: '겉으론 웃는데 속으론 빡침', tone: 'coral' },
+      { label: '퇴근하고 싶다', tone: 'lilac' },
     ],
     resultsLabel: '카모지 목록',
-    statusIdle: '이런 카모지는 어때요?',
-    statusSearching: (q) => `‘${q}’ 느낌 찾는 중`,
-    statusDone: (q, n) => `‘${q}’ 느낌 카모지 ${n}개`,
-    statusNone: (q) => `‘${q}’에 맞는 카모지를 못 찾았어요`,
-    statusFallbackDone: (q, n) => `‘${q}’ 키워드 검색 ${n}개 (기본 모드)`,
-    statusFallbackNone: (q) => `‘${q}’ 키워드 검색 결과를 못 찾았어요`,
-    statusOffline: '연결이 잠깐 끊겼어요. 보던 카모지는 그대로 복사할 수 있어요',
-    resetLabel: '처음으로',
-    hint: ['누르면 바로 복사돼요 · ', '방향키', '로 고르고 ', '↵'],
-    copyHint: '복사',
-    copyLabel: '복사',
-    copiedBadge: '복사했어요 ✓',
-    copyFailed: '복사가 막혀 있어요. 브라우저의 클립보드 권한을 확인해 주세요',
-    copiedToast: '클립보드에 복사했어요',
-    emptyTitle: (q) => `‘${q}’… 어떤 기분인지 아직 모르겠어요`,
-    emptyOffline: '연결이 잠깐 끊겼어요',
-    emptyHint: '조금 더 풀어 쓰거나, 아래 기분을 눌러 보세요',
-    fallbackHint: '지금은 기본 키워드 검색으로 동작 중이에요. 짧은 단어로 찾거나 잠시 뒤 다시 시도해 보세요',
-    offlineHint: '잠시 뒤 다시 시도해 주세요',
-    retryLabel: '다시 시도',
-    srCopied: (text) => `${text} 복사했어요`,
-    categories: {
-      happy: '기쁨', playful: '장난', grateful: '감사', begging: '부탁', love: '사랑', shy: '머쓱', blank: '멍', surprised: '놀람',
-      work: '일', resolute: '다짐', ironic: '반어', angry: '화남', frustrated: '답답', tired: '피곤', sad: '슬픔', conflicted: '고민',
-    },
     anyTitle: '이렇게도 쓸 수 있어요',
     anySub: '직접 만든 봇에서는 지금 바로, 터미널과 런처에서는 곧 웹과 똑같이 찾을 수 있어요. 가입이나 API 키는 필요 없어요.',
     live: '바로 써요',
@@ -161,7 +146,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
         ],
       },
     },
-    footerData: (count, version) => `카모지 ${count}개 · 데이터 ${version}`,
     footerStatus: '서비스 상태 ↗',
   },
   en: {
@@ -176,38 +160,13 @@ export const COPY: Record<Locale, LocaleCopy> = {
     searchSubmitLabel: 'Search',
     clearLabel: 'Clear search',
     chips: [
-      { id: 'excited', label: 'so hyped', tone: 'yellow' },
-      { id: 'thanks', label: 'tysm', tone: 'mint' },
-      { id: 'shy', label: 'awkward', tone: 'sky' },
-      { id: 'ironic', label: 'smiling politely while screaming inside', tone: 'coral' },
-      { id: 'tired', label: 'wanna go home', tone: 'lilac' },
+      { label: 'so hyped', tone: 'yellow' },
+      { label: 'tysm', tone: 'mint' },
+      { label: 'awkward', tone: 'sky' },
+      { label: 'smiling politely while screaming inside', tone: 'coral' },
+      { label: 'wanna go home', tone: 'lilac' },
     ],
     resultsLabel: 'Kaomoji results',
-    statusIdle: 'How about these?',
-    statusSearching: (q) => `Finding “${q}” vibes`,
-    statusDone: (q, n) => `${n} kaomoji for “${q}”`,
-    statusNone: (q) => `No kaomoji for “${q}” yet`,
-    statusFallbackDone: (q, n) => `${n} keyword matches for “${q}” (basic mode)`,
-    statusFallbackNone: (q) => `No keyword matches for “${q}”`,
-    statusOffline: 'Connection dropped for a moment. You can still copy what you see',
-    resetLabel: 'Start over',
-    hint: ['Click to copy · ', 'Arrows', ' to pick, ', '↵'],
-    copyHint: 'Copy',
-    copyLabel: 'Copy',
-    copiedBadge: 'Copied ✓',
-    copyFailed: 'Copy was blocked. Check your browser’s clipboard permission',
-    copiedToast: 'Copied to clipboard',
-    emptyTitle: (q) => `“${q}”… not sure what mood that is yet`,
-    emptyOffline: 'Connection dropped for a moment',
-    emptyHint: 'Try describing it a bit more, or tap a mood below',
-    fallbackHint: 'Using basic keyword matching right now. Try a shorter keyword or try again in a moment',
-    offlineHint: 'Please try again in a moment',
-    retryLabel: 'Try again',
-    srCopied: (text) => `Copied ${text}`,
-    categories: {
-      happy: 'happy', playful: 'playful', grateful: 'thanks', begging: 'please', love: 'love', shy: 'shy', blank: 'blank', surprised: 'surprised',
-      work: 'work', resolute: 'determined', ironic: 'ironic', angry: 'angry', frustrated: 'frustrated', tired: 'tired', sad: 'sad', conflicted: 'torn',
-    },
     anyTitle: 'Use it wherever you type',
     anySub: 'Use the same search from your own bot today, and from the terminal and your launcher soon. No sign-up, no API key.',
     live: 'Live',
@@ -249,7 +208,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
         ],
       },
     },
-    footerData: (count, version) => `${count} kaomoji · data ${version}`,
     footerStatus: 'Service status ↗',
   },
   ja: {
@@ -264,38 +222,13 @@ export const COPY: Record<Locale, LocaleCopy> = {
     searchSubmitLabel: '検索',
     clearLabel: '検索をクリア',
     chips: [
-      { id: 'excited', label: 'テンション上がる', tone: 'yellow' },
-      { id: 'thanks', label: 'あざす', tone: 'mint' },
-      { id: 'shy', label: '気まずい', tone: 'sky' },
-      { id: 'ironic', label: '笑顔だけど内心ブチギレ', tone: 'coral' },
-      { id: 'tired', label: '帰りたい', tone: 'lilac' },
+      { label: 'テンション上がる', tone: 'yellow' },
+      { label: 'あざす', tone: 'mint' },
+      { label: '気まずい', tone: 'sky' },
+      { label: '笑顔だけど内心ブチギレ', tone: 'coral' },
+      { label: '帰りたい', tone: 'lilac' },
     ],
     resultsLabel: '顔文字の一覧',
-    statusIdle: 'こんな顔文字はいかが？',
-    statusSearching: (q) => `「${q}」っぽい顔を探し中`,
-    statusDone: (q, n) => `「${q}」の顔文字 ${n}件`,
-    statusNone: (q) => `「${q}」に合う顔文字が見つかりません`,
-    statusFallbackDone: (q, n) => `「${q}」キーワード検索 ${n}件（簡易モード）`,
-    statusFallbackNone: (q) => `「${q}」に一致するキーワードが見つかりません`,
-    statusOffline: '接続が一瞬切れました。表示中の顔文字はそのままコピーできます',
-    resetLabel: '最初に戻る',
-    hint: ['押すとすぐコピー · ', '矢印キー', 'で選んで ', '↵'],
-    copyHint: 'コピー',
-    copyLabel: 'コピー',
-    copiedBadge: 'コピーしました ✓',
-    copyFailed: 'コピーがブロックされました。クリップボードの権限を確認してください',
-    copiedToast: 'クリップボードにコピーしました',
-    emptyTitle: (q) => `「${q}」…どんな気分かまだ分かりません`,
-    emptyOffline: '接続が一瞬切れました',
-    emptyHint: 'もう少し詳しく書くか、下の気分を押してみてください',
-    fallbackHint: '現在は簡易キーワード検索で動作しています。短い言葉で探すか、少し待ってからもう一度お試しください',
-    offlineHint: '少し待ってからもう一度お試しください',
-    retryLabel: 'もう一度',
-    srCopied: (text) => `${text} をコピーしました`,
-    categories: {
-      happy: 'うれしい', playful: 'おふざけ', grateful: '感謝', begging: 'お願い', love: '好き', shy: '照れ', blank: '無', surprised: '驚き',
-      work: '仕事', resolute: '決意', ironic: '皮肉', angry: '怒り', frustrated: 'もやもや', tired: '疲れ', sad: '悲しい', conflicted: '葛藤',
-    },
     anyTitle: 'ほかの場所でも使えます',
     anySub: '自作のボットからは今すぐ、ターミナルとランチャーからはまもなく、Webと同じように検索できます。登録もAPIキーも要りません。',
     live: '利用できます',
@@ -337,7 +270,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
         ],
       },
     },
-    footerData: (count, version) => `顔文字 ${count}件 · データ ${version}`,
     footerStatus: 'サービス状況 ↗',
   },
   'zh-hans': {
@@ -352,38 +284,13 @@ export const COPY: Record<Locale, LocaleCopy> = {
     searchSubmitLabel: '搜索',
     clearLabel: '清空搜索',
     chips: [
-      { id: 'excited', label: '好耶', tone: 'yellow' },
-      { id: 'thanks', label: '感恩', tone: 'mint' },
-      { id: 'shy', label: '尴尬', tone: 'sky' },
-      { id: 'ironic', label: '表面微笑内心崩溃', tone: 'coral' },
-      { id: 'tired', label: '想下班', tone: 'lilac' },
+      { label: '好耶', tone: 'yellow' },
+      { label: '感恩', tone: 'mint' },
+      { label: '尴尬', tone: 'sky' },
+      { label: '表面微笑内心崩溃', tone: 'coral' },
+      { label: '想下班', tone: 'lilac' },
     ],
     resultsLabel: '颜文字列表',
-    statusIdle: '这些颜文字怎么样？',
-    statusSearching: (q) => `正在找“${q}”的感觉`,
-    statusDone: (q, n) => `“${q}”的颜文字 ${n} 个`,
-    statusNone: (q) => `没找到适合“${q}”的颜文字`,
-    statusFallbackDone: (q, n) => `“${q}”关键词搜索 ${n} 个（基础模式）`,
-    statusFallbackNone: (q) => `没有找到匹配“${q}”的关键词`,
-    statusOffline: '连接暂时断开了。已经显示的颜文字照样可以复制',
-    resetLabel: '回到开头',
-    hint: ['点一下就复制 · ', '方向键', ' 选择，', '↵'],
-    copyHint: '复制',
-    copyLabel: '复制',
-    copiedBadge: '已复制 ✓',
-    copyFailed: '复制被拦截了。请检查浏览器的剪贴板权限',
-    copiedToast: '已复制到剪贴板',
-    emptyTitle: (q) => `“${q}”……还看不出是什么心情`,
-    emptyOffline: '连接暂时断开了',
-    emptyHint: '再多描述一点，或者点下面的心情试试',
-    fallbackHint: '现在是基础关键词搜索模式。试试更短的词，或者稍后再试',
-    offlineHint: '请稍后再试',
-    retryLabel: '重试',
-    srCopied: (text) => `已复制 ${text}`,
-    categories: {
-      happy: '开心', playful: '调皮', grateful: '感谢', begging: '拜托', love: '喜欢', shy: '害羞', blank: '放空', surprised: '惊讶',
-      work: '上班', resolute: '决心', ironic: '反讽', angry: '生气', frustrated: '郁闷', tired: '疲惫', sad: '难过', conflicted: '纠结',
-    },
     anyTitle: '在别处也能用',
     anySub: '自己做的机器人现在就能接入，终端和启动器也即将上线，搜索效果和网页一样。无需注册，也不用 API 密钥。',
     live: '现在可用',
@@ -425,7 +332,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
         ],
       },
     },
-    footerData: (count, version) => `颜文字 ${count} 个 · 数据 ${version}`,
     footerStatus: '服务状态 ↗',
   },
   'zh-hant': {
@@ -440,38 +346,13 @@ export const COPY: Record<Locale, LocaleCopy> = {
     searchSubmitLabel: '搜尋',
     clearLabel: '清除搜尋',
     chips: [
-      { id: 'excited', label: '好耶', tone: 'yellow' },
-      { id: 'thanks', label: '謝啦', tone: 'mint' },
-      { id: 'shy', label: '尷尬', tone: 'sky' },
-      { id: 'ironic', label: '表面微笑內心崩潰', tone: 'coral' },
-      { id: 'tired', label: '想下班', tone: 'lilac' },
+      { label: '好耶', tone: 'yellow' },
+      { label: '謝啦', tone: 'mint' },
+      { label: '尷尬', tone: 'sky' },
+      { label: '表面微笑內心崩潰', tone: 'coral' },
+      { label: '想下班', tone: 'lilac' },
     ],
     resultsLabel: '顏文字列表',
-    statusIdle: '這些顏文字如何？',
-    statusSearching: (q) => `正在找「${q}」的感覺`,
-    statusDone: (q, n) => `「${q}」的顏文字 ${n} 個`,
-    statusNone: (q) => `找不到適合「${q}」的顏文字`,
-    statusFallbackDone: (q, n) => `「${q}」關鍵字搜尋 ${n} 個（基本模式）`,
-    statusFallbackNone: (q) => `找不到符合「${q}」的關鍵字`,
-    statusOffline: '連線暫時中斷了。畫面上的顏文字還是可以複製',
-    resetLabel: '回到開頭',
-    hint: ['點一下就複製 · ', '方向鍵', ' 選擇，', '↵'],
-    copyHint: '複製',
-    copyLabel: '複製',
-    copiedBadge: '已複製 ✓',
-    copyFailed: '複製被擋下了。請檢查瀏覽器的剪貼簿權限',
-    copiedToast: '已複製到剪貼簿',
-    emptyTitle: (q) => `「${q}」……還看不出是什麼心情`,
-    emptyOffline: '連線暫時中斷了',
-    emptyHint: '再多描述一點，或點下面的心情試試看',
-    fallbackHint: '目前使用基本關鍵字搜尋。試試更短的詞，或稍後再試一次',
-    offlineHint: '請稍後再試一次',
-    retryLabel: '再試一次',
-    srCopied: (text) => `已複製 ${text}`,
-    categories: {
-      happy: '開心', playful: '調皮', grateful: '感謝', begging: '拜託', love: '喜歡', shy: '害羞', blank: '放空', surprised: '驚訝',
-      work: '上班', resolute: '決心', ironic: '反諷', angry: '生氣', frustrated: '鬱悶', tired: '疲憊', sad: '難過', conflicted: '糾結',
-    },
     anyTitle: '在其他地方也能用',
     anySub: '自己做的機器人現在就能串接，終端機和啟動器也即將推出，搜尋結果和網頁一樣。不用註冊，也不需要 API 金鑰。',
     live: '現在可用',
@@ -513,15 +394,149 @@ export const COPY: Record<Locale, LocaleCopy> = {
         ],
       },
     },
-    footerData: (count, version) => `顏文字 ${count} 個 · 資料 ${version}`,
     footerStatus: '服務狀態 ↗',
   },
 };
 
-export const isLocale = (value: string | null | undefined): value is Locale => !!value && Object.hasOwn(COPY, value);
-
-export function detectInitialLocale(saved: string | null): Locale {
-  if (isLocale(saved)) return saved;
-  const nav = (navigator.languages?.[0] ?? navigator.language ?? 'ko').toLowerCase();
-  return chineseScript(nav) ?? (nav.startsWith('ja') ? 'ja' : nav.startsWith('en') ? 'en' : 'ko');
-}
+export const SEARCH: Record<Locale, SearchCopy> = {
+  ko: {
+    statusIdle: '이런 카모지는 어때요?',
+    statusSearching: (q) => `‘${q}’ 느낌 찾는 중`,
+    statusDone: (q, n) => `‘${q}’ 느낌 카모지 ${n}개`,
+    statusNone: (q) => `‘${q}’에 맞는 카모지를 못 찾았어요`,
+    statusFallbackDone: (q, n) => `‘${q}’ 키워드 검색 ${n}개 (기본 모드)`,
+    statusFallbackNone: (q) => `‘${q}’ 키워드 검색 결과를 못 찾았어요`,
+    statusOffline: '연결이 잠깐 끊겼어요. 보던 카모지는 그대로 복사할 수 있어요',
+    resetLabel: '처음으로',
+    hint: ['누르면 바로 복사돼요 · ', '방향키', '로 고르고 ', '↵'],
+    copyHint: '복사',
+    copyLabel: '복사',
+    copiedBadge: '복사했어요 ✓',
+    copyFailed: '복사가 막혀 있어요. 브라우저의 클립보드 권한을 확인해 주세요',
+    copiedToast: '클립보드에 복사했어요',
+    emptyTitle: (q) => `‘${q}’… 어떤 기분인지 아직 모르겠어요`,
+    emptyOffline: '연결이 잠깐 끊겼어요',
+    emptyHint: '조금 더 풀어 쓰거나, 아래 기분을 눌러 보세요',
+    fallbackHint: '지금은 기본 키워드 검색으로 동작 중이에요. 짧은 단어로 찾거나 잠시 뒤 다시 시도해 보세요',
+    offlineHint: '잠시 뒤 다시 시도해 주세요',
+    retryLabel: '다시 시도',
+    srCopied: (text) => `${text} 복사했어요`,
+    categories: {
+      happy: '기쁨', playful: '장난', grateful: '감사', begging: '부탁', love: '사랑', shy: '머쓱', blank: '멍', surprised: '놀람',
+      work: '일', resolute: '다짐', ironic: '반어', angry: '화남', frustrated: '답답', tired: '피곤', sad: '슬픔', conflicted: '고민',
+    },
+    footerData: (count, version) => `카모지 ${count}개 · 데이터 ${version}`,
+  },
+  en: {
+    statusIdle: 'How about these?',
+    statusSearching: (q) => `Finding “${q}” vibes`,
+    statusDone: (q, n) => `${n} kaomoji for “${q}”`,
+    statusNone: (q) => `No kaomoji for “${q}” yet`,
+    statusFallbackDone: (q, n) => `${n} keyword matches for “${q}” (basic mode)`,
+    statusFallbackNone: (q) => `No keyword matches for “${q}”`,
+    statusOffline: 'Connection dropped for a moment. You can still copy what you see',
+    resetLabel: 'Start over',
+    hint: ['Click to copy · ', 'Arrows', ' to pick, ', '↵'],
+    copyHint: 'Copy',
+    copyLabel: 'Copy',
+    copiedBadge: 'Copied ✓',
+    copyFailed: 'Copy was blocked. Check your browser’s clipboard permission',
+    copiedToast: 'Copied to clipboard',
+    emptyTitle: (q) => `“${q}”… not sure what mood that is yet`,
+    emptyOffline: 'Connection dropped for a moment',
+    emptyHint: 'Try describing it a bit more, or tap a mood below',
+    fallbackHint: 'Using basic keyword matching right now. Try a shorter keyword or try again in a moment',
+    offlineHint: 'Please try again in a moment',
+    retryLabel: 'Try again',
+    srCopied: (text) => `Copied ${text}`,
+    categories: {
+      happy: 'happy', playful: 'playful', grateful: 'thanks', begging: 'please', love: 'love', shy: 'shy', blank: 'blank', surprised: 'surprised',
+      work: 'work', resolute: 'determined', ironic: 'ironic', angry: 'angry', frustrated: 'frustrated', tired: 'tired', sad: 'sad', conflicted: 'torn',
+    },
+    footerData: (count, version) => `${count} kaomoji · data ${version}`,
+  },
+  ja: {
+    statusIdle: 'こんな顔文字はいかが？',
+    statusSearching: (q) => `「${q}」っぽい顔を探し中`,
+    statusDone: (q, n) => `「${q}」の顔文字 ${n}件`,
+    statusNone: (q) => `「${q}」に合う顔文字が見つかりません`,
+    statusFallbackDone: (q, n) => `「${q}」キーワード検索 ${n}件（簡易モード）`,
+    statusFallbackNone: (q) => `「${q}」に一致するキーワードが見つかりません`,
+    statusOffline: '接続が一瞬切れました。表示中の顔文字はそのままコピーできます',
+    resetLabel: '最初に戻る',
+    hint: ['押すとすぐコピー · ', '矢印キー', 'で選んで ', '↵'],
+    copyHint: 'コピー',
+    copyLabel: 'コピー',
+    copiedBadge: 'コピーしました ✓',
+    copyFailed: 'コピーがブロックされました。クリップボードの権限を確認してください',
+    copiedToast: 'クリップボードにコピーしました',
+    emptyTitle: (q) => `「${q}」…どんな気分かまだ分かりません`,
+    emptyOffline: '接続が一瞬切れました',
+    emptyHint: 'もう少し詳しく書くか、下の気分を押してみてください',
+    fallbackHint: '現在は簡易キーワード検索で動作しています。短い言葉で探すか、少し待ってからもう一度お試しください',
+    offlineHint: '少し待ってからもう一度お試しください',
+    retryLabel: 'もう一度',
+    srCopied: (text) => `${text} をコピーしました`,
+    categories: {
+      happy: 'うれしい', playful: 'おふざけ', grateful: '感謝', begging: 'お願い', love: '好き', shy: '照れ', blank: '無', surprised: '驚き',
+      work: '仕事', resolute: '決意', ironic: '皮肉', angry: '怒り', frustrated: 'もやもや', tired: '疲れ', sad: '悲しい', conflicted: '葛藤',
+    },
+    footerData: (count, version) => `顔文字 ${count}件 · データ ${version}`,
+  },
+  'zh-hans': {
+    statusIdle: '这些颜文字怎么样？',
+    statusSearching: (q) => `正在找“${q}”的感觉`,
+    statusDone: (q, n) => `“${q}”的颜文字 ${n} 个`,
+    statusNone: (q) => `没找到适合“${q}”的颜文字`,
+    statusFallbackDone: (q, n) => `“${q}”关键词搜索 ${n} 个（基础模式）`,
+    statusFallbackNone: (q) => `没有找到匹配“${q}”的关键词`,
+    statusOffline: '连接暂时断开了。已经显示的颜文字照样可以复制',
+    resetLabel: '回到开头',
+    hint: ['点一下就复制 · ', '方向键', ' 选择，', '↵'],
+    copyHint: '复制',
+    copyLabel: '复制',
+    copiedBadge: '已复制 ✓',
+    copyFailed: '复制被拦截了。请检查浏览器的剪贴板权限',
+    copiedToast: '已复制到剪贴板',
+    emptyTitle: (q) => `“${q}”……还看不出是什么心情`,
+    emptyOffline: '连接暂时断开了',
+    emptyHint: '再多描述一点，或者点下面的心情试试',
+    fallbackHint: '现在是基础关键词搜索模式。试试更短的词，或者稍后再试',
+    offlineHint: '请稍后再试',
+    retryLabel: '重试',
+    srCopied: (text) => `已复制 ${text}`,
+    categories: {
+      happy: '开心', playful: '调皮', grateful: '感谢', begging: '拜托', love: '喜欢', shy: '害羞', blank: '放空', surprised: '惊讶',
+      work: '上班', resolute: '决心', ironic: '反讽', angry: '生气', frustrated: '郁闷', tired: '疲惫', sad: '难过', conflicted: '纠结',
+    },
+    footerData: (count, version) => `颜文字 ${count} 个 · 数据 ${version}`,
+  },
+  'zh-hant': {
+    statusIdle: '這些顏文字如何？',
+    statusSearching: (q) => `正在找「${q}」的感覺`,
+    statusDone: (q, n) => `「${q}」的顏文字 ${n} 個`,
+    statusNone: (q) => `找不到適合「${q}」的顏文字`,
+    statusFallbackDone: (q, n) => `「${q}」關鍵字搜尋 ${n} 個（基本模式）`,
+    statusFallbackNone: (q) => `找不到符合「${q}」的關鍵字`,
+    statusOffline: '連線暫時中斷了。畫面上的顏文字還是可以複製',
+    resetLabel: '回到開頭',
+    hint: ['點一下就複製 · ', '方向鍵', ' 選擇，', '↵'],
+    copyHint: '複製',
+    copyLabel: '複製',
+    copiedBadge: '已複製 ✓',
+    copyFailed: '複製被擋下了。請檢查瀏覽器的剪貼簿權限',
+    copiedToast: '已複製到剪貼簿',
+    emptyTitle: (q) => `「${q}」……還看不出是什麼心情`,
+    emptyOffline: '連線暫時中斷了',
+    emptyHint: '再多描述一點，或點下面的心情試試看',
+    fallbackHint: '目前使用基本關鍵字搜尋。試試更短的詞，或稍後再試一次',
+    offlineHint: '請稍後再試一次',
+    retryLabel: '再試一次',
+    srCopied: (text) => `已複製 ${text}`,
+    categories: {
+      happy: '開心', playful: '調皮', grateful: '感謝', begging: '拜託', love: '喜歡', shy: '害羞', blank: '放空', surprised: '驚訝',
+      work: '上班', resolute: '決心', ironic: '反諷', angry: '生氣', frustrated: '鬱悶', tired: '疲憊', sad: '難過', conflicted: '糾結',
+    },
+    footerData: (count, version) => `顏文字 ${count} 個 · 資料 ${version}`,
+  },
+};

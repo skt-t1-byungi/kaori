@@ -20,7 +20,7 @@ kaori/
 │   └── factory/           # Track 2 전용 (seed_500.json · taste_memory.jsonl · eval_golden.jsonl)
 ├── apps/
 │   ├── api/               # Cloudflare Worker (/v1/search · /v1/health · /v1/events/copy · Static Assets)
-│   ├── web/               # 얇은 커맨드 팔레트 UI (Vite + TS, light-dark(), 사전·로컬검색기 없음)
+│   ├── web/               # 얇은 커맨드 팔레트 UI (Astro 7 정적 HTML + TS, 사전·로컬검색기 없음)
 │   ├── cli/               # 얇은 터미널 검색 래퍼 (kaori / kao, npm @byungi/kaori)
 │   └── raycast/           # 얇은 Raycast 확장 (250ms 디바운스 · 24h 캐시 · Action.Paste · ⌘I 인박스)
 ├── tools/factory/         # build-bundle.mjs · eval-bundle.mjs · review-workbench.mjs (4화면 검수)
@@ -53,7 +53,8 @@ CLI·Raycast는 브라우저 Turnstile이 동작하지 않으므로 아래 순�
 
 ## 3종 얇은 래퍼
 
-- **Web:** 1클릭 복사 · 바이브 칩 · `/`·`⌘K` 검색 포커스 · 방향키 선택. 화면 언어는 한국어·English·日本語·简体中文·繁體中文 5개이고, 헤더의 선택 메뉴로 바꾼다(첫 화면은 저장된 선택, 없으면 브라우저 언어. `zh-TW`·`zh-HK`·`zh-MO`·`zh-Hant`는 번체, 그 밖의 `zh`는 간체, 나머지 미지원 언어는 한국어). 입력이 `350ms` 멈추면 `/v1/search` 호출(한글·일본어 IME 조합 중에도 화면에 보이는 글자로 검색한다. 한국어 IME는 마지막 음절을 다음 키 입력 전까지 조합 상태로 두므로 `compositionend`를 기다리면 검색이 멈춘다. 중국어 화면에서는 병음·주음부호 조합이 후보를 고르기 전까지 검색어가 아니므로 `compositionend`를 기다린다. 같은 검색어가 이미 예약·전송 중이면 조합 확정 때 다시 보내지 않는다). `lexical-fallback` 응답 시 상태 줄과 빈 화면에 기본 키워드 검색 모드임을 표시한다. 기본 추천과 검색 결과 모두 `12`개로 4×3 그리드 높이를 고정하고, 카드 틀 12개를 재사용해 내용만 바꾼다(요청이 `140ms`를 넘으면 반짝이는 띠·라벨 자리표시가 서서히 나타났다 사라지고, 결과는 도착 즉시 반영되며 얼굴·라벨만 `28ms` 간격으로 등장). 카드에는 카테고리·태그 라벨과 `caption` 설명 말풍선을 붙인다.
+- **Web:** 1클릭 복사 · 바이브 칩 · `/`·`⌘K` 검색 포커스 · 방향키 선택. 언어는 주소로 정한다. Astro가 한국어(`/`)와 영어·일본어·중국어 간체·번체의 정적 페이지를 만들며, 소개·사용 예시·언어별 링크는 첫 HTML에 포함된다. 헤더에서 언어를 바꾸면 새 주소로 이동한다. 민감 정보 필터를 통과한 검색어만 탭의 `sessionStorage`로 한 번 전달하고 읽은 직후 지운다. 저장소 접근이 차단된 경우에도 언어는 전환된다.
+- **검색 UI:** 입력이 `350ms` 멈추면 `/v1/search` 호출(한글·일본어 IME 조합 중에도 화면에 보이는 글자로 검색한다. 한국어 IME는 마지막 음절을 다음 키 입력 전까지 조합 상태로 두므로 `compositionend`를 기다리면 검색이 멈춘다. 중국어 화면에서는 병음·주음부호 조합이 후보를 고르기 전까지 검색어가 아니므로 `compositionend`를 기다린다. 같은 검색어가 이미 예약·전송 중이면 조합 확정 때 다시 보내지 않는다). `lexical-fallback` 응답 시 상태 줄과 빈 화면에 기본 키워드 검색 모드임을 표시한다. 기본 추천과 검색 결과 모두 `12`개로 4×3 그리드 높이를 고정하고, 카드 틀 12개를 재사용해 내용만 바꾼다(요청이 `140ms`를 넘으면 반짝이는 띠·라벨 자리표시가 서서히 나타났다 사라지고, 결과는 도착 즉시 반영되며 얼굴·라벨만 `28ms` 간격으로 등장). 카드에는 카테고리·태그 라벨과 `caption` 설명 말풍선을 붙인다.
 - **CLI (`kaori` / `kao`):** 무의존 Node 22 검색 래퍼. 파이프·`-1`·`--plain` 출력 시 ANSI 없는 순수 텍스트.
 - **Raycast (`apps/raycast`):** `250ms` 디바운스 + `24h` `Cache`(`lexical-fallback`/`no-store` 제외) + `Action.Paste` + `⌘I` 1키 `~/.kaori/inbox.jsonl` 저장.
 
