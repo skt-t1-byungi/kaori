@@ -15,17 +15,18 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "pnpm --filter @kaori/contract build && pnpm --filter @kaori/web build && pnpm --filter @byungi/kaori build && pnpm --filter ./apps/raycast build",
-    "test": "pnpm --filter @kaori/contract test && pnpm --filter @kaori/api test && pnpm --filter @byungi/kaori test && pnpm --filter ./apps/raycast test && node --test tools/factory/*.test.mjs",
-    "typecheck": "pnpm --filter @kaori/contract typecheck && pnpm --filter @kaori/web typecheck && pnpm --filter @kaori/api typecheck && pnpm --filter @byungi/kaori typecheck && pnpm --filter ./apps/raycast typecheck",
+    "build": "pnpm -r run build",
+    "test": "pnpm --filter @kaori/contract --filter @byungi/kaori run build && pnpm -r run test && node --test \"tools/factory/*.test.mjs\"",
+    "typecheck": "pnpm --filter @kaori/contract build && pnpm -r run typecheck",
     "validate:bundle": "pnpm --filter @kaori/contract validate:bundle",
     "factory:bundle": "pnpm --filter @kaori/contract build && node tools/factory/build-bundle.mjs",
     "factory:eval": "pnpm --filter @kaori/contract build && node tools/factory/eval-bundle.mjs",
     "review": "pnpm --filter @kaori/contract build && node tools/factory/review-workbench.mjs",
-    "dev:api": "pnpm --filter @kaori/api dev",
-    "dev:web": "pnpm --filter @kaori/web dev"
+    "dev:api": "pnpm --filter @kaori/web... run build && pnpm --filter @kaori/api dev",
+    "dev:web": "pnpm --filter @kaori/contract build && pnpm --filter @kaori/web dev"
   },
   "devDependencies": {
+    "open": "11.0.4",
     "opencc-js": "1.4.2"
   }
 }

@@ -71,13 +71,14 @@ export class SlidingWindowRateLimiter {
 }
 
 export const buildEdgeCacheRequest = (
+  requestUrl: string,
   bundleVersion: string,
   lang: string,
   limit: number,
   q: string,
 ): Request =>
   new Request(
-    `https://kaori.byungi.dev/_cache/v1/search?${new URLSearchParams({ v: bundleVersion, lang, limit: String(limit), q })}`,
+    new URL(`/_cache/v1/search?${new URLSearchParams({ v: bundleVersion, lang, limit: String(limit), q })}`, requestUrl),
   );
 
 export const getClientIp = (headers: Headers): string =>

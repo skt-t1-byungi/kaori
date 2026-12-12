@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   CACHE_TTL_MS,
   appendInboxEntry,
-  expandHome,
+  resolveInboxPath,
   fetchSearch,
   reportCopy,
   resolveApiUrl,
@@ -25,6 +25,14 @@ const jsonRes = (body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...headers } });
 
 describe('@kaori/raycast client', () => {
+  it('resolves the review inbox without relying on a checkout or working directory', () => {
+    const file = path.join(os.homedir(), '.kaori', 'inbox.jsonl');
+    expect(resolveInboxPath()).toBe(file);
+    expect(resolveInboxPath('   ')).toBe(file);
+    expect(resolveInboxPath(' ~/my notes/inbox.jsonl ')).toBe(path.join(os.homedir(), 'my notes', 'inbox.jsonl'));
+    expect(() => resolveInboxPath('relative/inbox.jsonl')).toThrow(/absolute/);
+  });
+
   it('migrates the retired Worker endpoint while keeping custom API URLs', () => {
     expect(resolveApiUrl('https://kaori.spanby.workers.dev/')).toBe('https://kaori.byungi.dev');
     expect(resolveApiUrl('http://localhost:8787/')).toBe('http://localhost:8787');
@@ -83,7 +91,6 @@ describe('@kaori/raycast client', () => {
       mode: 'default',
     });
 
-    expect(expandHome('~/inbox.jsonl', '/Users/demo')).toBe('/Users/demo/inbox.jsonl');
     expect(resolveApiUrl('javascript:alert(1)')).toBe('https://kaori.byungi.dev');
 
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-ray-'));

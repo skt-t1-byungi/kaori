@@ -1,0 +1,3 @@
+# The published manifest checks the exact bytes of both artifacts.
+data/published/catalog.json text eol=lf
+data/published/*.bin binary

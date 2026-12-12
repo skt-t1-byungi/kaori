@@ -8,13 +8,13 @@
  * - Decisions append strictly to `taste_memory.jsonl` without silently mutating `seed_500.json`.
  */
 
-import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import open from 'open';
+import { DEFAULT_INBOX_PATH, KAORI_DIR } from '../../packages/contract/dist/local.js';
 import { int8RowCosine } from '../../packages/contract/dist/quantization.js';
 import {
   checkKaomojiHygiene,
@@ -24,18 +24,17 @@ import {
   normalizeQuery,
 } from '../../packages/contract/dist/text.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(import.meta.dirname, '../..');
 const MAX_BODY_BYTES = 8 * 1024;
 export const REJECT_REASONS = ['broken', 'too_long', 'cringe', 'duplicate', 'vague'];
 
 const stripWs = (s) => s.replace(/\s+/g, '');
 
 function writeAtomic(filePath, content) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
   const tmp = `${filePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   try {
-    fs.writeFileSync(tmp, content, 'utf8');
+    fs.writeFileSync(tmp, content, { mode: 0o600 });
     fs.renameSync(tmp, filePath);
   } catch (err) {
     fs.rmSync(tmp, { force: true });
@@ -155,8 +154,8 @@ const sendJson = (res, status, payload) => {
 
 export function createReviewServer(opts = {}) {
   const catalogPath = path.resolve(opts.catalogPath ?? path.join(ROOT, 'data/factory/seed_500.json'));
-  const queuePath = path.resolve(opts.candidatesPath ?? opts.inboxPath ?? path.join(ROOT, 'data/factory/inbox.jsonl'));
-  const memoryPath = path.resolve(opts.memoryPath ?? path.join(ROOT, 'data/factory/taste_memory.jsonl'));
+  const queuePath = path.resolve(opts.candidatesPath ?? opts.inboxPath ?? DEFAULT_INBOX_PATH);
+  const memoryPath = path.resolve(opts.memoryPath ?? path.join(KAORI_DIR, 'taste_memory.jsonl'));
   const publishedDir = path.resolve(opts.publishedDir ?? path.join(ROOT, 'data/published'));
 
   const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
@@ -297,8 +296,8 @@ export function createReviewServer(opts = {}) {
       };
       const line = JSON.stringify(record);
       // Persist the decision log before removing the item from the queue so a write error never drops data.
-      fs.mkdirSync(path.dirname(memoryPath), { recursive: true });
-      fs.appendFileSync(memoryPath, line + '\n', 'utf8');
+      fs.mkdirSync(path.dirname(memoryPath), { recursive: true, mode: 0o700 });
+      fs.appendFileSync(memoryPath, line + '\n', { mode: 0o600 });
       queue.splice(idx, 1);
       saveQueueFile(queuePath, queueFormat, queue);
 
@@ -642,12 +641,9 @@ const HTML = `<!doctype html>
 </body>
 </html>`;
 
-const isEntry =
-  typeof process.argv[1] === 'string' &&
-  import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href;
-
-if (isEntry) {
+if (process.argv[1] && import.meta.filename === fs.realpathSync(process.argv[1])) {
   const { values } = parseArgs({
+    args: process.argv.slice(process.argv[2] === '--' ? 3 : 2),
     options: {
       port: { type: 'string', default: '4174' },
       catalog: { type: 'string' },
@@ -668,6 +664,6 @@ if (isEntry) {
     const addr = server.address();
     const url = `http://127.0.0.1:${addr.port}`;
     console.log(`[review] kaori 4-pane workbench listening on ${url}`);
-    if (values.open && process.platform === 'darwin') spawn('open', [url], { stdio: 'ignore', detached: true }).unref();
+    if (values.open) void open(url).catch(() => console.warn(`Open ${url} in a browser.`));
   });
 }

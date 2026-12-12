@@ -155,7 +155,7 @@ export function createApp(
     // Queries containing PII/secrets, control-char obfuscation, or >64 chars never touch shared cache, telemetry, or Workers AI.
     const cacheable = scrubTelemetryQuery(rawQuery) !== null;
     const cacheKey = `search:${lang}:${limit}:${q}`;
-    const edgeReq = cacheable ? buildEdgeCacheRequest(bundleVersion, lang, limit, q) : null;
+    const edgeReq = cacheable ? buildEdgeCacheRequest(c.req.url, bundleVersion, lang, limit, q) : null;
 
     if (cacheable) {
       const lruHit = lru.get(cacheKey);

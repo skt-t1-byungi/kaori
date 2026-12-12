@@ -14,7 +14,7 @@ export interface DemoHit {
 
 /**
  * The three example windows, copied from real CLI and API output for this locale's queries
- * (production bundle 2026.12.11). The terminal's `<apiQuery> -1 | pbcopy` line prints `api.top.text`.
+ * (production bundle 2026.12.11). The terminal's `<apiQuery> -n 1 --plain` line prints `api.top.text`.
  */
 export interface LocaleDemo {
   /** `kaori <query> <flags>`: four TTY rows with three tags each; then `kaori "<oneQuery>" -1` prints `one`. */
@@ -69,7 +69,6 @@ export interface LocaleCopy {
   channels: Readonly<Record<ChannelId, { name: string; line: string; action: string }>>;
   rayChip: string;
   apiQuery: string;
-  termNote: string;
   rayPaste: string;
   rayCopy: string;
   demo: LocaleDemo;
@@ -134,7 +133,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     },
     rayChip: 'Raycast Store › kaori',
     apiQuery: '고마워',
-    termNote: '# 첫 결과만 클립보드로',
     rayPaste: '붙여넣기',
     rayCopy: '복사',
     demo: {
@@ -222,7 +220,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     },
     rayChip: 'Raycast Store › kaori',
     apiQuery: 'tysm',
-    termNote: '# top result to the clipboard',
     rayPaste: 'Paste',
     rayCopy: 'Copy',
     demo: {
@@ -311,7 +308,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     },
     rayChip: 'Raycast Store › kaori',
     apiQuery: 'あざす',
-    termNote: '# 先頭だけクリップボードへ',
     rayPaste: '貼り付け',
     rayCopy: 'コピー',
     demo: {
@@ -400,7 +396,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     },
     rayChip: 'Raycast Store › kaori',
     apiQuery: '感恩',
-    termNote: '# 只把第一个结果复制到剪贴板',
     rayPaste: '粘贴',
     rayCopy: '复制',
     demo: {
@@ -489,7 +484,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     },
     rayChip: 'Raycast Store › kaori',
     apiQuery: '謝啦',
-    termNote: '# 只把第一個結果複製到剪貼簿',
     rayPaste: '貼上',
     rayCopy: '複製',
     demo: {

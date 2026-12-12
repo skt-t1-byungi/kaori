@@ -45,10 +45,9 @@
     {
       "name": "inboxPath",
       "title": "Local Inbox File",
-      "description": "JSONL path for 1-key candidate capture (Cmd+I)",
+      "description": "Absolute or ~/ path for Cmd+I. Defaults to ~/.kaori/inbox.jsonl.",
       "type": "textfield",
-      "required": false,
-      "default": "~/github/kaori/data/factory/inbox.jsonl"
+      "required": false
     }
   ],
   "scripts": {

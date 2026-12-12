@@ -16,9 +16,8 @@
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { discoverAuth, embedBatch } from './embeddings.mjs';
 import * as OpenCC from 'opencc-js/cn2t';
 import { QUANTIZATION_SCALE, buildDocText, quantizeInt8 } from '../../packages/contract/dist/quantization.js';
 
@@ -42,9 +41,8 @@ const PRESETS = {
   },
 };
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '../..');
-const CACHE_DIR = path.join(__dirname, '.cache');
+const ROOT = path.resolve(import.meta.dirname, '../..');
+const CACHE_DIR = path.join(import.meta.dirname, '.cache');
 const SEED_PATH = path.join(ROOT, 'data/factory/seed_500.json');
 const PUB_DIR = path.join(ROOT, 'data/published');
 const VECTORS_FILE = 'vectors_int8.bin';
@@ -75,67 +73,6 @@ function withTraditionalTags(item) {
 
 const sha256Hex = (input) => crypto.createHash('sha256').update(input).digest('hex');
 
-function parseEnvFile(file) {
-  if (!fs.existsSync(file)) return {};
-  const out = {};
-  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m) out[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
-  }
-  return out;
-}
-
-async function discoverAuth() {
-  const env = { ...parseEnvFile(path.join(ROOT, '.env')), ...process.env };
-  let token = env.CLOUDFLARE_API_TOKEN || '';
-  let accountId = env.CLOUDFLARE_ACCOUNT_ID || '';
-  let source = token ? 'env' : '';
-
-  if (!token) {
-    for (const rel of ['Library/Preferences/.wrangler/config/default.toml', '.config/.wrangler/config/default.toml']) {
-      const cfg = path.join(os.homedir(), rel);
-      if (!fs.existsSync(cfg)) continue;
-      const m = fs.readFileSync(cfg, 'utf8').match(/oauth_token\s*=\s*"([^"]+)"/);
-      if (m) {
-        token = m[1];
-        source = 'wrangler-oauth';
-        break;
-      }
-    }
-  }
-  if (!token) throw new Error('Cloudflare credentials not found. Run `npx wrangler login` or set CLOUDFLARE_API_TOKEN.');
-
-  if (!accountId) {
-    const res = await fetch('https://api.cloudflare.com/client/v4/accounts', {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) throw new Error(`Failed to fetch Cloudflare accounts: HTTP ${res.status}`);
-    accountId = (await res.json())?.result?.[0]?.id ?? '';
-    if (!accountId) throw new Error('No Cloudflare account found for token');
-  }
-  return { token, accountId, source };
-}
-
-async function embedBatch(auth, texts, attempt = 1) {
-  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${auth.accountId}/ai/run/${preset.model}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${auth.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ [preset.inputField]: texts }),
-    signal: AbortSignal.timeout(45000),
-  });
-  if ((res.status === 429 || res.status >= 500) && attempt <= 4) {
-    await new Promise((r) => setTimeout(r, 800 * 2 ** (attempt - 1)));
-    return embedBatch(auth, texts, attempt + 1);
-  }
-  if (!res.ok) throw new Error(`Workers AI HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const json = await res.json();
-  const data = json?.result?.data ?? json?.data;
-  if (!Array.isArray(data) || data.length !== texts.length) {
-    throw new Error(`Unexpected batch response len: got ${data?.length}, expected ${texts.length}`);
-  }
-  return data.map((row) => (Array.isArray(row) ? row : row.embedding));
-}
-
 async function main() {
   if (!fs.existsSync(SEED_PATH)) throw new Error(`Missing ${SEED_PATH}.`);
   const seed = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
@@ -153,10 +90,10 @@ async function main() {
     rawVectors = JSON.parse(fs.readFileSync(cachePath, 'utf8')).vectors;
   } else {
     const auth = await discoverAuth();
-    console.log(`[build-bundle] Embedding ${catalog.length} items via ${preset.model} (field=${preset.inputField}, auth=${auth.source})...`);
+    console.log(`[build-bundle] Embedding ${catalog.length} items via ${preset.model} (field=${preset.inputField})...`);
     rawVectors = [];
     for (let i = 0; i < docTexts.length; i += BATCH_SIZE) {
-      rawVectors.push(...(await embedBatch(auth, docTexts.slice(i, i + BATCH_SIZE))));
+      rawVectors.push(...(await embedBatch(auth, preset.model, preset.inputField, docTexts.slice(i, i + BATCH_SIZE))));
       if ((i / BATCH_SIZE) % 6 === 0 || i + BATCH_SIZE >= docTexts.length) {
         console.log(`  embedded ${rawVectors.length} / ${docTexts.length}`);
       }

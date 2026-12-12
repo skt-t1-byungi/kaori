@@ -102,7 +102,11 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 - **응답 헤더:** `X-Cache: HIT | MISS`, `X-Kaori-Mode: semantic | lexical-fallback | default`, `X-Kaori-Bundle: <version>`, `X-Content-Type-Options: nosniff` (`OPTIONS` 포함)
 - **쿼리 정규화:** Unicode `NFC` → C0/DEL 제어문자(`[\x00-\x1f\x7f]`) 공백 치환 → `trim` → 연속 공백 축약 → Unicode 소문자(`.toLowerCase()`) → 최대 `64` 코드포인트 절단.
 
+<a id="telemetry"></a>
+
 ## 3. 검색·복사 텔레메트리
+
+`pnpm dev:api`의 `local` 환경에서는 AI와 D1을 연결하지 않는다. 배포 설정에는 D1 이름과 바인딩만 둔다. 자체 배포 시 계정의 기존 DB 이름을 확인한다. DB가 없으면 [Wrangler 자동 프로비저닝](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning)으로 새 DB가 생길 수 있다. 생성 후에는 [마이그레이션](https://developers.cloudflare.com/d1/reference/migrations/)을 적용하고, Wrangler가 설정에 쓴 계정별 `database_id`는 공개 변경에서 제외한다. 검색 기록을 수집하지 않는 배포에서는 `d1_databases` 설정을 제거한다.
 
 - Worker의 `TELEMETRY_DB`가 Cloudflare D1 `kaori-telemetry`에 연결된다. [스키마](../apps/api/migrations/0001_telemetry.sql)에 따라 필터를 통과한 검색어와 검색·복사 정보를 저장한다. 시각은 UTC ISO 8601 형식으로 기록한다.
 - 검색 점수 구간은 `zero_hit`, `low_score`, `ok`로 구분한다. 시맨틱 검색은 `manifest.embedding.score_thresholds`를 사용한다.

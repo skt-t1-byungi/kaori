@@ -326,7 +326,7 @@ html[lang^='zh'] * { word-break: normal; }
 .kao-card:focus-visible .copy-hint, .kao-card.is-kbd .copy-hint { opacity: 1; }
 .kao-card.is-copied .copy-hint { opacity: 0; }
 
-.kao-confetti { position: absolute; inset: 0; border-radius: 14px; background-image: var(--confetti-bg); background-size: cover; background-position: center; opacity: 0; pointer-events: none; transition: opacity 180ms ease-out; }
+.kao-confetti { position: absolute; inset: 0; border-radius: 14px; background-image: url(./confetti.svg); background-size: cover; background-position: center; opacity: 0; pointer-events: none; transition: opacity 180ms ease-out; }
 .kao-card.is-copied .kao-confetti { opacity: 1; }
 .copied-pill { position: absolute; z-index: 5; top: -14px; right: -8px; padding: 3px 11px; border-radius: 999px; background: var(--pink); color: var(--ink); font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 0 rgba(214, 71, 118, 0.3); opacity: 0; transform: translateY(4px) scale(0.92); pointer-events: none; transition: opacity 140ms ease, transform 180ms var(--ease); }
 .kao-card.is-copied .copied-pill { opacity: 1; transform: none; }

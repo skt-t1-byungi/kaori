@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import { fileURLToPath } from 'node:url';
 import {
   CONTRACT_SCHEMA_VERSION,
   CatalogSchema,
@@ -15,7 +14,7 @@ import {
 } from '@kaori/contract';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp, type KaoriEnv } from '../src/app.js';
-import { LruCache } from '../src/cache.js';
+import { buildEdgeCacheRequest, LruCache } from '../src/cache.js';
 import { extractEmbeddingVector, type KaoriBundle } from '../src/search.js';
 import {
   classifyStatusBucket,
@@ -175,6 +174,11 @@ describe('@kaori/api', () => {
 
     const clamped = SearchResponseSchema.parse(await (await app.fetch(new Request('http://kaori.test/v1/search?q=&limit=0'), {})).json());
     expect(clamped.results).toHaveLength(1);
+  });
+
+  it('uses the serving origin for edge keys without carrying over request parameters', () => {
+    const key = buildEdgeCacheRequest('https://my.host:9443/v1/search?extra=1', 'v2', 'en', 3, 'a & b');
+    expect(key.url).toBe('https://my.host:9443/_cache/v1/search?v=v2&lang=en&limit=3&q=a+%26+b');
   });
 
   it('runs pure-vector semantic search across both {input} and {text} models and caches HITs', async () => {
@@ -407,7 +411,7 @@ describe('@kaori/api', () => {
   });
 
   it('writes search/copy telemetry into D1 migration schema and queries cleanly with telemetry-report.sql', async ({ onTestFinished }) => {
-    const here = path.dirname(fileURLToPath(import.meta.url));
+    const here = import.meta.dirname;
     const migrationSql = fs.readFileSync(path.resolve(here, '../migrations/0001_telemetry.sql'), 'utf8');
     const reportSql = fs.readFileSync(path.resolve(here, '../../../tools/factory/telemetry-report.sql'), 'utf8');
     const db = new DatabaseSync(':memory:');

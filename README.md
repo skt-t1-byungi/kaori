@@ -16,7 +16,7 @@
 길게 풀어 써도, ‘ㄱㅅ’처럼 초성만 써도 알아들어요. 기분과 반어, 슬랭을 그대로 적으면 어울리는 카모지를 찾아줘요.
 
 ```bash
-$ kaori "겉으론 웃는데 속으론 빡침" -1 | pbcopy
+$ kaori "겉으론 웃는데 속으론 빡침" -1
 (◡‿◡)💢
 
 $ kaori "smiling politely while screaming inside" -1
@@ -46,11 +46,15 @@ $ kaori "ㅇㅇ" -1
 npm 패키지명은 `@byungi/kaori`이고 실행 명령은 `kaori`와 `kao`입니다. npm 공개 전에는 저장소 루트에서 설치하세요.
 
 ```bash
-pnpm install && pnpm build
-cd apps/cli && npm link
+pnpm install
+pnpm --filter @byungi/kaori build
+cd apps/cli
+npm link
 
-kaori "고마워" -1 | pbcopy
+kaori "고마워" -1
 ```
+
+첫 결과를 복사하려면 뒤에 macOS는 `| pbcopy`, Linux Wayland는 `| wl-copy`(wl-clipboard), Windows PowerShell은 `| Set-Clipboard`를 붙이세요. 자체 API는 `--url` 또는 `KAORI_API_URL` 환경변수로 지정합니다.
 
 ### Raycast
 
@@ -64,6 +68,8 @@ pnpm --filter ./apps/raycast dev
 
 Raycast에서 **Search Kaomoji**를 열고 기분을 입력하세요. `Enter`는 붙여넣기, `⌘C`는 복사입니다. 확장 파일은 `pnpm --filter ./apps/raycast run bundle`로 `apps/raycast/dist/kaori.rayext`에 만듭니다.
 
+`⌘I`로 저장한 후보는 사용자 홈의 `~/.kaori/inbox.jsonl`에 쌓입니다. 검색어와 메모가 그대로 저장되므로 민감한 내용은 저장하지 마세요. **Local Inbox File**에 절대 경로나 `~/`로 시작하는 경로를 지정할 수 있습니다. [기존 인박스 열기와 검수 방법](docs/catalog-factory.md#review)
+
 ### HTTP API
 
 ```bash
@@ -71,6 +77,21 @@ curl -sG "https://kaori.byungi.dev/v1/search" \
   --data-urlencode "q=눈치 보며 PR 리뷰" \
   --data-urlencode "limit=5"
 ```
+
+## 로컬에서 개발하기
+
+전체 워크스페이스에는 Node.js 22.22.2 이상과 `package.json`에 지정된 pnpm을 권장합니다. 저장소 루트에서 `pnpm install` 후 실행하세요.
+
+| 명령 | 동작 |
+| --- | --- |
+| `pnpm dev:api` | 웹을 빌드한 뒤 로컬 Worker에서 웹과 API를 함께 제공합니다. 기본 주소는 `http://127.0.0.1:8787`입니다. |
+| `pnpm dev:web` | 별도 터미널에서 실행하면 Vite가 변경을 반영하고 `/v1`을 로컬 Worker로 전달합니다. |
+| `pnpm test` · `pnpm typecheck` · `pnpm build` | 테스트, 타입 검사, 전체 빌드를 각각 실행합니다. |
+| `pnpm validate:bundle` | 저장소에 포함된 카탈로그와 벡터의 무결성을 확인합니다. |
+
+로컬 Worker는 Cloudflare 로그인 없이 기본 추천과 키워드 검색을 제공합니다. 이때 `/v1/health`의 `ai_binding`은 `false`입니다. Wrangler가 로컬 환경의 AI·D1 바인딩 누락을 경고할 수 있습니다. 해당 환경에서는 두 서비스를 사용하지 않습니다.
+
+자체 호스팅 시 루트 `.env`에 `KAORI_SITE_URL=https://kaori.example.org`를 지정하면 빌드된 canonical과 Open Graph 주소가 바뀝니다. 사이트는 도메인 루트에 배포하세요. `KAORI_API_URL`은 개발 프록시 대상을 바꿉니다. 배포한 웹은 같은 도메인의 `/v1`을 사용합니다. Cloudflare에 배포하려면 [Worker 설정](apps/api/wrangler.jsonc)의 `routes`를 본인 도메인으로 바꾸거나 제거하고, [D1 바인딩과 마이그레이션](docs/data-contract.md#telemetry)을 확인하세요.
 
 ## 어떻게 동작하나요
 
