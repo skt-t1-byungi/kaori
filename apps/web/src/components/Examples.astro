@@ -1,0 +1,99 @@
+---
+import type { LocaleCopy } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props { copy: LocaleCopy }
+const { copy: c } = Astro.props;
+const { cli, api, ray } = c.demo;
+const { top, next } = api;
+const query = `/v1/search?q=${c.apiQuery}&limit=2${api.lang ? `&lang=${api.lang}` : ''}`;
+const channels = [
+  { id: 'cli', tone: 'mint', text: 'npm i -g @byungi/kaori', source: 'cli' },
+  { id: 'api', tone: 'sky', text: `curl …/search?q=${c.apiQuery}`, source: null },
+  { id: 'ray', tone: 'coral', text: c.rayChip, source: 'raycast' },
+] as const;
+---
+<div class="stage" aria-hidden="true">
+  <svg class="stage-spark" viewBox="0 0 24 24"><path d="M12 1.5c.8 6.4 4.1 9.7 10.5 10.5-6.4.8-9.7 4.1-10.5 10.5-.8-6.4-4.1-9.7-10.5-10.5C7.9 11.2 11.2 7.9 12 1.5Z" fill="#ffde8d" /></svg>
+
+  <article class="win win-cli">
+    <div class="win-head"><Icon name="cli" size={18} />kaori CLI</div>
+    <div class="term">
+      <div><span class="p">$</span> kaori {cli.query} <span class="f">{cli.flags}</span></div>
+      {cli.rows.map((hit, i) => (
+        <div class="row">
+          <span class="d">{i + 1}.</span>
+          <span class="k">{hit.text}</span>
+          <span><span class="c">[{hit.category}]</span> <span class="m">{hit.tags.join(' · ')}</span></span>
+        </div>
+      ))}
+      <div class="gap"><span class="p">$</span> kaori "{cli.oneQuery}" <span class="f">-1</span></div>
+      <div><span class="k">{cli.one}</span></div>
+      <div class="gap"><span class="p">$</span> kaori {c.apiQuery} <span class="f">-n 1 --plain</span></div>
+      <div><span class="k">{top.text}</span></div>
+      <div class="gap"><span class="p">$</span> <span class="cursor"></span></div>
+    </div>
+  </article>
+
+  <article class="win win-api">
+    <div class="win-head"><Icon name="api" size={18} />HTTP API</div>
+    <div class="json">
+      <div class="req"><span class="get">GET</span><span>{query}</span><span class="ok">200 OK</span></div>
+      <div>{'{ '}<span class="k">"mode"</span>: <span class="s">"semantic"</span>,</div>
+      <div>&nbsp;&nbsp;<span class="k">"results"</span>: [</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;{'{ '}<span class="k">"text"</span>: <span class="s kao">{JSON.stringify(top.text)}</span>, <span class="k">"category"</span>: <span class="s">"{top.category}"</span>,</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="k">"tags"</span>: [{top.tags.map((tag, i) => <>{i > 0 ? ', ' : ''}<span class="s">{JSON.stringify(tag)}</span></>)}]{' },'}</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;{'{ '}<span class="k">"text"</span>: <span class="s kao">{JSON.stringify(next.text)}</span>, <span class="k">"score"</span>: <span class="n">{next.score.toFixed(3)}</span>{', … }'}</div>
+      <div>{'] }'}</div>
+    </div>
+  </article>
+
+  <article class="win win-ray">
+    <div class="win-head"><Icon name="ray" size={18} />Raycast</div>
+    <div class="launcher">
+      <div class="launcher-search"><svg width="16" height="16" viewBox="0 0 22 22" fill="none" stroke="#9a8485" stroke-width="2.2" stroke-linecap="round"><circle cx="9.6" cy="9.6" r="6" /><path d="m14.2 14.2 4.3 4.3" /></svg><span>{ray.query}</span><span class="launcher-cmd">Search Kaomoji</span></div>
+      <div class="launcher-rows">
+        {ray.rows.map((hit, i) => (
+          <div class:list={['lrow', { sel: i === 0 }]}>
+            <span class="kao">{hit.text}</span>
+            <span class="tags">{hit.tags.join(' · ')}</span>
+            <span class="acc">{hit.category}</span>
+          </div>
+        ))}
+      </div>
+      <div class="launcher-foot"><kbd>↵</kbd><span class="sep">{c.rayPaste}</span><kbd>⌘</kbd><kbd>C</kbd><span>{c.rayCopy}</span></div>
+    </div>
+  </article>
+</div>
+
+<div class="any-cols">
+  {channels.map(({ id, tone, text, source }) => {
+    const ch = c.channels[id];
+    const action = source ? `${ch.action} · ${c.soon}` : ch.action;
+    return (
+      <div class="any-col" style={`--win-tone: var(--${tone})`}>
+        <div class="any-col-head">
+          <span class="any-icon"><Icon name={id} size={17} /></span>
+          <span class="any-name">{ch.name}</span>
+          <span class="any-status">
+            {source ? <span class="badge-soon">{c.soon}</span> : <span class="badge-live">{c.live}</span>}
+          </span>
+        </div>
+        <p class="any-line">{ch.line}</p>
+        <div class="cmd" data-soon={String(!!source)}>
+          <code>{id !== 'ray' && <span class="shell">$ </span>}{text}</code>
+          {id === 'api' ? (
+            <button id="copy-command" data-query={c.apiQuery} class="cmd-btn" type="button" aria-label={action} title={action}>
+              <Icon name="copy" /><Icon name="check" />
+            </button>
+          ) : (
+            <button class="cmd-btn" type="button" disabled aria-label={action} title={action}>
+              <Icon name={id === 'ray' ? 'link' : 'copy'} />
+            </button>
+          )}
+        </div>
+        {source && <a class="any-source" href={`https://github.com/skt-t1-byungi/kaori#${source}`} target="_blank" rel="noopener noreferrer">{c.installFromSource}</a>}
+      </div>
+    );
+  })}
+</div>

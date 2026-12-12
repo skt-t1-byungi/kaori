@@ -1,6 +1,6 @@
 import type { DisplayItem } from '@kaori/contract/client';
-import { estimateDisplayCells, normalizeQuery } from '@kaori/contract/text';
-import { COPY, detectInitialLocale, isLocale, type ChannelId, type Locale } from './i18n.js';
+import { estimateDisplayCells, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
+import { SEARCH, languages, localePath, type Locale } from './i18n.js';
 import {
   DEFAULT_LIMIT,
   KaoriSearchClient,
@@ -8,36 +8,17 @@ import {
   type SearchViewState,
 } from './search-client.js';
 
-const LANG_KEY = 'kaori-lang';
 /** Show the searching overlay only once a request has been on the wire this long; it fades out (CSS) instead of being held. */
 const PENDING_DELAY_MS = 140;
 const STAGGER_MS = 28;
 const RISE_MS = 340;
 const FACES = ['(=´ω`*=)♥', '(ﾉ´ з `)ノ♡', '(✿◠‿◠)', '✧(´∀`*)✧', '|•ω•`)っ'] as const;
-const RELEASED: Record<ChannelId, boolean> = { cli: false, api: true, ray: false };
-const REPO_URL = 'https://github.com/skt-t1-byungi/kaori';
-const CHANNEL_DOCS: Record<ChannelId, string> = {
-  cli: `${REPO_URL}#cli`,
-  api: `${REPO_URL}#http-api`,
-  ray: `${REPO_URL}#raycast`,
-};
-const RAYCAST_STORE_URL = 'https://www.raycast.com/store';
 
 /** Category → card tone: the shadow and label dot say the mood family at a glance. */
 const CATEGORY_TONE: Record<string, string> = {
   happy: 'y', playful: 'y', grateful: 'm', begging: 'm', love: 'p', shy: 's', blank: 's', surprised: 'o',
   work: 'o', resolute: 'o', ironic: 'c', angry: 'c', frustrated: 'c', tired: 'l', sad: 'l', conflicted: 'l',
 };
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const ICONS = {
-  copy: '<rect x="6.5" y="6.5" width="10" height="10" rx="2.5"/><path d="M13.5 6.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v7A1.5 1.5 0 0 0 5 13.5h1.5"/>',
-  check: '<path d="m4.5 10.5 3.5 3.5 7.5-8"/>',
-  link: '<path d="M7 13 13.5 6.5M8 6.5h5.5V12"/>',
-  cli: '<path d="m4.5 6.5 4.2 3.5-4.2 3.5"/><path d="M10.5 14h5"/>',
-  api: '<circle cx="10" cy="10" r="7.2"/><path d="M2.8 10h14.4"/><path d="M10 2.8a11 11 0 0 1 0 14.4 11 11 0 0 1 0-14.4Z"/>',
-  ray: '<path d="M7.5 7.5V5.2a2.2 2.2 0 1 0-2.2 2.3H14.7a2.2 2.2 0 1 0-2.2-2.3v9.6a2.2 2.2 0 1 0 2.2-2.3H5.3a2.2 2.2 0 1 0 2.2 2.3V7.5Z"/>',
-} as const;
 
 const byId = <T extends HTMLElement>(id: string): T => {
   const node = document.getElementById(id);
@@ -52,50 +33,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, .
   return node;
 }
 
-function icon(name: keyof typeof ICONS, size = 16): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 20 20');
-  svg.setAttribute('width', String(size));
-  svg.setAttribute('height', String(size));
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.9');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = ICONS[name];
-  return svg;
-}
-
-const storage = {
-  get: (k: string): string | null => {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  set: (k: string, v: string): void => {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      // Storage may be blocked; the default locale still works.
-    }
-  },
-};
-
-const brandResetBtn = byId<HTMLButtonElement>('brand-reset');
-const navLink = byId<HTMLAnchorElement>('nav-link');
+const brandResetBtn = byId<HTMLAnchorElement>('brand-reset');
 const langSelect = byId<HTMLSelectElement>('lang-select');
-const heroTitleEl = byId<HTMLHeadingElement>('hero-title');
-const heroSubEl = byId<HTMLParagraphElement>('hero-sub');
 const searchForm = byId<HTMLFormElement>('search-form');
 const searchSticker = byId<HTMLButtonElement>('search-sticker');
 const searchInput = byId<HTMLInputElement>('search-input');
 const clearBtn = byId<HTMLButtonElement>('clear-btn');
 const searchSubmit = byId<HTMLButtonElement>('search-submit');
-const chipsRow = byId<HTMLDivElement>('chips-row');
-const resultsSection = byId<HTMLElement>('results');
 const statusEl = byId<HTMLParagraphElement>('status');
 const statusReset = byId<HTMLButtonElement>('status-reset');
 const hintEl = byId<HTMLParagraphElement>('kbd-hint');
@@ -104,21 +48,15 @@ const emptyCard = byId<HTMLDivElement>('empty-card');
 const emptyTitle = byId<HTMLParagraphElement>('empty-title');
 const emptyHint = byId<HTMLParagraphElement>('empty-hint');
 const emptyActions = byId<HTMLDivElement>('empty-actions');
-const anyTitleEl = byId<HTMLHeadingElement>('any-title');
-const anySubEl = byId<HTMLParagraphElement>('any-sub');
-const anyCols = byId<HTMLDivElement>('any-cols');
-const termBody = byId<HTMLDivElement>('term-body');
-const jsonBody = byId<HTMLDivElement>('json-body');
-const rayQuery = byId<HTMLSpanElement>('ray-query');
-const rayRows = byId<HTMLDivElement>('ray-rows');
-const rayPaste = byId<HTMLSpanElement>('ray-paste');
-const rayCopy = byId<HTMLSpanElement>('ray-copy');
 const footerData = byId<HTMLSpanElement>('footer-data');
-const footerStatus = byId<HTMLAnchorElement>('footer-status');
 const srLive = byId<HTMLParagraphElement>('sr-live');
 const toastEl = byId<HTMLDivElement>('toast');
 
-let locale: Locale = detectInitialLocale(storage.get(LANG_KEY));
+const locale = document.documentElement.lang as Locale;
+const messages = SEARCH[locale];
+const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chips-row button'));
+const copyIcon = byId<HTMLTemplateElement>('copy-icon');
+const copyCommand = byId<HTMLButtonElement>('copy-command');
 let faceIndex = 0;
 let state: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, inFlight: false, offline: false };
 let shownIds = '';
@@ -127,14 +65,11 @@ let keyboardActive = false;
 let pendingTimer: number | null = null;
 let showPending = false;
 /** Last finished status line, restored while the user types again so no stale "searching" line lingers. */
-let settled = { text: '', reset: false, fallback: false };
+let settled = { text: messages.statusIdle, reset: false, fallback: false };
 let animTimer: number | null = null;
 let toastTimer: number | null = null;
 let fitRaf: number | null = null;
-let health: { count: number; version: string } | null = null;
 const copiedTimers = new WeakMap<HTMLElement, number>();
-const chipButtons = new Map<string, HTMLButtonElement>();
-const t = () => COPY[locale];
 
 /* ---- Card pool: 12 stationary frames whose contents are swapped in place ---- */
 
@@ -157,7 +92,7 @@ const cards: CardParts[] = Array.from({ length: DEFAULT_LIMIT }, (_, i) => {
   tip.setAttribute('role', 'tooltip');
   const pill = el('span', 'copied-pill');
   const hintText = el('span');
-  const hint = el('span', 'copy-hint', icon('copy', 15), hintText);
+  const hint = el('span', 'copy-hint', copyIcon.content.cloneNode(true), hintText);
   const confetti = el('span', 'kao-confetti');
   const rule = el('span', 'kao-rule');
   const skel = el('span', 'kao-skel', el('i'), el('i'));
@@ -174,7 +109,7 @@ const cards: CardParts[] = Array.from({ length: DEFAULT_LIMIT }, (_, i) => {
   btn.addEventListener('click', () => void copyCard(i));
   return { btn, glyph, cat, tags, tip, pill, hintText };
 });
-cardsGrid.prepend(...cards.map((c) => c.btn));
+cardsGrid.prepend(...cards.map((card) => card.btn));
 
 function classifyLen(text: string): 'normal' | 'medium' | 'long' | 'xlong' {
   const cells = estimateDisplayCells(text);
@@ -187,22 +122,21 @@ function cardTags(item: DisplayItem): string {
 }
 
 function fillCard(parts: CardParts, item: DisplayItem): void {
-  const c = t();
   const tone = CATEGORY_TONE[item.category] ?? 'o';
   for (const cls of [...parts.btn.classList]) if (cls.startsWith('tone-')) parts.btn.classList.remove(cls);
   parts.btn.classList.add(`tone-${tone}`);
   parts.glyph.textContent = item.text;
   parts.glyph.dataset.len = classifyLen(item.text);
-  parts.cat.textContent = c.categories[item.category] ?? item.category;
+  parts.cat.textContent = messages.categories[item.category] ?? item.category;
   const tags = cardTags(item);
   parts.tags.textContent = tags;
   parts.tip.textContent = item.caption;
   parts.tip.hidden = !item.caption;
   if (item.caption) parts.btn.setAttribute('aria-describedby', parts.tip.id);
   else parts.btn.removeAttribute('aria-describedby');
-  parts.btn.setAttribute('aria-label', `${item.text} ${c.copyLabel} · ${parts.cat.textContent}${tags ? `, ${tags}` : ''}`);
-  parts.pill.textContent = c.copiedBadge;
-  parts.hintText.textContent = c.copyHint;
+  parts.btn.setAttribute('aria-label', `${item.text} ${messages.copyLabel} · ${parts.cat.textContent}${tags ? `, ${tags}` : ''}`);
+  parts.pill.textContent = messages.copiedBadge;
+  parts.hintText.textContent = messages.copyHint;
   parts.btn.hidden = false;
 }
 
@@ -214,7 +148,7 @@ function fitGlyphs(): void {
     const wrap = glyph.parentElement!;
     const cs = getComputedStyle(wrap);
     const avail = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    if (avail > 0 && glyph.scrollWidth > avail) glyph.style.transform = `scale(${Math.max(0.55, avail / glyph.scrollWidth).toFixed(3)})`;
+    if (avail > 0 && glyph.scrollWidth > avail) glyph.style.transform = `scale(${(avail / glyph.scrollWidth).toFixed(3)})`;
   }
 }
 
@@ -266,16 +200,15 @@ function renderCards(): void {
 }
 
 function renderEmpty(): void {
-  const c = t();
   const offline = state.offline;
   const fallback = !offline && state.mode === 'lexical-fallback';
-  emptyTitle.textContent = offline ? c.emptyOffline : c.emptyTitle(state.query.trim());
-  emptyHint.textContent = offline ? c.offlineHint : fallback ? c.fallbackHint : c.emptyHint;
+  emptyTitle.textContent = offline ? messages.emptyOffline : messages.emptyTitle(state.query.trim());
+  emptyHint.textContent = offline ? messages.offlineHint : fallback ? messages.fallbackHint : messages.emptyHint;
   const retry = () => (state.query.trim() ? client.searchImmediate(state.query) : client.resetToDefault());
   emptyActions.replaceChildren(
-    ...(offline ? [] : c.chips.slice(0, 2).map((chip) => candyChip(chip.label, chip.tone, () => runChip(chip.label)))),
-    ...(fallback ? [candyChip(c.retryLabel, 'plain', retry)] : []),
-    candyChip(offline ? c.retryLabel : c.resetLabel, 'plain', offline ? retry : () => resetHome()),
+    ...(offline ? [] : chips.slice(0, 2).map((chip) => candyChip(chip.textContent, () => runChip(chip.textContent), chip.className))),
+    ...(fallback ? [candyChip(messages.retryLabel, retry)] : []),
+    candyChip(offline ? messages.retryLabel : messages.resetLabel, offline ? retry : resetHome),
   );
 }
 
@@ -288,14 +221,13 @@ function setPendingVisual(on: boolean): void {
 }
 
 function renderStatus(): void {
-  const c = t();
   const q = state.query.trim();
   const fallback = !state.offline && !showPending && !state.isPending && Boolean(state.normalizedQuery) && state.mode === 'lexical-fallback';
   if (state.offline) {
     statusReset.hidden = true;
     statusEl.dataset.fallback = 'false';
     statusEl.title = '';
-    statusEl.textContent = state.items.length ? c.statusOffline : c.emptyOffline;
+    statusEl.textContent = state.items.length ? messages.statusOffline : messages.emptyOffline;
     return;
   }
   if (showPending && q) {
@@ -304,7 +236,7 @@ function renderStatus(): void {
     statusEl.title = '';
     const dots = el('span', 'status-dots', el('i', undefined, '.'), el('i', undefined, '.'), el('i', undefined, '.'));
     dots.setAttribute('aria-hidden', 'true');
-    statusEl.replaceChildren(el('span', 'status-face kao', '( ˘ω˘ )'), c.statusSearching(q), dots);
+    statusEl.replaceChildren(el('span', 'status-face kao', '( ˘ω˘ )'), messages.statusSearching(q), dots);
     return;
   }
   if (state.isPending) {
@@ -312,7 +244,7 @@ function renderStatus(): void {
     if (settled.text) {
       statusEl.textContent = settled.text;
       statusEl.dataset.fallback = String(settled.fallback);
-      statusEl.title = settled.fallback ? c.fallbackHint : '';
+      statusEl.title = settled.fallback ? messages.fallbackHint : '';
       statusReset.hidden = !settled.reset;
     }
     return;
@@ -320,16 +252,16 @@ function renderStatus(): void {
   const text = state.normalizedQuery
     ? state.items.length
       ? fallback
-        ? c.statusFallbackDone(q, state.items.length)
-        : c.statusDone(q, state.items.length)
+        ? messages.statusFallbackDone(q, state.items.length)
+        : messages.statusDone(q, state.items.length)
       : fallback
-        ? c.statusFallbackNone(q)
-        : c.statusNone(q)
-    : c.statusIdle;
+        ? messages.statusFallbackNone(q)
+        : messages.statusNone(q)
+    : messages.statusIdle;
   settled = { text, reset: Boolean(state.normalizedQuery) && state.items.length > 0, fallback };
   statusEl.textContent = settled.text;
   statusEl.dataset.fallback = String(fallback);
-  statusEl.title = fallback ? c.fallbackHint : '';
+  statusEl.title = fallback ? messages.fallbackHint : '';
   statusReset.hidden = !settled.reset;
 }
 
@@ -355,7 +287,9 @@ function syncPending(): void {
 function applyState(next: SearchViewState): void {
   state = next;
   syncPending();
-  syncChips();
+  for (const chip of chips) {
+    chip.setAttribute('aria-pressed', String(normalizeQuery(chip.textContent) === state.normalizedQuery));
+  }
   renderCards();
   renderStatus();
 }
@@ -420,17 +354,17 @@ async function copyCard(index: number): Promise<void> {
   selectedIndex = index;
   if (await writeClipboard(item.text)) {
     markCopied(parts.btn);
-    announce(t().srCopied(item.text));
+    announce(messages.srCopied(item.text));
     sendCopyTelemetry({ query: state.query, id: item.id, rank: index + 1, mode: state.mode });
   } else {
-    showToast(t().copyFailed);
+    showToast(messages.copyFailed);
   }
 }
 
-/* ---- Chips, locale, "use it anywhere" ---- */
+/* ---- Chips and API example ---- */
 
-function candyChip(label: string, tone: string, onClick: () => void): HTMLButtonElement {
-  const btn = el('button', `candy-chip tone-${tone}`, el('span', 'candy-face', label));
+function candyChip(label: string, onClick: () => void, className = 'candy-chip tone-plain'): HTMLButtonElement {
+  const btn = el('button', className, el('span', 'candy-face', label));
   btn.type = 'button';
   btn.addEventListener('click', onClick);
   return btn;
@@ -443,162 +377,23 @@ function runChip(label: string): void {
   client.searchImmediate(label);
 }
 
-function renderChips(): void {
-  chipButtons.clear();
-  chipsRow.replaceChildren(
-    ...t().chips.map((chip) => {
-      const btn = candyChip(chip.label, chip.tone, () => {
-        if (normalizeQuery(chip.label) === state.normalizedQuery) resetHome();
-        else runChip(chip.label);
-      });
-      btn.setAttribute('aria-pressed', 'false');
-      chipButtons.set(chip.id, btn);
-      return btn;
-    }),
-  );
-}
-
-function syncChips(): void {
-  for (const chip of t().chips) {
-    const on = Boolean(state.normalizedQuery) && normalizeQuery(chip.label) === state.normalizedQuery;
-    chipButtons.get(chip.id)?.setAttribute('aria-pressed', String(on));
-  }
-}
-
-/** Fill the three example windows with this locale's real sessions (`COPY[locale].demo`). */
-function renderDemo(): void {
-  const { demo, apiQuery } = t();
-  const { top, next } = demo.api;
-  const span = (className: string | undefined, text: string) => el('span', className, text);
-  const kaori = (className: string | undefined, args: string, flags: string) =>
-    el('div', className, span('p', '$'), ` kaori ${args} `, span('f', flags));
-  termBody.replaceChildren(
-    kaori(undefined, demo.cli.query, demo.cli.flags),
-    ...demo.cli.rows.map((hit, i) =>
-      el('div', 'row', span('d', `${i + 1}.`), span('k', hit.text), el('span', undefined, span('c', `[${hit.category}]`), ' ', span('m', hit.tags.join(' · ')))),
-    ),
-    kaori('gap', `"${demo.cli.oneQuery}"`, '-1'),
-    el('div', undefined, span('k', demo.cli.one)),
-    kaori('gap', apiQuery, '-n 1 --plain'),
-    el('div', undefined, span('k', top.text)),
-    el('div', 'gap', span('p', '$'), ' ', el('span', 'cursor')),
-  );
-  const x = (text: string) => span('x', text);
-  const key = (name: string) => span('k', JSON.stringify(name));
-  const str = (value: string, className = 's') => span(className, JSON.stringify(value));
-  const indent = (n: number) => '\u00a0'.repeat(n);
-  const query = `/v1/search?q=${apiQuery}&limit=2${demo.api.lang ? `&lang=${demo.api.lang}` : ''}`;
-  jsonBody.replaceChildren(
-    el('div', 'req', span('get', 'GET'), span(undefined, query), span('ok', '200 OK')),
-    el('div', undefined, x('{'), ' ', key('mode'), x(':'), ' ', str('semantic'), x(',')),
-    el('div', undefined, indent(2), key('results'), x(': [')),
-    el('div', undefined, indent(4), x('{'), ' ', key('text'), x(':'), ' ', str(top.text, 's kao'), x(','), ' ', key('category'), x(':'), ' ', str(top.category), x(',')),
-    el('div', undefined, indent(6), key('tags'), x(': ['), ...top.tags.flatMap((tag, i) => (i ? [x(','), ' ', str(tag)] : [str(tag)])), x('] },')),
-    el('div', undefined, indent(4), x('{'), ' ', key('text'), x(':'), ' ', str(next.text, 's kao'), x(','), ' ', key('score'), x(':'), ' ', span('n', next.score.toFixed(3)), x(', … }')),
-    el('div', undefined, x('] }')),
-  );
-  rayQuery.textContent = demo.ray.query;
-  rayRows.replaceChildren(
-    ...demo.ray.rows.map((hit, i) => el('div', i ? 'lrow' : 'lrow sel', span('kao', hit.text), span('tags', hit.tags.join(' · ')), span('acc', hit.category))),
-  );
-}
-
-function renderAnywhere(): void {
-  const c = t();
-  const install = 'npm i -g @byungi/kaori';
-  const curl = `curl -sG "${location.origin}/v1/search" --data-urlencode "q=${c.apiQuery}"`;
-  const column = (id: ChannelId, shown: string, shell: boolean, onAct: (btn: HTMLButtonElement) => void, actIcon: 'copy' | 'link') => {
-    const ch = c.channels[id];
-    const live = RELEASED[id];
-    const status = el('span', live ? 'badge-live' : 'badge-soon', live ? c.live : c.soon);
-    const head = el('div', 'any-col-head', el('span', 'any-icon', icon(id, 17)), el('span', 'any-name', ch.name), el('span', 'any-status', status));
-    const code = el('code');
-    if (shell) code.append(el('span', 'shell', '$ '));
-    code.append(shown);
-    const btn = el('button', 'cmd-btn', icon(actIcon));
-    btn.type = 'button';
-    btn.disabled = !live;
-    btn.setAttribute('aria-label', live ? ch.action : `${ch.action} · ${c.soon}`);
-    btn.title = live ? ch.action : `${ch.action} · ${c.soon}`;
-    btn.addEventListener('click', () => onAct(btn));
-    const cmd = el('div', 'cmd', code, btn);
-    cmd.dataset.soon = String(!live);
-    const col = el('div', 'any-col', head, el('p', 'any-line', ch.line), cmd);
-    if (!live) {
-      const sourceLink = el('a', 'any-source', c.installFromSource);
-      sourceLink.href = CHANNEL_DOCS[id];
-      sourceLink.target = '_blank';
-      sourceLink.rel = 'noopener noreferrer';
-      col.append(sourceLink);
-    }
-    col.style.setProperty('--win-tone', `var(--${id === 'cli' ? 'mint' : id === 'api' ? 'sky' : 'coral'})`);
-    return col;
-  };
-  const copyCmd = (text: string) => async (btn: HTMLButtonElement) => {
-    if (!(await writeClipboard(text))) return showToast(c.copyFailed);
-    btn.dataset.done = 'true';
-    btn.replaceChildren(icon('check'));
-    showToast(c.copiedToast);
-    window.setTimeout(() => {
-      delete btn.dataset.done;
-      btn.replaceChildren(icon('copy'));
-    }, 1500);
-  };
-  anyCols.replaceChildren(
-    column('cli', install, true, copyCmd(install), 'copy'),
-    column('api', `curl …/search?q=${c.apiQuery}`, true, copyCmd(curl), 'copy'),
-    column('ray', c.rayChip, false, () => window.open(RAYCAST_STORE_URL, '_blank', 'noopener'), 'link'),
-  );
-}
-
-function renderFooter(): void {
-  footerData.textContent = health ? t().footerData(health.count, health.version) : '';
-  footerData.hidden = !health;
-}
-
-function applyLocale(next: Locale, notifyClient: boolean): void {
-  locale = next;
-  storage.set(LANG_KEY, next);
-  const c = t();
-  document.documentElement.lang = next;
-  document.title = c.title;
-  document.querySelector('meta[name="description"]')?.setAttribute('content', c.description);
-  brandResetBtn.setAttribute('aria-label', c.homeLabel);
-  navLink.textContent = c.navLabel;
-  heroTitleEl.textContent = c.headline;
-  heroSubEl.textContent = c.sub;
-  searchInput.placeholder = c.placeholder;
-  searchInput.setAttribute('aria-label', c.searchLabel);
-  searchSubmit.setAttribute('aria-label', c.searchSubmitLabel);
-  clearBtn.setAttribute('aria-label', c.clearLabel);
-  resultsSection.setAttribute('aria-label', c.resultsLabel);
-  statusReset.textContent = c.resetLabel;
-  const [a, k1, b, k2] = c.hint;
-  hintEl.replaceChildren(a, el('kbd', undefined, k1), b, el('kbd', undefined, k2));
-  anyTitleEl.textContent = c.anyTitle;
-  anySubEl.textContent = c.anySub;
-  renderDemo();
-  rayPaste.textContent = c.rayPaste;
-  rayCopy.textContent = c.rayCopy;
-  footerStatus.textContent = c.footerStatus;
-  langSelect.value = next;
-  renderChips();
-  syncChips();
-  renderAnywhere();
-  renderFooter();
-  // Relabel the cards in place (same ids, so no entrance animation).
-  state.items.forEach((item, i) => {
-    const parts = cards[i];
-    if (parts) fillCard(parts, item);
+for (const chip of chips) {
+  chip.addEventListener('click', () => {
+    if (chip.getAttribute('aria-pressed') === 'true') resetHome();
+    else runChip(chip.textContent);
   });
-  if (!emptyCard.hidden) renderEmpty();
-  renderStatus();
-  if (notifyClient) client.setLang(next);
 }
+
+copyCommand.addEventListener('click', async () => {
+  const curl = `curl -sG "${location.origin}/v1/search" --data-urlencode "q=${copyCommand.dataset.query}"`;
+  if (!(await writeClipboard(curl))) return showToast(messages.copyFailed);
+  markCopied(copyCommand);
+  showToast(messages.copiedToast);
+});
 
 /* ---- Keyboard ---- */
 
-const visibleCards = () => cards.filter((c) => !c.btn.hidden).map((c) => c.btn);
+const visibleCards = () => cards.filter((card) => !card.btn.hidden).map((card) => card.btn);
 
 function syncKeyboard(scroll: boolean): void {
   visibleCards().forEach((btn, i) => {
@@ -646,20 +441,28 @@ function resetHome(): void {
 
 const client = new KaoriSearchClient(applyState, locale);
 
-// A mouse pick should not leave the keyboard focus ring on the picker.
-let pickedByPointer = false;
-langSelect.addEventListener('pointerdown', () => (pickedByPointer = true));
-langSelect.addEventListener('keydown', () => (pickedByPointer = false));
+// Carry a non-sensitive search across language navigation without putting it in the URL.
+const transferKey = 'kaori:locale-query';
 langSelect.addEventListener('change', () => {
-  if (isLocale(langSelect.value)) applyLocale(langSelect.value, true);
-  if (pickedByPointer) langSelect.blur();
+  const next = languages.find(({ code }) => code === langSelect.value);
+  if (!next) return;
+  try {
+    if (scrubTelemetryQuery(searchInput.value)) sessionStorage.setItem(transferKey, searchInput.value);
+  } catch {
+    // Navigation still works when storage is blocked.
+  }
+  langSelect.value = locale;
+  location.assign(localePath(next.code));
 });
+langSelect.disabled = false;
 
 const cycleFace = () => {
   faceIndex = (faceIndex + 1) % FACES.length;
   searchSticker.textContent = FACES[faceIndex]!;
 };
-brandResetBtn.addEventListener('click', () => {
+brandResetBtn.addEventListener('click', (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
   cycleFace();
   resetHome();
 });
@@ -779,20 +582,24 @@ async function loadHealth(): Promise<void> {
     if (!res.ok) return;
     const data = (await res.json()) as { count?: unknown; bundle_version?: unknown };
     if (typeof data.count === 'number' && typeof data.bundle_version === 'string') {
-      health = { count: data.count, version: data.bundle_version };
-      renderFooter();
+      footerData.textContent = messages.footerData(data.count, data.bundle_version);
+      footerData.hidden = false;
     }
   } catch {
     // The footer line is optional.
   }
 }
 
-applyLocale(locale, false);
+try {
+  const query = sessionStorage.getItem(transferKey);
+  sessionStorage.removeItem(transferKey);
+  if (query && scrubTelemetryQuery(query)) searchInput.value = query;
+} catch {
+  // Storage is optional.
+}
 updateClearBtn();
-settled = { text: t().statusIdle, reset: false, fallback: false };
-statusEl.textContent = settled.text;
 // First paint: 12 skeleton frames under the shimmer until the default picks arrive.
 for (const card of cards) card.btn.hidden = false;
-client.resetToDefault();
+client.searchImmediate(searchInput.value);
 cardsGrid.dataset.pending = 'true';
 void loadHealth();
