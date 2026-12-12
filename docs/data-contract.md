@@ -1,113 +1,114 @@
-# 데이터 · API 계약 (`v1.0.0`, 데이터 주도)
+# Bundle and API contract
 
-Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종으로만 연결된다.
-스키마는 구조적 불변식(해시·바이트 길이·정규화 노름·렌더 위생·캡션 고유성)만 잠그고, **모델 ID·차원·입력 필드·프롬프트·점수 임계치·카테고리·ID 형식·추가 로케일은 느슨하게 연다.**
+The factory and Worker share [bundle schema 1.0.0](../packages/contract/src/schemas.ts). The schema version describes the file format. The bundle version identifies a particular release of the data. Read the [checked-in manifest](../data/published/manifest.json) for the local version and query `GET /v1/health` for a running server.
 
-## 1. 불변 번들 (`data/published/`)
+## Serving bundle
 
-| 파일 | 역할 | 크기 (500 / 1,500개) |
-| :--- | :--- | :--- |
-| `manifest.json` | 모델 ID, `input_field`, 프롬프트, 차원, 양자화, 점수 임계치, SHA-256, 실측 `eval_scores` | `<2KB` |
-| `catalog.json` | 카모지 본문, 다국어 태그(`ko`·`en`·`ja`·`zh-hans`·`zh-hant` + 확장 로케일), 고유 다국어 캡션, 렌더 폭 메타 | `~520KB` / `~1.6MB` |
-| `vectors_int8.bin` | `count × dims` 바이트 연속 `Int8Array` *(차원 무관 고정 파일명)* | `375KB` / `1.1MB` *(768d)* |
+Treat the three files in [`data/published/`](../data/published/) as one immutable unit. Changing the order of the catalog without reordering the vector rows would assign scores to the wrong faces.
 
-### `manifest.json`
+| File | Contents |
+| --- | --- |
+| [`manifest.json`](../data/published/manifest.json) | `schema_version`, `bundle_version` (`YYYY.MM.DD` with an optional numeric suffix), `count` (1–5,000), embedding settings, artifact hashes and evaluation scores |
+| [`catalog.json`](../data/published/catalog.json) | An ordered array of faces with localized tags, captions, rendering metadata and source labels |
+| [`vectors_int8.bin`](../data/published/vectors_int8.bin) | A row-major matrix of signed 8-bit integers, exactly `count × embedding.dims` bytes, with no header |
 
-```json
-{
-  "schema_version": "1.0.0",
-  "bundle_version": "2026.12.11",
-  "count": 500,
-  "embedding": {
-    "model": "@cf/google/embeddinggemma-2",
-    "input_field": "input",
-    "doc_instruction": "title: none | text: ",
-    "query_instruction": "task: search result | query: ",
-    "raw_dims": 768,
-    "dims": 768,
-    "quantization": {
-      "dtype": "int8",
-      "scale": 127,
-      "renormalize_after_truncate": true
-    },
-    "score_thresholds": {
-      "zero_hit": 0.64,
-      "low_score": 0.7
-    },
-    "exact_tag_boost": 0.05
-  },
-  "artifacts": {
-    "vectors_file": "vectors_int8.bin",
-    "catalog_sha256": "<64-hex>",
-    "vectors_sha256": "<64-hex>",
-    "vectors_byte_length": 384000
-  },
-  "eval_scores": {
-    "scope": "catalog-500-multilingual-exact-gold",
-    "eval_set_size": 216,
-    "eval_set_sha256": "<64-hex>",
-    "hit_at_1": 0.7824,
-    "hit_at_5": 0.9306,
-    "mrr_at_10": 0.8422,
-    "ko_hit_at_5": 0.95,
-    "en_hit_at_5": 0.9583,
-    "ja_hit_at_5": 0.8333,
-    "zh_hans_hit_at_5": 0.9167,
-    "zh_hant_hit_at_5": 0.9167,
-    "category_hit_at_5": 0.9769,
-    "category_mrr_at_10": 0.8759
-  }
-}
+### Source and catalog fields
+
+The [builder](../tools/factory/build-bundle.mjs) reads one record per line from `data/factory/catalog.jsonl`. The record's `item` supplies the embedding text. Its optional `lookup` terms can add or replace tags in the published catalog. The Worker reads only the resulting bundle.
+
+| Item field | Contract |
+| --- | --- |
+| `id` | Unique string of 1–64 characters. Treat it as opaque. |
+| `text` | The face to copy, 1–64 characters. Both the original text and the text with all whitespace removed must be unique. |
+| `category` | A label of 1–32 characters. The catalog defines the available categories. |
+| `tags` | A map from locale to arrays of nonempty strings. The schema requires nonempty `ko`, `en` and `ja` arrays and accepts additional locales. The builder also requires `zh-hans`. |
+| `caption` | A bilingual description in the form `<Korean>. <English>.`, 8–320 characters. The validator checks uniqueness after trimming and lowercasing. |
+| `traits` | Boolean `has_emoji` and `rich_unicode`, integer `display_cells` (1–40) and `chat_width_px` (1–220). These describe the expected rendering. Actual width depends on the font. |
+| `source` | A source label of 1–32 characters. |
+
+String lengths in the schema use JavaScript UTF-16 code units. The search query limit below uses Unicode code points.
+
+The builder converts Simplified Chinese tags with OpenCC (`cn → twp`), merges in any original `zh-hant` tags, removes duplicates and then applies lookup terms. The resulting tags are available for display, exact matches and keyword search. Only the original tags go into the document embedding, including any original Traditional Chinese tags.
+
+### Embeddings and ranking
+
+The manifest's `embedding` object specifies the model and input format. The Worker sends a one-element array under `input_field` (`text` by default, or `input`). Both instruction strings default to empty.
+
+- The factory prepends `doc_instruction` to the [document text](../packages/contract/src/quantization.ts), formatted as `<caption> | <comma-separated source tags>`.
+- The Worker prepends `query_instruction` to the normalized query.
+- For both vectors, keep the first `dims` of `raw_dims`, normalize to unit L2 length, multiply by 127, round and clamp to `[-127, 127]`. The builder records `dtype: int8`, `scale: 127` and `renormalize_after_truncate: true`.
+
+The [semantic ranker](../apps/api/src/search.ts) approximates cosine similarity with `dot(query, row) / 127²`. It adds `exact_tag_boost` once if the entire normalized query equals a tag in any locale after NFC normalization and lowercasing. The bonus ranges from 0 to 1 and defaults to 0. Ties are resolved by ID with `localeCompare`. Returned scores are rounded to four decimal places. Scores can exceed 1 and are not probabilities.
+
+### Integrity and evaluation
+
+Run `pnpm validate:bundle` from the repository root to check the [bundle invariants](../packages/contract/src/validate-bundle.ts).
+
+- The catalog and manifest must pass their schemas. The item counts must agree and `dims` must be no greater than `raw_dims`.
+- The validator checks `artifacts.catalog_sha256` and `artifacts.vectors_sha256` against the file bytes, verifies `vectors_byte_length` and requires a nonzero, finite L2 norm within `127 ± 16` for each row.
+- It checks unique IDs, faces and captions, and verifies `has_emoji` against Unicode `Extended_Pictographic`. The [text rules](../packages/contract/src/text.ts) reject blank faces, ASCII controls, private-use characters, U+0348, runs of three or more nonspacing marks and the dog and bunny frames excluded in [Wave 0](wave0-summary.md).
+
+The factory separately records `artifacts.source_sha256`, the SHA-256 of the **exact source file bytes**, including line endings and any lookup metadata. Older bundles can omit it. The builder checks the source hash, embedding settings, reconstructed catalog hash and packed vectors before reusing the published rows. The standalone validator only needs the three serving files and does not verify the source file.
+
+The [evaluator](../tools/factory/eval-bundle.mjs) stores exact-item Hit@1, Hit@5 and MRR@10 under `eval_scores`. Locale-specific Hit@5 also uses item IDs. Fields prefixed with `category_` accept any result in a gold category. An `unscored` bundle with zero questions has no measured accuracy.
+
+- `eval_set_sha256` hashes the JSON serialization of the ordered [evaluation records](../data/factory/eval_golden.jsonl), including questions and accepted answers.
+- `protocol_sha256` hashes the serialized protocol version, search mode and embedding settings. The [regression check](../tools/factory/eval-gate.mjs) allows different catalog sizes only for matching multilingual evaluation protocols and question sets. Historical scores without a protocol hash require the same scope.
+
+## HTTP API
+
+All three routes support cross-origin requests. API responses include `X-Content-Type-Options: nosniff`, including preflight responses. The [handler](../apps/api/src/app.ts) exposes `X-Cache`, `X-Kaori-Mode` and `X-Kaori-Bundle` to browser clients.
+
+### `GET /v1/search`
+
+For a local example, start `pnpm dev:api` and run this command in another terminal.
+
+```sh
+curl -sG 'http://127.0.0.1:8787/v1/search' \
+  --data-urlencode 'q=happy' --data 'limit=3' --data 'lang=en'
 ```
 
-- `eval_scores.eval_set_sha256`는 쿼리와 정답을 포함한 평가셋의 SHA-256이다. 회귀 검사에서 비교할 두 평가셋의 동일성을 확인한다.
-- `embedding.input_field`: `'text'`(`bge-m3` 등) 또는 `'input'`(`embeddinggemma-2` 등 OpenAI 호환). Worker는 `{ [input_field]: [query_instruction + q] }`로 호출한다.
-- `embedding.score_thresholds`: 모델별 코사인 분포 차이를 코드 하드코딩 없이 `manifest.json`에서 선언한다(생략 시 기본 `0.28 / 0.42`).
-- `embedding.exact_tag_boost`: 선택적 언어 중립 타이브레이커(`[0, 1]`, 생략 시 `0`, 현재 `0.05`). 정규화된 쿼리 전체가 항목의 임의 로케일 태그 원소와 리터럴 완전 일치할 때만 코사인 점수에 가산한다(자연어 문장·부분 일치 미적용).
+| Parameter | Behavior |
+| --- | --- |
+| `q` | Optional. Empty or missing input returns curated suggestions. The Worker normalizes to NFC, replaces ASCII controls with spaces, trims, collapses whitespace, lowercases, takes the first 64 Unicode code points and trims again. |
+| `limit` | Defaults to 10. The Worker parses a base-10 integer and clamps it to 1–20. |
+| `lang` | Prefers a tag locale without restricting the search. Defaults to `auto`. Simple language codes of 2–8 ASCII letters are accepted. Chinese variants map to `zh-hant` for `zh-Hant`, `zh-TW`, `zh-HK` and `zh-MO` prefixes and otherwise to `zh-hans`. A hyphen or underscore works. |
 
-### `catalog.json` 항목 스키마
+The response contains `{ query, mode, bundle_version, results }`. Each result contains `{ id, text, score, category, tags, caption? }`. The API returns up to four distinct tags, preferring the requested locale. In `auto`, it starts with up to two Korean and two English tags, then fills gaps from the remaining tags. The optional caption is Korean for `ko` and `auto`, English otherwise.
 
-- `id`: `string` (`1..64자`, 형식 비고정)
-- `category`: `string` (`1..32자`, 고정 enum 없음 — 카탈로그 데이터로 자유 확장)
-- `tags`: `{ ko: string[], en: string[], ja: string[], [locale: string]: string[] }` *(추가 로케일 자동 인덱싱)*. `zh-hans`는 시드(`seed_500.json`)에 직접 쓰고, `zh-hant`는 번들 빌드가 `zh-hans`를 OpenCC(`cn → twp`, 대만식 어휘)로 바꿔 만든다. 시드에 `zh-hant` 태그가 따로 있으면 합친다.
-- `caption`: `string` (`8..320자`, **전체 번들 내 100% 고유** `<KO>. <EN>.` 이중언어 뉘앙스 설명)
-- `source`: `string` (`1..32자`)
+| Mode | When it applies | HTTP cache policy |
+| --- | --- | --- |
+| `default` | Empty normalized query. The Worker reports `X-Cache: HIT` and assigns each result a score of 1. | `public, max-age=300` |
+| `semantic` | A cached response or a successful embedding and ranking pass. | `public, max-age=300` |
+| `lexical-fallback` | The input filter flags the query, or AI is missing, throttled, invalid or takes longer than five seconds. Results can be empty. | `no-store` |
 
-### 양자화 · 순수 코사인 점수 공식
+All three modes return HTTP 200. Read `X-Kaori-Mode` or the body to distinguish them. `X-Cache` is `HIT` or `MISS`, and `X-Kaori-Bundle` identifies the serving version.
 
-1. 언어 중립 문서 텍스트(`buildDocText`): `<doc_instruction><caption> | <all locale tags joined by ", ">`. 태그는 시드에 있는 것만 쓰고, 빌드가 파생한 `zh-hant`는 넣지 않는다. 간체와 겹치는 사본이라 넣었을 때 평가에서 한국어·일본어 적중이 내려갔다. `zh-hant`는 결과 표시, 완전 일치 가산, 키워드 대체 검색에 쓴다.
-2. `manifest.embedding.model`에서 실수 벡터 $v \in \mathbb{R}^{\text{raw\_dims}}$ 추출 (필요 시 상위 `dims` 절단)
-3. L2 정규화: $\hat{v} = v / \|v\|_2$
-4. `int8` 양자화: $q_i = \operatorname{clamp}(\operatorname{round}(\hat{v}_i \cdot 127), -127, 127)$
-5. **코사인 유사도 + 선택적 태그 완전일치 타이브레이커:** $\text{score}_j = \left(\sum_{i=1}^{\text{dims}} q_{\text{query},i} \cdot q_{j,i}\right) / 127^2 + b \cdot \mathbb{1}[q \in \text{tags}_j]$ *(기본 $b=0$, 현 번들 $b=0.05$, 코드 사전·부분일치 가산 없음)*
+A hit can reuse a pending or completed ranking in the same Worker isolate. Tag selection, captions, result count and telemetry opt-out are specific to each request. The [edge cache](architecture.md#how-the-worker-handles-a-search) stores complete responses. A timeout drops the pending entry and lets a later search retry. It cannot guarantee cancellation of work at the model provider.
 
-### 번들 무결성 게이트 (`validate-bundle.ts`)
+### `GET /v1/health`
 
-- 느슨한 Zod 스키마 통과 + `dims <= raw_dims`
-- `id` · 정확 `text` · 공백 제거 `text` · **`caption` 중복 0건**
-- `vectors_int8.bin`의 `byteLength === catalog.length * dims` 및 SHA-256 일치
-- `NaN` · 영벡터 0건, 모든 행 L2 노름 `127.0 ± 16` 이내
-- Wave 0A 위생 규칙 통과: 제어문자·개행·PUA·`U+0348`(`͈`)·`\p{Mn}{3,}`·제외 프레임(`૮...ა`, `₍ᐢ`) 0건, `traits.has_emoji` 일치, `chat_width_px <= 220`
+Returns `{ status, bundle_version, count, model, dims, ai_binding }` with `Cache-Control: no-store`. A true `ai_binding` means the Worker has an AI binding with a callable `run` method. The health check makes no model call.
 
-## 2. HTTP API (`/v1/*`)
+### `POST /v1/events/copy`
 
-| 경로 | 용도 |
-| :--- | :--- |
-| `GET /v1/search?q=<query>&limit=10&lang=<auto\|locale>` | 시맨틱 검색 (빈 쿼리는 기본 추천 `default`, 한도 초과·오류·민감 쿼리는 `lexical-fallback` `HTTP 200`, `limit` 1~20) |
-| `GET /v1/health` | 번들 버전, 항목 수, 모델 ID, 차원, AI 바인딩 활성 여부 |
-| `POST /v1/events/copy` | `{ id, rank, query?, mode? }` Zero-PII 복사 이벤트 기록 (최대 `4KB`, 미등록 `id`는 `400`) |
-
-- **`lang`:** 생략하거나 잘못된 값이면 `auto`다. 중국어 태그(`zh`, `zh-CN`, `zh_TW`, `zh-Hant-HK` 등)는 `zh-hans`·`zh-hant`로 맞춘다. `zh-TW`·`zh-HK`·`zh-MO`·`zh-Hant*`는 번체, 나머지는 간체다.
-- **검색 결과 항목:** `{ id, text, score, category, tags, caption? }`. `tags`는 `lang` 우선 지역화 태그 최대 4개, `caption`은 카탈로그 이중언어 캡션 중 한 언어 절반(`ko`·`auto`는 한국어, 그 밖의 로케일은 영어)이다. 한국어 절반은 "뒤에 한글이 남지 않는 첫 문장 경계"에서 자르므로 한국어 문장 안의 영문 단어(`AI가` 등)에서 끊기지 않는다. `caption`은 선택 필드라 이전 응답·클라이언트와 호환된다.
-- **응답 헤더:** `X-Cache: HIT | MISS`, `X-Kaori-Mode: semantic | lexical-fallback | default`, `X-Kaori-Bundle: <version>`, `X-Content-Type-Options: nosniff` (`OPTIONS` 포함)
-- **쿼리 정규화:** Unicode `NFC` → C0/DEL 제어문자(`[\x00-\x1f\x7f]`) 공백 치환 → `trim` → 연속 공백 축약 → Unicode 소문자(`.toLowerCase()`) → 최대 `64` 코드포인트 절단.
+Send a JSON body with a known catalog `id`, an integer `rank` from 1 to 50 and optional `query` (up to 128 UTF-16 code units, default empty) and `mode` (default `semantic`). Invalid JSON, invalid fields and unknown IDs return 400. Bodies larger than 4,096 bytes return 413. A valid request returns 204 even if the Worker skips or fails to store the event.
 
 <a id="telemetry"></a>
 
-## 3. 검색·복사 텔레메트리
+## Telemetry and privacy
 
-`pnpm dev:api`의 `local` 환경에서는 AI와 D1을 연결하지 않는다. 배포 설정에는 D1 이름과 바인딩만 둔다. 자체 배포 시 계정의 기존 DB 이름을 확인한다. DB가 없으면 [Wrangler 자동 프로비저닝](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning)으로 새 DB가 생길 수 있다. 생성 후에는 [마이그레이션](https://developers.cloudflare.com/d1/reference/migrations/)을 적용하고, Wrangler가 설정에 쓴 계정별 `database_id`는 공개 변경에서 제외한다. 검색 기록을 수집하지 않는 배포에서는 `d1_databases` 설정을 제거한다.
+**Avoid entering personal information and secrets.** Search text travels in the GET URL. The Worker can send eligible queries to Workers AI and store normalized queries as text. Filtering is best effort.
 
-- Worker의 `TELEMETRY_DB`가 Cloudflare D1 `kaori-telemetry`에 연결된다. [스키마](../apps/api/migrations/0001_telemetry.sql)에 따라 필터를 통과한 검색어와 검색·복사 정보를 저장한다. 시각은 UTC ISO 8601 형식으로 기록한다.
-- 검색 점수 구간은 `zero_hit`, `low_score`, `ok`로 구분한다. 시맨틱 검색은 `manifest.embedding.score_thresholds`를 사용한다.
-- **프라이버시 정제 (쓰기·캐시·AI 호출 전 수행):** IP·쿠키·인증 헤더·전체 UA 미수집. `64` 코드포인트 초과, 비공백 제어문자·제로폭/서식 문자(`[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u034f\p{Cf}]`, `trim` 전 검사), 개행·탭 분할 시크릿 포함 이메일, URL(`http`/`https`/`ftp`), 전화번호(`02-`·`010-`·`+82-`·10~11자리), 토큰(`sk-`/`pk-`/`rk-`, `(?:sk|pk|rk)_(?:live|test)_`, `gh[pousr]_`, `github_pat_`, `xox[a-z]-`, `AKIA`, `AIza`, JWT — 대소문자 무관, `_` 접두 포함) 즉시 폐기 + `env.AI.run` 미호출 + `Cache-Control: no-store`.
+Send `DNT: 1` or `Sec-GPC: 1` on a request to suppress Kaori's search or copy telemetry for that request. These headers leave search processing, AI and caching unchanged. The CLI sends `DNT: 1` when `DO_NOT_TRACK=1`. Raycast 2 always sends it and issues no copy events.
+
+- The [filter](../packages/contract/src/query.ts) checks the original NFC input for hidden control and format characters, then checks the trimmed length against 64 code points. It tests patterns for emails, URLs, phone numbers and common credentials, including a second pass without tabs and line breaks. Flagged nonempty searches bypass Workers AI, shared caches and search telemetry.
+- A nonempty copy query that fails the filter causes the Worker to skip that event. Empty copy queries are allowed for suggestions. The [web client](../packages/contract/src/client.ts) replaces flagged copy queries with an empty string, so an event can still record the item and rank.
+- The [telemetry writer](../apps/api/src/telemetry.ts) omits IP addresses, cookies, authorization headers and user agents. The rate limiter uses IP addresses in transient memory. The [D1 schema](../apps/api/migrations/0001_telemetry.sql) stores UTC timestamps, query, mode and bundle version. Searches also record locale, result count, top score, cache status and score bucket. Copies record item ID and rank.
+- `zero_hit`, `low_score` and `ok` classify searches for reporting. Semantic search uses `embedding.score_thresholds` when present. The default cutoffs are 0.28 and 0.42. An empty result always counts as `zero_hit`. The cutoffs do not remove results.
+
+### Local development and self-hosting
+
+`pnpm dev:api` uses the [local Wrangler environment](../apps/api/wrangler.jsonc) without AI or D1. To run a deployment without Kaori telemetry, remove the `d1_databases` binding and leave `TELEMETRY` unbound. If both are configured, the Analytics Engine binding `TELEMETRY` takes precedence over D1.
+
+For D1, check the target account and database name before deploying. The configuration names `kaori-telemetry` and binds it as `TELEMETRY_DB`. Review [Wrangler automatic provisioning](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning), apply the [D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/) from [the migrations directory](../apps/api/migrations/) to the intended database and keep account-specific `database_id` values out of public changes.

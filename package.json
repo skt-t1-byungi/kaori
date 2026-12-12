@@ -2,7 +2,7 @@
   "name": "kaori",
   "private": true,
   "version": "0.1.0",
-  "description": "Multilingual semantic kaomoji search on Cloudflare Workers Free ($0 ceiling)",
+  "description": "Find kaomoji by mood or situation in five locales on Cloudflare Workers.",
   "homepage": "https://kaori.byungi.dev",
   "repository": {
     "type": "git",
@@ -19,14 +19,22 @@
     "test": "pnpm --filter @kaori/contract --filter @byungi/kaori run build && pnpm -r run test && node --test \"tools/factory/*.test.mjs\"",
     "typecheck": "pnpm --filter @kaori/contract build && pnpm -r run typecheck",
     "validate:bundle": "pnpm --filter @kaori/contract validate:bundle",
+    "benchmark": "pnpm --filter @kaori/contract build && node tools/factory/benchmark.mjs",
     "factory:bundle": "pnpm --filter @kaori/contract build && node tools/factory/build-bundle.mjs",
     "factory:eval": "pnpm --filter @kaori/contract build && node tools/factory/eval-bundle.mjs",
+    "factory:initial": "pnpm --filter @kaori/contract build && node tools/factory/initial.mjs",
+    "factory:grow": "pnpm --filter @kaori/contract build && node tools/factory/grow.mjs",
     "review": "pnpm --filter @kaori/contract build && node tools/factory/review-workbench.mjs",
     "dev:api": "pnpm --filter @kaori/web... run build && pnpm --filter @kaori/api dev",
     "dev:web": "pnpm --filter @kaori/contract build && pnpm --filter @kaori/web dev"
   },
   "devDependencies": {
+    "cheerio": "1.1.2",
     "open": "11.0.4",
-    "opencc-js": "1.4.2"
+    "opencc-js": "1.4.2",
+    "playwright-core": "1.63.0",
+    "robots-parser": "3.1.2",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
   }
 }

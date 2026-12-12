@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import { SEARCH_MODES } from './search-client.js';
 import { QUANTIZATION_SCALE } from './quantization.js';
 
 export const CONTRACT_SCHEMA_VERSION = '1.0.0' as const;
 export const MAX_CHAT_WIDTH_PX = 220 as const;
+export const MAX_CATALOG_ITEMS = 5000 as const;
 
 // Loose, data-driven identifiers — taxonomy and ID format live in catalog data, not rigid enums.
 export const CategorySchema = z.string().trim().min(1).max(32);
@@ -33,12 +35,12 @@ export const CatalogItemSchema = z.object({
 });
 export type CatalogItem = z.infer<typeof CatalogItemSchema>;
 
-export const CatalogSchema = z.array(CatalogItemSchema).min(1).max(1500);
+export const CatalogSchema = z.array(CatalogItemSchema).min(1).max(MAX_CATALOG_ITEMS);
 
 export const ManifestSchema = z.object({
   schema_version: z.literal(CONTRACT_SCHEMA_VERSION),
   bundle_version: z.string().regex(/^\d{4}\.\d{2}\.\d{2}(\.\d+)?$/),
-  count: z.number().int().min(1).max(1500),
+  count: z.number().int().min(1).max(MAX_CATALOG_ITEMS),
   embedding: z.object({
     model: z.string().min(1),
     input_field: z.enum(['text', 'input']).optional().default('text'),
@@ -61,6 +63,7 @@ export const ManifestSchema = z.object({
   }),
   artifacts: z.object({
     vectors_file: z.string().min(1).optional().default('vectors_int8.bin'),
+    source_sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
     catalog_sha256: z.string().regex(/^[0-9a-f]{64}$/),
     vectors_sha256: z.string().regex(/^[0-9a-f]{64}$/),
     vectors_byte_length: z.number().int().positive(),
@@ -68,6 +71,7 @@ export const ManifestSchema = z.object({
   eval_scores: z.object({
     scope: z.string().min(1),
     eval_set_size: z.number().int().min(0),
+    protocol_sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
     eval_set_sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
     hit_at_1: z.number().min(0).max(1),
     hit_at_5: z.number().min(0).max(1),
@@ -83,7 +87,7 @@ export const ManifestSchema = z.object({
 });
 export type Manifest = z.infer<typeof ManifestSchema>;
 
-export const SearchModeSchema = z.enum(['semantic', 'lexical-fallback', 'default']);
+export const SearchModeSchema = z.enum(SEARCH_MODES);
 export type SearchMode = z.infer<typeof SearchModeSchema>;
 
 export const SearchResultItemSchema = z.object({

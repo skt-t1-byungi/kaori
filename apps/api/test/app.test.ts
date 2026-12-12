@@ -8,14 +8,16 @@ import {
   ManifestSchema,
   QUANTIZATION_SCALE,
   SearchResponseSchema,
+  hasExactTag,
   quantizeInt8,
+  scoreAllInt8,
   type CatalogItem,
   type Manifest,
 } from '@kaori/contract';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp, type KaoriEnv } from '../src/app.js';
 import { buildEdgeCacheRequest, LruCache } from '../src/cache.js';
-import { extractEmbeddingVector, type KaoriBundle } from '../src/search.js';
+import { extractEmbeddingVector, localizedCaption, rankPacked, type KaoriBundle } from '../src/search.js';
 import {
   classifyStatusBucket,
   type AnalyticsEngineDataPointLike,
@@ -146,6 +148,38 @@ function createMockCtx() {
 }
 
 describe('@kaori/api', () => {
+  it('formats sentence case for display without changing the embedded caption', () => {
+    const item = { ...createTestBundle().catalog[0]!, caption: '인사하는 얼굴. waving hello.' };
+    expect(localizedCaption(item, 'ko')).toBe('인사하는 얼굴');
+    expect(localizedCaption(item, 'en')).toBe('Waving hello');
+    expect(item.caption).toBe('인사하는 얼굴. waving hello.');
+  });
+
+  it('keeps the full-sort results across repeated cutoffs, late ties and tag boosts', () => {
+    const bundle = createTestBundle({ dims: 8, exactTagBoost: 0.05 });
+    const original = bundle.catalog;
+    bundle.catalog = Array.from({ length: 83 }, (_, i) => ({
+      ...original[i % original.length]!,
+      id: `kao_${String(83 - i).padStart(4, '0')}`,
+    }));
+    const query = quantizeInt8([1, 0, 0, 0, 0, 0, 0, 0], 8);
+    bundle.vectors = new Int8Array(bundle.catalog.length * 8);
+    bundle.catalog.forEach((_, i) => {
+      bundle.vectors.set(quantizeInt8([i % 7 - 3, 1, 0, 0, 0, 0, 0, 0], 8), i * 8);
+    });
+    const scores = scoreAllInt8(query, bundle.vectors, bundle.catalog.length, 8);
+    for (const term of ['', 'thanks', '감사', 'tired']) {
+      const sorted = bundle.catalog.map(({ id, tags }, i) => ({
+        id, score: scores[i]! + (hasExactTag(term, tags) ? 0.05 : 0),
+      })).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+      for (const k of [0, 1, 5, 8, 20, 100]) {
+        expect(rankPacked(bundle, query, k, 'auto', term).map(row => [row.id, row.score]))
+          .toEqual(sorted.slice(0, k).map(row => [row.id, Math.round(row.score * 10000) / 10000 || 0]));
+      }
+    }
+    expect(() => rankPacked(bundle, query.slice(1), 5, 'auto', '')).toThrow(/dimensions/);
+  });
+
   it('serves /v1/health reflecting manifest model, dims, count, and ai_binding', async () => {
     const app = createApp(createTestBundle());
     const r0 = await app.fetch(new Request('http://kaori.test/v1/health'), {});
@@ -273,6 +307,43 @@ describe('@kaori/api', () => {
     expect(aiRun).toHaveBeenCalledTimes(2);
   });
 
+  it('shares one AI call while localizing and limiting each concurrent response independently', async () => {
+    let resolve!: (value: unknown) => void;
+    const delayed = new Promise(resolveRequest => { resolve = resolveRequest; });
+    const run = vi.fn(() => delayed);
+    const app = createApp(createTestBundle(), { missLimitPerMin: 1 });
+    const search = (lang: string, limit: number) =>
+      app.fetch(new Request(`http://kaori.test/v1/search?q=thanks&lang=${lang}&limit=${limit}`), { AI: { run } });
+    const requests = Array.from({ length: 8 }, (_, i) => search(i % 2 ? 'ko' : 'en', i % 3 + 1));
+    await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    resolve({ data: [makeBasisVector(0)] });
+    const responses = await Promise.all(requests);
+    expect(responses.filter(r => r.headers.get('X-Cache') === 'MISS')).toHaveLength(1);
+    for (const [i, response] of responses.entries()) {
+      const data = SearchResponseSchema.parse(await response.json());
+      expect(data.mode).toBe('semantic');
+      expect(data.results).toHaveLength(i % 3 + 1);
+      expect(data.results[0]?.tags[0]).toBe(i % 2 ? '감사' : 'thanks');
+    }
+    const extra = await search('ja', 6);
+    expect(SearchResponseSchema.parse(await extra.json()).results[0]?.tags[0]).toBe('ありがとう');
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns keyword hits after an AI timeout and permits a fresh retry', async () => {
+    const app = createApp(createTestBundle(), { aiTimeoutMs: 10 });
+    const run = vi.fn<() => Promise<unknown>>()
+      .mockImplementationOnce(() => new Promise(() => {}))
+      .mockResolvedValue({ data: [makeBasisVector(0)] });
+    const search = () => app.fetch(new Request('http://kaori.test/v1/search?q=thanks'), { AI: { run } });
+    const slow = await search();
+    expect(slow.headers.get('X-Kaori-Mode')).toBe('lexical-fallback');
+    expect(slow.headers.get('Cache-Control')).toBe('no-store');
+    expect(SearchResponseSchema.parse(await slow.json()).results[0]?.id).toBe('kao_0001');
+    expect((await search()).headers.get('X-Kaori-Mode')).toBe('semantic');
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
   it('degrades gracefully when AI throws without poisoning cache, and handles prototype keys safely', async () => {
     const flakyRun = vi
       .fn<() => Promise<unknown>>()
@@ -305,6 +376,9 @@ describe('@kaori/api', () => {
       'sk_live_1234567890abcdef',
       'xoxe-2-123456-abcdef1234',
       'alice@secret.example.com',
+      '테스트@example.invalid',
+      '(010) 0000-0000',
+      '+821000000000',
       '02-1234-5678',
       '+82-10-1234-5678',
       'foo\x00sk-\x001234567890abcdef',
@@ -321,6 +395,30 @@ describe('@kaori/api', () => {
     await flush();
     expect(aiRun).not.toHaveBeenCalled();
     expect(points).toHaveLength(0);
+  });
+
+  it.each([['DNT', '1'], ['Sec-GPC', '1'], ['DNT', '1, 1'], ['Sec-GPC', '0, 1']])(
+    'respects %s %s on fresh, cached, fallback and copy requests', async (header, value) => {
+    const app = createApp(createTestBundle());
+    const { ctx, flush } = createMockCtx();
+    const writeDataPoint = vi.fn();
+    const run = vi.fn(async () => ({ data: [makeBasisVector(0)] }));
+    const env = { TELEMETRY: { writeDataPoint }, AI: { run } };
+    const headers = { [header]: value };
+    const search = () => new Request('http://kaori.test/v1/search?q=thanks', { headers });
+    expect((await app.fetch(search(), env, ctx)).status).toBe(200);
+    expect((await app.fetch(search(), env, ctx)).status).toBe(200);
+    expect(run).toHaveBeenCalledTimes(1);
+    await app.fetch(new Request('http://kaori.test/v1/search?q=happy', { headers }), { TELEMETRY: env.TELEMETRY }, ctx);
+    const copy = new Request('http://kaori.test/v1/events/copy', {
+      method: 'POST', headers, body: JSON.stringify({ id: 'kao_0001', rank: 1, query: 'thanks' }),
+    });
+    expect((await app.fetch(copy, env, ctx)).status).toBe(204);
+    await flush();
+    expect(writeDataPoint).not.toHaveBeenCalled();
+    await app.fetch(new Request('http://kaori.test/v1/search?q=thanks'), env, ctx);
+    await flush();
+    expect(writeDataPoint).toHaveBeenCalledTimes(1);
   });
 
   it('validates /v1/events/copy (dynamic IDs, 4KB cap, WAE scrubbing, fail-silent D1 fallback)', async () => {

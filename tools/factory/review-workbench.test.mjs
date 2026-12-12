@@ -111,7 +111,11 @@ test('review-workbench handles keep, edited_keep, reject, undo, hygiene, duplica
 
     // Seed preview endpoint uses real int8 cosine neighbors
     const seed = await (await fetch(`${base}/api/seed?limit=2`)).json();
-    assert.equal(seed.total, 500);
+    const manifest = JSON.parse(fs.readFileSync(new URL('../../data/published/manifest.json', import.meta.url)));
+    assert.equal(seed.total, manifest.count);
+    const last = await (await fetch(base + '/api/seed?offset=' + (manifest.count - 1))).json();
+    assert.equal(last.items.length, 1);
+    assert.equal(last.items[0].diag.neighbors[0].metric, 'cosine');
     assert.equal(seed.items[0].diag.neighbors[0].metric, 'cosine');
   } finally {
     await new Promise((r) => server.close(r));

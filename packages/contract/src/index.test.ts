@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   CatalogItemSchema,
   ManifestSchema,
+  boundedUncacheableQuery,
   buildDocText,
   checkKaomojiHygiene,
   chineseScript,
   computeLexicalFallbackScore,
+  createSearchIndex,
   hasExactTag,
   int8RowCosine,
   int8RowNorm,
@@ -59,10 +61,47 @@ describe('quantization contract', () => {
     expect(all[1]).toBeCloseTo(int8RowCosine(q, mat, 1, 4), 5);
     expect(all[0]!).toBeGreaterThan(0.95);
     expect(all[1]!).toBeLessThan(-0.95);
+    expect(() => scoreAllInt8(q.subarray(1), mat, 2, 4)).toThrow(/dimensions/);
+    expect(() => scoreAllInt8(q, mat.subarray(1), 2, 4)).toThrow(/dimensions/);
   });
 });
 
+it('retains every match and score when filtering lexical candidates', () => {
+  const fields = [
+    sampleItem,
+    { category: 'blank', caption: 'a b. A small teacup.', tags: { en: ['ty', 'thanks', 'Café', 'x y'], ja: ['嬉しい', '茶'] } },
+    { category: 'angry', caption: '부글부글. Boiling.', tags: { ko: ['빡침', '화남', '눈'], en: ['MAD', 'mad'] } },
+    { category: 'tired', caption: '休息. A break.', tags: { zh: ['累死', '茶'], en: ['💤', 'tea time'] } },
+  ];
+  const index = createSearchIndex(fields);
+  for (const text of [
+    '', 'a', 'a b', 'x y', 'x 눈', '茶 ty', '茶 시간을', '茶', '눈', 'blank', 'angry', 'boiling',
+    '화나네요', '빡치네요', '超累死了', '嬉しすぎる', 'THANKFUL', 'tear', 'tea time',
+    'café'.normalize('NFD'), '💤', 'take a break', 'mad', 'ab'.repeat(32),
+  ]) {
+    const query = normalizeQuery(text);
+    const all = fields.map((row, index) => ({ index, score: computeLexicalFallbackScore(query, row) }));
+    expect(index.lexical(query), text).toEqual(all.filter(({ score }) => score > 0));
+    const exact = all.filter(({ index }) => hasExactTag(query, fields[index]!.tags));
+    expect(index.exact.get(query) ?? [], text).toEqual(exact.map(({ index }) => index));
+  }
+});
+
 describe('text normalization, hygiene, PII scrubbing, and loose contracts', () => {
+  it('rejects line breaks and controls that would break a single-row client', () => {
+    for (const ch of ['\u2028', '\u2029', '\u009b']) {
+      expect(checkKaomojiHygiene(`(•${ch}•)`)).toContain('contains newline or control character');
+    }
+  });
+
+  it('still signals overlong queries after normalization and client-side truncation', () => {
+    for (const raw of ['가'.repeat(80).normalize('NFD'), ' '.repeat(30) + 'a'.repeat(64) + ' b']) {
+      const wire = boundedUncacheableQuery(raw);
+      expect([...wire]).toHaveLength(65);
+      expect(scrubTelemetryQuery(wire)).toBeNull();
+      expect(normalizeQuery(wire)).toBe(normalizeQuery(raw));
+    }
+  });
   it('normalizes whitespace, control chars, case, and NFC and truncates at 64 chars', () => {
     expect(normalizeQuery('  LGTM\t\n  Nice!  ')).toBe('lgtm nice!');
     expect(normalizeQuery('CAFÉ')).toBe('café');

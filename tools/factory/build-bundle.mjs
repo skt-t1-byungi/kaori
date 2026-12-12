@@ -1,19 +1,20 @@
 /**
  * tools/factory/build-bundle.mjs
  *
- * Data-driven Track 2 bundle builder. Embeds `data/factory/seed_500.json` using any
+ * Data-driven Track 2 bundle builder. Reads the curated JSONL and reuses its verified packed vectors, or embeds it with a
  * Cloudflare Workers AI embedding model (preset or custom `--model=@cf/...`) and writes
  * the atomic immutable bundle under `data/published/`:
  *   - manifest.json
  *   - catalog.json
  *   - vectors_int8.bin   (dimension-agnostic filename; `manifest.json` owns `dims`)
  * `tags.zh-hant` is derived here from the hand-written `tags.zh-hans` (OpenCC, Taiwan phrasing),
- * plus any extra `zh-hant` tags the seed carries; it serves display and exact/lexical matching, not embeddings.
+ * plus any extra handwritten `zh-hant` tags. Only derived tags are excluded from embeddings.
  *
  * Usage:
  *   pnpm factory:bundle [--model=embeddinggemma-2|bge-m3|@cf/...] [--dims=N] [--bundle-version=YYYY.MM.DD] [--eval=path.json] [--no-cache]
  */
 
+import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +44,7 @@ const PRESETS = {
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const CACHE_DIR = path.join(import.meta.dirname, '.cache');
-const SEED_PATH = path.join(ROOT, 'data/factory/seed_500.json');
+export const SOURCE = path.join(ROOT, 'data/factory/catalog.jsonl');
 const PUB_DIR = path.join(ROOT, 'data/published');
 const VECTORS_FILE = 'vectors_int8.bin';
 const BATCH_SIZE = 16;
@@ -64,7 +65,7 @@ const evalPath = arg('eval');
 
 const toTraditional = OpenCC.Converter({ from: 'cn', to: 'twp' });
 
-function withTraditionalTags(item) {
+export function withTraditionalTags(item) {
   const hans = item.tags['zh-hans'];
   if (!hans?.length) throw new Error(`${item.id}: missing tags.zh-hans`);
   const hant = [...new Set([...hans.map(toTraditional), ...(item.tags['zh-hant'] ?? [])])];
@@ -73,22 +74,81 @@ function withTraditionalTags(item) {
 
 const sha256Hex = (input) => crypto.createHash('sha256').update(input).digest('hex');
 
-async function main() {
-  if (!fs.existsSync(SEED_PATH)) throw new Error(`Missing ${SEED_PATH}.`);
-  const seed = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
+// The JSONL retains hand-authored tags separately from search-only aliases and
+// provenance. An explicit JSON seed remains supported for isolated experiments.
+export function readSource(file = SOURCE) {
+  const raw = fs.readFileSync(file);
+  const sourceHash = sha256Hex(raw);
+  if (!file.endsWith('.jsonl')) return { seed: JSON.parse(raw), aliases: [], sourceHash };
+  const seed = [];
+  const aliases = [];
+  for (const line of raw.toString().trim().split(/\r?\n/)) {
+    const { item, lookup = [] } = JSON.parse(line);
+    seed.push(item);
+    for (const alias of lookup) aliases.push({ ...alias, id: item.id });
+  }
+  return { seed, aliases, sourceHash };
+}
+
+export function display(seed, aliases = []) {
+  const catalog = seed.map(withTraditionalTags);
+  const byId = new Map(catalog.map(x => [x.id, x]));
+  for (const { id, lang, term, replace } of aliases) {
+    const item = byId.get(id);
+    assert(item && Object.hasOwn(item.tags, lang) && term.trim(), 'Invalid search alias');
+    const tags = item.tags[lang];
+    if (replace) assert(tags.includes(replace), 'Missing alias target');
+    item.tags[lang] = [...new Set([...tags.filter(t => t !== replace), term])];
+  }
+  return catalog;
+}
+
+function reusePublished(sourceHash, catalog, output) {
+  const file = path.join(PUB_DIR, 'manifest.json');
+  if (!fs.existsSync(file)) return false;
+  const previous = JSON.parse(fs.readFileSync(file));
+  const { embedding, artifacts } = previous;
+  if (artifacts.source_sha256 !== sourceHash || embedding.model !== preset.model ||
+      embedding.dims !== Number(arg('dims') ?? preset.rawDims) ||
+      embedding.exact_tag_boost !== exactTagBoost || embedding.input_field !== preset.inputField ||
+      embedding.doc_instruction !== preset.docInstruction || embedding.query_instruction !== preset.queryInstruction) return false;
+  const vectors = fs.readFileSync(path.join(PUB_DIR, VECTORS_FILE));
+  assert.equal(sha256Hex(vectors), artifacts.vectors_sha256, 'Packed vectors do not match the manifest');
+  assert.equal(vectors.length, catalog.length * embedding.dims);
+  assert.equal(sha256Hex(JSON.stringify(catalog, null, 2) + '\n'), artifacts.catalog_sha256, 'Source no longer reproduces catalog');
+  if (arg('bundle-version')) previous.bundle_version = bundleVersion;
+  if (evalPath) previous.eval_scores = JSON.parse(fs.readFileSync(evalPath));
+  console.log('[build-bundle] Reusing verified int8 rows for ' + catalog.length + ' items');
+  return writeBundle(output, catalog, vectors, previous, sourceHash);
+}
+
+
+export async function buildBundle({ input = arg('seed') ?? SOURCE, output = arg('output') ?? PUB_DIR, embed } = {}) {
+  if (embed && path.resolve(output) === PUB_DIR) throw new Error('Injected embeddings require an isolated output');
+  if (!fs.existsSync(input)) throw new Error(`Missing ${input}.`);
+  const { seed, aliases, sourceHash } = readSource(input);
+  const catalog = display(seed, aliases);
+  if (!embed && !noCache && path.resolve(input) === SOURCE) {
+    const reused = reusePublished(sourceHash, catalog, output);
+    if (reused) return reused;
+  }
   // Embed hand-written tags only: the derived zh-hant copy of zh-hans lowered ko/ja recall in eval.
   const docTexts = seed.map((it) => `${preset.docInstruction}${buildDocText(it)}`);
-  const catalog = seed.map(withTraditionalTags);
   const contentHash = sha256Hex(JSON.stringify({ model: preset.model, docTexts })).slice(0, 16);
   const slug = preset.model.split('/').at(-1).replace(/[^a-z0-9_-]/gi, '_');
-  fs.mkdirSync(CACHE_DIR, { recursive: true });
+  if (!embed) fs.mkdirSync(CACHE_DIR, { recursive: true });
   const cachePath = path.join(CACHE_DIR, `${slug}_${catalog.length}_${contentHash}.json`);
 
   let rawVectors;
-  if (!noCache && fs.existsSync(cachePath)) {
+  if (embed) {
+    rawVectors = await embed(docTexts);
+  } else if (!noCache && fs.existsSync(cachePath)) {
     console.log(`[build-bundle] Cache hit: ${path.basename(cachePath)}`);
     rawVectors = JSON.parse(fs.readFileSync(cachePath, 'utf8')).vectors;
   } else {
+    if (!process.argv.includes('--live')) {
+      throw new Error('No matching vector cache. Pass --live to request Workers AI embeddings.');
+    }
     const auth = await discoverAuth();
     console.log(`[build-bundle] Embedding ${catalog.length} items via ${preset.model} (field=${preset.inputField})...`);
     rawVectors = [];
@@ -109,13 +169,11 @@ async function main() {
   }
 
   const vectorsBuf = Buffer.from(packed.buffer, packed.byteOffset, packed.byteLength);
-  const catalogBuf = Buffer.from(JSON.stringify(catalog, null, 2) + '\n', 'utf8');
-
   const evalScores = evalPath && fs.existsSync(evalPath)
     ? JSON.parse(fs.readFileSync(evalPath, 'utf8'))
     : { scope: 'unscored', eval_set_size: 0, hit_at_1: 0, hit_at_5: 0, mrr_at_10: 0 };
 
-  const manifest = {
+  const metadata = {
     schema_version: '1.0.0',
     bundle_version: bundleVersion,
     count: catalog.length,
@@ -130,26 +188,38 @@ async function main() {
       ...(preset.scoreThresholds ? { score_thresholds: preset.scoreThresholds } : {}),
       exact_tag_boost: exactTagBoost,
     },
+    eval_scores: evalScores,
+  };
+  const manifest = writeBundle(output, catalog, vectorsBuf, metadata, sourceHash);
+  if (embed) return manifest;
+  console.log(`[build-bundle] OK — v${bundleVersion} | ${preset.model} (${dims}d int8)`);
+  console.log(`  ${path.join(output, 'catalog.json')}     ${(fs.statSync(path.join(output, 'catalog.json')).size / 1024).toFixed(1)} KB`);
+  console.log(`  ${path.join(output, VECTORS_FILE)} ${(vectorsBuf.byteLength / 1024).toFixed(1)} KB`);
+}
+
+export function writeBundle(output, catalog, vectorsBuf, metadata, sourceHash) {
+  const catalogBuf = Buffer.from(JSON.stringify(catalog, null, 2) + '\n', 'utf8');
+
+  const manifest = {
+    ...metadata,
     artifacts: {
+      ...(sourceHash && { source_sha256: sourceHash }),
       vectors_file: VECTORS_FILE,
       catalog_sha256: sha256Hex(catalogBuf),
       vectors_sha256: sha256Hex(vectorsBuf),
       vectors_byte_length: vectorsBuf.byteLength,
     },
-    eval_scores: evalScores,
   };
 
-  fs.mkdirSync(PUB_DIR, { recursive: true });
-  fs.writeFileSync(path.join(PUB_DIR, 'catalog.json'), catalogBuf);
-  fs.writeFileSync(path.join(PUB_DIR, VECTORS_FILE), vectorsBuf);
-  fs.writeFileSync(path.join(PUB_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  fs.mkdirSync(output, { recursive: true });
+  fs.writeFileSync(path.join(output, 'catalog.json'), catalogBuf);
+  fs.writeFileSync(path.join(output, VECTORS_FILE), vectorsBuf);
+  fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
-  console.log(`[build-bundle] OK — v${bundleVersion} | ${preset.model} (${dims}d int8)`);
-  console.log(`  data/published/catalog.json     ${(catalogBuf.byteLength / 1024).toFixed(1)} KB`);
-  console.log(`  data/published/${VECTORS_FILE} ${(vectorsBuf.byteLength / 1024).toFixed(1)} KB`);
+  return manifest;
 }
 
-main().catch((err) => {
+if (path.resolve(process.argv[1] ?? '') === import.meta.filename) buildBundle().catch((err) => {
   console.error('[build-bundle] ERROR:', err);
   process.exit(1);
 });

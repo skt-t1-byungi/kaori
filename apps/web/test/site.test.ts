@@ -5,21 +5,42 @@ import { build } from 'astro';
 import { expect, it, vi } from 'vitest';
 import { COPY } from '../src/i18n.js';
 
+it('uses real faces, categories and tags from the bundled catalog in every demo', async () => {
+  const path = join(process.cwd(), '../../data/published/catalog.json');
+  const rows: { text: string; category: string; tags: Record<string, string[]> }[] =
+    JSON.parse(await readFile(path, 'utf8'));
+  const catalog = new Map(rows.map(row => [row.text, row]));
+  for (const { demo: { cli, api, ray } } of Object.values(COPY)) {
+    expect(catalog.has(cli.one)).toBe(true);
+    expect(catalog.has(api.next.text)).toBe(true);
+    for (const hit of [...cli.rows, api.top, ...ray.rows]) {
+      const row = catalog.get(hit.text);
+      expect(row?.category, hit.text).toBe(hit.category);
+      expect(Object.values(row!.tags).flat(), hit.text).toEqual(expect.arrayContaining([...hit.tags]));
+    }
+  }
+});
+
 it('publishes each translation as a complete, discoverable document at the configured origin', async () => {
   const origin = 'https://kaori.example';
   const paths = { ko: '/', en: '/en/', ja: '/ja/', 'zh-hans': '/zh-hans/', 'zh-hant': '/zh-hant/' };
   const outDir = await mkdtemp(join(tmpdir(), 'kaori-site-'));
   const read = (file: string) => readFile(join(outDir, file), 'utf8');
   vi.stubEnv('KAORI_SITE_URL', origin);
+  vi.stubEnv('KAORI_NPM_LIVE', '');
+  vi.stubEnv('KAORI_RAYCAST_URL', '');
   try {
     await build({ outDir, logLevel: 'silent' });
     expect(await read('robots.txt')).toContain(`Sitemap: ${origin}/sitemap-index.xml`);
     expect(await read('sitemap-index.xml')).toContain(`<loc>${origin}/sitemap-0.xml</loc>`);
+    expect(await read('notice.txt')).toBe(await readFile(join(process.cwd(), '../../NOTICE'), 'utf8'));
     const sitemap = await read('sitemap-0.xml');
     for (const [lang, path] of Object.entries(paths)) {
       const html = await read(path + 'index.html');
       const copy = COPY[lang as keyof typeof COPY];
       const url = origin + path;
+      expect(html).toContain(copy.privacy);
+      expect(html).toContain('href="/notice.txt"');
       expect(sitemap).toContain(`<loc>${url}</loc>`);
       expect(html).toContain(`<html lang="${lang}">`);
       expect(html).toContain(`<title>${copy.title}</title>`);
@@ -30,10 +51,23 @@ it('publishes each translation as a complete, discoverable document at the confi
       expect(html).toContain(`>${copy.headline}</h1>`);
       expect(html).toContain(`>${copy.anyTitle}</h2>`);
       expect(html).toContain(copy.channels.api.line);
+      expect(html).toContain('github.com/skt-t1-byungi/kaori#cli');
+      expect(html).toContain('github.com/skt-t1-byungi/kaori#raycast');
+      expect(html).not.toContain('id="copy-install"');
       for (const [code, target] of Object.entries(paths)) {
         expect(html).toContain(`rel="alternate" hreflang="${code}" href="${origin}${target}"`);
         expect(html).toContain(`<a href="${target}" lang="${code}"`);
       }
+    }
+    const store = 'https://www.raycast.com/test-author/kaori';
+    vi.stubEnv('KAORI_NPM_LIVE', '1');
+    vi.stubEnv('KAORI_RAYCAST_URL', store);
+    await build({ outDir, logLevel: 'silent' });
+    for (const path of Object.values(paths)) {
+      const html = await read(path + 'index.html');
+      expect(html).toContain('data-command="npm i -g @byungi/kaori"');
+      expect(html).toContain(`href="${store}"`);
+      expect(html).not.toContain('badge-soon');
     }
   } finally {
     vi.unstubAllEnvs();

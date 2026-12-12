@@ -74,7 +74,7 @@ async function emit(
   }
 }
 
-/** Zero-PII search telemetry (no IP, cookies, auth headers, or UA; scrubs secrets/URLs/>64 chars). */
+/** Filtered search telemetry (no IP, cookies, auth headers, or UA; scrubs secrets/URLs/>64 chars). */
 export async function recordSearchEvent(
   env: TelemetryEnv | undefined,
   input: SearchTelemetryInput,
@@ -102,7 +102,7 @@ export async function recordSearchEvent(
   );
 }
 
-/** Zero-PII copy telemetry (`""` allowed for default-view copies; sensitive non-empty queries dropped). */
+/** Filtered copy telemetry (`""` allowed for default-view copies; sensitive non-empty queries dropped). */
 export async function recordCopyEvent(
   env: TelemetryEnv | undefined,
   input: CopyTelemetryInput,

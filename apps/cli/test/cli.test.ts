@@ -1,118 +1,173 @@
-import { spawn } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import http from 'node:http';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
+import { promisify, stripVTControlCharacters } from 'node:util';
 import stringWidth from 'string-width';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { runCli } from '../src/cli.js';
+import { describe, expect, it, vi } from 'vitest';
+import pkg from '../package.json' with { type: 'json' };
+import { DEFAULT_API_URL, runCli } from '../src/cli.js';
 
-const DIST_CLI = path.resolve(import.meta.dirname, '../dist/cli.js');
-const ANSI_RE = /\x1b\[[0-9;]*m/;
+const results = [
+  { id: 'kao_1', text: '（ˆᴗˆ）#', score: 0.81, category: 'ironic', tags: ['빡침', 'smile'] },
+  { id: 'kao_2', text: '(o^-^)b', score: 0.79, category: 'work', tags: ['ㅇㅇ', 'ok'] },
+];
+const payload = { query: 'hi', mode: 'semantic', bundle_version: '2026.12.08', results };
+const plain = '（ˆᴗˆ）#\n(o^-^)b\n';
 
-let server: http.Server;
-let baseUrl = '';
-
-function captureIo(isTTY: boolean) {
+async function run(args: string[], { isTTY = false, env = {}, fetchImpl = async () => Response.json(payload) }: {
+  isTTY?: boolean;
+  env?: NodeJS.ProcessEnv;
+  fetchImpl?: typeof fetch;
+} = {}) {
   const stdout = new PassThrough();
   const stderr = new PassThrough();
-  let out = '';
-  let err = '';
-  stdout.on('data', (c) => { out += String(c); });
-  stderr.on('data', (c) => { err += String(c); });
-  return { io: { stdout, stderr, isTTY, env: { KAORI_API_URL: baseUrl } }, read: () => ({ out, err }) };
+  const code = await runCli(args, { stdout, stderr, isTTY, env, fetchImpl });
+  return { code, out: stdout.read()?.toString() ?? '', err: stderr.read()?.toString() ?? '' };
 }
 
-beforeAll(async () => {
-  server = http.createServer((req, res) => {
-    const u = new URL(req.url ?? '/', 'http://127.0.0.1');
-    if (u.pathname === '/v1/search') {
-      const q = u.searchParams.get('q') ?? '';
-      const limit = Number(u.searchParams.get('limit') ?? '8');
-      if (q === 'boom') {
-        res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Upstream failure' }));
-        return;
-      }
-      const rows = [
-        { id: 'kao_1', text: '（ˆᴗˆ）#', score: 0.81, category: 'ironic', tags: ['빡침', 'smile'] },
-        { id: 'kao_2', text: '(o^-^)b', score: 0.79, category: 'work', tags: ['ㅇㅇ', 'ok'] },
-      ].slice(0, limit);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ query: q, mode: 'semantic', bundle_version: '2026.12.08', results: rows }));
-      return;
-    }
-    res.writeHead(404);
-    res.end();
-  });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const addr = server.address() as { port: number };
-  baseUrl = `http://127.0.0.1:${addr.port}`;
-});
-
-afterAll(async () => {
-  await new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve())));
-});
-
 describe('@byungi/kaori', () => {
-  it('outputs raw kaomoji text with zero ANSI when piped or passed -1/--plain, and formats TTY output', async () => {
-    const piped = captureIo(false);
-    expect(await runCli(['겉으론 웃는데 속으론 빡침'], piped.io)).toBe(0);
-    expect(piped.read().out).toBe('（ˆᴗˆ）#\n(o^-^)b\n');
-    expect(ANSI_RE.test(piped.read().out)).toBe(false);
+  it('prints help and the package version without resolving an endpoint or making a request', async () => {
+    const options = { env: { KAORI_API_URL: 'invalid' }, fetchImpl: vi.fn() };
+    expect((await run([], options)).out).toContain('Usage:');
+    expect((await run(['--help'], options)).out).toContain(DEFAULT_API_URL);
+    expect(await run(['-v'], options)).toEqual({ code: 0, out: pkg.version + '\n', err: '' });
+    expect(options.fetchImpl).not.toHaveBeenCalled();
+  });
 
-    const first = captureIo(true);
-    expect(await runCli(['겉으론 웃는데 속으론 빡침', '-1'], first.io)).toBe(0);
-    expect(first.read().out).toBe('（ˆᴗˆ）#\n');
-    expect(ANSI_RE.test(first.read().out)).toBe(false);
+  it('prints only faces when piped or plain, and enforces -1 even when the server ignores the limit', async () => {
+    expect(await run(['안녕'])).toEqual({ code: 0, out: plain, err: '' });
+    expect((await run(['hi', '-p'], { isTTY: true })).out).toBe(plain);
+    expect((await run(['hi', '-1'], { isTTY: true })).out).toBe('（ˆᴗˆ）#\n');
+  });
 
-    const tty = captureIo(true);
-    expect(await runCli(['hello', '-n', '2', '-l', 'en'], tty.io)).toBe(0);
-    expect(tty.read().out).toContain('[ironic]');
-    expect(tty.read().out).toContain('（ˆᴗˆ）#');
-
-    // Full-width （） and half-width () kaomoji still start their [category] column at the same cell.
-    const lines = tty.read().out.replace(/\x1b\[[0-9;]*m/g, '').trimEnd().split('\n');
+  it('aligns full- and half-width results with tags, including in terminals without styling', async () => {
+    const { out } = await run(['hi'], { isTTY: true });
+    const unstyled = stripVTControlCharacters(out);
+    expect(out).not.toBe(unstyled);
+    expect(unstyled).toContain('[ironic] 빡침 · smile');
+    const lines = unstyled.trimEnd().split('\n');
     expect(lines).toHaveLength(2);
-    const metaColumns = lines.map((line) => stringWidth(line.slice(0, line.indexOf('['))));
-    expect(new Set(metaColumns).size).toBe(1);
+    expect(new Set(lines.map(line => stringWidth(line.slice(0, line.indexOf('['))))).size).toBe(1);
+    for (const env of [{ NO_COLOR: '1' }, { TERM: 'dumb' }]) {
+      expect((await run(['hi'], { isTTY: true, env })).out).toBe(unstyled);
+    }
   });
 
-  it('supports --json, --version, help, validation errors, and treats removed subcommand words as normal queries', async () => {
-    const asJson = captureIo(false);
-    expect(await runCli(['hi', '-n', '1', '--json'], asJson.io)).toBe(0);
-    expect(JSON.parse(asJson.read().out).results).toHaveLength(1);
-
-    const ver = captureIo(false);
-    expect(await runCli(['-v'], ver.io)).toBe(0);
-    expect(ver.read().out.trim()).toBe('0.1.0');
-
-    const badFlag = captureIo(false);
-    expect(await runCli(['--random'], badFlag.io)).toBe(2);
-
-    const badLimit = captureIo(false);
-    expect(await runCli(['hi', '-n', '99'], badLimit.io)).toBe(2);
-
-    const badProto = captureIo(false);
-    expect(await runCli(['hi', '--url', 'file:///etc/passwd'], badProto.io)).toBe(2);
-
-    const fail = captureIo(false);
-    expect(await runCli(['boom'], fail.io)).toBe(1);
-    expect(fail.read().err).toContain('Upstream failure');
-
-    const help = captureIo(false);
-    expect(await runCli([], help.io)).toBe(0);
-    expect(help.read().out).toContain('Usage:');
-  });
-
-  it('runs the built dist binary over real piped stdout with zero ANSI escapes', async () => {
-    const { code, out } = await new Promise<{ code: number | null; out: string }>((resolve, reject) => {
-      const child = spawn(process.execPath, [DIST_CLI, 'ㅇㅇ', '-1', '--url', baseUrl], { stdio: ['ignore', 'pipe', 'pipe'] });
-      let out = '';
-      child.stdout.on('data', (c) => { out += String(c); });
-      child.on('error', reject);
-      child.on('close', (code) => resolve({ code, out }));
+  it('encodes multiword queries, aliases and path prefixes, with flags taking priority over the environment', async () => {
+    let requested = '';
+    const result = await run(['-u', 'https://example.test/proxy///', '-l', 'zh-TW', '-n', '20', '--', '-_-', '好&+ #?'], {
+      env: { KAORI_API_URL: 'https://unused.test' },
+      fetchImpl: async (input) => { requested = String(input); return Response.json(payload); },
     });
-    expect(code).toBe(0);
-    expect(out).toBe('（ˆᴗˆ）#\n');
+    expect(result.code).toBe(0);
+    const url = new URL(requested);
+    expect(url.origin + url.pathname).toBe('https://example.test/proxy/v1/search');
+    expect(Object.fromEntries(url.searchParams)).toEqual({ q: '-_- 好&+ #?', limit: '20', lang: 'zh-TW' });
+  });
+
+  it('sends an explicit empty query for suggestions, with the default count and endpoint', async () => {
+    const fetchImpl = vi.fn(async () => Response.json({ ...payload, mode: 'default' }));
+    expect((await run([''], { fetchImpl })).code).toBe(0);
+    expect(fetchImpl).toHaveBeenCalledWith(`${DEFAULT_API_URL}/v1/search?q=&limit=8`, expect.objectContaining({ signal: expect.any(AbortSignal) }));
+  });
+
+  it('passes the telemetry preference only when requested', async () => {
+    const headers: (string | null)[] = [];
+    const fetchImpl: typeof fetch = async (_, init) => {
+      headers.push(new Headers(init?.headers).get('DNT'));
+      return Response.json(payload);
+    };
+    await run(['hi'], { fetchImpl });
+    await run(['hi'], { fetchImpl, env: { DO_NOT_TRACK: '1' } });
+    expect(headers).toEqual([null, '1']);
+  });
+
+  it('keeps the full JSON structure and sends -1 as a limit of one', async () => {
+    const data = { ...payload, results: [{ ...results[0], caption: 'A smile.' }] };
+    const fetchImpl = vi.fn(async () => Response.json(data));
+    const { out } = await run(['hi', '-n', '10', '-1pj'], { fetchImpl });
+    expect(out).toBe(JSON.stringify(data) + '\n');
+    expect(fetchImpl).toHaveBeenCalledWith(expect.stringContaining('limit=1'), expect.anything());
+  });
+
+  it('sends keyword fallback notices only to the interactive diagnostic stream', async () => {
+    const fetchImpl = async () => Response.json({ ...payload, mode: 'lexical-fallback' });
+    expect((await run(['hi'], { isTTY: true, fetchImpl })).err).toContain('keyword');
+    expect((await run(['hi', '-1'], { isTTY: true, fetchImpl })).err).toBe('');
+    expect(await run(['hi'], { fetchImpl })).toEqual({ code: 0, out: plain, err: '' });
+    expect((await run(['hi', '-j'], { isTTY: true, fetchImpl })).err).toBe('');
+  });
+
+  it('treats no matches as a successful empty result', async () => {
+    const fetchImpl = async () => Response.json({ ...payload, results: [] });
+    expect(await run(['hi'], { fetchImpl })).toEqual({ code: 0, out: '', err: '' });
+    expect((await run(['hi'], { isTTY: true, fetchImpl })).err).toContain('No matching');
+    expect(JSON.parse((await run(['hi', '-j'], { fetchImpl })).out).results).toEqual([]);
+  });
+
+  it.each(['--random', '-n0', '-n21', '-n1.5', '-n1e1', '--limit=', '--url=', '--url=file:///tmp',
+    '--url=https://user:secret@example.test', '--url=https://example.test/?key=secret', '--url=https://example.test/#x',
+    '--url=http:/private.test', '--url=https://private.test/?', '--url=http:///private.test',
+  ])('rejects %s before sending a query', async (flag) => {
+    const fetchImpl = vi.fn();
+    const { code, out, err } = await run(['hi', flag], { fetchImpl });
+    expect(code).toBe(2);
+    expect(out).toBe('');
+    expect(err).not.toContain('secret');
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('rejects malformed responses, terminal escapes and embedded line breaks before writing anything', async () => {
+    for (const data of [null, {}, { ...payload, results: [null] }, ...[
+      { text: '' }, { text: 'hello\nworld' }, { text: '\x1b[31m' }, { category: '\x9b1m' }, { tags: [7] },
+      { category: ' ' }, { caption: 42 }, { score: undefined }, { id: 'x'.repeat(65) }, { category: 'x'.repeat(33) },
+    ].map(change => ({ ...payload, results: [results[0], { ...results[1], ...change }] }))]) {
+      const result = await run(['hi'], { fetchImpl: async () => Response.json(data) });
+      expect(result).toMatchObject({ code: 1, out: '', err: expect.stringContaining('Invalid search response') });
+    }
+  });
+
+  it('rejects invalid JSON envelopes even for empty results', async () => {
+    for (const change of [{ mode: 'oops' }, { query: 42 }, { bundle_version: '' }]) {
+      const data = { ...payload, ...change, results: [] };
+      const result = await run(['hi', '--json'], { fetchImpl: async () => Response.json(data) });
+      expect(result).toMatchObject({ code: 1, out: '', err: expect.stringContaining('Invalid search response') });
+    }
+  });
+
+  it('reports HTTP, non-JSON and connection errors without polluting stdout', async () => {
+    for (const [fetchImpl, message] of [
+      [async () => Response.json({ error: 'Upstream failure' }, { status: 500 }), 'HTTP 500: Upstream failure'],
+      [async () => Response.json({ error: '\x1b[31m' }, { status: 429 }), 'HTTP 429'],
+      [async () => new Response('<html>', { status: 502 }), 'HTTP 502'],
+      [async () => new Response('<html>'), 'Invalid search response'],
+      [async () => { throw new TypeError('fetch failed'); }, 'Cannot reach'],
+    ] as const) {
+      const { code, out, err } = await run(['hi', '-j'], { fetchImpl });
+      expect(code).toBe(1);
+      expect(out).toBe('');
+      expect(err).toContain(message);
+      expect(err).not.toContain('\x1b');
+    }
+  });
+
+  it('runs the built executable against a local API using KAORI_API_URL', async () => {
+    const server = http.createServer((req, res) => {
+      const url = new URL(req.url!, 'http://127.0.0.1');
+      if (url.pathname !== '/v1/search' || url.searchParams.get('q') !== 'ㅇㅇ') res.statusCode = 400;
+      res.end(JSON.stringify(payload));
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const { port } = server.address() as { port: number };
+      const cli = path.resolve(import.meta.dirname, '../dist/cli.js');
+      const env = { ...process.env, KAORI_API_URL: `http://127.0.0.1:${port}` };
+      const { stdout, stderr } = await promisify(execFile)(process.execPath, [cli, 'ㅇㅇ'], { env });
+      expect(stdout).toBe(plain);
+      expect(stderr).toBe('');
+    } finally {
+      server.close();
+    }
   });
 });

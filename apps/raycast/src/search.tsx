@@ -11,22 +11,14 @@ import {
   useNavigation,
 } from '@raycast/api';
 import { useEffect, useState } from 'react';
-import {
-  DEBOUNCE_MS,
-  appendInboxEntry,
-  fetchSearch,
-  reportCopy,
-  resolveApiUrl,
-  type InboxEntry,
-  type SearchPayload,
-} from './client';
+import { DEBOUNCE_MS, appendInboxEntry, fetchSearch, type InboxEntry, type SearchPayload } from './client';
 
 const cache = new Cache({ namespace: 'kaori' });
 
 function saveInbox(inboxPath: string | undefined, entry: InboxEntry): boolean {
   try {
     const file = appendInboxEntry(inboxPath, entry);
-    void showToast({ style: Toast.Style.Success, title: 'Saved to kaori inbox', message: file });
+    void showToast({ style: Toast.Style.Success, title: 'Saved to Kaori inbox', message: file });
     return true;
   } catch (err) {
     void showToast({
@@ -54,49 +46,58 @@ function InboxForm({ initialQuery, inboxPath }: { initialQuery: string; inboxPat
       }
     >
       <Form.TextField id="text" title="Kaomoji" placeholder="(=´ω`*=)♥ (optional)" />
-      <Form.TextField id="query" title="Query / Mood" placeholder="e.g. 겉으론 웃는데 속으론 빡침" defaultValue={initialQuery} />
-      <Form.TextField id="note" title="Note" placeholder="Optional context for pnpm review" />
+      <Form.TextField
+        id="query"
+        title="Query or Mood"
+        placeholder="Smiling through the pain"
+        defaultValue={initialQuery}
+      />
+      <Form.TextField id="note" title="Note" placeholder="When would you use this face? (optional)" />
     </Form>
   );
 }
 
 export default function SearchKaomojiCommand() {
   const prefs = getPreferenceValues<Preferences.Search>();
-  const baseUrl = resolveApiUrl(prefs.apiUrl);
+  const baseUrl = prefs.apiUrl;
   const lang = prefs.lang ?? 'auto';
   const { inboxPath } = prefs;
 
   const [searchText, setSearchText] = useState('');
-  const [result, setResult] = useState<SearchPayload>();
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<SearchPayload | null>();
   const { items = [], mode = 'default', fromCache } = result ?? {};
-  const [isLoading, setIsLoading] = useState(true);
+  const isLoading = result === undefined;
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    setIsLoading(true);
-    const timer = setTimeout(async () => {
-      try {
-        const response = await fetchSearch({ baseUrl, rawQuery: searchText, lang, cache, signal });
-        if (!signal.aborted) setResult(response);
-      } catch (err) {
-        if (!signal.aborted) {
-          void showToast({
-            style: Toast.Style.Failure,
-            title: 'Kaori search failed',
-            message: err instanceof Error ? err.message : String(err),
-          });
+    // Prevent saving a face from the previous response under a new query.
+    setResult(undefined);
+    const timer = setTimeout(
+      async () => {
+        try {
+          const response = await fetchSearch({ baseUrl, rawQuery: searchText, lang, cache, signal });
+          if (!signal.aborted) setResult(response);
+        } catch (err) {
+          if (!signal.aborted) {
+            setResult(null);
+            void showToast({
+              style: Toast.Style.Failure,
+              title: 'Kaori search failed',
+              message: err instanceof Error ? err.message : String(err),
+            });
+          }
         }
-      } finally {
-        if (!signal.aborted) setIsLoading(false);
-      }
-    }, searchText.trim() ? DEBOUNCE_MS : 0);
+      },
+      searchText.trim() ? DEBOUNCE_MS : 0,
+    );
 
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [baseUrl, lang, searchText]);
+  }, [baseUrl, lang, searchText, retry]);
 
   function quickSaveInbox(text?: string) {
     saveInbox(inboxPath, { query: searchText.trim() || 'bookmark', text });
@@ -125,10 +126,10 @@ export default function SearchKaomojiCommand() {
       isLoading={isLoading}
       searchText={searchText}
       onSearchTextChange={setSearchText}
-      searchBarPlaceholder="Describe the mood… (겉으론 웃는데 속으론 빡침, tysm, あざす)"
+      searchBarPlaceholder="Describe a mood or situation… (awkward silence, 고마워, あざす)"
     >
       <List.Section title={sectionTitle} subtitle={`${items.length}`}>
-        {items.map((item, idx) => (
+        {items.map((item) => (
           <List.Item
             key={item.id}
             title={item.text}
@@ -139,19 +140,14 @@ export default function SearchKaomojiCommand() {
             ]}
             actions={
               <ActionPanel>
-                <Action.Paste
-                  title="Paste Kaomoji"
-                  content={item.text}
-                  onPaste={() => reportCopy({ baseUrl, query: searchText, id: item.id, rank: idx + 1, mode })}
-                />
+                <Action.Paste title="Paste Kaomoji" content={item.text} />
                 <Action.CopyToClipboard
                   title="Copy Kaomoji"
                   content={item.text}
                   shortcut={{ modifiers: ['cmd'], key: 'c' }}
-                  onCopy={() => reportCopy({ baseUrl, query: searchText, id: item.id, rank: idx + 1, mode })}
                 />
                 <Action
-                  title="Quick Save Query to Inbox"
+                  title="Save Kaomoji to Inbox"
                   icon={Icon.Tray}
                   shortcut={{ modifiers: ['cmd'], key: 'i' }}
                   onAction={() => quickSaveInbox(item.text)}
@@ -163,20 +159,33 @@ export default function SearchKaomojiCommand() {
         ))}
       </List.Section>
       <List.EmptyView
-        title={isLoading ? 'Searching…' : 'No matching kaomoji'}
-        description={searchText.trim() ? `Press ⌘I to log "${searchText.trim()}" to the inbox` : 'Type any mood, slang, or situation'}
+        title={isLoading ? 'Searching…' : result === null ? 'Search unavailable' : 'No matching kaomoji'}
+        description={
+          isLoading
+            ? undefined
+            : result === null
+              ? 'Check your connection and the API Base URL in preferences.'
+              : searchText.trim()
+                ? `Press ⌘I to log "${searchText.trim()}" to the inbox`
+                : 'Type any mood, slang, or situation'
+        }
         actions={
-          <ActionPanel>
-            {searchText.trim() ? (
-              <Action
-                title="Save Query to Inbox"
-                icon={Icon.Tray}
-                shortcut={{ modifiers: ['cmd'], key: 'i' }}
-                onAction={() => quickSaveInbox()}
-              />
-            ) : null}
-            {addToInbox}
-          </ActionPanel>
+          isLoading ? undefined : (
+            <ActionPanel>
+              {result === null ? (
+                <Action title="Retry Search" icon={Icon.ArrowClockwise} onAction={() => setRetry((n) => n + 1)} />
+              ) : null}
+              {searchText.trim() ? (
+                <Action
+                  title="Save Query to Inbox"
+                  icon={Icon.Tray}
+                  shortcut={{ modifiers: ['cmd'], key: 'i' }}
+                  onAction={() => quickSaveInbox()}
+                />
+              ) : null}
+              {addToInbox}
+            </ActionPanel>
+          )
         }
       />
     </List>

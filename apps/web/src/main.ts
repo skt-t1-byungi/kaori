@@ -56,9 +56,10 @@ const locale = document.documentElement.lang as Locale;
 const messages = SEARCH[locale];
 const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chips-row button'));
 const copyIcon = byId<HTMLTemplateElement>('copy-icon');
-const copyCommand = byId<HTMLButtonElement>('copy-command');
 let faceIndex = 0;
 let state: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, inFlight: false, offline: false };
+// Search input may change while the previous results are still on screen.
+let displayed = state;
 let shownIds = '';
 let selectedIndex = 0;
 let keyboardActive = false;
@@ -104,9 +105,22 @@ const cards: CardParts[] = Array.from({ length: DEFAULT_LIMIT }, (_, i) => {
   meta.style.setProperty('--i', String(i));
   const btn = el('button', 'kao-card', el('span', 'kao-surface', confetti, pill, tip, hint, wrap, rule, meta, skel, shim));
   btn.type = 'button';
-  btn.hidden = true;
+  btn.disabled = true;
+  tip.hidden = true;
   btn.style.setProperty('--tilt', i % 2 ? '0.6deg' : '-0.6deg');
-  btn.addEventListener('click', () => void copyCard(i));
+  // A response can replace this button's contents between press and release.
+  let pressed: SearchViewState | undefined;
+  btn.addEventListener('pointerdown', () => { pressed = displayed; });
+  btn.addEventListener('pointercancel', () => { pressed = undefined; });
+  btn.addEventListener('keydown', (event) => {
+    if (event.key === ' ' && !event.repeat) pressed = displayed;
+    if (event.key === 'Enter') pressed = undefined;
+  });
+  btn.addEventListener('blur', () => { pressed = undefined; });
+  btn.addEventListener('click', () => {
+    void copyCard(i, pressed);
+    pressed = undefined;
+  });
   return { btn, glyph, cat, tags, tip, pill, hintText };
 });
 cardsGrid.prepend(...cards.map((card) => card.btn));
@@ -117,7 +131,7 @@ function classifyLen(text: string): 'normal' | 'medium' | 'long' | 'xlong' {
 }
 
 function cardTags(item: DisplayItem): string {
-  const q = state.normalizedQuery;
+  const q = displayed.normalizedQuery;
   return item.tags.filter((tag) => normalizeQuery(tag) !== q).slice(0, 2).join(' · ');
 }
 
@@ -137,25 +151,36 @@ function fillCard(parts: CardParts, item: DisplayItem): void {
   parts.btn.setAttribute('aria-label', `${item.text} ${messages.copyLabel} · ${parts.cat.textContent}${tags ? `, ${tags}` : ''}`);
   parts.pill.textContent = messages.copiedBadge;
   parts.hintText.textContent = messages.copyHint;
+  parts.btn.disabled = false;
   parts.btn.hidden = false;
 }
 
-/** Scale down only glyphs wider than their slot, measured before paint so cards never bounce. */
+/** On small screens let a pair of cards take one row each if a glyph would shrink below 12px. */
 function fitGlyphs(): void {
-  for (const { btn, glyph } of cards) {
-    if (btn.hidden) continue;
+  const active = cards.filter(({ btn }) => !btn.hidden && !btn.disabled);
+  if (!active.length) return;
+  for (const { btn, glyph } of active) {
+    btn.classList.remove('wide');
     glyph.style.transform = '';
-    const wrap = glyph.parentElement!;
-    const cs = getComputedStyle(wrap);
-    const avail = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    if (avail > 0 && glyph.scrollWidth > avail) glyph.style.transform = `scale(${(avail / glyph.scrollWidth).toFixed(3)})`;
   }
-}
-
-/** First-row tooltips open downward so they never cover the status line above the grid. */
-function markFirstRow(): void {
-  const cols = gridCols();
-  visibleCards().forEach((btn, i) => btn.classList.toggle('row-first', i < cols));
+  const wrap = active[0]!.glyph.parentElement!;
+  const cs = getComputedStyle(wrap);
+  const padding = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const available = wrap.clientWidth - padding;
+  const widths = active.map(({ glyph }) => glyph.scrollWidth);
+  if (matchMedia('(max-width: 640px)').matches) {
+    const needsRoom = active.map(({ glyph }, i) =>
+      parseFloat(getComputedStyle(glyph).fontSize) * available < 12 * widths[i]!);
+    active.forEach(({ btn }, i) => {
+      if (needsRoom[i] || needsRoom[i ^ 1]) btn.classList.add('wide');
+    });
+  }
+  const firstTop = active[0]!.btn.offsetTop;
+  active.forEach(({ btn, glyph }, i) => {
+    const width = glyph.parentElement!.clientWidth - padding;
+    if (width > 0 && widths[i]! > width) glyph.style.transform = 'scale(' + width / widths[i]! + ')';
+    btn.classList.toggle('row-first', btn.offsetTop === firstTop);
+  });
 }
 
 function playEnter(): void {
@@ -170,10 +195,13 @@ function playEnter(): void {
 }
 
 function renderCards(): void {
-  if (state.isPending && shownIds) return; // keep the old faces under the searching overlay
+  if (state.isPending || (state.offline && shownIds)) return;
+  displayed = state;
   if (state.items.length === 0) {
-    if (state.isPending) return;
-    for (const card of cards) card.btn.hidden = true;
+    for (const { btn } of cards) {
+      btn.hidden = true;
+      clearCopied(btn);
+    }
     shownIds = '';
     renderEmpty();
     emptyCard.hidden = false;
@@ -186,11 +214,11 @@ function renderCards(): void {
   const changed = ids !== shownIds;
   cards.forEach((parts, i) => {
     const item = state.items[i];
+    if (changed) clearCopied(parts.btn);
     if (item) fillCard(parts, item);
     else parts.btn.hidden = true;
   });
   fitGlyphs();
-  markFirstRow();
   if (changed) {
     shownIds = ids;
     selectedIndex = 0;
@@ -216,7 +244,7 @@ function renderEmpty(): void {
 
 function setPendingVisual(on: boolean): void {
   showPending = on;
-  cardsGrid.dataset.pending = String(on);
+  cardsGrid.dataset.pending = String(on || (state.isPending && !shownIds));
   searchSubmit.dataset.pending = String(on);
 }
 
@@ -266,6 +294,7 @@ function renderStatus(): void {
 }
 
 function syncPending(): void {
+  cardsGrid.setAttribute('aria-busy', String(state.isPending));
   if (state.isPending && state.inFlight && state.normalizedQuery && !state.offline) {
     if (showPending || pendingTimer !== null) return; // already scheduled or shown
     pendingTimer = window.setTimeout(() => {
@@ -296,14 +325,18 @@ function applyState(next: SearchViewState): void {
 
 /* ---- Copy ---- */
 
-function markCopied(host: HTMLElement, ms = 1500): void {
-  const prev = copiedTimers.get(host);
-  if (prev !== undefined) clearTimeout(prev);
+function clearCopied(host: HTMLElement): void {
+  const timer = copiedTimers.get(host);
+  if (timer === undefined) return;
+  clearTimeout(timer);
+  host.classList.remove('is-copied');
+  copiedTimers.delete(host);
+}
+
+function markCopied(host: HTMLElement): void {
+  clearCopied(host);
   host.classList.add('is-copied');
-  copiedTimers.set(host, window.setTimeout(() => {
-    host.classList.remove('is-copied');
-    copiedTimers.delete(host);
-  }, ms));
+  copiedTimers.set(host, window.setTimeout(() => clearCopied(host), 1500));
 }
 
 function showToast(text: string): void {
@@ -347,15 +380,16 @@ async function writeClipboard(text: string): Promise<boolean> {
   }
 }
 
-async function copyCard(index: number): Promise<void> {
-  const item = state.items[index];
+async function copyCard(index: number, origin = displayed): Promise<void> {
+  const item = origin.items[index];
   const parts = cards[index];
   if (!item || !parts) return;
   selectedIndex = index;
   if (await writeClipboard(item.text)) {
-    markCopied(parts.btn);
+    if (displayed.items[index]?.id === item.id) markCopied(parts.btn);
+    else showToast(messages.srCopied(item.text));
     announce(messages.srCopied(item.text));
-    sendCopyTelemetry({ query: state.query, id: item.id, rank: index + 1, mode: state.mode });
+    sendCopyTelemetry({ query: origin.query, id: item.id, rank: index + 1, mode: origin.mode });
   } else {
     showToast(messages.copyFailed);
   }
@@ -371,7 +405,7 @@ function candyChip(label: string, onClick: () => void, className = 'candy-chip t
 }
 
 function runChip(label: string): void {
-  keyboardActive = false;
+  clearSelection();
   searchInput.value = label;
   updateClearBtn();
   client.searchImmediate(label);
@@ -384,16 +418,24 @@ for (const chip of chips) {
   });
 }
 
-copyCommand.addEventListener('click', async () => {
-  const curl = `curl -sG "${location.origin}/v1/search" --data-urlencode "q=${copyCommand.dataset.query}"`;
-  if (!(await writeClipboard(curl))) return showToast(messages.copyFailed);
-  markCopied(copyCommand);
-  showToast(messages.copiedToast);
-});
+for (const button of document.querySelectorAll<HTMLButtonElement>('.cmd-btn[data-query], .cmd-btn[data-command]')) {
+  button.addEventListener('click', async () => {
+    const command = button.dataset.command ?? `curl -sG "${location.origin}/v1/search" --data-urlencode "q=${button.dataset.query}"`;
+    if (!(await writeClipboard(command))) return showToast(messages.copyFailed);
+    markCopied(button);
+    showToast(messages.copiedToast);
+  });
+}
 
 /* ---- Keyboard ---- */
 
-const visibleCards = () => cards.filter((card) => !card.btn.hidden).map((card) => card.btn);
+const visibleCards = () => cards.filter((card) => !card.btn.hidden && !card.btn.disabled).map((card) => card.btn);
+
+function clearSelection(): void {
+  if (!keyboardActive) return;
+  keyboardActive = false;
+  syncKeyboard(false);
+}
 
 function syncKeyboard(scroll: boolean): void {
   visibleCards().forEach((btn, i) => {
@@ -405,25 +447,26 @@ function syncKeyboard(scroll: boolean): void {
   if (scroll && keyboardActive) visibleCards()[selectedIndex]?.scrollIntoView({ block: 'nearest' });
 }
 
-function gridCols(): number {
-  const list = visibleCards();
-  const top = list[0]?.getBoundingClientRect().top;
-  if (top === undefined) return 1;
-  const idx = list.findIndex((b, i) => i > 0 && Math.abs(b.getBoundingClientRect().top - top) > 8);
-  return idx === -1 ? list.length : idx;
-}
-
 function focusSearch(select: boolean): void {
   searchForm.scrollIntoView({ block: 'center' });
   searchInput.focus({ preventScroll: true });
   if (select) searchInput.select();
 }
 
-function moveIndex(from: number, key: string, count: number, cols: number): number | 'up' {
-  if (key === 'ArrowRight') return Math.min(count - 1, from + 1);
+function moveIndex(from: number, key: string, list: HTMLButtonElement[]): number | 'up' {
+  if (key === 'ArrowRight') return Math.min(list.length - 1, from + 1);
   if (key === 'ArrowLeft') return Math.max(0, from - 1);
-  if (key === 'ArrowDown') return from + cols < count ? from + cols : from;
-  return from < cols ? 'up' : from - cols;
+  const step = key === 'ArrowDown' ? 1 : -1;
+  const current = list[from]!;
+  let next = from + step;
+  while (list[next]?.offsetTop === current.offsetTop) next += step;
+  if (!list[next]) return step < 0 ? 'up' : from;
+  const row = list[next]!.offsetTop;
+  while (list[next + step]?.offsetTop === row &&
+    Math.abs(list[next + step]!.offsetLeft - current.offsetLeft) < Math.abs(list[next]!.offsetLeft - current.offsetLeft)) {
+    next += step;
+  }
+  return next;
 }
 
 /* ---- Wiring ---- */
@@ -433,7 +476,7 @@ function updateClearBtn(): void {
 }
 
 function resetHome(): void {
-  keyboardActive = false;
+  clearSelection();
   searchInput.value = '';
   updateClearBtn();
   client.resetToDefault();
@@ -479,19 +522,19 @@ statusReset.addEventListener('click', () => resetHome());
 searchForm.addEventListener('submit', (e) => {
   e.preventDefault();
   if (client.composing) return;
-  keyboardActive = false;
+  clearSelection();
   if (!searchInput.value.trim()) return resetHome();
   client.searchImmediate(searchInput.value);
 });
 searchInput.addEventListener('compositionstart', () => client.setComposing(true));
 searchInput.addEventListener('compositionupdate', (e) => client.setComposing(true, e.data));
 searchInput.addEventListener('compositionend', () => {
-  keyboardActive = false;
+  clearSelection();
   updateClearBtn();
   client.onCompositionEnd(searchInput.value);
 });
 searchInput.addEventListener('input', () => {
-  keyboardActive = false;
+  clearSelection();
   updateClearBtn();
   client.onInput(searchInput.value);
 });
@@ -501,21 +544,15 @@ addEventListener('resize', () => {
   fitRaf = requestAnimationFrame(() => {
     fitRaf = null;
     fitGlyphs();
-    markFirstRow();
   });
 }, { passive: true });
 
-addEventListener('pointerdown', () => {
-  if (!keyboardActive) return;
-  keyboardActive = false;
-  syncKeyboard(false);
-});
+addEventListener('pointerdown', clearSelection);
 
 // A card focused with Tab owns the highlight; drop the virtual (search-box) selection.
 cardsGrid.addEventListener('focusin', (e) => {
   if (!(e.target instanceof HTMLElement) || !e.target.classList.contains('kao-card') || !keyboardActive) return;
-  keyboardActive = false;
-  syncKeyboard(false);
+  clearSelection();
 });
 
 document.addEventListener('keydown', (e) => {
@@ -547,7 +584,7 @@ document.addEventListener('keydown', (e) => {
   if (focused >= 0) {
     if (!e.key.startsWith('Arrow')) return;
     e.preventDefault();
-    const next = moveIndex(focused, e.key, list.length, gridCols());
+    const next = moveIndex(focused, e.key, list);
     if (next === 'up') focusSearch(false);
     else list[next]?.focus();
     return;
@@ -567,7 +604,7 @@ document.addEventListener('keydown', (e) => {
     keyboardActive = true;
     selectedIndex = 0;
   } else {
-    const next = moveIndex(selectedIndex, e.key, list.length, gridCols());
+    const next = moveIndex(selectedIndex, e.key, list);
     if (next === 'up') {
       keyboardActive = false;
       focusSearch(false);
@@ -598,8 +635,5 @@ try {
   // Storage is optional.
 }
 updateClearBtn();
-// First paint: 12 skeleton frames under the shimmer until the default picks arrive.
-for (const card of cards) card.btn.hidden = false;
 client.searchImmediate(searchInput.value);
-cardsGrid.dataset.pending = 'true';
 void loadHealth();

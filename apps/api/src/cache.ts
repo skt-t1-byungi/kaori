@@ -42,6 +42,10 @@ export class LruCache<V> {
     if (this.maxEntries <= 0 || this.ttlMs <= 0) return;
     setBounded(this.map, key, { value, expiresAt: this.now() + this.ttlMs }, this.maxEntries);
   }
+
+  deleteIfSame(key: string, value: V): void {
+    if (this.map.get(key)?.value === value) this.map.delete(key);
+  }
 }
 
 /** Bounded per-IP miss-only sliding window rate limiter (ephemeral memory only, never logged). */

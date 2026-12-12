@@ -1,7 +1,6 @@
 import {
   chineseScript,
-  computeLexicalFallbackScore,
-  hasExactTag,
+  createSearchIndex,
   quantizeInt8,
   scoreAllInt8,
   splitCaption,
@@ -15,13 +14,14 @@ export type SearchLang = string;
 /** Caption half shown as the web tooltip: Korean for `ko`/`auto`, English for every other locale. */
 export function localizedCaption(item: CatalogItem, lang: SearchLang): string {
   const { ko, en } = splitCaption(item.caption);
-  return lang === 'ko' || lang === 'auto' ? ko : en;
+  return lang === 'ko' || lang === 'auto' ? ko : en.replace(/^[a-z]/, initial => initial.toUpperCase());
 }
 
 export interface KaoriBundle {
   manifest: Manifest;
   catalog: CatalogItem[];
   vectors: Int8Array;
+  scorePacked?: (query: Int8Array) => Float32Array;
 }
 
 const DEFAULT_LANG_FALLBACK = ['ko', 'en', 'ja'] as const;
@@ -101,12 +101,26 @@ export function extractEmbeddingVector(aiResp: unknown): number[] {
   return vec;
 }
 
-function topK(
-  scored: Array<{ item: CatalogItem; score: number }>,
+const indexes = new WeakMap<CatalogItem[], ReturnType<typeof createSearchIndex>>();
+
+/** The Worker loads one immutable catalog per isolate. Evaluation may load several. */
+export function searchIndex(catalog: CatalogItem[]) {
+  let index = indexes.get(catalog);
+  if (index?.count !== catalog.length) {
+    index = createSearchIndex(catalog);
+    indexes.set(catalog, index);
+  }
+  return index;
+}
+
+type Scored = { item: CatalogItem; score: number };
+const byScore = (a: Scored, b: Scored) => b.score - a.score || a.item.id.localeCompare(b.item.id);
+
+export function present(
+  scored: readonly Scored[],
   limit: number,
   lang: SearchLang,
 ): SearchResultItem[] {
-  scored.sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id));
   return scored.slice(0, limit).map(({ item, score }) => ({
     id: item.id,
     text: item.text,
@@ -117,7 +131,18 @@ function topK(
   }));
 }
 
-/** `int8` cosine semantic ranking with optional manifest-configured literal exact-tag tie-breaker. */
+/** Scoring is independent of the language used to display tags and tooltips. */
+export function semanticMatches(
+  bundle: KaoriBundle,
+  queryFloatVec: ArrayLike<number>,
+  limit: number,
+  normalizedQuery: string,
+): Scored[] {
+  if (!bundle.catalog.length || limit <= 0) return [];
+  const { dims, quantization } = bundle.manifest.embedding;
+  return bestMatches(bundle, quantizeInt8(queryFloatVec, dims, quantization.scale), limit, normalizedQuery);
+}
+
 export function rankSemantic(
   bundle: KaoriBundle,
   queryFloatVec: ArrayLike<number>,
@@ -125,27 +150,48 @@ export function rankSemantic(
   lang: SearchLang = 'auto',
   normalizedQuery = '',
 ): SearchResultItem[] {
+  return present(semanticMatches(bundle, queryFloatVec, limit, normalizedQuery), limit, lang);
+}
+
+/** Reuse the same scorer for already quantized evaluation queries. */
+export function rankPacked(
+  bundle: KaoriBundle,
+  query: Int8Array,
+  limit: number,
+  lang: SearchLang,
+  normalizedQuery: string,
+): SearchResultItem[] {
+  return present(bestMatches(bundle, query, limit, normalizedQuery), limit, lang);
+}
+
+function bestMatches(bundle: KaoriBundle, query: Int8Array, limit: number, normalizedQuery: string): Scored[] {
   const count = bundle.catalog.length;
-  const { dims, quantization, exact_tag_boost = 0 } = bundle.manifest.embedding;
+  const { dims, exact_tag_boost = 0 } = bundle.manifest.embedding;
+  if (query.length !== dims) throw new Error('Query dimensions do not match the bundle');
   if (count === 0 || limit <= 0) return [];
   if (bundle.vectors.length < count * dims) {
     throw new Error(`Vector matrix too short: expected ${count * dims} bytes, got ${bundle.vectors.length}`);
   }
-  const rawScores = scoreAllInt8(
-    quantizeInt8(queryFloatVec, dims, quantization.scale),
-    bundle.vectors,
-    count,
-    dims,
-  );
-  const boost = normalizedQuery && exact_tag_boost > 0 ? exact_tag_boost : 0;
-  return topK(
-    bundle.catalog.map((item, i) => ({
-      item,
-      score: (rawScores[i] ?? 0) + (boost > 0 && hasExactTag(normalizedQuery, item.tags) ? boost : 0),
-    })),
-    limit,
-    lang,
-  );
+  const rawScores = bundle.scorePacked?.(query) ?? scoreAllInt8(query, bundle.vectors, count, dims);
+  const boosted = normalizedQuery && exact_tag_boost > 0 ? searchIndex(bundle.catalog).exact.get(normalizedQuery) : undefined;
+  const scored: Scored[] = [];
+  let match = 0;
+  let floor = -Infinity;
+  for (let i = 0; i < count; i++) {
+    let score = rawScores[i]!;
+    if (boosted?.[match] === i) {
+      score += exact_tag_boost;
+      match++;
+    }
+    if (score < floor) continue;
+    scored.push({ item: bundle.catalog[i]!, score });
+    if (scored.length >= 2 * limit) {
+      scored.sort(byScore);
+      scored.length = limit;
+      floor = scored[limit - 1]!.score;
+    }
+  }
+  return scored.sort(byScore).slice(0, limit);
 }
 
 /** Language-agnostic lexical fallback when Workers AI is throttled, absent, errors, or skipped for PII. */
@@ -156,12 +202,9 @@ export function rankLexicalFallback(
   lang: SearchLang = 'auto',
 ): SearchResultItem[] {
   if (!normalizedQuery || limit <= 0) return [];
-  const scored: Array<{ item: CatalogItem; score: number }> = [];
-  for (const item of bundle.catalog) {
-    const score = computeLexicalFallbackScore(normalizedQuery, item);
-    if (score > 0) scored.push({ item, score: roundScore(score) });
-  }
-  return topK(scored, limit, lang);
+  const scored = searchIndex(bundle.catalog).lexical(normalizedQuery)
+    .map(({ index, score }) => ({ item: bundle.catalog[index]!, score }));
+  return present(scored.sort(byScore), limit, lang);
 }
 
 function collectRoundRobin(items: readonly CatalogItem[], target: CatalogItem[], limit: number): void {

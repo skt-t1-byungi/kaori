@@ -1,6 +1,6 @@
 import type { CopyEvent, SearchMode } from '@kaori/contract';
 import { copyEventBody, requestSearch, type DisplayItem } from '@kaori/contract/client';
-import { MAX_QUERY_LENGTH, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
+import { boundedUncacheableQuery, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
 
 export const DEBOUNCE_MS = 350;
 // Default and search share one size so the 4×3 grid never grows or shrinks between states.
@@ -21,6 +21,7 @@ export interface SearchViewState {
 
 export function sendCopyTelemetry(event: CopyEvent): void {
   try {
+    if (navigator.doNotTrack === '1' || ('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)) return;
     const body = copyEventBody(event);
     if (navigator.sendBeacon?.('/v1/events/copy', new Blob([body], { type: 'application/json' }))) return;
     void fetch('/v1/events/copy', {
@@ -131,7 +132,7 @@ export class KaoriSearchClient {
     this.emit({ ...pending, isPending: true, inFlight: true });
     try {
       // Preserve the Worker's sensitive-query short circuit, including overlong input.
-      const wire = key ? q : [...query].slice(0, MAX_QUERY_LENGTH + 1).join('');
+      const wire = key ? q : boundedUncacheableQuery(query);
       const { items, mode, cacheable } = await requestSearch(wire, this.lang, DEFAULT_LIMIT, { signal: controller.signal });
       if (controller.signal.aborted) return;
       if (key && cacheable) {

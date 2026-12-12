@@ -1,3 +1,12 @@
 # The published manifest checks the exact bytes of both artifacts.
 data/published/catalog.json text eol=lf
 data/published/*.bin binary
+apps/api/src/*.wasm binary
+tools/factory/growth/fixtures/*.int8 binary
+tools/factory/growth/fixtures/*.gz binary
+data/published/manifest.json text eol=lf
+data/factory/seed_500.json text eol=lf
+data/factory/eval_golden.jsonl text eol=lf
+tools/factory/growth/fixtures/*.json text eol=lf
+tools/factory/growth/fixtures/*.jsonl text eol=lf
+data/factory/catalog.jsonl text eol=lf

@@ -2,21 +2,22 @@
   "name": "@byungi/kaori",
   "version": "0.1.0",
   "publishConfig": { "access": "public" },
-  "description": "Multilingual semantic kaomoji search CLI for kaori",
+  "description": "Find kaomoji by mood or situation in English, Korean, Japanese and Chinese from your terminal.",
+  "keywords": ["kaomoji", "emoticons", "cli", "terminal", "semantic-search"],
   "homepage": "https://kaori.byungi.dev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/skt-t1-byungi/kaori.git",
+    "url": "git+https://github.com/skt-t1-byungi/kaori.git",
     "directory": "apps/cli"
   },
   "license": "MIT",
   "type": "module",
   "bin": {
-    "kaori": "./dist/cli.js",
-    "kao": "./dist/cli.js"
+    "kaori": "dist/cli.js",
+    "kao": "dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist/cli.js"
   ],
   "engines": {
     "node": ">=22"
@@ -30,7 +31,7 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "typescript": "^5.8.2",
-    "vitest": "^3.1.1"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "string-width": "^9.0.0"

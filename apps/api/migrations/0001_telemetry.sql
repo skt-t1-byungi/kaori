@@ -1,4 +1,4 @@
--- Zero-PII telemetry tables for Cloudflare D1 Free (matches apps/api/src/telemetry.ts).
+-- Filtered query and copy events for Cloudflare D1 (see apps/api/src/telemetry.ts).
 -- Apply with:
 --   pnpm --filter @kaori/api exec wrangler d1 migrations apply kaori-telemetry --remote
 

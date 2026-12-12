@@ -1,19 +1,20 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "kaori",
-  "title": "Kaori",
-  "description": "Search for kaomoji by mood or situation and paste them into any app.",
+  "title": "Kaori – Semantic Kaomoji Search",
+  "description": "Find kaomoji by describing a mood or situation in English, Korean, Japanese, or Chinese, then copy or paste them into any app.",
   "icon": "command-icon.png",
   "author": "byungi",
   "platforms": ["macOS"],
   "categories": ["Communication", "Productivity"],
+  "keywords": ["kaomoji", "emoticons", "text faces", "semantic search", "顔文字", "카오모지", "颜文字"],
   "license": "MIT",
   "commands": [
     {
       "name": "search",
       "title": "Search Kaomoji",
-      "subtitle": "kaori",
-      "description": "Search multilingual kaomoji by mood, slang, or situation",
+      "subtitle": "Kaori",
+      "description": "Describe a mood or situation to find a kaomoji to paste.",
       "mode": "view"
     }
   ],
@@ -21,7 +22,8 @@
     {
       "name": "apiUrl",
       "title": "API Base URL",
-      "description": "kaori Worker endpoint URL",
+      "description": "Where to send your search queries. Only use a Kaori server you trust.",
+      "placeholder": "https://kaori.byungi.dev",
       "type": "textfield",
       "required": false,
       "default": "https://kaori.byungi.dev"
@@ -29,7 +31,7 @@
     {
       "name": "lang",
       "title": "Preferred Tag Locale",
-      "description": "Locale prioritized in tag chips",
+      "description": "Choose which language to show first in result tags.",
       "type": "dropdown",
       "required": false,
       "default": "auto",
@@ -45,7 +47,8 @@
     {
       "name": "inboxPath",
       "title": "Local Inbox File",
-      "description": "Absolute or ~/ path for Cmd+I. Defaults to ~/.kaori/inbox.jsonl.",
+      "description": "Save entries to this file with ⌘I. Use an absolute path or start with ~/.",
+      "placeholder": "~/.kaori/inbox.jsonl",
       "type": "textfield",
       "required": false
     }
@@ -53,20 +56,24 @@
   "scripts": {
     "build": "ray build -e dist -o dist",
     "dev": "ray develop",
-    "bundle": "ray bundle -o dist/kaori.rayext",
+    "bundle": "TMPDIR=\"$PWD/node_modules\" ray bundle -o dist/kaori.rayext",
+    "store": "node store.mjs",
     "lint": "ray lint",
     "typecheck": "npm run build",
     "test": "vitest run"
   },
   "dependencies": {
     "@kaori/contract": "workspace:*",
-    "@raycast/api": "2.16.1"
+    "@raycast/api": "2.16.2"
   },
   "devDependencies": {
+    "@raycast/eslint-config": "2.2.0",
     "@types/node": "26.6.5",
     "@types/react": "19.3.0",
+    "eslint": "10.17.0",
+    "prettier": "3.10.2",
     "react": "19.3.1",
     "typescript": "^5.8.2",
-    "vitest": "^3.1.1"
+    "vitest": "^5.1.2"
   }
 }

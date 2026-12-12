@@ -48,11 +48,12 @@ export function scoreAllInt8(
   count: number,
   dims: number,
 ): Float32Array {
+  if (query.length !== dims || matrix.length < count * dims) throw new Error('Mismatched vector dimensions');
   const scores = new Float32Array(count);
   for (let row = 0; row < count; row++) {
     const off = row * dims;
     let dot = 0;
-    for (let i = 0; i < dims; i++) dot += (query[i] ?? 0) * (matrix[off + i] ?? 0);
+    for (let i = 0; i < dims; i++) dot += query[i]! * matrix[off + i]!;
     scores[row] = dot * INV_SCALE_SQ;
   }
   return scores;

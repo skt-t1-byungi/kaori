@@ -5,7 +5,7 @@
  * - 4 simultaneous previews: Slack Light (15px), Slack Dark (15px), Mobile Bubble (14px / 220px), Terminal (14px)
  * - Auto diagnostics bar: display cells, live measured 14px px width, line count, Wave 0A hygiene, duplicate check, nearest neighbors
  * - Binary keyboard shortcuts (IME-guarded): K keep, 1-5 reject reason, E inline edit + keep, Z undo session decision, Space copy
- * - Decisions append strictly to `taste_memory.jsonl` without silently mutating `seed_500.json`.
+ * - Decisions append strictly to `taste_memory.jsonl` without silently mutating `catalog.json`.
  */
 
 import crypto from 'node:crypto';
@@ -153,11 +153,11 @@ const sendJson = (res, status, payload) => {
 };
 
 export function createReviewServer(opts = {}) {
-  const catalogPath = path.resolve(opts.catalogPath ?? path.join(ROOT, 'data/factory/seed_500.json'));
   const queuePath = path.resolve(opts.candidatesPath ?? opts.inboxPath ?? DEFAULT_INBOX_PATH);
   const memoryPath = path.resolve(opts.memoryPath ?? path.join(KAORI_DIR, 'taste_memory.jsonl'));
   const publishedDir = path.resolve(opts.publishedDir ?? path.join(ROOT, 'data/published'));
 
+  const catalogPath = path.resolve(opts.catalogPath ?? path.join(publishedDir, 'catalog.json'));
   const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
   const exactMap = new Map(catalog.map((it) => [it.text, it.id]));
   const wsMap = new Map(catalog.map((it) => [stripWs(it.text), it.id]));
@@ -391,17 +391,17 @@ const HTML = `<!doctype html>
   <header>
     <div>
       <h1>kaori · review workbench</h1>
-      <div class="sub" id="subtitle">로컬 4화면 검수 · 판정은 taste_memory.jsonl에만 기록 (seed_500.json 미변경)</div>
+      <div class="sub" id="subtitle">로컬 4화면 검수 · 판정은 taste_memory.jsonl에만 기록 (catalog.json 미변경)</div>
     </div>
     <div class="tabs">
       <button id="tab-queue" class="active" type="button">검수 큐 (0)</button>
-      <button id="tab-seed" type="button">Seed 500 미리보기</button>
+      <button id="tab-seed" type="button">카탈로그 미리보기</button>
     </div>
   </header>
 
   <div class="diag" id="stats-bar"></div>
   <div class="seed-bar" id="seed-bar">
-    <input id="seed-filter" type="text" placeholder="Seed 500 검색 (태그 · ID · 글리프)" />
+    <input id="seed-filter" type="text" placeholder="카탈로그 검색 (태그 · ID · 글리프)" />
     <button id="seed-prev" type="button">← 이전</button>
     <button id="seed-next" type="button">다음 →</button>
     <span class="sub" id="seed-pos"></span>
@@ -456,7 +456,7 @@ const HTML = `<!doctype html>
 
   <section id="empty" class="empty" hidden>
     <p id="empty-msg">검수할 후보가 없습니다.</p>
-    <button id="empty-seed" type="button">Seed 500 미리보기 열기</button>
+    <button id="empty-seed" type="button">카탈로그 미리보기 열기</button>
   </section>
 </main>
 <span id="width-probe" class="probe" aria-hidden="true"></span>
@@ -545,7 +545,7 @@ const HTML = `<!doctype html>
 
   async function loadState() {
     state = await (await fetch('/api/state')).json();
-    $('subtitle').textContent = '큐: ' + state.paths.queue + ' → 기록: ' + state.paths.memory + ' (seed_500.json 미변경)';
+    $('subtitle').textContent = '큐: ' + state.paths.queue + ' → 기록: ' + state.paths.memory + ' (catalog.json 미변경)';
     editing = false; draftDiag = null; $('edit-row').classList.remove('open');
     render();
   }

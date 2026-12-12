@@ -1,0 +1,19 @@
+# Kaori – Semantic Kaomoji Search
+
+Open **Search Kaomoji** in Raycast 2 for macOS. Describe the moment in English, Korean, Japanese, or Chinese and press **Return** to paste a face into the active app. No Kaori account or API key is required.
+
+Try `smiling politely while screaming inside`, `겉으론 웃는데 속으론 빡침`, `笑顔だけど内心ブチギレ`, or `表面微笑内心崩溃`. Kaori can match the meaning of a whole phrase, including slang like `tysm` and `ㄱㅅ`. Leave the search field blank for a curated selection. When semantic search is unavailable, the server can match words in tags and captions.
+
+| Shortcut | Action |
+| --- | --- |
+| Return | Paste the selected kaomoji. |
+| ⌘C | Copy it to the clipboard. |
+| ⌘I | Save the selected face and search to your local inbox. With no matches, save just the search. |
+| ⇧⌘I | Add a face or a search with an optional note. |
+
+## Preferences and privacy
+
+- **Preferred Tag Locale** controls which tags appear first. Auto shows Korean and English. You can search in any supported language regardless of this setting.
+- **API Base URL** defaults to [Kaori](https://kaori.byungi.dev). Searches send your text, tag locale, and result limit to this server as you type, after a short pause. The server can use Cloudflare Workers AI to match the meaning of your search. Use a trusted server and avoid entering sensitive information. Requests include `DNT: 1`. Copying and pasting send no events.
+- Kaori reuses eligible results from Raycast's local cache for up to 24 hours. It skips caching when it detects sensitive text, the server requests `no-store`, or results come from the keyword fallback.
+- **Local Inbox File** defaults to `~/.kaori/inbox.jsonl`. Set an absolute path or one starting with `~/` to change it. Each save appends a line of plain text JSON containing a timestamp, source, query, and any face or note you included. The extension keeps these entries on your Mac. You can edit or delete the file at any time.

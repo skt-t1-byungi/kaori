@@ -184,7 +184,12 @@ const canonical = new URL(localePath(locale), Astro.site);
               <span id="footer-data" hidden></span>
               <a href="https://github.com/skt-t1-byungi/kaori" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
               <a href="/v1/health" target="_blank" rel="noopener noreferrer">{c.footerStatus}</a>
+              <a href="/notice.txt" target="_blank" rel="noopener noreferrer">{c.credits} ↗</a>
             </div>
+            <details class="privacy">
+              <summary>{c.privacy}</summary>
+              <p>{c.dataUse}</p>
+            </details>
           </footer>
         </div>
       </section>

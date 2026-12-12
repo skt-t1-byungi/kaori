@@ -1,48 +1,9 @@
-export const MAX_QUERY_LENGTH = 64 as const;
+export * from './query.js';
 
 export interface LexicalItem {
   category: string;
   caption: string;
   tags: Readonly<Record<string, readonly string[]>>;
-}
-
-/** Deterministic query normalization for cache keys, fallback lookup, and embedding input. */
-export function normalizeQuery(raw: string): string {
-  const cleaned = raw
-    .normalize('NFC')
-    .replace(/[\x00-\x1f\x7f]+/g, ' ')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
-  return [...cleaned].slice(0, MAX_QUERY_LENGTH).join('').trim();
-}
-
-const CONTROL_OBFUSCATION_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u034f\p{Cf}]/u;
-const SECRET_OR_PII_PATTERNS: readonly RegExp[] = [
-  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i, // email
-  /(?:https?|ftp):\/\/\S+/i, // URL
-  /(?<![A-Za-z0-9])(?:sk|pk|rk)-[A-Za-z0-9_-]{12,}\b/i, // OpenAI / Anthropic / Stripe dash keys
-  /(?<![A-Za-z0-9])(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{12,}\b/i, // Stripe underscore keys
-  /(?<![A-Za-z0-9])(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,})\b/i, // GitHub tokens
-  /(?<![A-Za-z0-9])xox[a-z]-[A-Za-z0-9-]{10,}\b/i, // Slack tokens (incl. xoxe-)
-  /(?<![A-Za-z0-9])AKIA[0-9A-Z]{16}\b/i, // AWS access key IDs
-  /(?<![A-Za-z0-9])AIza[0-9A-Za-z_-]{20,}\b/i, // Google API keys
-  /(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/i, // JWT
-  /(?<!\d)(?:\+\d{1,3}[-.\s]?)?\d{2,3}[-.\s]\d{3,4}[-.\s]\d{4}(?!\d)|\b\d{10,11}\b/, // phone numbers
-];
-
-/**
- * Zero-PII scrubbing before telemetry write, shared cache storage, or external AI calls.
- * Returns null when the query contains secrets/PII, control-char obfuscation, or exceeds 64 chars.
- */
-export function scrubTelemetryQuery(raw: string): string | null {
-  const nfc = raw.normalize('NFC');
-  if (CONTROL_OBFUSCATION_RE.test(nfc)) return null;
-  const trimmed = nfc.trim();
-  if (!trimmed || [...trimmed].length > MAX_QUERY_LENGTH) return null;
-  const collapsed = trimmed.replace(/[\r\n\t]+/g, '');
-  if (SECRET_OR_PII_PATTERNS.some((pat) => pat.test(trimmed) || pat.test(collapsed))) return null;
-  return normalizeQuery(trimmed) || null;
 }
 
 /** Language-agnostic literal tag equality against a pre-normalized (NFC, lowercase) query. */
@@ -58,7 +19,7 @@ export function hasExactTag(normalizedQuery: string, tags: Readonly<Record<strin
 export function checkKaomojiHygiene(text: string): string[] {
   if (!text?.trim()) return ['empty text'];
   const errors: string[] = [];
-  if (/[\x00-\x1f\x7f]/.test(text)) errors.push('contains newline or control character');
+  if (/[\p{Cc}\p{Zl}\p{Zp}]/u.test(text)) errors.push('contains newline or control character');
   if (text.includes('\u0348')) errors.push('contains U+0348 combining double vertical line below (broken glyph risk)');
   if (/\p{Mn}{3,}/u.test(text)) errors.push('contains 3+ stacked nonspacing combining marks');
   if (text.includes('૮₍') || (text.includes('૮') && text.includes('ა')) || text.includes('₍ᐢ')) {
@@ -147,26 +108,111 @@ function stemMatchRatio(tokNfd: string, tokFirstCode: number, tag: string): numb
   return prefix >= minPrefix ? ratio : 0;
 }
 
-/**
- * Language-agnostic lexical fallback scorer in [0, 1].
- * Used only when Workers AI is unavailable, rate-limited, or bypassed for sensitive queries.
- * Slang, initialisms, and shorthand live in catalog data (`tags` / `caption`), not in runtime code.
- */
+function prepareLexicalItem(item: LexicalItem) {
+  const tags = [...new Set(Object.values(item.tags).flat().map((t) => t.normalize('NFC').toLowerCase()))];
+  const caption = item.caption.normalize('NFC').toLowerCase();
+  const category = item.category.toLowerCase();
+  return { tags, caption, category };
+}
+
+type PreparedItem = ReturnType<typeof prepareLexicalItem>;
+
 export function computeLexicalFallbackScore(normalizedQuery: string, item: LexicalItem): number {
   if (!normalizedQuery) return 0;
-  const tags = Object.values(item.tags).flatMap((list) => list.map((t) => t.normalize('NFC').toLowerCase()));
-  const caption = item.caption.normalize('NFC').toLowerCase();
+  return lexicalScore(normalizedQuery, normalizedQuery.split(' '), prepareLexicalItem(item));
+}
 
-  let score = hasExactTag(normalizedQuery, item.tags)
+/** A tag can occur in several languages on the same face. Index its row only once. */
+export function createSearchIndex(items: readonly LexicalItem[]) {
+  const exact = new Map<string, number[]>();
+  const heads = new Map<string, string[]>();
+  const rows = items.map((item, i) => {
+    const { tags, caption, category } = prepareLexicalItem(item);
+    for (const tag of tags) {
+      const hits = exact.get(tag);
+      if (hits) {
+        hits.push(i);
+        continue;
+      }
+      exact.set(tag, [i]);
+      const key = tag.normalize('NFD').slice(0, 2);
+      const group = heads.get(key);
+      if (group) group.push(tag);
+      else heads.set(key, [tag]);
+    }
+    // A normalized query cannot contain a NUL, so substrings never cross tags.
+    return { tags: tags.join('\0'), caption, category };
+  });
+
+  // Collect reverse containment and inflected stems once per token, not once
+  // per matching row. The first two NFD units are shared by every valid stem.
+  function tokenMatches(token: string, gains: Float64Array) {
+    gains.fill(0);
+    const ascii = isAscii(token);
+    for (let start = 0; start < (ascii ? 1 : token.length - 1); start++) {
+      for (let end = start + 2; end <= token.length; end++) {
+        const sub = token.slice(start, end);
+        const matches = exact.get(sub);
+        if (!matches || (isAscii(sub) && (start !== 0 || sub.length < 3))) continue;
+        for (const i of matches) gains[i] = 0.18;
+      }
+    }
+    const nfd = ascii ? token : token.normalize('NFD');
+    for (const tag of heads.get(nfd.slice(0, 2)) ?? []) {
+      const gain = 0.15 * stemMatchRatio(nfd, token.charCodeAt(0), tag);
+      if (!gain) continue;
+      for (const i of exact.get(tag)!) gains[i] = Math.max(gains[i]!, gain);
+    }
+    for (const i of exact.get(token) ?? []) gains[i] = 0.3;
+  }
+
+  function lexical(query: string) {
+    if (!query) return [];
+    const scores = new Float64Array(rows.length);
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]!;
+      scores[i] = row.tags.includes(query) ? 0.65 : row.category === query ? 0.6 : 0;
+      if (row.caption.includes(query)) scores[i]! += 0.35;
+    }
+    for (const i of exact.get(query) ?? []) scores[i] = 0.9 + (rows[i]!.caption.includes(query) ? 0.35 : 0);
+    const gains = new Float64Array(rows.length);
+    for (const token of query.split(' ')) {
+      if (token.length < 2) {
+        for (const i of exact.get(token) ?? []) scores[i]! += 0.3;
+        continue;
+      }
+      tokenMatches(token, gains);
+      for (let i = 0; i < rows.length; i++) {
+        if (scores[i]! >= 1) continue;
+        const row = rows[i]!;
+        const gain = gains[i]!;
+        if (gain >= 0.18) scores[i]! += gain;
+        else if (row.tags.includes(token)) scores[i]! += 0.18;
+        else if (gain) scores[i]! += gain;
+        else if (row.caption.includes(token)) scores[i]! += 0.1;
+      }
+    }
+    const matches: { index: number; score: number }[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      if (scores[i]! > 0) matches.push({ index: i, score: Math.min(1, Number(scores[i]!.toFixed(4))) });
+    }
+    return matches;
+  }
+  return { exact, lexical, count: rows.length };
+}
+
+function lexicalScore(normalizedQuery: string, tokens: string[], { tags, caption, category }: PreparedItem): number {
+  let score = tags.includes(normalizedQuery)
     ? 0.9
     : tags.some((t) => t.includes(normalizedQuery))
       ? 0.65
-      : item.category.toLowerCase() === normalizedQuery
+      : category === normalizedQuery
         ? 0.6
         : 0;
   if (caption.includes(normalizedQuery)) score += 0.35;
 
-  for (const tok of normalizedQuery.split(' ')) {
+  for (const tok of tokens) {
+    if (score >= 1) return 1;
     if (!tok) continue;
     if (tags.includes(tok)) {
       score += 0.3;
@@ -195,5 +241,5 @@ export function computeLexicalFallbackScore(normalizedQuery: string, item: Lexic
     if (bestStem > 0) score += 0.15 * bestStem;
     else if (tok.length >= 2 && caption.includes(tok)) score += 0.1;
   }
-  return Math.min(1, Number(score.toFixed(4)));
+  return score ? Math.min(1, Number(score.toFixed(4))) : 0;
 }

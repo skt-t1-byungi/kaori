@@ -1,5 +1,6 @@
 .DS_Store
 node_modules/
+apps/cli/*.tgz
 dist/
 .wrangler/
 .env
@@ -13,3 +14,4 @@ data/factory/inbox.jsonl
 tools/factory/.cache/
 coverage/
 raycast-env.d.ts
+.claude/

@@ -36,6 +36,7 @@ const manifest = manifestRes.data;
 const { dims, raw_dims: rawDims } = manifest.embedding;
 check(dims <= rawDims, `manifest.embedding.dims (${dims}) > raw_dims (${rawDims})`);
 
+if (manifest.artifacts.vectors_file !== 'vectors_int8.bin') fail(['Worker expects vectors_int8.bin']);
 const vectorsPath = path.join(bundleDir, manifest.artifacts.vectors_file);
 if (!fs.existsSync(vectorsPath)) fail([`Missing ${vectorsPath}`]);
 

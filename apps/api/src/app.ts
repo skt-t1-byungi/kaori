@@ -26,7 +26,9 @@ import {
   parseSearchLang,
   pickDefaultResults,
   rankLexicalFallback,
-  rankSemantic,
+  present,
+  semanticMatches,
+  searchIndex,
   type KaoriBundle,
   type SearchLang,
 } from './search.js';
@@ -46,6 +48,7 @@ export interface KaoriEnv extends TelemetryEnv {
 }
 
 export interface CreateAppOptions {
+  aiTimeoutMs?: number;
   missLimitPerMin?: number;
   missWindowMs?: number;
   rateLimitMaxKeys?: number;
@@ -56,6 +59,7 @@ export interface CreateAppOptions {
 
 type AppContext = Context<{ Bindings: KaoriEnv }>;
 const MAX_COPY_BODY_BYTES = 4 * 1024;
+const MAX_RESULTS = 20;
 
 /** Stream-read a request body as UTF-8, returning `null` if byte length exceeds `maxBytes`. */
 async function readBodyLimit(request: Request, maxBytes: number): Promise<string | null> {
@@ -92,6 +96,21 @@ function safeWaitUntil(c: AppContext, task: Promise<unknown>): void {
 const hasAiBinding = (env: KaoriEnv | undefined): env is KaoriEnv & { AI: AiBinding } =>
   typeof env?.AI?.run === 'function';
 
+const allowsTelemetry = (c: AppContext) =>
+  !['DNT', 'Sec-GPC'].some(name => c.req.header(name)?.split(',').some(value => value.trim() === '1'));
+
+async function within<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Search timed out')), ms);
+  });
+  try {
+    return await Promise.race([promise, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function createApp(
   bundle: KaoriBundle,
   opts: CreateAppOptions = {},
@@ -100,9 +119,19 @@ export function createApp(
   const lruTtlMs = opts.lruTtlMs ?? DEFAULT_LRU_TTL_MS;
   const edgeCacheMaxAgeSec = Math.max(1, Math.floor(lruTtlMs / 1000));
   const bundleVersion = bundle.manifest.bundle_version;
+  searchIndex(bundle.catalog);
   const catalogIds = new Set(bundle.catalog.map((item) => item.id));
 
-  const lru = new LruCache<SearchResponse>(opts.lruMaxEntries ?? DEFAULT_LRU_MAX_ENTRIES, lruTtlMs, now);
+  // Share only the computed ranking in an isolate. Headers, locale, result
+  // count and telemetry are per request. No Response or stream is reused.
+  const lru = new LruCache<Promise<ReturnType<typeof semanticMatches>>>(
+    opts.lruMaxEntries ?? DEFAULT_LRU_MAX_ENTRIES, lruTtlMs, now,
+  );
+  const compute = async (ai: AiBinding, q: string) => {
+    const { model, input_field: field = 'text', query_instruction: inst } = bundle.manifest.embedding;
+    const response = await ai.run(model, { [field]: [inst + q] });
+    return semanticMatches(bundle, extractEmbeddingVector(response), MAX_RESULTS, q);
+  };
   const missLimiter = new SlidingWindowRateLimiter(
     opts.missLimitPerMin ?? DEFAULT_MISS_LIMIT_PER_MIN,
     opts.missWindowMs ?? DEFAULT_MISS_WINDOW_MS,
@@ -118,7 +147,7 @@ export function createApp(
     cacheHit: boolean,
     startedAt: number,
   ) =>
-    safeWaitUntil(
+    allowsTelemetry(c) && safeWaitUntil(
       c,
       recordSearchEvent(c.env, {
         query: rawQuery,
@@ -152,37 +181,39 @@ export function createApp(
       };
     }
 
-    // Queries containing PII/secrets, control-char obfuscation, or >64 chars never touch shared cache, telemetry, or Workers AI.
+    // Skip shared caching, telemetry and Workers AI when the input filter flags a query.
     const cacheable = scrubTelemetryQuery(rawQuery) !== null;
-    const cacheKey = `search:${lang}:${limit}:${q}`;
     const edgeReq = cacheable ? buildEdgeCacheRequest(c.req.url, bundleVersion, lang, limit, q) : null;
 
-    if (cacheable) {
-      const lruHit = lru.get(cacheKey);
-      const hit = lruHit ?? (edgeReq ? await matchEdgeCache(edgeReq) : null);
+    let ranking = cacheable ? lru.get(q) : undefined;
+    if (edgeReq && !ranking) {
+      const hit = await matchEdgeCache(edgeReq);
       if (hit) {
-        if (!lruHit) lru.set(cacheKey, hit);
         logSearch(c, rawQuery, lang, hit, true, startedAt);
         return { payload: hit, cacheHit: true, cacheable: true };
       }
+      // Another request may have started the same calculation during the edge lookup.
+      ranking = lru.get(q);
     }
 
-    if (cacheable && hasAiBinding(c.env) && missLimiter.consume(getClientIp(c.req.raw.headers))) {
+    const cacheHit = !!ranking;
+    if (!ranking && cacheable && hasAiBinding(c.env) && missLimiter.consume(getClientIp(c.req.raw.headers))) {
+      ranking = compute(c.env.AI, q);
+      lru.set(q, ranking);
+    }
+    if (ranking) {
       try {
-        const { model, input_field: field = 'text', query_instruction: inst } = bundle.manifest.embedding;
-        const aiResp = await c.env.AI.run(model, { [field]: [inst ? `${inst}${q}` : q] });
         const payload: SearchResponse = {
           query: q,
           mode: 'semantic',
           bundle_version: bundleVersion,
-          results: rankSemantic(bundle, extractEmbeddingVector(aiResp), limit, lang, q),
+          results: present(await within(ranking, opts.aiTimeoutMs ?? 5000), limit, lang),
         };
-        lru.set(cacheKey, payload);
-        if (edgeReq) safeWaitUntil(c, putEdgeCache(edgeReq, payload, edgeCacheMaxAgeSec));
-        logSearch(c, rawQuery, lang, payload, false, startedAt);
-        return { payload, cacheHit: false, cacheable: true };
+        if (edgeReq && !cacheHit) safeWaitUntil(c, putEdgeCache(edgeReq, payload, edgeCacheMaxAgeSec));
+        logSearch(c, rawQuery, lang, payload, cacheHit, startedAt);
+        return { payload, cacheHit, cacheable: true };
       } catch {
-        // Degrade gracefully to lexical fallback on Workers AI or vector errors.
+        lru.deleteIfSame(q, ranking);
       }
     }
 
@@ -200,7 +231,7 @@ export function createApp(
   const publicCors = cors({
     origin: '*',
     allowMethods: ['GET', 'POST', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Accept'],
+    allowHeaders: ['Content-Type', 'Accept', 'DNT', 'Sec-GPC'],
     exposeHeaders: ['X-Cache', 'X-Kaori-Mode', 'X-Kaori-Bundle'],
     maxAge: 86400,
   });
@@ -216,7 +247,7 @@ export function createApp(
   app.get('/v1/search', async (c) => {
     const { payload, cacheHit, cacheable } = await executeSearch(c, {
       rawQuery: c.req.query('q') ?? '',
-      limit: clampInt(c.req.query('limit'), 10, 1, 20),
+      limit: clampInt(c.req.query('limit'), 10, 1, MAX_RESULTS),
       lang: parseSearchLang(c.req.query('lang')),
     });
     c.header('X-Cache', cacheHit ? 'HIT' : 'MISS');
@@ -260,7 +291,7 @@ export function createApp(
       return c.json({ error: `Unknown kaomoji id "${parsed.data.id}"` }, 400);
     }
 
-    safeWaitUntil(c, recordCopyEvent(c.env, { ...parsed.data, bundleVersion }));
+    if (allowsTelemetry(c)) safeWaitUntil(c, recordCopyEvent(c.env, { ...parsed.data, bundleVersion }));
     c.header('X-Kaori-Bundle', bundleVersion);
     return c.body(null, 204);
   });

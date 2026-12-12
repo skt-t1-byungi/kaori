@@ -1,0 +1,83 @@
+# Kaori search benchmark
+
+The [December 13 candidate](../data/published/manifest.json) contains 4,821 faces. It found a clear match in the first five results on **114 of 125 new searches**, compared with **96 of 125** for the 500-face reference. A model judged the matches. Actual user preferences and copy rates remain unmeasured.
+
+## Reproduce the comparison
+
+```sh
+pnpm install --frozen-lockfile
+pnpm benchmark
+```
+
+The [runner](../tools/factory/benchmark.mjs) works offline after installation. It compares the archived seed with this checkout, checks every original ID, replays both evaluation sets and checks lexical reachability across all five locales. It uses the serving ranker and verifies each accelerated vector score against the portable implementation. On another computer the timings will vary.
+
+## What changed in the catalog
+
+The [initial collection](growth.md#initial-expansion) started from two source snapshots and 33,134 eligible originals before width checks. Model selection, recombination and new designs produced a 5,000-entry trial including the seed.
+
+- Review set aside 183 additions. These included 110 that depended on reading words, 30 width-only variants, 16 repeated props, 21 unclear expressions or props, four problematic symbols and two duplicates. The review kept differences in gaze, intensity and gesture that could change how someone uses a face.
+- Four new faces covered frantic typing, posing for a photo, jolting awake and failing to suppress a laugh. The 4,321 additions include 3,057 source picks, 709 recombinations and 555 original designs. The complete catalog contains 2,095 faces with pictographic emoji. See [source credits](../NOTICE).
+- All 500 seed IDs remain. Of those, 34 glyphs, 16 categories, 22 captions and 22 source tag sets changed. These groups overlap. The archived [original](../data/factory/seed_500.json) stays unchanged.
+
+## New situations
+
+A separate model session generated five everyday situations for each of five themes, with a localized query for each situation in every supported locale. It had no catalog, tag list or previous questions. We used the first eligible rows per theme after excluding overlaps with the two earlier question sets. The catalog was frozen before testing. The 125 queries cover 25 situations, so the five versions of a situation are related.
+
+For each query, we pooled the unique faces returned in the first five places across both catalogs and both search modes. A model rated 1,446 query–face pairs without seeing version, rank, category or tags. Each batch included controls. A score of 2 means a user could naturally paste the face to convey the main intent. A requested prop must be recognizable. A score of 1 means a partial match and 0 means a poor match. Only 2 counts as a hit. Generation and grading used separate sessions of the same model family, which can share biases.
+
+| Mode and catalog | Clear first result | At least one clear result in top five | Clear results / returned |
+| --- | ---: | ---: | ---: |
+| Semantic · 500 | 72/125 | 96/125 | 293/625 |
+| Semantic · 4,821 | 85/125 | 114/125 | 363/625 |
+| Keyword · 500 | 60/125 | 73/125 | 217/380 |
+| Keyword · 4,821 | 77/125 | 100/125 | 330/516 |
+
+Keyword search may return fewer than five results. The [saved judgments](../tools/factory/growth/fixtures/situations.jsonl) and [query vectors](../tools/factory/growth/fixtures/situations.int8) let the runner reproduce the results. If future additions produce `ungraded` results, the hit counts are lower bounds until those faces are rated. Use fresh questions to evaluate future tuning.
+
+| Semantic top five | Korean | English | Japanese | Simplified Chinese | Traditional Chinese |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 500 | 20/25 | 18/25 | 18/25 | 20/25 | 20/25 |
+| 4,821 | 23/25 | 24/25 | 22/25 | 22/25 | 23/25 |
+
+Mixed emotions remained difficult. Examples include `시원섭섭`, `jealous but happy for you` and `五味杂陈`. The small sample per language makes one or two judgments influential.
+
+## Original regression questions
+
+The [216 questions](../data/factory/eval_golden.jsonl) name 467 different seed IDs as acceptable answers. A useful addition with a new ID receives no credit for this test. Hit counts measure whether a listed ID appeared in the first result or the top five. MRR@10 averages the reciprocal rank of the first accepted answer, with zero for a miss.
+
+| Mode and catalog | First | Top five | MRR@10 | Category in top five |
+| --- | ---: | ---: | ---: | ---: |
+| Semantic · 500 | 169 | 201 | 0.8422 | 97.69% |
+| Semantic · 4,821 | 168 | 203 | 0.8354 | 98.61% |
+| Keyword · 500 | 152 | 195 | 0.7868 | 90.74% |
+| Keyword · 4,821 | 152 | 195 | 0.7833 | 91.67% |
+
+Two Japanese questions gained an accepted answer in the top five. No question lost its top-five hit in either mode. First place and MRR show some downward movement. The [regression gate](catalog-factory.md#regression-checks) allows a one-percentage-point drop per checked metric. The growth comparison also checks for a net top-five loss in each locale.
+
+A separate reachability check found a tag that retrieved the intended face among the top five keyword results for all 24,105 face–locale pairs. The check starts from known tags. It cannot measure how people phrase a search.
+
+## Development observations
+
+These checks informed selection and are recorded for context. Intermediate checkpoints and model calls are outside the offline benchmark.
+
+| Catalog | Original questions, semantic top five | Development searches, clear first | Development searches, clear top five |
+| --- | ---: | ---: | ---: |
+| Original 500 | 201/216 | 60/120 | 74/120 |
+| Trial 3,000 | 201/216 | 92/120 | 117/120 |
+| Trial 5,000 | 201/216 | 95/120 | 117/120 |
+| Reviewed 4,821 | 203/216 | 101/120 | 120/120 |
+
+The development searches cover 24 situations in five locales. The final four designs address gaps seen during development. That makes this set unsuitable as independent evidence of generalization.
+
+**Finding a particular old face became harder.** A reader saw seed faces without labels and supplied 490 nonempty searches. The exact face appeared in the top five for 189 searches with the seed and 75 with the candidate. Many prompts described multiple plausible answers. Taking the first occurrence of each distinct query gave 380 prompts. When the judge accepted other suitable faces, the top-five counts were 359 and 372 respectively. Some generated prompts used a different language than requested. This exploratory test measures a different task from retrieving a known ID.
+
+## Local ranking time
+
+On macOS arm64 with Node 26.13.0, one warmed pass over the 216 original questions produced these timings for ten results. They include ranking and presentation. They exclude model time, HTTP, storage, bundle startup and input normalization.
+
+| Catalog | Semantic median | Semantic p95 | Keyword median | Keyword p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 500 | 0.046 ms | 0.064 ms | 0.103 ms | 0.325 ms |
+| 4,821 | 0.291 ms | 0.328 ms | 0.728 ms | 2.233 ms |
+
+A separate local Worker trial sent 216 uncached requests in each of three runs with a fixed model response. Median run-average process CPU time was 1.99 ms with the vector accelerator and 4.86 ms with portable scoring. Local process measurements include the development runtime. Cold requests and networked inference have different costs. Confirm actual account limits, CPU and error rates during [rollout](release.md).

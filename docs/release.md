@@ -1,0 +1,78 @@
+# Releasing Kaori
+
+The Worker, npm package and Raycast Store listing have separate release steps. Publish the API and site first so the clients have a working service. The checks below prepare files locally. A passing check cannot confirm the production account, a Store submission or a real clipboard operation.
+
+## Check a clean checkout
+
+Use the pnpm version in [package.json](../package.json) and a current Node.js LTS release. The catalog and evaluation vectors are already in the repository. The offline build and benchmark need no model keys or subscriptions.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm peers check
+pnpm audit
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm validate:bundle
+pnpm factory:eval --gate
+pnpm benchmark
+```
+
+Check the [benchmark](benchmark.md) for regressions in both modes, original ID preservation, missing tags and ungraded results. The standalone evaluation gate compares with the scores in the local manifest. The benchmark also compares with the original 500. For later releases, [compare with the previous release](catalog-factory.md#regression-checks) before promoting a candidate.
+
+Rebuild in a temporary directory. Compare the hashes or the files themselves. The test suite also recompiles the [WebAssembly source](../apps/api/src/dot.wat) and checks the committed binary. Run `pnpm --filter @kaori/api build:wasm` if you intentionally change that source.
+
+```sh
+out=$(mktemp -d)
+pnpm factory:bundle --output="$out/bundle"
+cmp data/published/catalog.json "$out/bundle/catalog.json"
+cmp data/published/vectors_int8.bin "$out/bundle/vectors_int8.bin"
+cmp data/published/manifest.json "$out/bundle/manifest.json"
+cmp NOTICE apps/web/dist/notice.txt
+pnpm --filter @kaori/api exec wrangler deploy --env="" --dry-run --outdir="$out/worker"
+pnpm --filter @kaori/api exec wrangler deploy --env="" --dry-run --outfile="$out/worker.bundle"
+pnpm --filter @kaori/api exec wrangler check startup --env="" --worker="$out/worker.bundle" --outfile="$out/startup.cpuprofile"
+```
+
+Inspect the bindings and the size of the output. Check [Worker limits](https://developers.cloudflare.com/workers/platform/limits/) for the target account. A local startup profile and warm ranking timings cannot establish production CPU usage. Exercise the five language routes and `/notice.txt` with `pnpm dev:api`. Local development uses keyword fallback without a live AI binding. See the [API contract](data-contract.md#http-api).
+
+## Prepare clients without publishing
+
+The CLI archive contains the executable, package manifest, README and MIT license. Use a temporary install prefix to leave global commands untouched.
+
+```sh
+out=$(mktemp -d)
+(cd apps/cli && npm pack --pack-destination "$out")
+npm install --prefix "$out/check" --no-save --ignore-scripts "$out"/byungi-kaori-*.tgz
+"$out/check/node_modules/.bin/kaori" --version
+"$out/check/node_modules/.bin/kao" "고마워" -1 --url http://127.0.0.1:8787
+shasum -a 256 "$out"/byungi-kaori-*.tgz
+```
+
+Prepare the [standalone Raycast source and local install file](../apps/raycast/STORE.md). Keep the npm lockfile with the exported source. Check the logged-in Raycast author, native paste, clipboard and local inbox with a temporary file. Capture the actual Raycast window before submission.
+
+## After release approval
+
+1. **Record the current release.** Save the active Worker deployment ID, serving bundle, corresponding source revision, site assets and enabled installation links. Check `GET /v1/health` before making any changes.
+2. **Confirm the targets.** Verify the Cloudflare account, `kaori.byungi.dev` route, AI binding, static assets and `kaori-telemetry` D1 binding in [Wrangler configuration](../apps/api/wrangler.jsonc). Compare the existing schema to the [migration](../apps/api/migrations/0001_telemetry.sql). The December 13 data update requires no new tables or changes to existing rows.
+3. **Release the Worker and site together.** Build the tested revision with the intended public origin and installation flags. Run `pnpm --filter @kaori/api exec wrangler deploy --env=""` only for the approved publication. The default environment targets the custom domain. Verify the new bundle version, count, model and dimensions against the [manifest](../data/published/manifest.json).
+4. **Verify live behavior.** Check all five routes, the credits file, keyboard navigation, narrow screens and copy. A health response only confirms binding presence. Run a small authorized search sample with `DNT: 1`, inspect `X-Kaori-Mode` and `X-Kaori-Bundle`, and compare semantic results with the candidate. Monitor CPU, memory, model errors, fallback frequency and D1 failures. Keep sensitive data out of searches.
+5. **Release the CLI.** Confirm the npm identity, package scope, version availability and authentication requirements. Run `npm publish /path/to/byungi-kaori-0.1.0.tgz --access public` with the verified archive. Check the registry checksum and test a fresh install of that version. Verify both commands before enabling the npm link.
+6. **Submit Raycast separately.** Follow the [submission instructions](../apps/raycast/STORE.md). Verify the public listing after review before enabling the Store link.
+
+### Site settings
+
+`KAORI_SITE_URL` is an HTTP(S) origin used for canonical URLs and the sitemap. It defaults to the homepage. Set the following two variables in the build process for each channel that is already live. Leave the others unset. The site shows a source link for pending channels.
+
+| Build variable | Value after verification |
+| --- | --- |
+| `KAORI_NPM_LIVE` | `1` enables copying the npm install command. |
+| `KAORI_RAYCAST_URL` | The actual HTTPS listing URL under `www.raycast.com/<author>/<extension>`. |
+
+Rebuild the site and check the generated links before releasing it. Keep previously verified flags in subsequent builds.
+
+## Rollback
+
+If searches fail, responses are mismatched or resource errors rise, restore the previous Worker deployment including its assets. Verify the [health endpoint](https://kaori.byungi.dev/v1/health) and test both semantic search and fallback. Restore the matching source, catalog, manifest and vectors together when rebuilding. Keep D1 events intact. Cached client results may persist until they expire, including up to 24 hours in Raycast.
+
+If a client package is faulty, disable its install link on the next site build and prepare a corrected version. Keep the original tarball and its checksum for diagnosis. An API rollback does not undo a client publication.

@@ -39,7 +39,7 @@ export async function discoverAuth() {
   return { token, accountId: result[0].id };
 }
 
-export async function embedBatch({ accountId, token }, model, field, texts) {
+export async function embedBatch({ accountId, token }, model, field, texts, { retries = 4, signal } = {}) {
   const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
   const body = JSON.stringify({ [field]: texts });
   for (let attempt = 0; ; attempt++) {
@@ -47,9 +47,9 @@ export async function embedBatch({ accountId, token }, model, field, texts) {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body,
-      signal: AbortSignal.timeout(45000),
+      signal: signal ?? AbortSignal.timeout(45000),
     });
-    if ((res.status === 429 || res.status >= 500) && attempt < 4) {
+    if ((res.status === 429 || res.status >= 500) && attempt < retries) {
       await res.body?.cancel();
       await delay(800 * 2 ** attempt);
       continue;

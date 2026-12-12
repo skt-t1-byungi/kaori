@@ -1,0 +1,206 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { buildDocText, CatalogSchema, ManifestSchema, normalizeQuery, quantizeInt8, splitCaption } from '../../../packages/contract/dist/index.js';
+import { display, readSource, SOURCE, writeBundle } from '../build-bundle.mjs';
+export { display };
+import { evaluate, frozenQuestions, rankPacked, rankLexicalFallback } from '../eval-bundle.mjs';
+import { checkRegression } from '../eval-gate.mjs';
+import { root, fixtures, hash, sha, json, write, langs } from './state.mjs';
+
+const data = path.join(root, 'data');
+const published = path.join(data, 'published');
+const golden = path.join(data, 'factory/eval_golden.jsonl');
+const source = path.join(data, 'factory/seed_500.json');
+const seedManifest = path.join(fixtures, 'seed-manifest.json');
+const seedVectors = path.join(fixtures, 'seed.int8');
+const names = ['catalog.json', 'vectors_int8.bin', 'manifest.json'];
+const bytes = f => fs.readFileSync(f);
+const bundleHashes = dir => names.map(f => sha(bytes(path.join(dir, f))));
+// Trusted original catalog, vectors, settings, hand-written seed and golden questions.
+export const fingerprint = () => hash([
+  json(seedManifest).artifacts.catalog_sha256, sha(bytes(seedVectors)), sha(bytes(seedManifest)), sha(bytes(source)), sha(bytes(golden)),
+]);
+export const currentFingerprint = () => hash([...bundleHashes(published), sha(bytes(SOURCE)), sha(bytes(golden))]);
+export const exact = text => text.normalize('NFC').replace(/\s/gu, '');
+export const lexical = (catalog, q) => rankLexicalFallback({ catalog }, normalizeQuery(q), 5).map(x => x.id);
+export const docKey = (item, settings) => hash([settings, buildDocText(item)]);
+// A curated catalog may have gaps. Appending at catalog.length can reuse a live ID.
+export const lastId = catalog => Math.max(0, ...catalog.map(x => Number(/^kao_(\d+)$/.exec(x.id)?.[1] ?? 0)));
+export const script = {
+  ko: /[가-힣ㄱ-ㅎㅏ-ㅣ]/u, en: /[a-z]/iu, ja: /[ぁ-ヿ一-鿿]/u,
+  'zh-hans': /[一-鿿]/u, 'zh-hant': /[一-鿿]/u,
+};
+
+export function missingTags(catalog, entries = catalog) {
+  const cache = new Map();
+  const missing = [];
+  for (const { id, tags } of entries) {
+    for (const lang of langs) {
+      const found = tags[lang].some(term => {
+        if (!script[lang].test(term)) return false;
+        const q = normalizeQuery(term);
+        if (!cache.has(q)) cache.set(q, lexical(catalog, q));
+        return cache.get(q).includes(id);
+      });
+      if (!found) missing.push({ id, lang });
+    }
+  }
+  return missing;
+}
+
+export function inspectCatalog(catalog) {
+  CatalogSchema.parse(catalog);
+  for (const f of [x => x.id, x => exact(x.text), x => x.caption.trim().toLowerCase()]) {
+    assert.equal(new Set(catalog.map(f)).size, catalog.length, 'Duplicate item');
+  }
+  for (const { tags, caption } of catalog) {
+    assert(langs.every(l => tags[l]?.length && tags[l].every(t => t.trim())), 'Incomplete tags');
+    const { ko, en } = splitCaption(caption);
+    assert(/[가-힣]/u.test(ko) && /[a-z]/i.test(en) && !/[가-힣]/u.test(en), 'Missing caption language');
+  }
+}
+
+export function baseline() {
+  const id = fingerprint();
+  assert.equal(id, '142fe7e05b20a3306782022184fbafaf9bdccffb3b272446f7b5bbdb4b2109b7', 'STALE: rebuild and verify baseline fixtures');
+  const manifest = json(seedManifest);
+  const seed = json(source);
+  const catalog = display(seed);
+  const vectors = bytes(seedVectors);
+  assert.equal(sha(JSON.stringify(catalog, null, 2) + '\n'), manifest.artifacts.catalog_sha256, 'Seed archive changed');
+  const { embedding, eval_scores } = manifest;
+  const { dims } = embedding;
+  const questions = bytes(golden).toString().trim().split(/\r?\n/).map(s => JSON.parse(s));
+  const packed = frozenQuestions(questions, embedding);
+  assert(packed, 'The seed baseline must match the frozen queries');
+  inspectCatalog(catalog);
+  const rows = new Map(seed.map((item, i) => [docKey(item, embedding), vectors.subarray(i * dims, (i + 1) * dims)]));
+  const bundle = { manifest, catalog, vectors: new Int8Array(vectors) };
+  const semantic = evaluate(bundle, questions, packed);
+  const literal = evaluate(bundle, questions, null, 'lexical');
+  assert.deepEqual(semantic.rankings.map(top => hash(top.map(x => x.id))), json(path.join(fixtures, 'top10-hashes.json')));
+  for (const [key, value] of Object.entries(eval_scores)) assert.equal(semantic.evalScores[key], value, key);
+  return { id, manifest, catalog, seed, embedding, rows, questions, packed, semantic, literal, vectors };
+}
+
+// Refresh from the deployed candidate, while initial runs and the recorded pilot
+// remain reproducible against the untouched 500-item checkpoint.
+export function currentBaseline() {
+  const id = currentFingerprint();
+  const base = baseline();
+  const { seed, aliases, sourceHash } = readSource();
+  const manifest = json(path.join(published, 'manifest.json'));
+  const vectors = bytes(path.join(published, names[1]));
+  const { embedding, artifacts } = manifest;
+  assert.equal(artifacts.source_sha256, sourceHash, 'Stale source');
+  assert.deepEqual(embedding, base.embedding, 'Rebuild the frozen question vectors before changing models');
+  assert.equal(sha(vectors), artifacts.vectors_sha256);
+  assert.equal(vectors.length, seed.length * embedding.dims);
+  assert.equal(seed.length, manifest.count);
+  const catalog = display(seed, aliases);
+  assert.equal(sha(bytes(path.join(published, names[0]))), artifacts.catalog_sha256);
+  assert.deepEqual(catalog, json(path.join(published, names[0])));
+  inspectCatalog(catalog);
+  const rows = new Map(seed.map((item, i) => [docKey(item, embedding),
+    vectors.subarray(i * embedding.dims, (i + 1) * embedding.dims)]));
+  const bundle = { manifest, catalog, vectors: new Int8Array(vectors) };
+  const { questions, packed } = base;
+  const semantic = evaluate(bundle, questions, packed);
+  const literal = evaluate(bundle, questions, null, 'lexical');
+  assert.deepEqual(semantic.evalScores, manifest.eval_scores, 'Stale evaluation');
+  return { id, manifest, catalog, seed, embedding, rows, aliases, questions, packed, semantic, literal, vectors };
+}
+
+export async function assemble(base, seed, aliases, embed) {
+  const { embedding: e } = base;
+  const catalog = display(seed, [...(base.aliases ?? []), ...aliases]);
+  inspectCatalog(catalog);
+  const keys = seed.map(item => docKey(item, e));
+  const missing = seed.filter((_, i) => !base.rows.has(keys[i]));
+  if (missing.length) {
+    const values = await embed(missing.map(x => e.doc_instruction + buildDocText(x)));
+    assert.equal(values.length, missing.length);
+    for (const [i, item] of missing.entries()) base.rows.set(docKey(item, e), pack(values[i], e));
+  }
+  const vectors = new Int8Array(Buffer.concat(keys.map(k => base.rows.get(k))));
+  const manifest = { ...base.manifest, count: catalog.length };
+  return { manifest, catalog, vectors };
+}
+
+export function pack(values, settings) {
+  assert.equal(values.length, settings.raw_dims, 'Unexpected vector size');
+  return Buffer.from(quantizeInt8(values, settings.dims, settings.quantization.scale));
+}
+
+export function mapping(base, seed, vectors) {
+  const rows = seed.map((item, i) => {
+    const input = docKey(item, base.embedding);
+    const row = base.rows.get(input);
+    const d = base.embedding.dims;
+    assert(row && row.equals(Buffer.from(vectors.buffer, vectors.byteOffset + i * d, d)), 'Vector row mismatch');
+    return [item.id, input, sha(row)];
+  });
+  assert.equal(vectors.length, rows.length * base.embedding.dims);
+  return rows;
+}
+
+export function compare(base, bundle) {
+  const changes = {};
+  for (const [key, mode] of [['literal', 'lexical'], ['semantic', 'semantic']]) {
+    const before = base[key];
+    const current = evaluate(bundle, base.questions, base.packed, mode);
+    checkRegression(before.evalScores, current.evalScores);
+    const locales = Object.fromEntries(langs.map(l => [l, { lost: [], gained: [] }]));
+    base.questions.forEach((q, i) => {
+      const hit = r => r.rankings[i].slice(0, 5).some(x => q.gold_ids.includes(x.id));
+      if (hit(before) !== hit(current)) locales[q.lang][hit(before) ? 'lost' : 'gained'].push(q.id);
+    });
+    for (const [lang, { lost, gained }] of Object.entries(locales)) {
+      assert(lost.length <= gained.length, `Regression in ${mode} ${lang}: ${lost.join(',')}`);
+    }
+    changes[key] = { scores: current.evalScores, locales };
+  }
+  return changes;
+}
+
+export async function queryRanker(base, embed, phrases) {
+  const e = base.embedding;
+  const missing = [...new Set(phrases.map(normalizeQuery))];
+  const vectors = await embed(missing.map(q => e.query_instruction + q));
+  assert.equal(missing.length, vectors.length);
+  const lookup = new Map(missing.map((q, i) => [q, new Int8Array(pack(vectors[i], e))]));
+  return (bundle, query, lang) => {
+    const q = normalizeQuery(query);
+    return rankPacked(bundle, lookup.get(q), 5, lang, q).map(x => x.id);
+  };
+}
+
+// Serialize to a new temporary directory, then read back exactly what would ship.
+export function stage(base, dir, seed, aliases, bundle, scores) {
+  assert.equal(base.aliases ? currentFingerprint() : fingerprint(), base.id, 'STALE');
+  assert.deepEqual(bundle.catalog, display(seed, [...(base.aliases ?? []), ...aliases]));
+  assert.deepEqual(bundle.manifest.embedding, base.embedding);
+  const rows = mapping(base, seed, bundle.vectors);
+  inspectCatalog(bundle.catalog);
+  const verified = compare(base, bundle);
+  assert.deepEqual(scores, verified, 'Stale evaluation');
+  const manifest = writeBundle(dir, bundle.catalog, Buffer.from(bundle.vectors), {
+    ...bundle.manifest,
+    bundle_version: new Date().toISOString().slice(0, 10).replaceAll('-', '.') + '.' + seed.length,
+    eval_scores: scores.semantic.scores,
+  });
+  ManifestSchema.parse(manifest);
+  assert.equal(manifest.eval_scores.eval_set_size, base.questions.length);
+  execFileSync(process.execPath, [path.join(root, 'packages/contract/dist/validate-bundle.js'), dir], { stdio: 'pipe' });
+  const hashes = bundleHashes(dir);
+  assert.equal(hashes[0], manifest.artifacts.catalog_sha256);
+  assert.equal(hashes[1], manifest.artifacts.vectors_sha256);
+  assert.deepEqual(json(path.join(dir, names[0])), bundle.catalog);
+  assert.deepEqual(json(path.join(dir, names[2])), manifest);
+  mapping(base, seed, bytes(path.join(dir, names[1])));
+  write(path.join(dir, 'receipt.json'), { base: base.id, rows, hashes, scores });
+  return hashes;
+}
+

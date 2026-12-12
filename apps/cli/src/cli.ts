@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util';
 import stringWidth from 'string-width';
 
 export const DEFAULT_API_URL = 'https://kaori.byungi.dev';
-export const CLI_VERSION = '0.1.0';
+export const CLI_VERSION: string = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const REQUEST_TIMEOUT_MS = 15_000;
 
 export interface CliItem {
@@ -13,7 +13,8 @@ export interface CliItem {
   text: string;
   category: string;
   tags: string[];
-  score?: number;
+  score: number;
+  caption?: string;
 }
 
 export interface CliIo {
@@ -24,129 +25,144 @@ export interface CliIo {
   fetchImpl?: typeof fetch;
 }
 
-const HELP = `kaori ${CLI_VERSION} — multilingual semantic kaomoji search
+const HELP = `kaori ${CLI_VERSION} — find kaomoji by mood or situation
 
 Usage:
-  kaori <query> [options]   Search kaomoji by nuance (alias: kao)
+  kaori <query> [options]   Also available as kao
+
+Examples:
+  kaori "trying not to laugh"
+  kao "고마워" -1
+  kaori "" -n 5             Browse five suggestions
+  kaori -p -- "-_-"         Search for text starting with a dash
 
 Options:
-  -1, --first               Print only the top result (raw text, no ANSI)
+  -1, --first               Request one result and print its text
   -n, --limit <1..20>       Number of results (default: 8)
-  -l, --lang <locale>       Preferred tag locale: ko, en, ja, zh-hans, zh-hant (default: auto)
-  -p, --plain               Print raw kaomoji text only (automatic when piped)
-  -j, --json                Print raw JSON API response
-  -u, --url <base>          Override API base URL (env: KAORI_API_URL)
+  -l, --lang <locale>       Preferred tags: auto, ko, en, ja, zh-hans, zh-hant
+  -p, --plain               Print one kaomoji per line (automatic when piped)
+  -j, --json                Print the full JSON response, even with -1 or -p
+  -u, --url <base>          Override KAORI_API_URL (default: ${DEFAULT_API_URL})
   -h, --help                Show this help
   -v, --version             Show version
+
+Set DO_NOT_TRACK=1 to ask the API to skip search telemetry.
 `;
 
-export function normalizeBaseUrl(raw: string | undefined): string {
-  const url = new URL(raw?.trim() || DEFAULT_API_URL);
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new Error(`Unsupported protocol "${url.protocol}" (expected http or https)`);
+export function normalizeBaseUrl(raw = DEFAULT_API_URL): string {
+  const value = raw.trim();
+  const url = URL.canParse(value) ? new URL(value) : null;
+  if (!url || !/^https?:\/\/[^/]/i.test(value) || url.username || url.password || /[?#\\\s]/.test(value)) {
+    throw new Error('Use an HTTP(S) base URL without credentials, a query or a fragment.');
   }
-  return url.toString().replace(/\/+$/, '');
+  return url.href.replace(/\/+$/, '');
 }
 
-const dim = (s: string) => `\x1b[2m${s}\x1b[0m`;
+// Keep terminal escapes and extra lines out of both terminal and piped output.
+const isLine = (s: unknown): s is string => typeof s === 'string' && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(s);
 
-function formatItems(items: readonly CliItem[], raw: boolean): string {
-  if (items.length === 0) return '';
-  if (raw) return items.map((it) => it.text).join('\n') + '\n';
-  // Pad by terminal display width (CJK/emoji = 2 cells) so the meta column lines up.
+function isItem(row: Partial<CliItem> | null): row is CliItem {
+  return !!row
+    && isLine(row.id) && !!row.id.trim() && row.id.trim().length <= 64
+    && isLine(row.text) && !!row.text.trim()
+    && isLine(row.category) && !!row.category.trim() && row.category.trim().length <= 32
+    && Array.isArray(row.tags) && row.tags.every(isLine) && Number.isFinite(row.score)
+    && (row.caption === undefined || isLine(row.caption));
+}
+
+function formatItems(items: readonly CliItem[], io: CliIo): string {
+  const dim = (s: string) => io.env.NO_COLOR || io.env.TERM === 'dumb' ? s : `\x1b[2m${s}\x1b[0m`;
+  // Measure terminal cells so mixed full-width and half-width results line up.
   const widths = items.map((it) => stringWidth(it.text));
   const column = Math.max(...widths);
-  return (
-    items
-      .map((it, i) => {
-        const idx = dim(`${String(i + 1).padStart(2)}.`);
-        const meta = dim(`[${it.category}] ${it.tags.slice(0, 3).join(' · ')}`.trim());
-        return `${idx} ${it.text}${' '.repeat(column - widths[i]!)}  ${meta}`;
-      })
-      .join('\n') + '\n'
-  );
+  return items.map((it, i) => {
+    const idx = dim(`${String(i + 1).padStart(2)}.`);
+    const meta = dim(`[${it.category}] ${it.tags.slice(0, 3).join(' · ')}`.trim());
+    return `${idx} ${it.text}${' '.repeat(column - widths[i]!)}  ${meta}`;
+  }).join('\n');
 }
 
 export async function runCli(argv: readonly string[], io: CliIo): Promise<number> {
-  let parsed: ReturnType<typeof parseArgs>;
+  let parsed;
+  let baseUrl: string;
+  let limit: number;
   try {
     parsed = parseArgs({
       args: [...argv],
-      strict: true,
       allowPositionals: true,
       options: {
-        first: { type: 'boolean', short: '1', default: false },
-        limit: { type: 'string', short: 'n' },
+        first: { type: 'boolean', short: '1' },
+        limit: { type: 'string', short: 'n', default: '8' },
         lang: { type: 'string', short: 'l' },
-        plain: { type: 'boolean', short: 'p', default: false },
-        json: { type: 'boolean', short: 'j', default: false },
+        plain: { type: 'boolean', short: 'p' },
+        json: { type: 'boolean', short: 'j' },
         url: { type: 'string', short: 'u' },
-        help: { type: 'boolean', short: 'h', default: false },
-        version: { type: 'boolean', short: 'v', default: false },
+        help: { type: 'boolean', short: 'h' },
+        version: { type: 'boolean', short: 'v' },
       },
     });
+    const { values, positionals } = parsed;
+    if (values.help || values.version || positionals.length === 0) {
+      io.stdout.write(values.version && !values.help ? `${CLI_VERSION}\n` : HELP);
+      return 0;
+    }
+    baseUrl = normalizeBaseUrl(values.url ?? io.env.KAORI_API_URL);
+    limit = Number(values.limit);
+    if (!/^\d+$/.test(values.limit) || limit < 1 || limit > 20) {
+      throw new Error('--limit must be an integer between 1 and 20');
+    }
+    if (values.first) limit = 1;
   } catch (err) {
     io.stderr.write(`kaori: ${err instanceof Error ? err.message : 'Invalid arguments'}\n`);
     return 2;
   }
 
   const { values, positionals } = parsed;
-  if (values.help) {
-    io.stdout.write(HELP);
-    return 0;
-  }
-  if (values.version) {
-    io.stdout.write(`${CLI_VERSION}\n`);
-    return 0;
-  }
-  if (positionals.length === 0) {
-    io.stdout.write(HELP);
-    return 0;
-  }
+  const params = new URLSearchParams({ q: positionals.join(' '), limit: String(limit) });
+  if (values.lang?.trim()) params.set('lang', values.lang.trim());
 
-  let baseUrl: string;
-  try {
-    baseUrl = normalizeBaseUrl(typeof values.url === 'string' ? values.url : io.env.KAORI_API_URL);
-  } catch (err) {
-    io.stderr.write(`kaori: ${err instanceof Error ? err.message : 'Invalid URL'}\n`);
-    return 2;
-  }
-
-  const rawLimit = typeof values.limit === 'string' ? values.limit : '8';
-  const limit = Number(rawLimit);
-  if (!/^\d+$/.test(rawLimit) || limit < 1 || limit > 20) {
-    io.stderr.write('kaori: --limit must be an integer between 1 and 20\n');
-    return 2;
-  }
-
-  const params = new URLSearchParams({ q: positionals.join(' '), limit: values.first ? '1' : String(limit) });
-  if (typeof values.lang === 'string' && values.lang.trim()) params.set('lang', values.lang.trim());
-
+  const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   const fetchFn = io.fetchImpl ?? fetch;
   try {
-    const res = await fetchFn(`${baseUrl}/v1/search?${params}`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-    const data = (await res.json().catch(() => null)) as { error?: string; results?: CliItem[] } | null;
-    if (!res.ok || !data || !Array.isArray(data.results)) {
-      io.stderr.write(`kaori: ${data?.error ?? `HTTP ${res.status}`}\n`);
-      return 1;
+    const headers = io.env.DO_NOT_TRACK === '1' ? { DNT: '1' } : undefined;
+    const res = await fetchFn(`${baseUrl}/v1/search?${params}`, { signal, headers, redirect: 'error' });
+    const data = await res.json().catch((err: unknown) => {
+      if (err instanceof SyntaxError) return null;
+      throw err;
+    }) as { error?: unknown; query?: unknown; bundle_version?: unknown; results?: unknown; mode?: unknown } | null;
+    if (!res.ok) {
+      const reason = isLine(data?.error) && data.error ? `: ${data.error}` : '';
+      throw new Error(`HTTP ${res.status}${reason}`);
+    }
+    if (!Array.isArray(data?.results) || !data.results.every(isItem)
+        || !isLine(data.query) || !isLine(data.bundle_version) || !data.bundle_version.trim()
+        || !['semantic', 'default', 'lexical-fallback'].some(mode => mode === data.mode)) {
+      throw new Error('Invalid search response. Check the API base URL.');
     }
     if (values.json) {
       io.stdout.write(JSON.stringify(data, null, io.isTTY ? 2 : 0) + '\n');
-      return 0;
-    }
-    if (data.results.length === 0) {
+    } else if (data.results.length === 0) {
       if (io.isTTY) io.stderr.write('No matching kaomoji.\n');
-      return 0;
+    } else {
+      const items = data.results.slice(0, limit);
+      const plain = !io.isTTY || values.first || values.plain;
+      if (!plain && data.mode === 'lexical-fallback') io.stderr.write('Showing keyword matches only.\n');
+      io.stdout.write((plain ? items.map((it) => it.text).join('\n') : formatItems(items, io)) + '\n');
     }
-    io.stdout.write(formatItems(data.results, !io.isTTY || Boolean(values.first) || Boolean(values.plain)));
     return 0;
   } catch (err) {
-    io.stderr.write(`kaori: ${err instanceof Error ? err.message : 'Request failed'}\n`);
+    const message = signal.aborted ? `Search timed out after ${REQUEST_TIMEOUT_MS / 1000}s`
+      : err instanceof TypeError ? `Cannot reach ${new URL(baseUrl).origin}. Check the API URL and your connection.`
+      : err instanceof Error ? err.message : 'Request failed';
+    io.stderr.write(`kaori: ${message}\n`);
     return 1;
   }
 }
 
 if (process.argv[1] && import.meta.filename === fs.realpathSync(process.argv[1])) {
+  process.stdout.on('error', (err) => {
+    if (err.code !== 'EPIPE') throw err;
+  });
   runCli(process.argv.slice(2), {
     stdout: process.stdout,
     stderr: process.stderr,

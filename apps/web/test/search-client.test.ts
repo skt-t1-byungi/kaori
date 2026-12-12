@@ -84,3 +84,15 @@ it('flushes debounce on submit, caches defaults and skips sensitive, fallback an
   }
   expect(request).toHaveBeenCalledTimes(8);
 });
+
+it('shows a retryable error for malformed responses instead of caching a false miss', async () => {
+  const client = new KaoriSearchClient(render);
+  request.mockResolvedValueOnce(Response.json({ error: 'bad gateway' }));
+  client.searchImmediate('again');
+  await settle();
+  expect(render.mock.lastCall?.[0].offline).toBe(true);
+  client.searchImmediate('again');
+  await settle();
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(render.mock.lastCall?.[0].items[0]?.text).toBe('ok');
+});
