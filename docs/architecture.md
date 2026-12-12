@@ -27,8 +27,6 @@ kaori/
 └── docs/                  # 설계 문서 및 Wave 0 / 0B-bis 실측 요약
 ```
 
-웹의 다국어 정적 생성과 대안 비교는 [웹 렌더링 선택안](web-rendering.md)에 정리했다.
-
 ## `$0` 런타임 구조 (Cloudflare Workers Free)
 
 무료 플랜은 한도 초과 시 자동 과금 없이 요청이 차단된다.
