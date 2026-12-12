@@ -1,20 +1,12 @@
-import type { CopyEvent, SearchMode, SearchResponse } from '@kaori/contract';
+import type { CopyEvent, SearchMode } from '@kaori/contract';
+import { copyEventBody, requestSearch, type DisplayItem } from '@kaori/contract/client';
 import { MAX_QUERY_LENGTH, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
 
 export const DEBOUNCE_MS = 350;
 // Default and search share one size so the 4×3 grid never grows or shrinks between states.
 export const DEFAULT_LIMIT = 12;
-export const SEARCH_LIMIT = 12;
 
 const MAX_CACHE_ENTRIES = 120;
-
-export interface DisplayItem {
-  id: string;
-  text: string;
-  category: string;
-  tags: string[];
-  caption: string;
-}
 
 export interface SearchViewState {
   query: string;
@@ -27,47 +19,9 @@ export interface SearchViewState {
   offline: boolean;
 }
 
-const isSearchMode = (v: string | null | undefined): v is SearchMode =>
-  v === 'semantic' || v === 'lexical-fallback' || v === 'default';
-const isAbort = (err: unknown): boolean => err instanceof DOMException && err.name === 'AbortError';
-// Preserve sensitivity (e.g. >64 chars, control/format chars, secrets beyond index 64) before forwarding to Worker.
-const clampWire = (raw: string): string =>
-  scrubTelemetryQuery(raw) === null ? [...raw].slice(0, MAX_QUERY_LENGTH + 1).join('') : normalizeQuery(raw);
-
-function parseItems(raw: unknown): DisplayItem[] {
-  if (!Array.isArray(raw)) return [];
-  const out: DisplayItem[] = [];
-  for (const row of raw) {
-    if (!row || typeof row !== 'object') continue;
-    const r = row as Record<string, unknown>;
-    if (typeof r.id !== 'string' || !r.id || typeof r.text !== 'string' || !r.text) continue;
-    out.push({
-      id: r.id,
-      text: r.text,
-      category: typeof r.category === 'string' ? r.category : '',
-      tags: Array.isArray(r.tags) ? r.tags.filter((t): t is string => typeof t === 'string' && t.length > 0) : [],
-      caption: typeof r.caption === 'string' ? r.caption : '',
-    });
-  }
-  return out;
-}
-
-/** Zero-PII fire-and-forget copy telemetry (`POST /v1/events/copy`). */
-export function sendCopyTelemetry(params: {
-  query: string;
-  item: DisplayItem;
-  rank: number;
-  mode: SearchMode;
-}): void {
-  if (!params.item.id) return;
-  const payload: CopyEvent = {
-    query: scrubTelemetryQuery(params.query) ?? '',
-    id: params.item.id,
-    rank: Math.min(50, Math.max(1, Math.trunc(params.rank))),
-    mode: params.mode,
-  };
+export function sendCopyTelemetry(event: CopyEvent): void {
   try {
-    const body = JSON.stringify(payload);
+    const body = copyEventBody(event);
     if (navigator.sendBeacon?.('/v1/events/copy', new Blob([body], { type: 'application/json' }))) return;
     void fetch('/v1/events/copy', {
       method: 'POST',
@@ -89,9 +43,7 @@ export class KaoriSearchClient {
   private activeAbort: AbortController | null = null;
   private isComposing = false;
   private compositionText = '';
-  /** Normalized query that is scheduled (debounce) or on the wire, so a repeat of it is not restarted. */
-  private pendingQ: string | null = null;
-  private requestSeq = 0;
+  private pendingKey: string | null = null;
   private lang: string;
   private currentQuery = '';
   private currentMode: SearchMode = 'default';
@@ -111,12 +63,7 @@ export class KaoriSearchClient {
   setLang(nextLang: string): void {
     if (this.lang === nextLang) return;
     this.lang = nextLang;
-    if (this.currentQuery.trim()) this.searchImmediate(this.currentQuery);
-    else this.resetToDefault();
-  }
-
-  async boot(): Promise<void> {
-    await this.fetchDefault();
+    this.searchImmediate(this.currentQuery);
   }
 
   setComposing(composing: boolean, text = ''): void {
@@ -133,24 +80,7 @@ export class KaoriSearchClient {
    */
   onInput(rawValue: string): void {
     if (this.isComposing && this.lang.startsWith('zh') && !SEARCHABLE_COMPOSITION.test(this.compositionText)) return;
-    this.currentQuery = rawValue;
-    const q = normalizeQuery(rawValue);
-    // Same text already scheduled or on the wire (e.g. compositionend right after a pause): keep it.
-    if (q && q === this.pendingQ) return;
-    this.cancelPending();
-    if (!q) return this.resetToDefault();
-
-    if (scrubTelemetryQuery(rawValue) !== null) {
-      const hit = this.getCached(q, SEARCH_LIMIT);
-      if (hit) return this.emit({ query: rawValue, normalizedQuery: q, mode: hit.mode, items: hit.items });
-    }
-
-    this.emit({ query: rawValue, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: true });
-    this.pendingQ = q;
-    this.debounceTimer = window.setTimeout(() => {
-      this.debounceTimer = null;
-      void this.executeRemoteSearch(this.currentQuery, q, SEARCH_LIMIT);
-    }, DEBOUNCE_MS);
+    this.search(rawValue, true);
   }
 
   onCompositionEnd(rawValue: string): void {
@@ -158,105 +88,65 @@ export class KaoriSearchClient {
     this.onInput(rawValue);
   }
 
-  searchImmediate(rawValue: string, limit = SEARCH_LIMIT): void {
+  searchImmediate(rawValue: string): void {
     this.isComposing = false;
-    this.currentQuery = rawValue;
-    const q = normalizeQuery(rawValue);
-    if (q && q === this.pendingQ && this.activeAbort && limit === SEARCH_LIMIT) return; // already on the wire
-    this.cancelPending();
-    if (!q) return this.resetToDefault();
-
-    if (scrubTelemetryQuery(rawValue) !== null) {
-      const hit = this.getCached(q, limit);
-      if (hit) return this.emit({ query: rawValue, normalizedQuery: q, mode: hit.mode, items: hit.items });
-    }
-    this.emit({ query: rawValue, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: true });
-    this.pendingQ = q;
-    void this.executeRemoteSearch(rawValue, q, limit);
+    this.search(rawValue, false);
   }
 
   resetToDefault(): void {
-    this.isComposing = false;
+    this.searchImmediate('');
+  }
+
+  private search(raw: string, debounce: boolean): void {
+    const q = normalizeQuery(raw);
+    this.currentQuery = q ? raw : '';
+    if (!q) this.isComposing = false;
+    const safe = !q || scrubTelemetryQuery(raw) !== null;
+    const key = safe ? `${this.lang}::${q}` : null;
+    // Enter flushes a debounce but never restarts the same in-flight request.
+    if (key && key === this.pendingKey && (debounce || this.activeAbort)) return;
     this.cancelPending();
-    this.currentQuery = '';
-    const cached = this.getCached('', DEFAULT_LIMIT);
-    if (cached) return this.emit({ mode: 'default', items: cached.items });
-    this.emit({ mode: 'default', items: this.lastItems, isPending: true });
-    void this.fetchDefault();
-  }
 
-  private async fetchDefault(): Promise<void> {
-    const lang = this.lang;
-    const { seq, controller } = this.beginRequest();
-    try {
-      const res = await fetch(`/v1/search?q=&limit=${DEFAULT_LIMIT}&lang=${encodeURIComponent(lang)}`, { signal: controller.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as Partial<SearchResponse>;
-      const items = parseItems(data.results);
-      this.setCached('', DEFAULT_LIMIT, { mode: 'default', items }, lang);
-      if (seq === this.requestSeq && this.currentQuery === '') this.emit({ mode: 'default', items });
-    } catch (err) {
-      if (isAbort(err) || seq !== this.requestSeq) return;
-      if (this.currentQuery === '') this.emit({ mode: 'default', items: this.lastItems, offline: true });
-    } finally {
-      if (this.activeAbort === controller) this.activeAbort = null;
+    const hit = key && this.cache.get(key);
+    if (key && hit) {
+      this.cache.delete(key);
+      this.cache.set(key, hit);
+      return this.emit({ query: this.currentQuery, normalizedQuery: q, ...hit });
     }
+
+    this.pendingKey = key;
+    if (!q || !debounce) return void this.load(q, key);
+    this.emit({ query: raw, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: true });
+    this.debounceTimer = window.setTimeout(() => {
+      this.debounceTimer = null;
+      void this.load(q, key);
+    }, DEBOUNCE_MS);
   }
 
-  private async executeRemoteSearch(rawQuery: string, q: string, limit: number): Promise<void> {
-    this.activeAbort?.abort();
-    const lang = this.lang;
-    const { seq, controller } = this.beginRequest();
-    this.emit({ query: rawQuery, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, isPending: true, inFlight: true });
+  private async load(q: string, key: string | null): Promise<void> {
+    const controller = new AbortController();
+    this.activeAbort = controller;
+    const query = this.currentQuery;
+    const pending = { query, normalizedQuery: q, mode: q ? this.currentMode : 'default' as const, items: this.lastItems };
+    this.emit({ ...pending, isPending: true, inFlight: true });
     try {
-      const params = new URLSearchParams({ q: clampWire(rawQuery), limit: String(limit), lang });
-      const res = await fetch(`/v1/search?${params}`, { signal: controller.signal });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as Partial<SearchResponse>;
-      if (seq !== this.requestSeq) return;
-
-      const headerMode = res.headers.get('X-Kaori-Mode');
-      const mode: SearchMode = isSearchMode(headerMode) ? headerMode : isSearchMode(data.mode) ? data.mode : 'semantic';
-      const items = parseItems(data.results);
-      const noStore = res.headers.get('Cache-Control')?.toLowerCase().includes('no-store') ?? false;
-      if (mode !== 'lexical-fallback' && !noStore && scrubTelemetryQuery(rawQuery) !== null) {
-        this.setCached(q, limit, { mode, items }, lang);
+      // Preserve the Worker's sensitive-query short circuit, including overlong input.
+      const wire = key ? q : [...query].slice(0, MAX_QUERY_LENGTH + 1).join('');
+      const { items, mode, cacheable } = await requestSearch(wire, this.lang, DEFAULT_LIMIT, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      if (key && cacheable) {
+        this.cache.set(key, { mode, items });
+        if (this.cache.size > MAX_CACHE_ENTRIES) this.cache.delete(this.cache.keys().next().value!);
       }
-      this.emit({ query: rawQuery, normalizedQuery: q, mode, items });
-    } catch (err) {
-      if (isAbort(err) || seq !== this.requestSeq) return;
-      this.emit({ query: rawQuery, normalizedQuery: q, mode: this.currentMode, items: this.lastItems, offline: true });
+      this.emit({ query, normalizedQuery: q, mode, items });
+    } catch {
+      if (!controller.signal.aborted) this.emit({ ...pending, offline: true });
     } finally {
       if (this.activeAbort === controller) {
         this.activeAbort = null;
-        this.pendingQ = null;
+        this.pendingKey = null;
       }
     }
-  }
-
-  private beginRequest() {
-    const controller = new AbortController();
-    this.activeAbort = controller;
-    return { seq: ++this.requestSeq, controller };
-  }
-
-  private getCached(q: string, limit: number, lang = this.lang) {
-    const key = `${lang}::${q}::${limit}`;
-    const hit = this.cache.get(key);
-    if (!hit) return undefined;
-    this.cache.delete(key);
-    this.cache.set(key, hit);
-    return hit;
-  }
-
-  private setCached(q: string, limit: number, entry: { mode: SearchMode; items: DisplayItem[] }, lang = this.lang): void {
-    const key = `${lang}::${q}::${limit}`;
-    if (this.cache.has(key)) this.cache.delete(key);
-    else if (this.cache.size >= MAX_CACHE_ENTRIES) {
-      const oldest = this.cache.keys().next().value;
-      if (oldest !== undefined) this.cache.delete(oldest);
-    }
-    this.cache.set(key, entry);
   }
 
   private cancelPending(): void {
@@ -266,7 +156,7 @@ export class KaoriSearchClient {
     }
     this.activeAbort?.abort();
     this.activeAbort = null;
-    this.pendingQ = null;
+    this.pendingKey = null;
   }
 
   private emit(patch: Partial<SearchViewState> & Pick<SearchViewState, 'mode' | 'items'>): void {

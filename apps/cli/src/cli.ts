@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import type { Writable } from 'node:stream';
-import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import stringWidth from 'string-width';
 
@@ -42,7 +41,7 @@ Options:
 `;
 
 export function normalizeBaseUrl(raw: string | undefined): string {
-  const url = new URL((raw?.trim() || DEFAULT_API_URL).replace(/\/+$/, ''));
+  const url = new URL(raw?.trim() || DEFAULT_API_URL);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error(`Unsupported protocol "${url.protocol}" (expected http or https)`);
   }
@@ -113,21 +112,14 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
     return 2;
   }
 
-  let limit = values.first ? 1 : 8;
-  if (typeof values.limit === 'string') {
-    if (!/^\d+$/.test(values.limit)) {
-      io.stderr.write('kaori: --limit must be an integer between 1 and 20\n');
-      return 2;
-    }
-    const n = Number.parseInt(values.limit, 10);
-    if (n < 1 || n > 20) {
-      io.stderr.write('kaori: --limit must be an integer between 1 and 20\n');
-      return 2;
-    }
-    limit = values.first ? 1 : n;
+  const rawLimit = typeof values.limit === 'string' ? values.limit : '8';
+  const limit = Number(rawLimit);
+  if (!/^\d+$/.test(rawLimit) || limit < 1 || limit > 20) {
+    io.stderr.write('kaori: --limit must be an integer between 1 and 20\n');
+    return 2;
   }
 
-  const params = new URLSearchParams({ q: positionals.join(' '), limit: String(limit) });
+  const params = new URLSearchParams({ q: positionals.join(' '), limit: values.first ? '1' : String(limit) });
   if (typeof values.lang === 'string' && values.lang.trim()) params.set('lang', values.lang.trim());
 
   const fetchFn = io.fetchImpl ?? fetch;
@@ -154,11 +146,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   }
 }
 
-const isEntry =
-  typeof process.argv[1] === 'string' &&
-  import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href;
-
-if (isEntry) {
+if (process.argv[1] && import.meta.filename === fs.realpathSync(process.argv[1])) {
   runCli(process.argv.slice(2), {
     stdout: process.stdout,
     stderr: process.stderr,

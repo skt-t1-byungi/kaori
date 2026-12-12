@@ -13,34 +13,35 @@ import {
 import { useEffect, useState } from 'react';
 import {
   DEBOUNCE_MS,
-  DEFAULT_INBOX_PATH,
   appendInboxEntry,
   fetchSearch,
   reportCopy,
   resolveApiUrl,
+  type InboxEntry,
   type SearchPayload,
 } from './client';
 
 const cache = new Cache({ namespace: 'kaori' });
 
-function InboxForm({ initialQuery, inboxPath }: { initialQuery: string; inboxPath: string }) {
-  const { pop } = useNavigation();
-  const [text, setText] = useState('');
-  const [query, setQuery] = useState(initialQuery);
-  const [note, setNote] = useState('');
+function saveInbox(inboxPath: string | undefined, entry: InboxEntry): boolean {
+  try {
+    const file = appendInboxEntry(inboxPath, entry);
+    void showToast({ style: Toast.Style.Success, title: 'Saved to kaori inbox', message: file });
+    return true;
+  } catch (err) {
+    void showToast({
+      style: Toast.Style.Failure,
+      title: 'Could not save to inbox',
+      message: err instanceof Error ? err.message : String(err),
+    });
+    return false;
+  }
+}
 
-  const handleSubmit = () => {
-    try {
-      appendInboxEntry(inboxPath, { query, text, note });
-      void showToast({ style: Toast.Style.Success, title: 'Saved to kaori inbox' });
-      pop();
-    } catch (err) {
-      void showToast({
-        style: Toast.Style.Failure,
-        title: 'Failed to save',
-        message: err instanceof Error ? err.message : String(err),
-      });
-    }
+function InboxForm({ initialQuery, inboxPath }: { initialQuery: string; inboxPath?: string }) {
+  const { pop } = useNavigation();
+  const handleSubmit = (entry: InboxEntry) => {
+    if (saveInbox(inboxPath, entry)) pop();
   };
 
   return (
@@ -52,9 +53,9 @@ function InboxForm({ initialQuery, inboxPath }: { initialQuery: string; inboxPat
         </ActionPanel>
       }
     >
-      <Form.TextField id="text" title="Kaomoji" placeholder="(=´ω`*=)♥ (optional)" value={text} onChange={setText} />
-      <Form.TextField id="query" title="Query / Mood" placeholder="e.g. 겉으론 웃는데 속으론 빡침" value={query} onChange={setQuery} />
-      <Form.TextField id="note" title="Note" placeholder="Optional context for pnpm review" value={note} onChange={setNote} />
+      <Form.TextField id="text" title="Kaomoji" placeholder="(=´ω`*=)♥ (optional)" />
+      <Form.TextField id="query" title="Query / Mood" placeholder="e.g. 겉으론 웃는데 속으론 빡침" defaultValue={initialQuery} />
+      <Form.TextField id="note" title="Note" placeholder="Optional context for pnpm review" />
     </Form>
   );
 }
@@ -63,7 +64,7 @@ export default function SearchKaomojiCommand() {
   const prefs = getPreferenceValues<Preferences.Search>();
   const baseUrl = resolveApiUrl(prefs.apiUrl);
   const lang = prefs.lang ?? 'auto';
-  const inboxPath = prefs.inboxPath?.trim() || DEFAULT_INBOX_PATH;
+  const { inboxPath } = prefs;
 
   const [searchText, setSearchText] = useState('');
   const [result, setResult] = useState<SearchPayload>();
@@ -98,17 +99,7 @@ export default function SearchKaomojiCommand() {
   }, [baseUrl, lang, searchText]);
 
   function quickSaveInbox(text?: string) {
-    const query = searchText.trim();
-    try {
-      appendInboxEntry(inboxPath, { query: query || 'bookmark', text });
-      void showToast({ style: Toast.Style.Success, title: 'Saved to inbox.jsonl', message: query || text });
-    } catch (err) {
-      void showToast({
-        style: Toast.Style.Failure,
-        title: 'Could not save to inbox',
-        message: err instanceof Error ? err.message : String(err),
-      });
-    }
+    saveInbox(inboxPath, { query: searchText.trim() || 'bookmark', text });
   }
 
   const addToInbox = (
@@ -173,7 +164,7 @@ export default function SearchKaomojiCommand() {
       </List.Section>
       <List.EmptyView
         title={isLoading ? 'Searching…' : 'No matching kaomoji'}
-        description={searchText.trim() ? `Press ⌘I to log "${searchText.trim()}" to inbox.jsonl` : 'Type any mood, slang, or situation'}
+        description={searchText.trim() ? `Press ⌘I to log "${searchText.trim()}" to the inbox` : 'Type any mood, slang, or situation'}
         actions={
           <ActionPanel>
             {searchText.trim() ? (

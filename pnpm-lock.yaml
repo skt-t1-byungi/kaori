@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      open:
+        specifier: 11.0.4
+        version: 11.0.4
       opencc-js:
         specifier: 1.4.2
         version: 1.4.2
@@ -90,12 +93,18 @@ importers:
         specifier: workspace:*
         version: link:../../packages/contract
     devDependencies:
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
       typescript:
         specifier: ^5.8.2
         version: 5.9.3
       vite:
         specifier: ^6.2.4
         version: 6.4.6(@types/node@22.20.7)(tsx@4.23.15)
+      vitest:
+        specifier: ^3.1.1
+        version: 3.2.7(@types/node@22.20.7)(supports-color@10.2.2)(tsx@4.23.15)
 
   packages/contract:
     dependencies:

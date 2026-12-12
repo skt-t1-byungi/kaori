@@ -1,18 +1,20 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
+import { homepage } from '../../package.json';
 
-export default defineConfig({
-  server: {
-    port: 5173,
-    proxy: {
-      '/v1': {
-        target: 'http://127.0.0.1:8787',
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, '../..', 'KAORI_');
+  const site = new URL(env.KAORI_SITE_URL || homepage);
+  if (!['http:', 'https:'].includes(site.protocol) || site.pathname !== '/' || site.search || site.hash || site.username || site.password) {
+    throw new Error('KAORI_SITE_URL must be an HTTP(S) origin, e.g. https://kaori.example.org');
+  }
+
+  return {
+    define: { 'import.meta.env.KAORI_SITE_URL': JSON.stringify(site.origin) },
+    server: {
+      proxy: {
+        '/v1': { target: env.KAORI_API_URL || 'http://127.0.0.1:8787', changeOrigin: true },
       },
     },
-  },
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
-    target: 'es2022',
-  },
+    build: { target: 'es2022' },
+  };
 });

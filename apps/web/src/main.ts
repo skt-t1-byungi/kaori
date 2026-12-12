@@ -1,10 +1,10 @@
+import type { DisplayItem } from '@kaori/contract/client';
 import { estimateDisplayCells, normalizeQuery } from '@kaori/contract/text';
 import { COPY, detectInitialLocale, isLocale, type ChannelId, type Locale } from './i18n.js';
 import {
   DEFAULT_LIMIT,
   KaoriSearchClient,
   sendCopyTelemetry,
-  type DisplayItem,
   type SearchViewState,
 } from './search-client.js';
 
@@ -28,20 +28,6 @@ const CATEGORY_TONE: Record<string, string> = {
   happy: 'y', playful: 'y', grateful: 'm', begging: 'm', love: 'p', shy: 's', blank: 's', surprised: 'o',
   work: 'o', resolute: 'o', ironic: 'c', angry: 'c', frustrated: 'c', tired: 'l', sad: 'l', conflicted: 'l',
 };
-
-const CONFETTI_BG = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 136'>
-    <rect x='18' y='16' width='10' height='4' rx='2' transform='rotate(-24 18 16)' fill='#f9a8c0'/>
-    <rect x='56' y='12' width='10' height='4' rx='2' transform='rotate(44 56 12)' fill='#c6aaf6'/>
-    <circle cx='34' cy='44' r='3' fill='#ffd97d'/>
-    <circle cx='20' cy='74' r='4' fill='#98e8cb' opacity='.7'/>
-    <rect x='70' y='112' width='10' height='4' rx='2' transform='rotate(-34 70 112)' fill='#9ecefc'/>
-    <rect x='196' y='112' width='9' height='4' rx='2' transform='rotate(-20 196 112)' fill='#f9a8c0'/>
-    <circle cx='236' cy='54' r='3.4' fill='#ffd97d'/>
-    <rect x='196' y='24' width='9' height='4' rx='2' transform='rotate(-40 196 24)' fill='#ff9f7f'/>
-    <path d='M238 30l1.9 4.5 4.8.4-3.6 3.2 1.1 4.7-4.2-2.4-4.2 2.4 1.1-4.7-3.6-3.2 4.8-.4Z' fill='#c6aaf6'/>
-  </svg>`,
-)}")`;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICONS = {
@@ -149,8 +135,6 @@ let health: { count: number; version: string } | null = null;
 const copiedTimers = new WeakMap<HTMLElement, number>();
 const chipButtons = new Map<string, HTMLButtonElement>();
 const t = () => COPY[locale];
-
-document.documentElement.style.setProperty('--confetti-bg', CONFETTI_BG);
 
 /* ---- Card pool: 12 stationary frames whose contents are swapped in place ---- */
 
@@ -437,7 +421,7 @@ async function copyCard(index: number): Promise<void> {
   if (await writeClipboard(item.text)) {
     markCopied(parts.btn);
     announce(t().srCopied(item.text));
-    sendCopyTelemetry({ query: state.query, item, rank: index + 1, mode: state.mode });
+    sendCopyTelemetry({ query: state.query, id: item.id, rank: index + 1, mode: state.mode });
   } else {
     showToast(t().copyFailed);
   }
@@ -483,7 +467,7 @@ function syncChips(): void {
 
 /** Fill the three example windows with this locale's real sessions (`COPY[locale].demo`). */
 function renderDemo(): void {
-  const { demo, apiQuery, termNote } = t();
+  const { demo, apiQuery } = t();
   const { top, next } = demo.api;
   const span = (className: string | undefined, text: string) => el('span', className, text);
   const kaori = (className: string | undefined, args: string, flags: string) =>
@@ -495,8 +479,8 @@ function renderDemo(): void {
     ),
     kaori('gap', `"${demo.cli.oneQuery}"`, '-1'),
     el('div', undefined, span('k', demo.cli.one)),
-    kaori('gap', apiQuery, '-1 | pbcopy'),
-    el('div', 'd', span(undefined, termNote), ' → ', span('k', top.text)),
+    kaori('gap', apiQuery, '-n 1 --plain'),
+    el('div', undefined, span('k', top.text)),
     el('div', 'gap', span('p', '$'), ' ', el('span', 'cursor')),
   );
   const x = (text: string) => span('x', text);
@@ -809,6 +793,6 @@ settled = { text: t().statusIdle, reset: false, fallback: false };
 statusEl.textContent = settled.text;
 // First paint: 12 skeleton frames under the shimmer until the default picks arrive.
 for (const card of cards) card.btn.hidden = false;
+client.resetToDefault();
 cardsGrid.dataset.pending = 'true';
-void client.boot();
 void loadHealth();

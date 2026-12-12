@@ -29,8 +29,13 @@
     {
       "binding": "TELEMETRY_DB",
       "database_name": "kaori-telemetry",
-      "database_id": "28ef241a-8c7a-4bc5-a55d-e258fcc8f4d9",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "env": {
+    "local": {
+      "routes": [],
+      "d1_databases": []
+    }
+  }
 }

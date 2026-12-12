@@ -12,6 +12,8 @@
 
 ## 2. 번들 빌드 · 회귀 평가 CLI
 
+기존 번들 검증은 `pnpm validate:bundle`만으로 가능합니다. 번들 생성과 평가에서 캐시가 없으면 Workers AI를 호출합니다. 루트 `.env` 또는 환경변수에 `CLOUDFLARE_API_TOKEN`과 `CLOUDFLARE_ACCOUNT_ID`를 설정하세요. 환경변수가 우선합니다. 토큰이 없으면 [Wrangler 로그인](https://developers.cloudflare.com/workers/wrangler/commands/general/) 세션을 사용합니다(`pnpm --filter @kaori/api exec wrangler login`). 계정 ID를 생략하면 접근 가능한 계정이 정확히 하나일 때만 자동 선택합니다.
+
 ```bash
 # 재빌드 전에 현재 평가 기준 보관
 baseline=$(mktemp)
@@ -31,7 +33,11 @@ pnpm validate:bundle
 
 기존 번들은 `pnpm factory:eval -- --gate`로 검사한다. 정답 항목과 카테고리의 H@5·MRR@10 중 하나라도 기준보다 1%p 넘게 하락하면 실패한다. 평가 범위나 쿼리·정답 해시가 달라도 실패한다. 평가셋을 의도적으로 바꿨다면 기존 번들에 `pnpm factory:eval -- --stamp`를 실행해 새 기준을 먼저 확정한다.
 
+<a id="review"></a>
+
 ## 3. 로컬 4화면 키보드 워크벤치 (`pnpm review`)
+
+기본 큐는 `~/.kaori/inbox.jsonl`, 새 판정 기록은 `~/.kaori/taste_memory.jsonl`입니다. Raycast의 **Local Inbox File**을 변경했다면 검수할 때 같은 파일을 `--inbox`로 지정하세요. 기존 파일은 자동으로 옮기지 않습니다. 저장소의 이전 큐를 열려면 루트에서 `pnpm review --inbox=data/factory/inbox.jsonl`을 실행하세요. 판정을 되돌리거나 저장하면 해당 큐도 갱신됩니다. 로그 위치는 `--memory=<path>`로 변경합니다.
 
 - **실행:** `pnpm review` (`127.0.0.1:4174`, `--candidates=<path>` · `--port=<n>` · `--open` 지원). 인박스가 비어 있어도 읽기 전용 **Seed 500 미리보기** 탭에서 즉시 확인 가능하다.
 - **동시 미리보기 4화면:** ① Slack Light(`15px`) ② Slack Dark ③ 좁은 모바일 말풍선(`14px / 220px`, 실측 px 표시) ④ 고정폭 Terminal(`14px`)
@@ -40,6 +46,6 @@ pnpm validate:bundle
 
 ## 4. 월간 검수 계획 · 향후 백로그
 
-- 검수 로그: `data/factory/taste_memory.jsonl` (`Wave 0A` 160건 초기화 완료).
+- `data/factory/taste_memory.jsonl`은 Wave 0A 초기 판정 160건을 보관합니다.
 - 입력 소스: ① 자사 `zero_hit`/`low_score` 텔레메트리(`count >= 3`) ② Raycast 1키 인박스(`inbox.jsonl`) ③ 외부 트렌드 검색(선택 사항, 월 약 20회).
 - 운영 상한: 안정기 월 **50건**(기존 항목 태그·캡션 보강 30 + 신규 후보 20).

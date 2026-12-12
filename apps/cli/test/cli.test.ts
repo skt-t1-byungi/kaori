@@ -2,13 +2,11 @@ import { spawn } from 'node:child_process';
 import http from 'node:http';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
-import { fileURLToPath } from 'node:url';
 import stringWidth from 'string-width';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runCli } from '../src/cli.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DIST_CLI = path.resolve(__dirname, '../dist/cli.js');
+const DIST_CLI = path.resolve(import.meta.dirname, '../dist/cli.js');
 const ANSI_RE = /\x1b\[[0-9;]*m/;
 
 let server: http.Server;

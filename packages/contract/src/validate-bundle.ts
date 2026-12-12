@@ -1,14 +1,13 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { int8RowNorm, QUANTIZATION_SCALE } from './quantization.js';
 import { CatalogSchema, ManifestSchema } from './schemas.js';
 import { checkKaomojiHygiene, hasPictographicEmoji } from './text.js';
 
 const bundleDir = process.argv[2]
   ? path.resolve(process.argv[2])
-  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../data/published');
+  : path.resolve(import.meta.dirname, '../../../data/published');
 
 const sha256Hex = (buf: Buffer): string => crypto.createHash('sha256').update(buf).digest('hex');
 

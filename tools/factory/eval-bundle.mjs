@@ -14,17 +14,15 @@
 import crypto from 'node:crypto';
 import { checkRegression } from './eval-gate.mjs';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { discoverAuth, embedBatch } from './embeddings.mjs';
 import { quantizeInt8, scoreAllInt8 } from '../../packages/contract/dist/quantization.js';
 import { hasExactTag, normalizeQuery } from '../../packages/contract/dist/text.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(import.meta.dirname, '../..');
 const PUB_DIR = path.join(ROOT, 'data/published');
 const EVAL_PATH = path.join(ROOT, 'data/factory/eval_golden.jsonl');
-const CACHE_DIR = path.join(__dirname, '.cache');
+const CACHE_DIR = path.join(import.meta.dirname, '.cache');
 const BATCH_SIZE = 24;
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -35,43 +33,6 @@ const maxDrop = arg('max-drop') !== undefined ? Number(arg('max-drop')) : 0.01;
 const boostArg = arg('boost');
 const outPath = arg('out');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
-
-async function discoverAuth() {
-  let token = process.env.CLOUDFLARE_API_TOKEN || '';
-  let accountId = process.env.CLOUDFLARE_ACCOUNT_ID || '';
-  if (!token) {
-    for (const rel of ['Library/Preferences/.wrangler/config/default.toml', '.config/.wrangler/config/default.toml']) {
-      const cfg = path.join(os.homedir(), rel);
-      if (!fs.existsSync(cfg)) continue;
-      const m = fs.readFileSync(cfg, 'utf8').match(/oauth_token\s*=\s*"([^"]+)"/);
-      if (m) { token = m[1]; break; }
-    }
-  }
-  if (!token) throw new Error('Cloudflare credentials not found. Run `npx wrangler login` or set CLOUDFLARE_API_TOKEN.');
-  if (!accountId) {
-    const res = await fetch('https://api.cloudflare.com/client/v4/accounts', { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) throw new Error(`Cloudflare accounts HTTP ${res.status}`);
-    accountId = (await res.json())?.result?.[0]?.id ?? '';
-  }
-  return { token, accountId };
-}
-
-async function embedBatch(auth, model, field, texts, attempt = 1) {
-  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${auth.accountId}/ai/run/${model}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${auth.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ [field]: texts }),
-    signal: AbortSignal.timeout(45000),
-  });
-  if ((res.status === 429 || res.status >= 500) && attempt <= 4) {
-    await new Promise((r) => setTimeout(r, 800 * 2 ** (attempt - 1)));
-    return embedBatch(auth, model, field, texts, attempt + 1);
-  }
-  if (!res.ok) throw new Error(`Workers AI HTTP ${res.status}: ${(await res.text()).slice(0, 240)}`);
-  const json = await res.json();
-  const data = json?.result?.data ?? json?.data;
-  return data.map((row) => (Array.isArray(row) ? row : row.embedding));
-}
 
 const manifestPath = path.join(PUB_DIR, 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
