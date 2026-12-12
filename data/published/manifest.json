@@ -29,15 +29,16 @@
   "eval_scores": {
     "scope": "catalog-500-multilingual-exact-gold",
     "eval_set_size": 216,
-    "hit_at_1": 0.3333,
-    "hit_at_5": 0.7269,
-    "mrr_at_10": 0.4825,
-    "ko_hit_at_5": 0.8,
-    "en_hit_at_5": 0.625,
-    "ja_hit_at_5": 0.625,
-    "zh_hans_hit_at_5": 0.6667,
-    "zh_hant_hit_at_5": 0.625,
-    "category_hit_at_5": 0.9676,
-    "category_mrr_at_10": 0.8673
+    "eval_set_sha256": "e99040a773222937629b3c6dfb409a92c53013dc0b4811e19c618653e0b1ea99",
+    "hit_at_1": 0.7824,
+    "hit_at_5": 0.9306,
+    "mrr_at_10": 0.8422,
+    "ko_hit_at_5": 0.95,
+    "en_hit_at_5": 0.9583,
+    "ja_hit_at_5": 0.8333,
+    "zh_hans_hit_at_5": 0.9167,
+    "zh_hant_hit_at_5": 0.9167,
+    "category_hit_at_5": 0.9769,
+    "category_mrr_at_10": 0.8759
   }
 }

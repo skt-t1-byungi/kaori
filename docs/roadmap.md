@@ -22,22 +22,20 @@
 - `apps/raycast` (`250ms` 디바운스 · `24h` 캐시 · `Action.Paste` · `⌘I` 1키 `inbox.jsonl`) 타입체크 · 번들 · 단위 테스트 완료 *(스토어 제출은 Wave 3)*
 - `tools/factory/review-workbench.mjs` 로컬 4화면 키보드 스와이프 워크벤치(`pnpm review`, `127.0.0.1:4174`) + 독립 `blind-verify`
 
-## Wave 2 · 실사용 · 커스텀 도메인 전환
+## Wave 2 · 다국어 검색 평가와 D1 연결 — 완료 (2026-12-12)
 
-- 3~5일 실제 채팅·PR 실사용 후 텔레메트리(`zero_hit`/`low_score`) 기반 캡션·태그 보정
-- 500건 기준 다국어 평가셋 확장(신규 채택 항목 `gold_ids` 보강 포함, 회귀 허용 `≤1%p`)
-- ~~**커스텀 도메인 연결**로 `caches.default` 엣지 캐시 활성화~~ — **완료 (`https://kaori.byungi.dev`)** *(필요 시 Pre-Worker WAF 커스텀 룰 추가)*
-- 미등록 신조어·초성 유입이 실제 로그로 확인되면 조건부 `@cf/google/gemma-4-26b-a4b-it` 쿼리 재작성 검토
+- 커스텀 도메인 [kaori.byungi.dev](https://kaori.byungi.dev)과 엣지 캐시를 연결했다.
+- 중국어 간체·번체를 추가해 5개 로케일을 지원한다. 배포 번들은 `2026.12.11`이다.
+- 216개 평가 쿼리의 정답에 카오모지 500개 중 467개가 포함된다. 이 평가셋에서 정답 항목의 상위 5개 적중률은 93.1%, 정답 카테고리는 97.7%다. [회귀 검사](catalog-factory.md#2-번들-빌드--회귀-평가-cli)로 같은 평가셋에서 지표별 하락 폭을 1%p 이내로 제한한다.
+- Worker에 D1 `kaori-telemetry`를 연결했다. 운영에서 일반 검색과 복사 이벤트가 저장되고 이메일 형식의 테스트 입력은 두 이벤트에서 모두 제외되는 것을 확인했다.
 
-## Wave 3 · 자동화 · 공개
+## Wave 3 · 공개
 
-- 월간 플라이휠 CI(`--dry-run` 통과) + `factory:eval` 골든 회귀 게이트
-- 문서 영문화, `kaori-cli` npm · Raycast Store 제출 · 실측 벤치마크 기반 공개
+- 문서 영문화, `kaori-cli` npm 공개, Raycast Store 제출, 실측 벤치마크 공개
 
-## 남은 미확정 결정
+## 향후 백로그 · 일정 미정
 
-| 항목 | 선택지 | 결정 시점 |
-| :--- | :--- | :--- |
-| **텔레메트리 저장소** | Workers Analytics Engine vs D1 Free *(현재 미연결, `wrangler.jsonc` 주석 보관)* | Wave 2 실사용 로그 수집 시작 시 |
-| **커스텀 도메인** | **`kaori.byungi.dev` 연결 완료** *(Cloudflare DNS · TLS 자동 관리)* | 완료 |
-| **월간 트렌드 검색** | Tavily Free / Exa / 초기 미사용 | Wave 3 공개 전 |
+아래 두 작업은 Wave 2 완료와 Wave 3 공개의 선행 조건에서 제외한다.
+
+- **실사용 기반 검색 개선** — 필요할 때 [리포트](../tools/factory/telemetry-report.sql)에서 같은 검색어·언어·판정으로 3회 이상 발생한 `zero_hit`과 `low_score`를 검토해 캡션·태그를 보강한다. 미등록 신조어나 초성이 반복될 때 쿼리 재작성도 검토한다.
+- **월간 자동화 CI** — [월간 검수 계획](catalog-factory.md#4-월간-검수-계획--향후-백로그)에 따라 후보 수집과 회귀 검사를 자동화하고 `--dry-run`으로 검증한다. 외부 트렌드 검색 도입 여부와 제공자는 이때 결정한다.

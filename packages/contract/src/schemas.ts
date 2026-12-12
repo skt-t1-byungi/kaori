@@ -68,6 +68,7 @@ export const ManifestSchema = z.object({
   eval_scores: z.object({
     scope: z.string().min(1),
     eval_set_size: z.number().int().min(0),
+    eval_set_sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
     hit_at_1: z.number().min(0).max(1),
     hit_at_5: z.number().min(0).max(1),
     mrr_at_10: z.number().min(0).max(1),

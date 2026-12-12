@@ -12,6 +12,7 @@
  */
 
 import crypto from 'node:crypto';
+import { checkRegression } from './eval-gate.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -28,6 +29,9 @@ const BATCH_SIZE = 24;
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const stamp = process.argv.includes('--stamp');
+const gate = process.argv.includes('--gate');
+const baselinePath = arg('baseline');
+const maxDrop = arg('max-drop') !== undefined ? Number(arg('max-drop')) : 0.01;
 const boostArg = arg('boost');
 const outPath = arg('out');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -151,6 +155,7 @@ console.log(`  top1 score quantiles: min=${ts[0].toFixed(3)} p10=${ts[Math.floor
 const evalScores = {
   scope: `catalog-${catalog.length}-multilingual-exact-gold`,
   eval_set_size: idStat.groups.all.n,
+  eval_set_sha256: crypto.createHash('sha256').update(JSON.stringify(queries)).digest('hex'),
   hit_at_1: r3(idStat.groups.all, 'h1'),
   hit_at_5: r3(idStat.groups.all, 'h5'),
   mrr_at_10: r3(idStat.groups.all, 'rr'),
@@ -162,6 +167,12 @@ const evalScores = {
   category_hit_at_5: r3(catStat.groups.all, 'h5'),
   category_mrr_at_10: r3(catStat.groups.all, 'rr'),
 };
+
+if (gate || baselinePath) {
+  const base = JSON.parse(fs.readFileSync(baselinePath ?? manifestPath, 'utf8'));
+  checkRegression(base.eval_scores ?? base, evalScores, maxDrop);
+  console.log(`  GATE PASS (max_drop=${(maxDrop * 100).toFixed(2)}%p)`);
+}
 
 if (outPath) fs.writeFileSync(outPath, JSON.stringify(evalScores, null, 2) + '\n');
 if (stamp) {

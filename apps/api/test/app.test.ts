@@ -1,3 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
 import {
   CONTRACT_SCHEMA_VERSION,
   CatalogSchema,
@@ -16,6 +20,7 @@ import { extractEmbeddingVector, type KaoriBundle } from '../src/search.js';
 import {
   classifyStatusBucket,
   type AnalyticsEngineDataPointLike,
+  type D1DatabaseBinding,
   type D1PreparedStatementLike,
 } from '../src/telemetry.js';
 
@@ -399,5 +404,81 @@ describe('@kaori/api', () => {
     const spa = await app.fetch(new Request('http://kaori.test/'), { ASSETS: { fetch: assetsFetch } });
     expect(spa.status).toBe(200);
     expect(assetsFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes search/copy telemetry into D1 migration schema and queries cleanly with telemetry-report.sql', async ({ onTestFinished }) => {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const migrationSql = fs.readFileSync(path.resolve(here, '../migrations/0001_telemetry.sql'), 'utf8');
+    const reportSql = fs.readFileSync(path.resolve(here, '../../../tools/factory/telemetry-report.sql'), 'utf8');
+    const db = new DatabaseSync(':memory:');
+    onTestFinished(() => db.close());
+    db.exec(migrationSql);
+
+    const d1: D1DatabaseBinding = {
+      prepare(sql: string) {
+        let params: unknown[] = [];
+        const stmt: D1PreparedStatementLike = {
+          bind(...values: unknown[]) { params = values; return stmt; },
+          async run() { return db.prepare(sql).run(...(params as SQLInputValue[])); },
+        };
+        return stmt;
+      },
+    };
+
+    const app = createApp(createTestBundle());
+    const { ctx, flush } = createMockCtx();
+    const env: KaoriEnv = { TELEMETRY_DB: d1 };
+
+    for (let i = 0; i < 3; i++) {
+      await app.fetch(new Request('http://kaori.test/v1/search?q=unmatchedslang&lang=ko'), env, ctx);
+    }
+    await app.fetch(new Request('http://kaori.test/v1/search?q=alice@secret.example.com'), env, ctx);
+    await app.fetch(
+      new Request('http://kaori.test/v1/events/copy', {
+        method: 'POST',
+        body: JSON.stringify({ id: 'kao_0001', rank: 1, query: '감사', mode: 'semantic' }),
+      }),
+      env,
+      ctx,
+    );
+    await app.fetch(
+      new Request('http://kaori.test/v1/events/copy', {
+        method: 'POST',
+        body: JSON.stringify({ id: 'kao_0001', rank: 3, query: '고마워', mode: 'semantic' }),
+      }),
+      env,
+      ctx,
+    );
+    await flush();
+
+    const statements = reportSql
+      .split(';')
+      .map((s) => s.replace(/^\s*--.*$/gm, '').trim())
+      .filter(Boolean);
+    expect(statements).toHaveLength(3);
+
+    const summary = db.prepare(statements[0]!).all() as Array<Record<string, unknown>>;
+    expect(summary).toHaveLength(1);
+    expect(summary[0]).toMatchObject({ mode: 'lexical-fallback', status_bucket: 'zero_hit', searches: 3 });
+
+    const gaps = db.prepare(statements[1]!).all() as Array<Record<string, unknown>>;
+    expect(gaps).toHaveLength(1);
+    expect(gaps[0]).toMatchObject({ query: 'unmatchedslang', lang: 'ko', status_bucket: 'zero_hit', hits: 3 });
+
+    const copies = db.prepare(statements[2]!).all() as Array<Record<string, unknown>>;
+    expect(copies).toHaveLength(1);
+    expect(copies[0]).toMatchObject({ kaomoji_id: 'kao_0001', copies: 2, avg_rank: 2 });
+    // Fix the report clock so the preceding millisecond falls on the same UTC date.
+    const atNoon = statements.map((sql) => db.prepare(sql.replaceAll("'now'", "'2026-12-12T12:00:00.000Z'")));
+    db.exec(`
+      UPDATE search_events SET created_at = '2026-12-05T12:00:00.000Z';
+      UPDATE search_events SET created_at = '2026-12-05T11:59:59.999Z' WHERE id = 1;
+      UPDATE copy_events SET created_at = '2026-11-12T12:00:00.000Z';
+      UPDATE copy_events SET created_at = '2026-11-12T11:59:59.999Z' WHERE id = 1;
+    `);
+    expect(atNoon[0]!.get()).toMatchObject({ searches: 2 });
+    expect(atNoon[2]!.get()).toMatchObject({ copies: 1, avg_rank: 3 });
+    db.exec("UPDATE search_events SET created_at = '2026-11-12T11:59:59.999Z' WHERE id = 1");
+    expect(atNoon[1]!.all()).toHaveLength(0);
   });
 });

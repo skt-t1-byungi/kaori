@@ -45,20 +45,22 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
   "eval_scores": {
     "scope": "catalog-500-multilingual-exact-gold",
     "eval_set_size": 216,
-    "hit_at_1": 0.3333,
-    "hit_at_5": 0.7269,
-    "mrr_at_10": 0.4825,
-    "ko_hit_at_5": 0.8,
-    "en_hit_at_5": 0.625,
-    "ja_hit_at_5": 0.625,
-    "zh_hans_hit_at_5": 0.6667,
-    "zh_hant_hit_at_5": 0.625,
-    "category_hit_at_5": 0.9676,
-    "category_mrr_at_10": 0.8673
+    "eval_set_sha256": "<64-hex>",
+    "hit_at_1": 0.7824,
+    "hit_at_5": 0.9306,
+    "mrr_at_10": 0.8422,
+    "ko_hit_at_5": 0.95,
+    "en_hit_at_5": 0.9583,
+    "ja_hit_at_5": 0.8333,
+    "zh_hans_hit_at_5": 0.9167,
+    "zh_hant_hit_at_5": 0.9167,
+    "category_hit_at_5": 0.9769,
+    "category_mrr_at_10": 0.8759
   }
 }
 ```
 
+- `eval_scores.eval_set_sha256`는 쿼리와 정답을 포함한 평가셋의 SHA-256이다. 회귀 검사에서 비교할 두 평가셋의 동일성을 확인한다.
 - `embedding.input_field`: `'text'`(`bge-m3` 등) 또는 `'input'`(`embeddinggemma-2` 등 OpenAI 호환). Worker는 `{ [input_field]: [query_instruction + q] }`로 호출한다.
 - `embedding.score_thresholds`: 모델별 코사인 분포 차이를 코드 하드코딩 없이 `manifest.json`에서 선언한다(생략 시 기본 `0.28 / 0.42`).
 - `embedding.exact_tag_boost`: 선택적 언어 중립 타이브레이커(`[0, 1]`, 생략 시 `0`, 현재 `0.05`). 정규화된 쿼리 전체가 항목의 임의 로케일 태그 원소와 리터럴 완전 일치할 때만 코사인 점수에 가산한다(자연어 문장·부분 일치 미적용).
@@ -100,8 +102,8 @@ Track 1(서빙)과 Track 2(팩토리)는 `data/published/`의 불변 파일 3종
 - **응답 헤더:** `X-Cache: HIT | MISS`, `X-Kaori-Mode: semantic | lexical-fallback | default`, `X-Kaori-Bundle: <version>`, `X-Content-Type-Options: nosniff` (`OPTIONS` 포함)
 - **쿼리 정규화:** Unicode `NFC` → C0/DEL 제어문자(`[\x00-\x1f\x7f]`) 공백 치환 → `trim` → 연속 공백 축약 → Unicode 소문자(`.toLowerCase()`) → 최대 `64` 코드포인트 절단.
 
-## 3. Zero-PII 텔레메트리
+## 3. 검색·복사 텔레메트리
 
-- **1순위:** Workers Analytics Engine Free(일 `10만` 쓰기 · `90일` 보관 · `0ms`). `indexes: [status_bucket]`(`zero_hit` | `low_score` | `ok`, 임계치는 `manifest.embedding.score_thresholds`).
-- **무카드 대안:** Cloudflare D1 Free.
+- Worker의 `TELEMETRY_DB`가 Cloudflare D1 `kaori-telemetry`에 연결된다. [스키마](../apps/api/migrations/0001_telemetry.sql)에 따라 필터를 통과한 검색어와 검색·복사 정보를 저장한다. 시각은 UTC ISO 8601 형식으로 기록한다.
+- 검색 점수 구간은 `zero_hit`, `low_score`, `ok`로 구분한다. 시맨틱 검색은 `manifest.embedding.score_thresholds`를 사용한다.
 - **프라이버시 정제 (쓰기·캐시·AI 호출 전 수행):** IP·쿠키·인증 헤더·전체 UA 미수집. `64` 코드포인트 초과, 비공백 제어문자·제로폭/서식 문자(`[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u034f\p{Cf}]`, `trim` 전 검사), 개행·탭 분할 시크릿 포함 이메일, URL(`http`/`https`/`ftp`), 전화번호(`02-`·`010-`·`+82-`·10~11자리), 토큰(`sk-`/`pk-`/`rk-`, `(?:sk|pk|rk)_(?:live|test)_`, `gh[pousr]_`, `github_pat_`, `xox[a-z]-`, `AKIA`, `AIza`, JWT — 대소문자 무관, `_` 접두 포함) 즉시 폐기 + `env.AI.run` 미호출 + `Cache-Control: no-store`.

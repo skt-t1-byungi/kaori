@@ -13,17 +13,23 @@
 ## 2. 번들 빌드 · 회귀 평가 CLI
 
 ```bash
+# 재빌드 전에 현재 평가 기준 보관
+baseline=$(mktemp)
+cp data/published/manifest.json "$baseline"
+
 # 기본 프리셋(@cf/google/embeddinggemma-2, 768d int8) 빌드
 pnpm factory:bundle -- --bundle-version=YYYY.MM.DD
 
-# 다른 모델·차원으로 코드 수정 없이 전환
-pnpm factory:bundle -- --model=bge-m3 --bundle-version=YYYY.MM.DD
-pnpm factory:bundle -- --model=embeddinggemma-2 --dims=512
+# 다른 모델·차원을 쓰려면 위 빌드 명령 대신 하나를 선택한다.
+# pnpm factory:bundle -- --model=bge-m3 --bundle-version=YYYY.MM.DD
+# pnpm factory:bundle -- --model=embeddinggemma-2 --dims=512
 
-# 3언어 168쿼리(KO 120 + EN 24 + JA 24) 평가 및 manifest 기록 (--boost=0으로 순수 코사인 비교 가능)
-pnpm factory:eval -- --stamp
+# 5로케일 216쿼리(KO 120 + EN 24 + JA 24 + ZH-HANS 24 + ZH-HANT 24) 평가 · 회귀 게이트(≤1%p) · manifest 기록
+pnpm factory:eval -- --gate --baseline="$baseline" --stamp
 pnpm validate:bundle
 ```
+
+기존 번들은 `pnpm factory:eval -- --gate`로 검사한다. 정답 항목과 카테고리의 H@5·MRR@10 중 하나라도 기준보다 1%p 넘게 하락하면 실패한다. 평가 범위나 쿼리·정답 해시가 달라도 실패한다. 평가셋을 의도적으로 바꿨다면 기존 번들에 `pnpm factory:eval -- --stamp`를 실행해 새 기준을 먼저 확정한다.
 
 ## 3. 로컬 4화면 키보드 워크벤치 (`pnpm review`)
 
@@ -32,8 +38,8 @@ pnpm validate:bundle
 - **자동 진단 바:** 표시 폭(셀·실측 px) · 줄 수 · 위생 필터 · 중복 여부 · 최인접 유사 항목(Seed 항목은 `int8` `cosine`, 미임베딩 후보는 `lexical`)
 - **이진 판정 단축키 (IME 가드):** `K` 채택 · `1`~`5` 탈락 사유 · `E` 수정 채택 · `Z` 세션 되돌리기 · `Space` 복사. 판정은 `taste_memory.jsonl`에 먼저 기록한 뒤 큐 파일(`inbox.jsonl`)의 외부 추가 항목을 보존하며 원자적으로 갱신한다(`seed_500.json`은 직접 건드리지 않는다).
 
-## 4. 월간 `$0` 취향 플라이휠
+## 4. 월간 검수 계획 · 향후 백로그
 
 - 검수 로그: `data/factory/taste_memory.jsonl` (`Wave 0A` 160건 초기화 완료).
-- 입력 소스: ① 자사 `zero_hit`/`low_score` 텔레메트리(`count >= 3`) ② Raycast 1키 인박스(`inbox.jsonl`) ③ 월 ~20회 그라운딩 검색(Tavily Free / Exa).
+- 입력 소스: ① 자사 `zero_hit`/`low_score` 텔레메트리(`count >= 3`) ② Raycast 1키 인박스(`inbox.jsonl`) ③ 외부 트렌드 검색(선택 사항, 월 약 20회).
 - 운영 상한: 안정기 월 **50건**(기존 항목 태그·캡션 보강 30 + 신규 후보 20).

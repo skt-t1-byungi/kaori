@@ -24,24 +24,13 @@
       "globs": ["**/*.bin"],
       "fallthrough": false
     }
+  ],
+  "d1_databases": [
+    {
+      "binding": "TELEMETRY_DB",
+      "database_name": "kaori-telemetry",
+      "database_id": "28ef241a-8c7a-4bc5-a55d-e258fcc8f4d9",
+      "migrations_dir": "migrations"
+    }
   ]
-
-  // Optional Zero-PII telemetry (priority 1: Workers Analytics Engine Free — 100k writes/day, 0ms latency).
-  // Uncomment after enabling Analytics Engine in the Cloudflare dashboard.
-  // "analytics_engine_datasets": [
-  //   {
-  //     "binding": "TELEMETRY",
-  //     "dataset": "kaori_telemetry"
-  //   }
-  // ],
-
-  // Optional no-card fallback (priority 2: Cloudflare D1 Free).
-  // Create tables `search_events` and `copy_events` (see src/telemetry.ts) before enabling.
-  // "d1_databases": [
-  //   {
-  //     "binding": "TELEMETRY_DB",
-  //     "database_name": "kaori-telemetry",
-  //     "database_id": "00000000-0000-0000-0000-000000000000"
-  //   }
-  // ]
 }

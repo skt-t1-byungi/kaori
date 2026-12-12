@@ -1,216 +1,216 @@
-{"id":"q_001","lang":"ko","bucket":"direct","query":"기쁨","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0076"],"gold_categories":["happy"]}
-{"id":"q_002","lang":"ko","bucket":"direct","query":"미안해","gold_ids":["kao_0106","kao_0171","kao_0025","kao_0168"],"gold_categories":["sad","begging"]}
-{"id":"q_003","lang":"ko","bucket":"direct","query":"졸림","gold_ids":["kao_0036","kao_0145","kao_0147","kao_0149"],"gold_categories":["tired"]}
-{"id":"q_004","lang":"ko","bucket":"direct","query":"고마워","gold_ids":["kao_0085","kao_0086","kao_0081","kao_0172"],"gold_categories":["grateful","love","begging"]}
-{"id":"q_005","lang":"ko","bucket":"direct","query":"축하해","gold_ids":["kao_0087","kao_0088","kao_0071"],"gold_categories":["grateful","happy"]}
-{"id":"q_006","lang":"ko","bucket":"direct","query":"화남","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0112"],"gold_categories":["angry"]}
-{"id":"q_007","lang":"ko","bucket":"direct","query":"슬퍼","gold_ids":["kao_0107","kao_0102"],"gold_categories":["sad"]}
-{"id":"q_008","lang":"ko","bucket":"direct","query":"부끄러워","gold_ids":["kao_0095","kao_0097","kao_0100"],"gold_categories":["shy"]}
-{"id":"q_009","lang":"ko","bucket":"direct","query":"놀람","gold_ids":["kao_0135","kao_0066","kao_0136"],"gold_categories":["surprised"]}
-{"id":"q_010","lang":"ko","bucket":"direct","query":"사랑해","gold_ids":["kao_0078","kao_0080"],"gold_categories":["love"]}
-{"id":"q_011","lang":"ko","bucket":"direct","query":"무서워","gold_ids":["kao_0137","kao_0141","kao_0136"],"gold_categories":["surprised"]}
-{"id":"q_012","lang":"ko","bucket":"direct","query":"신나","gold_ids":["kao_0071","kao_0073","kao_0076"],"gold_categories":["happy"]}
-{"id":"q_013","lang":"ko","bucket":"direct","query":"배고파","gold_ids":["kao_0164","kao_0175"],"gold_categories":["playful","begging","tired"]}
-{"id":"q_014","lang":"ko","bucket":"direct","query":"감동","gold_ids":["kao_0081"],"gold_categories":["love"]}
-{"id":"q_015","lang":"ko","bucket":"direct","query":"피곤해","gold_ids":["kao_0146","kao_0145"],"gold_categories":["tired"]}
-{"id":"q_016","lang":"ko","bucket":"direct","query":"안도","gold_ids":["kao_0148","kao_0150"],"gold_categories":["tired","happy"]}
-{"id":"q_017","lang":"ko","bucket":"direct","query":"궁금해","gold_ids":["kao_0165","kao_0170","kao_0161","kao_0155"],"gold_categories":["playful","begging","blank"]}
-{"id":"q_018","lang":"ko","bucket":"direct","query":"응원해","gold_ids":["kao_0082","kao_0186","kao_0087"],"gold_categories":["love","resolute","grateful"]}
-{"id":"q_019","lang":"ko","bucket":"direct","query":"심심해","gold_ids":["kao_0153","kao_0158"],"gold_categories":["blank"]}
-{"id":"q_020","lang":"ko","bucket":"direct","query":"귀찮아","gold_ids":["kao_0153","kao_0200"],"gold_categories":["blank","conflicted"]}
-{"id":"q_021","lang":"ko","bucket":"direct","query":"뿌듯해","gold_ids":["kao_0077","kao_0191","kao_0193"],"gold_categories":["happy","resolute"]}
-{"id":"q_022","lang":"ko","bucket":"direct","query":"불안해","gold_ids":["kao_0141","kao_0139","kao_0205"],"gold_categories":["surprised","conflicted"]}
-{"id":"q_023","lang":"ko","bucket":"direct","query":"짜증나","gold_ids":["kao_0111","kao_0120","kao_0113","kao_0119"],"gold_categories":["angry","frustrated"]}
-{"id":"q_024","lang":"ko","bucket":"direct","query":"외로워","gold_ids":["kao_0104","kao_0105"],"gold_categories":["sad"]}
-{"id":"q_025","lang":"ko","bucket":"direct","query":"반가워","gold_ids":["kao_0093","kao_0075","kao_0092","kao_0083"],"gold_categories":["grateful","happy","love"]}
-{"id":"q_026","lang":"ko","bucket":"direct","query":"잘자","gold_ids":["kao_0144","kao_0147","kao_0036"],"gold_categories":["tired"]}
-{"id":"q_027","lang":"ko","bucket":"direct","query":"안녕","gold_ids":["kao_0092","kao_0094","kao_0075","kao_0093"],"gold_categories":["grateful","happy"]}
-{"id":"q_028","lang":"ko","bucket":"direct","query":"행복해","gold_ids":["kao_0070"],"gold_categories":["happy","love"]}
-{"id":"q_029","lang":"ko","bucket":"direct","query":"당황","gold_ids":["kao_0135","kao_0143","kao_0140","kao_0096"],"gold_categories":["surprised","shy"]}
-{"id":"q_030","lang":"ko","bucket":"direct","query":"멍때림","gold_ids":["kao_0007","kao_0151","kao_0154","kao_0158"],"gold_categories":["blank"]}
-{"id":"q_031","lang":"ko","bucket":"slang","query":"ㅠㅠ","gold_ids":["kao_0102","kao_0103","kao_0107"],"gold_categories":["sad"]}
-{"id":"q_032","lang":"ko","bucket":"slang","query":"ㅎㅎ","gold_ids":["kao_0160","kao_0075","kao_0070","kao_0072"],"gold_categories":["playful","happy"]}
-{"id":"q_033","lang":"ko","bucket":"slang","query":"ㅋㅋㅋ","gold_ids":["kao_0159","kao_0162","kao_0160"],"gold_categories":["playful"]}
-{"id":"q_034","lang":"ko","bucket":"slang","query":"킹받네","gold_ids":["kao_0119","kao_0120","kao_0124"],"gold_categories":["frustrated"]}
-{"id":"q_035","lang":"ko","bucket":"slang","query":"억까","gold_ids":["kao_0121","kao_0117","kao_0124"],"gold_categories":["frustrated"]}
-{"id":"q_036","lang":"ko","bucket":"slang","query":"현타","gold_ids":["kao_0154","kao_0152"],"gold_categories":["blank","frustrated","tired"]}
-{"id":"q_037","lang":"ko","bucket":"slang","query":"ㅇㅈ","gold_ids":["kao_0190","kao_0192","kao_0090"],"gold_categories":["resolute","grateful"]}
-{"id":"q_038","lang":"ko","bucket":"slang","query":"ㄱㅅ","gold_ids":["kao_0085","kao_0086","kao_0172"],"gold_categories":["grateful","begging"]}
-{"id":"q_039","lang":"ko","bucket":"slang","query":"ㅈㅅ","gold_ids":["kao_0171","kao_0106","kao_0096","kao_0168"],"gold_categories":["begging","sad","shy"]}
-{"id":"q_040","lang":"ko","bucket":"slang","query":"ㄴㅇㅅ","gold_ids":["kao_0090","kao_0091","kao_0071","kao_0191"],"gold_categories":["grateful","happy","resolute"]}
-{"id":"q_041","lang":"ko","bucket":"slang","query":"럭키비키","gold_ids":["kao_0166","kao_0070","kao_0076"],"gold_categories":["happy","playful"]}
-{"id":"q_042","lang":"ko","bucket":"slang","query":"멘붕","gold_ids":["kao_0136","kao_0140","kao_0142","kao_0114"],"gold_categories":["surprised","angry"]}
-{"id":"q_043","lang":"ko","bucket":"slang","query":"존버","gold_ids":["kao_0187","kao_0186","kao_0149"],"gold_categories":["resolute","tired"]}
-{"id":"q_044","lang":"ko","bucket":"slang","query":"개꿀","gold_ids":["kao_0076","kao_0090"],"gold_categories":["playful","happy","grateful"]}
-{"id":"q_045","lang":"ko","bucket":"slang","query":"알잘딱깔센","gold_ids":["kao_0091","kao_0193","kao_0090"],"gold_categories":["grateful","resolute","playful"]}
-{"id":"q_046","lang":"ko","bucket":"slang","query":"중꺾마","gold_ids":["kao_0186","kao_0187","kao_0082"],"gold_categories":["resolute","love"]}
-{"id":"q_047","lang":"ko","bucket":"slang","query":"갓생","gold_ids":["kao_0188","kao_0077","kao_0186"],"gold_categories":["resolute","happy"]}
-{"id":"q_048","lang":"ko","bucket":"slang","query":"퇴사마려워","gold_ids":["kao_0146","kao_0053","kao_0182"],"gold_categories":["tired","angry","work"]}
-{"id":"q_049","lang":"ko","bucket":"slang","query":"칼퇴","gold_ids":["kao_0182","kao_0163","kao_0076"],"gold_categories":["work","playful","happy"]}
-{"id":"q_050","lang":"ko","bucket":"slang","query":"월루","gold_ids":["kao_0181","kao_0098","kao_0153"],"gold_categories":["work","shy","blank"]}
-{"id":"q_051","lang":"ko","bucket":"slang","query":"ㄹㅇ","gold_ids":["kao_0192","kao_0190","kao_0066"],"gold_categories":["resolute","surprised"]}
-{"id":"q_052","lang":"ko","bucket":"slang","query":"ㅇㅇ","gold_ids":["kao_0195","kao_0189","kao_0134"],"gold_categories":["resolute","ironic"]}
-{"id":"q_053","lang":"ko","bucket":"slang","query":"ㅎㄷㄷ","gold_ids":["kao_0137","kao_0136","kao_0139","kao_0141"],"gold_categories":["surprised"]}
-{"id":"q_054","lang":"ko","bucket":"slang","query":"ㅂㄷㅂㄷ","gold_ids":["kao_0109","kao_0108","kao_0110","kao_0122"],"gold_categories":["angry","frustrated"]}
-{"id":"q_055","lang":"ko","bucket":"slang","query":"ㅜㅜ","gold_ids":["kao_0102","kao_0025"],"gold_categories":["sad"]}
-{"id":"q_056","lang":"ko","bucket":"slang","query":"오히려 좋아","gold_ids":["kao_0166","kao_0126","kao_0074"],"gold_categories":["playful","happy","ironic"]}
-{"id":"q_057","lang":"ko","bucket":"slang","query":"폼 미쳤다","gold_ids":["kao_0077","kao_0066"],"gold_categories":["playful","happy","surprised"]}
-{"id":"q_058","lang":"ko","bucket":"slang","query":"뇌정지","gold_ids":["kao_0151","kao_0007","kao_0155","kao_0140"],"gold_categories":["blank","surprised"]}
-{"id":"q_059","lang":"ko","bucket":"slang","query":"급발진","gold_ids":["kao_0110","kao_0053","kao_0114"],"gold_categories":["angry"]}
-{"id":"q_060","lang":"ko","bucket":"slang","query":"손절","gold_ids":["kao_0116","kao_0204","kao_0053"],"gold_categories":["angry","conflicted"]}
-{"id":"q_061","lang":"ko","bucket":"ironic","query":"겉으론 웃는데 속으론 빡침","gold_ids":["kao_0125","kao_0126","kao_0115"],"gold_categories":["ironic","angry"]}
-{"id":"q_062","lang":"ko","bucket":"ironic","query":"서운한데 아닌 척","gold_ids":["kao_0198","kao_0197"],"gold_categories":["conflicted","sad"]}
-{"id":"q_063","lang":"ko","bucket":"ironic","query":"억울한데 참는 중","gold_ids":["kao_0122","kao_0124","kao_0121"],"gold_categories":["frustrated"]}
-{"id":"q_064","lang":"ko","bucket":"ironic","query":"고맙긴 한데 좀 부담스러움","gold_ids":["kao_0196","kao_0127","kao_0096"],"gold_categories":["conflicted","ironic","shy"]}
-{"id":"q_065","lang":"ko","bucket":"ironic","query":"괜찮다고 했지만 사실 안 괜찮음","gold_ids":["kao_0197","kao_0126","kao_0129","kao_0198"],"gold_categories":["conflicted","ironic"]}
-{"id":"q_066","lang":"ko","bucket":"ironic","query":"화내기엔 애매해서 그냥 웃어넘김","gold_ids":["kao_0127","kao_0125","kao_0096"],"gold_categories":["ironic","shy"]}
-{"id":"q_067","lang":"ko","bucket":"ironic","query":"칭찬받아서 몸 둘 바를 모르겠음","gold_ids":["kao_0100","kao_0095"],"gold_categories":["shy"]}
-{"id":"q_068","lang":"ko","bucket":"ironic","query":"기대 안 했는데 은근 기쁨","gold_ids":["kao_0074","kao_0072"],"gold_categories":["happy"]}
-{"id":"q_069","lang":"ko","bucket":"ironic","query":"슬픈데 웃김","gold_ids":["kao_0129","kao_0126","kao_0201"],"gold_categories":["ironic","conflicted"]}
-{"id":"q_070","lang":"ko","bucket":"ironic","query":"하기 싫은데 해야 할 때","gold_ids":["kao_0200"],"gold_categories":["conflicted","blank","tired"]}
-{"id":"q_071","lang":"ko","bucket":"ironic","query":"알고도 모른 척","gold_ids":["kao_0132","kao_0178","kao_0157"],"gold_categories":["ironic","work","blank"]}
-{"id":"q_072","lang":"ko","bucket":"ironic","query":"미안한데 조금 억울함","gold_ids":["kao_0203","kao_0096"],"gold_categories":["conflicted","frustrated","shy"]}
-{"id":"q_073","lang":"ko","bucket":"ironic","query":"열심히 했는데 헛수고였을 때","gold_ids":["kao_0201","kao_0154"],"gold_categories":["frustrated","conflicted","blank","tired"]}
-{"id":"q_074","lang":"ko","bucket":"ironic","query":"거절하고 싶은데 말 못 할 때","gold_ids":["kao_0199","kao_0099","kao_0196"],"gold_categories":["conflicted","shy"]}
-{"id":"q_075","lang":"ko","bucket":"ironic","query":"내심 바랐던 대로 됐을 때","gold_ids":["kao_0128","kao_0074"],"gold_categories":["ironic","playful","happy"]}
-{"id":"q_076","lang":"ko","bucket":"ironic","query":"축하하지만 부러움","gold_ids":["kao_0133","kao_0087","kao_0127"],"gold_categories":["ironic","grateful"]}
-{"id":"q_077","lang":"ko","bucket":"ironic","query":"분명 방금 기억했는데 까먹음","gold_ids":["kao_0155","kao_0151","kao_0007"],"gold_categories":["blank"]}
-{"id":"q_078","lang":"ko","bucket":"ironic","query":"아무 생각 없는데 심각해 보임","gold_ids":["kao_0156","kao_0007","kao_0157"],"gold_categories":["blank"]}
-{"id":"q_079","lang":"ko","bucket":"ironic","query":"참다 참다 해탈함","gold_ids":["kao_0130","kao_0152","kao_0126"],"gold_categories":["ironic","blank"]}
-{"id":"q_080","lang":"ko","bucket":"ironic","query":"관심 없는 척 신경 쓰임","gold_ids":["kao_0202","kao_0098","kao_0157"],"gold_categories":["conflicted","shy","blank"]}
-{"id":"q_081","lang":"ko","bucket":"ironic","query":"웃고 있지만 눈물이 남","gold_ids":["kao_0129","kao_0197","kao_0126"],"gold_categories":["ironic","conflicted"]}
-{"id":"q_082","lang":"ko","bucket":"ironic","query":"진심 아닌데 일단 동의해 줌","gold_ids":["kao_0134","kao_0133","kao_0127"],"gold_categories":["ironic"]}
-{"id":"q_083","lang":"ko","bucket":"ironic","query":"별일 아닌 척 속으로 엄청 긴장됨","gold_ids":["kao_0205","kao_0139","kao_0141"],"gold_categories":["conflicted","surprised"]}
-{"id":"q_084","lang":"ko","bucket":"ironic","query":"장난인 줄 알았는데 진심이라 당황","gold_ids":["kao_0143","kao_0135","kao_0205"],"gold_categories":["surprised","conflicted"]}
-{"id":"q_085","lang":"ko","bucket":"ironic","query":"혼자만 모르고 있다가 뒤늦게 깨달음","gold_ids":["kao_0138","kao_0155","kao_0096"],"gold_categories":["surprised","blank","shy"]}
-{"id":"q_086","lang":"ko","bucket":"ironic","query":"말은 그렇게 해도 사실 엄청 고마움","gold_ids":["kao_0084","kao_0081"],"gold_categories":["love","shy"]}
-{"id":"q_087","lang":"ko","bucket":"ironic","query":"다 끝난 줄 알았는데 하나 더 남음","gold_ids":["kao_0201","kao_0118","kao_0146"],"gold_categories":["conflicted","frustrated","tired"]}
-{"id":"q_088","lang":"ko","bucket":"ironic","query":"정중하게 선 긋고 싶을 때","gold_ids":["kao_0204","kao_0116","kao_0127"],"gold_categories":["conflicted","angry","ironic"]}
-{"id":"q_089","lang":"ko","bucket":"ironic","query":"뻔뻔하게 모른 체 넘어가려 할 때","gold_ids":["kao_0132","kao_0178","kao_0128"],"gold_categories":["ironic","work"]}
-{"id":"q_090","lang":"ko","bucket":"ironic","query":"어이없어서 헛웃음만 나옴","gold_ids":["kao_0131","kao_0118","kao_0127"],"gold_categories":["ironic","frustrated"]}
-{"id":"q_091","lang":"ko","bucket":"dev","query":"LGTM","gold_ids":["kao_0090","kao_0091","kao_0191","kao_0195"],"gold_categories":["grateful","resolute"]}
-{"id":"q_092","lang":"ko","bucket":"dev","query":"서버 터짐","gold_ids":["kao_0177","kao_0142","kao_0126","kao_0136"],"gold_categories":["work","surprised","ironic"]}
-{"id":"q_093","lang":"ko","bucket":"dev","query":"핫픽스 기도","gold_ids":["kao_0174","kao_0167","kao_0173"],"gold_categories":["begging"]}
-{"id":"q_094","lang":"ko","bucket":"dev","query":"눈치 보며 PR 리뷰 요청","gold_ids":["kao_0169","kao_0098","kao_0099"],"gold_categories":["begging","shy"]}
-{"id":"q_095","lang":"ko","bucket":"dev","query":"AI가 코드 다 갈아엎음","gold_ids":["kao_0118","kao_0136","kao_0053","kao_0142"],"gold_categories":["frustrated","surprised","angry"]}
-{"id":"q_096","lang":"ko","bucket":"dev","query":"내 로컬에선 됐는데","gold_ids":["kao_0178","kao_0096","kao_0132"],"gold_categories":["work","shy","ironic"]}
-{"id":"q_097","lang":"ko","bucket":"dev","query":"금요일 저녁 배포","gold_ids":["kao_0141","kao_0174","kao_0139","kao_0126"],"gold_categories":["surprised","begging","ironic"]}
-{"id":"q_098","lang":"ko","bucket":"dev","query":"테스트 다 깨짐","gold_ids":["kao_0142","kao_0136","kao_0114","kao_0118"],"gold_categories":["surprised","angry","frustrated"]}
-{"id":"q_099","lang":"ko","bucket":"dev","query":"레거시 코드 보고 충격","gold_ids":["kao_0136","kao_0140","kao_0137","kao_0118"],"gold_categories":["surprised","frustrated"]}
-{"id":"q_100","lang":"ko","bucket":"dev","query":"머지 충돌 지옥","gold_ids":["kao_0114","kao_0140","kao_0177","kao_0118"],"gold_categories":["angry","surprised","work","frustrated"]}
-{"id":"q_101","lang":"ko","bucket":"dev","query":"빌드 기다리며 멍때리기","gold_ids":["kao_0158","kao_0151","kao_0007","kao_0153"],"gold_categories":["blank"]}
-{"id":"q_102","lang":"ko","bucket":"dev","query":"오타 1줄 PR 머쓱","gold_ids":["kao_0096","kao_0101","kao_0169"],"gold_categories":["shy","begging"]}
-{"id":"q_103","lang":"ko","bucket":"dev","query":"프로덕션 DB 실수 식은땀","gold_ids":["kao_0139","kao_0137","kao_0171","kao_0177"],"gold_categories":["surprised","begging","work"]}
-{"id":"q_104","lang":"ko","bucket":"dev","query":"장애 복구 완료 안도","gold_ids":["kao_0148","kao_0150","kao_0071"],"gold_categories":["tired","happy"]}
-{"id":"q_105","lang":"ko","bucket":"dev","query":"리팩터링 쾌감","gold_ids":["kao_0193","kao_0194","kao_0077","kao_0076"],"gold_categories":["resolute","happy"]}
-{"id":"q_106","lang":"ko","bucket":"dev","query":"끝없는 회의 지침","gold_ids":["kao_0180","kao_0146","kao_0145"],"gold_categories":["work","tired"]}
-{"id":"q_107","lang":"ko","bucket":"dev","query":"요구사항 또 바뀜","gold_ids":["kao_0118","kao_0125","kao_0123","kao_0201"],"gold_categories":["frustrated","ironic","conflicted"]}
-{"id":"q_108","lang":"ko","bucket":"dev","query":"문서화 미루기","gold_ids":["kao_0200","kao_0132"],"gold_categories":["blank","conflicted","ironic"]}
-{"id":"q_109","lang":"ko","bucket":"dev","query":"야근 확정","gold_ids":["kao_0179","kao_0149","kao_0146"],"gold_categories":["work","tired"]}
-{"id":"q_110","lang":"ko","bucket":"dev","query":"배포 성공 환호","gold_ids":["kao_0183","kao_0071","kao_0088","kao_0191"],"gold_categories":["work","happy","grateful","resolute"]}
-{"id":"q_111","lang":"ko","bucket":"dev","query":"버그 원인 찾았을 때","gold_ids":["kao_0184","kao_0138","kao_0077"],"gold_categories":["work","surprised","happy","playful"]}
-{"id":"q_112","lang":"ko","bucket":"dev","query":"무한 로딩 대기","gold_ids":["kao_0151","kao_0158","kao_0007"],"gold_categories":["blank"]}
-{"id":"q_113","lang":"ko","bucket":"dev","query":"코드 리뷰 폭탄 맞음","gold_ids":["kao_0140","kao_0142","kao_0168"],"gold_categories":["surprised","begging","tired"]}
-{"id":"q_114","lang":"ko","bucket":"dev","query":"드디어 퇴근","gold_ids":["kao_0182","kao_0163","kao_0076","kao_0094"],"gold_categories":["work","playful","happy","grateful"]}
-{"id":"q_115","lang":"ko","bucket":"dev","query":"슬랙 알림 공포","gold_ids":["kao_0137","kao_0141","kao_0139","kao_0205"],"gold_categories":["surprised","conflicted"]}
-{"id":"q_116","lang":"ko","bucket":"dev","query":"임시 방편 땜빵","gold_ids":["kao_0185","kao_0096","kao_0126"],"gold_categories":["work","shy","ironic"]}
-{"id":"q_117","lang":"ko","bucket":"dev","query":"테스트 커버리지 통과","gold_ids":["kao_0191","kao_0091","kao_0077","kao_0071"],"gold_categories":["resolute","grateful","happy"]}
-{"id":"q_118","lang":"ko","bucket":"dev","query":"온콜 호출","gold_ids":["kao_0137","kao_0177","kao_0139","kao_0179"],"gold_categories":["surprised","work"]}
-{"id":"q_119","lang":"ko","bucket":"dev","query":"성능 10배 개선 뿌듯","gold_ids":["kao_0077","kao_0183","kao_0193"],"gold_categories":["happy","playful","work","resolute"]}
-{"id":"q_120","lang":"ko","bucket":"dev","query":"깃 리베이스 실패","gold_ids":["kao_0114","kao_0142","kao_0168","kao_0118"],"gold_categories":["angry","surprised","begging","frustrated"]}
-{"id":"en_01","lang":"en","bucket":"direct","query":"so happy","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0072"],"gold_categories":["happy"]}
-{"id":"en_02","lang":"en","bucket":"direct","query":"thank you so much","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
-{"id":"en_03","lang":"en","bucket":"direct","query":"blushing shy","gold_ids":["kao_0095","kao_0097"],"gold_categories":["shy"]}
-{"id":"en_04","lang":"en","bucket":"direct","query":"crying sad","gold_ids":["kao_0102","kao_0103","kao_0025"],"gold_categories":["sad"]}
-{"id":"en_05","lang":"en","bucket":"direct","query":"so angry table flip","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0110"],"gold_categories":["angry"]}
-{"id":"en_06","lang":"en","bucket":"direct","query":"sleepy good night","gold_ids":["kao_0036","kao_0144","kao_0145"],"gold_categories":["tired"]}
-{"id":"en_07","lang":"en","bucket":"slang","query":"tysm","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
-{"id":"en_08","lang":"en","bucket":"slang","query":"smh","gold_ids":["kao_0118","kao_0120","kao_0117"],"gold_categories":["frustrated"]}
-{"id":"en_09","lang":"en","bucket":"slang","query":"fr fr no cap","gold_ids":["kao_0190","kao_0090","kao_0189"],"gold_categories":["resolute","grateful"]}
-{"id":"en_10","lang":"en","bucket":"slang","query":"im literally ded","gold_ids":["kao_0146"],"gold_categories":["tired","frustrated"]}
-{"id":"en_11","lang":"en","bucket":"slang","query":"lgtm ship it","gold_ids":["kao_0090","kao_0191","kao_0189"],"gold_categories":["grateful","resolute"]}
-{"id":"en_12","lang":"en","bucket":"slang","query":"oof yikes","gold_ids":["kao_0139","kao_0096","kao_0135","kao_0201"],"gold_categories":["surprised","shy","conflicted"]}
-{"id":"en_13","lang":"en","bucket":"ironic","query":"smiling politely while screaming inside","gold_ids":["kao_0125","kao_0126","kao_0197"],"gold_categories":["ironic","conflicted"]}
-{"id":"en_14","lang":"en","bucket":"ironic","query":"everything is burning totally fine","gold_ids":["kao_0126","kao_0177","kao_0130"],"gold_categories":["ironic","work"]}
-{"id":"en_15","lang":"en","bucket":"ironic","query":"oh great one more last minute change","gold_ids":["kao_0201","kao_0125","kao_0127","kao_0120"],"gold_categories":["conflicted","ironic","frustrated"]}
-{"id":"en_16","lang":"en","bucket":"ironic","query":"laughing so I dont cry","gold_ids":["kao_0129","kao_0126","kao_0127"],"gold_categories":["ironic"]}
-{"id":"en_17","lang":"en","bucket":"ironic","query":"sure whatever you say","gold_ids":["kao_0127","kao_0120","kao_0130","kao_0178"],"gold_categories":["ironic","frustrated","work"]}
-{"id":"en_18","lang":"en","bucket":"ironic","query":"staring at my screen soul left my body","gold_ids":["kao_0007","kao_0151","kao_0154"],"gold_categories":["blank"]}
-{"id":"en_19","lang":"en","bucket":"dev","query":"production server crashed on friday","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139"],"gold_categories":["work","surprised"]}
-{"id":"en_20","lang":"en","bucket":"dev","query":"shyly asking for a PR review","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170"],"gold_categories":["begging","shy"]}
-{"id":"en_21","lang":"en","bucket":"dev","query":"works on my machine","gold_ids":["kao_0178","kao_0127"],"gold_categories":["work","ironic"]}
-{"id":"en_22","lang":"en","bucket":"dev","query":"all CI tests finally passed green","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090"],"gold_categories":["resolute","happy","grateful"]}
-{"id":"en_23","lang":"en","bucket":"dev","query":"stuck in a two hour status meeting","gold_ids":["kao_0180","kao_0179","kao_0153"],"gold_categories":["work","tired","blank"]}
-{"id":"en_24","lang":"en","bucket":"dev","query":"secretly slacking off at my desk","gold_ids":["kao_0181","kao_0098","kao_0153"],"gold_categories":["work","shy","blank"]}
-{"id":"ja_01","lang":"ja","bucket":"direct","query":"嬉しい 最高","gold_ids":["kao_0070","kao_0071","kao_0073"],"gold_categories":["happy"]}
-{"id":"ja_02","lang":"ja","bucket":"direct","query":"ありがとうございます","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
-{"id":"ja_03","lang":"ja","bucket":"direct","query":"恥ずかしい 照れる","gold_ids":["kao_0095","kao_0097"],"gold_categories":["shy"]}
-{"id":"ja_04","lang":"ja","bucket":"direct","query":"悲しい 泣きたい","gold_ids":["kao_0102","kao_0103","kao_0025"],"gold_categories":["sad"]}
-{"id":"ja_05","lang":"ja","bucket":"direct","query":"ごめんなさい 謝罪","gold_ids":["kao_0171","kao_0168","kao_0096"],"gold_categories":["begging","shy"]}
-{"id":"ja_06","lang":"ja","bucket":"direct","query":"眠い おやすみ","gold_ids":["kao_0036","kao_0144","kao_0145"],"gold_categories":["tired"]}
-{"id":"ja_07","lang":"ja","bucket":"slang","query":"あざす","gold_ids":["kao_0085","kao_0086","kao_0090"],"gold_categories":["grateful"]}
-{"id":"ja_08","lang":"ja","bucket":"slang","query":"ぴえん","gold_ids":["kao_0025"],"gold_categories":["sad"]}
-{"id":"ja_09","lang":"ja","bucket":"slang","query":"草 わろた","gold_ids":["kao_0159","kao_0162","kao_0160"],"gold_categories":["playful"]}
-{"id":"ja_10","lang":"ja","bucket":"slang","query":"おつ","gold_ids":["kao_0089","kao_0085","kao_0189"],"gold_categories":["grateful","resolute"]}
-{"id":"ja_11","lang":"ja","bucket":"slang","query":"それな","gold_ids":["kao_0190","kao_0090","kao_0189"],"gold_categories":["resolute","grateful"]}
-{"id":"ja_12","lang":"ja","bucket":"slang","query":"しんどい 無理","gold_ids":["kao_0146"],"gold_categories":["tired","frustrated"]}
-{"id":"ja_13","lang":"ja","bucket":"ironic","query":"笑顔だけど内心ブチギレ","gold_ids":["kao_0125","kao_0126","kao_0109"],"gold_categories":["ironic","angry"]}
-{"id":"ja_14","lang":"ja","bucket":"ironic","query":"全部燃えてるけど大丈夫","gold_ids":["kao_0126","kao_0177","kao_0130"],"gold_categories":["ironic","work"]}
-{"id":"ja_15","lang":"ja","bucket":"ironic","query":"泣き笑い もうどうでもいい","gold_ids":["kao_0129","kao_0130"],"gold_categories":["ironic","frustrated"]}
-{"id":"ja_16","lang":"ja","bucket":"ironic","query":"はいはい了解です 真顔","gold_ids":["kao_0007","kao_0120","kao_0127"],"gold_categories":["blank","frustrated","ironic"]}
-{"id":"ja_17","lang":"ja","bucket":"ironic","query":"計画通り ニヤリ","gold_ids":["kao_0128","kao_0162"],"gold_categories":["ironic","playful"]}
-{"id":"ja_18","lang":"ja","bucket":"ironic","query":"虚無 魂が抜けた","gold_ids":["kao_0007","kao_0154","kao_0151"],"gold_categories":["blank"]}
-{"id":"ja_19","lang":"ja","bucket":"dev","query":"本番サーバー落ちた 障害","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139"],"gold_categories":["work","surprised"]}
-{"id":"ja_20","lang":"ja","bucket":"dev","query":"そっとPRレビューお願い","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170"],"gold_categories":["begging","shy"]}
-{"id":"ja_21","lang":"ja","bucket":"dev","query":"自分の環境では動く","gold_ids":["kao_0178","kao_0127"],"gold_categories":["work","ironic"]}
-{"id":"ja_22","lang":"ja","bucket":"dev","query":"テスト全部通った","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090"],"gold_categories":["resolute","happy","grateful"]}
-{"id":"ja_23","lang":"ja","bucket":"dev","query":"長い会議で疲れた","gold_ids":["kao_0180","kao_0179"],"gold_categories":["work","tired"]}
-{"id":"ja_24","lang":"ja","bucket":"dev","query":"仕事中にこっそりサボる","gold_ids":["kao_0181","kao_0098","kao_0153"],"gold_categories":["work","shy","blank"]}
-{"id":"zh_hans_01","lang":"zh-hans","bucket":"direct","query":"好开心","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0072"],"gold_categories":["happy"]}
-{"id":"zh_hans_02","lang":"zh-hans","bucket":"direct","query":"太感谢了","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
-{"id":"zh_hans_03","lang":"zh-hans","bucket":"direct","query":"害羞 脸红","gold_ids":["kao_0095","kao_0097"],"gold_categories":["shy"]}
-{"id":"zh_hans_04","lang":"zh-hans","bucket":"direct","query":"难过 想哭","gold_ids":["kao_0102","kao_0103","kao_0025"],"gold_categories":["sad"]}
-{"id":"zh_hans_05","lang":"zh-hans","bucket":"direct","query":"气死了 掀桌","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0110"],"gold_categories":["angry"]}
-{"id":"zh_hans_06","lang":"zh-hans","bucket":"direct","query":"困了 晚安","gold_ids":["kao_0036","kao_0144","kao_0145"],"gold_categories":["tired"]}
-{"id":"zh_hans_07","lang":"zh-hans","bucket":"slang","query":"感恩","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
-{"id":"zh_hans_08","lang":"zh-hans","bucket":"slang","query":"无语","gold_ids":["kao_0118","kao_0120","kao_0117"],"gold_categories":["frustrated","blank"]}
-{"id":"zh_hans_09","lang":"zh-hans","bucket":"slang","query":"确实 说得对","gold_ids":["kao_0190","kao_0090","kao_0189"],"gold_categories":["resolute","grateful"]}
-{"id":"zh_hans_10","lang":"zh-hans","bucket":"slang","query":"累麻了","gold_ids":["kao_0146"],"gold_categories":["tired","frustrated"]}
-{"id":"zh_hans_11","lang":"zh-hans","bucket":"slang","query":"xswl","gold_ids":["kao_0159","kao_0162","kao_0160"],"gold_categories":["playful"]}
-{"id":"zh_hans_12","lang":"zh-hans","bucket":"slang","query":"呜呜呜","gold_ids":["kao_0025"],"gold_categories":["sad"]}
-{"id":"zh_hans_13","lang":"zh-hans","bucket":"ironic","query":"表面微笑内心崩溃","gold_ids":["kao_0125","kao_0126","kao_0197"],"gold_categories":["ironic","conflicted"]}
-{"id":"zh_hans_14","lang":"zh-hans","bucket":"ironic","query":"全炸了 但我没事","gold_ids":["kao_0126","kao_0177","kao_0130"],"gold_categories":["ironic","work"]}
-{"id":"zh_hans_15","lang":"zh-hans","bucket":"ironic","query":"笑着笑着就哭了","gold_ids":["kao_0129","kao_0126","kao_0127"],"gold_categories":["ironic"]}
-{"id":"zh_hans_16","lang":"zh-hans","bucket":"ironic","query":"好好好 你说得都对","gold_ids":["kao_0127","kao_0120","kao_0130","kao_0178"],"gold_categories":["ironic","frustrated","work"]}
-{"id":"zh_hans_17","lang":"zh-hans","bucket":"ironic","query":"一切尽在掌握 坏笑","gold_ids":["kao_0128","kao_0162"],"gold_categories":["ironic","playful"]}
-{"id":"zh_hans_18","lang":"zh-hans","bucket":"ironic","query":"灵魂出窍 放空","gold_ids":["kao_0007","kao_0151","kao_0154"],"gold_categories":["blank"]}
-{"id":"zh_hans_19","lang":"zh-hans","bucket":"dev","query":"周五线上服务器崩了","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139"],"gold_categories":["work","surprised"]}
-{"id":"zh_hans_20","lang":"zh-hans","bucket":"dev","query":"小心翼翼求大佬看下PR","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170"],"gold_categories":["begging","shy"]}
-{"id":"zh_hans_21","lang":"zh-hans","bucket":"dev","query":"在我电脑上是好的","gold_ids":["kao_0178","kao_0127"],"gold_categories":["work","ironic"]}
-{"id":"zh_hans_22","lang":"zh-hans","bucket":"dev","query":"测试全部通过了","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090"],"gold_categories":["resolute","happy","grateful"]}
-{"id":"zh_hans_23","lang":"zh-hans","bucket":"dev","query":"开了两小时的会 好累","gold_ids":["kao_0180","kao_0179","kao_0153"],"gold_categories":["work","tired","blank"]}
-{"id":"zh_hans_24","lang":"zh-hans","bucket":"dev","query":"上班偷偷摸鱼","gold_ids":["kao_0181","kao_0098","kao_0153"],"gold_categories":["work","shy","blank"]}
-{"id":"zh_hant_01","lang":"zh-hant","bucket":"direct","query":"超開心","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0072"],"gold_categories":["happy"]}
-{"id":"zh_hant_02","lang":"zh-hant","bucket":"direct","query":"真的很謝謝你","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
-{"id":"zh_hant_03","lang":"zh-hant","bucket":"direct","query":"好害羞 臉紅","gold_ids":["kao_0095","kao_0097"],"gold_categories":["shy"]}
-{"id":"zh_hant_04","lang":"zh-hant","bucket":"direct","query":"好難過 想哭","gold_ids":["kao_0102","kao_0103","kao_0025"],"gold_categories":["sad"]}
-{"id":"zh_hant_05","lang":"zh-hant","bucket":"direct","query":"氣死 翻桌","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0110"],"gold_categories":["angry"]}
-{"id":"zh_hant_06","lang":"zh-hant","bucket":"direct","query":"好睏 晚安","gold_ids":["kao_0036","kao_0144","kao_0145"],"gold_categories":["tired"]}
-{"id":"zh_hant_07","lang":"zh-hant","bucket":"slang","query":"謝啦","gold_ids":["kao_0085","kao_0086","kao_0081"],"gold_categories":["grateful","love"]}
-{"id":"zh_hant_08","lang":"zh-hant","bucket":"slang","query":"很無言","gold_ids":["kao_0118","kao_0120","kao_0117"],"gold_categories":["frustrated","blank"]}
-{"id":"zh_hant_09","lang":"zh-hant","bucket":"slang","query":"+1 說得對","gold_ids":["kao_0190","kao_0090","kao_0189"],"gold_categories":["resolute","grateful"]}
-{"id":"zh_hant_10","lang":"zh-hant","bucket":"slang","query":"累到快掛了","gold_ids":["kao_0146"],"gold_categories":["tired","frustrated"]}
-{"id":"zh_hant_11","lang":"zh-hant","bucket":"slang","query":"笑死","gold_ids":["kao_0159","kao_0162","kao_0160"],"gold_categories":["playful"]}
-{"id":"zh_hant_12","lang":"zh-hant","bucket":"slang","query":"嗚嗚嗚","gold_ids":["kao_0025"],"gold_categories":["sad"]}
-{"id":"zh_hant_13","lang":"zh-hant","bucket":"ironic","query":"表面微笑 內心崩潰","gold_ids":["kao_0125","kao_0126","kao_0197"],"gold_categories":["ironic","conflicted"]}
-{"id":"zh_hant_14","lang":"zh-hant","bucket":"ironic","query":"全部燒起來了 但我很好","gold_ids":["kao_0126","kao_0177","kao_0130"],"gold_categories":["ironic","work"]}
-{"id":"zh_hant_15","lang":"zh-hant","bucket":"ironic","query":"笑著笑著就哭了","gold_ids":["kao_0129","kao_0126","kao_0127"],"gold_categories":["ironic"]}
-{"id":"zh_hant_16","lang":"zh-hant","bucket":"ironic","query":"好啦好啦 你說的都對","gold_ids":["kao_0127","kao_0120","kao_0130","kao_0178"],"gold_categories":["ironic","frustrated","work"]}
-{"id":"zh_hant_17","lang":"zh-hant","bucket":"ironic","query":"一切都在計畫之中 壞笑","gold_ids":["kao_0128","kao_0162"],"gold_categories":["ironic","playful"]}
-{"id":"zh_hant_18","lang":"zh-hant","bucket":"ironic","query":"靈魂出竅 放空中","gold_ids":["kao_0007","kao_0151","kao_0154"],"gold_categories":["blank"]}
-{"id":"zh_hant_19","lang":"zh-hant","bucket":"dev","query":"禮拜五正式機掛了","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139"],"gold_categories":["work","surprised"]}
-{"id":"zh_hant_20","lang":"zh-hant","bucket":"dev","query":"偷偷拜託大大幫忙看PR","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170"],"gold_categories":["begging","shy"]}
-{"id":"zh_hant_21","lang":"zh-hant","bucket":"dev","query":"在我電腦上是好的啊","gold_ids":["kao_0178","kao_0127"],"gold_categories":["work","ironic"]}
-{"id":"zh_hant_22","lang":"zh-hant","bucket":"dev","query":"測試全部通過了","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090"],"gold_categories":["resolute","happy","grateful"]}
-{"id":"zh_hant_23","lang":"zh-hant","bucket":"dev","query":"開了兩小時的會 好累","gold_ids":["kao_0180","kao_0179","kao_0153"],"gold_categories":["work","tired","blank"]}
-{"id":"zh_hant_24","lang":"zh-hant","bucket":"dev","query":"上班當薪水小偷","gold_ids":["kao_0181","kao_0098","kao_0153"],"gold_categories":["work","shy","blank"]}
+{"id":"q_001","lang":"ko","bucket":"direct","query":"기쁨","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0076","kao_0009","kao_0010","kao_0056","kao_0206","kao_0363","kao_0443"],"gold_categories":["happy"]}
+{"id":"q_002","lang":"ko","bucket":"direct","query":"미안해","gold_ids":["kao_0106","kao_0171","kao_0025","kao_0168","kao_0021","kao_0037","kao_0038","kao_0063","kao_0226","kao_0235","kao_0371","kao_0419"],"gold_categories":["sad","begging"]}
+{"id":"q_003","lang":"ko","bucket":"direct","query":"졸림","gold_ids":["kao_0036","kao_0145","kao_0147","kao_0149","kao_0049","kao_0052","kao_0060","kao_0283","kao_0284","kao_0373","kao_0421","kao_0437"],"gold_categories":["tired"]}
+{"id":"q_004","lang":"ko","bucket":"direct","query":"고마워","gold_ids":["kao_0085","kao_0086","kao_0081","kao_0172","kao_0004","kao_0008","kao_0041","kao_0055","kao_0227","kao_0228","kao_0356","kao_0388","kao_0420","kao_0468","kao_0500"],"gold_categories":["grateful","love","begging"]}
+{"id":"q_005","lang":"ko","bucket":"direct","query":"축하해","gold_ids":["kao_0087","kao_0088","kao_0071","kao_0006","kao_0015","kao_0033","kao_0211","kao_0214","kao_0215","kao_0491"],"gold_categories":["grateful","happy"]}
+{"id":"q_006","lang":"ko","bucket":"direct","query":"화남","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0112","kao_0248","kao_0249","kao_0250","kao_0252","kao_0350","kao_0366","kao_0382","kao_0398","kao_0446"],"gold_categories":["angry"]}
+{"id":"q_007","lang":"ko","bucket":"direct","query":"슬퍼","gold_ids":["kao_0107","kao_0102","kao_0238","kao_0239","kao_0242","kao_0245","kao_0349","kao_0381","kao_0397","kao_0461"],"gold_categories":["sad"]}
+{"id":"q_008","lang":"ko","bucket":"direct","query":"부끄러워","gold_ids":["kao_0095","kao_0097","kao_0100","kao_0230","kao_0231","kao_0232","kao_0236","kao_0387","kao_0435","kao_0451"],"gold_categories":["shy"]}
+{"id":"q_009","lang":"ko","bucket":"direct","query":"놀람","gold_ids":["kao_0135","kao_0066","kao_0136","kao_0001","kao_0017","kao_0059","kao_0274","kao_0275","kao_0276","kao_0362","kao_0410"],"gold_categories":["surprised"]}
+{"id":"q_010","lang":"ko","bucket":"direct","query":"사랑해","gold_ids":["kao_0078","kao_0080","kao_0217","kao_0218","kao_0220","kao_0223","kao_0348","kao_0364","kao_0380","kao_0428","kao_0444"],"gold_categories":["love"]}
+{"id":"q_011","lang":"ko","bucket":"direct","query":"무서워","gold_ids":["kao_0137","kao_0141","kao_0136","kao_0016","kao_0064","kao_0277","kao_0280","kao_0039"],"gold_categories":["surprised"]}
+{"id":"q_012","lang":"ko","bucket":"direct","query":"신나","gold_ids":["kao_0071","kao_0073","kao_0076","kao_0010","kao_0020","kao_0023","kao_0032","kao_0048","kao_0206","kao_0209","kao_0379","kao_0459","kao_0475"],"gold_categories":["happy"]}
+{"id":"q_013","lang":"ko","bucket":"direct","query":"배고파","gold_ids":["kao_0164","kao_0175","kao_0025","kao_0315"],"gold_categories":["playful","begging","tired"]}
+{"id":"q_014","lang":"ko","bucket":"direct","query":"감동","gold_ids":["kao_0081","kao_0008","kao_0055","kao_0227","kao_0244","kao_0372","kao_0404","kao_0436","kao_0484","kao_0492"],"gold_categories":["love","grateful"]}
+{"id":"q_015","lang":"ko","bucket":"direct","query":"피곤해","gold_ids":["kao_0146","kao_0145","kao_0014","kao_0061","kao_0285","kao_0288","kao_0289","kao_0357","kao_0405","kao_0469"],"gold_categories":["tired"]}
+{"id":"q_016","lang":"ko","bucket":"direct","query":"안도","gold_ids":["kao_0148","kao_0150","kao_0227","kao_0024","kao_0389"],"gold_categories":["tired","happy"]}
+{"id":"q_017","lang":"ko","bucket":"direct","query":"궁금해","gold_ids":["kao_0165","kao_0170","kao_0161","kao_0155","kao_0340","kao_0344","kao_0400","kao_0464","kao_0496"],"gold_categories":["playful","begging","blank"]}
+{"id":"q_018","lang":"ko","bucket":"direct","query":"응원해","gold_ids":["kao_0082","kao_0186","kao_0087","kao_0020","kao_0220","kao_0309","kao_0326","kao_0333","kao_0338","kao_0399","kao_0415","kao_0495"],"gold_categories":["love","resolute","grateful"]}
+{"id":"q_019","lang":"ko","bucket":"direct","query":"심심해","gold_ids":["kao_0153","kao_0158","kao_0294","kao_0290","kao_0407"],"gold_categories":["blank"]}
+{"id":"q_020","lang":"ko","bucket":"direct","query":"귀찮아","gold_ids":["kao_0153","kao_0200","kao_0289","kao_0290","kao_0294","kao_0391","kao_0471","kao_0487"],"gold_categories":["blank","conflicted"]}
+{"id":"q_021","lang":"ko","bucket":"direct","query":"뿌듯해","gold_ids":["kao_0077","kao_0191","kao_0193","kao_0009","kao_0208","kao_0272","kao_0336","kao_0383","kao_0395","kao_0479"],"gold_categories":["happy","resolute"]}
+{"id":"q_022","lang":"ko","bucket":"direct","query":"불안해","gold_ids":["kao_0141","kao_0139","kao_0205","kao_0029","kao_0039","kao_0063","kao_0342","kao_0384","kao_0448"],"gold_categories":["surprised","conflicted"]}
+{"id":"q_023","lang":"ko","bucket":"direct","query":"짜증나","gold_ids":["kao_0111","kao_0120","kao_0113","kao_0119","kao_0050","kao_0250","kao_0253","kao_0257","kao_0258","kao_0382","kao_0440","kao_0446"],"gold_categories":["angry","frustrated"]}
+{"id":"q_024","lang":"ko","bucket":"direct","query":"외로워","gold_ids":["kao_0104","kao_0105","kao_0026","kao_0243","kao_0245","kao_0246"],"gold_categories":["sad"]}
+{"id":"q_025","lang":"ko","bucket":"direct","query":"반가워","gold_ids":["kao_0093","kao_0075","kao_0092","kao_0083","kao_0030","kao_0056","kao_0210","kao_0213","kao_0363","kao_0444"],"gold_categories":["grateful","happy","love"]}
+{"id":"q_026","lang":"ko","bucket":"direct","query":"잘자","gold_ids":["kao_0144","kao_0147","kao_0036","kao_0049","kao_0283","kao_0286","kao_0291","kao_0373","kao_0389","kao_0421","kao_0453"],"gold_categories":["tired"]}
+{"id":"q_027","lang":"ko","bucket":"direct","query":"안녕","gold_ids":["kao_0092","kao_0094","kao_0075","kao_0093","kao_0030","kao_0210","kao_0213","kao_0302","kao_0320"],"gold_categories":["grateful","happy"]}
+{"id":"q_028","lang":"ko","bucket":"direct","query":"행복해","gold_ids":["kao_0070","kao_0009","kao_0051","kao_0206","kao_0217","kao_0222","kao_0223","kao_0395","kao_0411"],"gold_categories":["happy","love"]}
+{"id":"q_029","lang":"ko","bucket":"direct","query":"당황","gold_ids":["kao_0135","kao_0143","kao_0140","kao_0096","kao_0016","kao_0059","kao_0064","kao_0279","kao_0280","kao_0347","kao_0378","kao_0464"],"gold_categories":["surprised","shy"]}
+{"id":"q_030","lang":"ko","bucket":"direct","query":"멍때림","gold_ids":["kao_0007","kao_0151","kao_0154","kao_0158","kao_0012","kao_0018","kao_0292","kao_0293","kao_0299","kao_0359","kao_0375","kao_0407","kao_0423","kao_0439","kao_0455"],"gold_categories":["blank"]}
+{"id":"q_031","lang":"ko","bucket":"slang","query":"ㅠㅠ","gold_ids":["kao_0102","kao_0103","kao_0107","kao_0025","kao_0238","kao_0239","kao_0240","kao_0241","kao_0349","kao_0381","kao_0397","kao_0477","kao_0493"],"gold_categories":["sad"]}
+{"id":"q_032","lang":"ko","bucket":"slang","query":"ㅎㅎ","gold_ids":["kao_0160","kao_0075","kao_0070","kao_0072","kao_0041","kao_0051","kao_0213","kao_0355","kao_0363","kao_0411","kao_0427","kao_0443"],"gold_categories":["playful","happy"]}
+{"id":"q_033","lang":"ko","bucket":"slang","query":"ㅋㅋㅋ","gold_ids":["kao_0159","kao_0162","kao_0160","kao_0267","kao_0268","kao_0305","kao_0307","kao_0401","kao_0411","kao_0481"],"gold_categories":["playful"]}
+{"id":"q_034","lang":"ko","bucket":"slang","query":"킹받네","gold_ids":["kao_0119","kao_0120","kao_0124","kao_0013","kao_0027","kao_0065","kao_0254","kao_0257","kao_0263","kao_0265","kao_0270","kao_0271","kao_0358","kao_0360","kao_0374","kao_0390","kao_0406","kao_0438","kao_0454"],"gold_categories":["frustrated","ironic","angry"]}
+{"id":"q_035","lang":"ko","bucket":"slang","query":"억까","gold_ids":["kao_0121","kao_0117","kao_0124","kao_0040","kao_0069","kao_0241","kao_0251","kao_0254","kao_0256","kao_0263","kao_0360","kao_0376","kao_0392","kao_0424","kao_0440","kao_0456"],"gold_categories":["frustrated"]}
+{"id":"q_036","lang":"ko","bucket":"slang","query":"현타","gold_ids":["kao_0154","kao_0152","kao_0007","kao_0012","kao_0024","kao_0057","kao_0261","kao_0295","kao_0301","kao_0359","kao_0391","kao_0423","kao_0439","kao_0455","kao_0471"],"gold_categories":["blank","frustrated","tired"]}
+{"id":"q_037","lang":"ko","bucket":"slang","query":"ㅇㅈ","gold_ids":["kao_0190","kao_0192","kao_0090","kao_0305","kao_0306","kao_0323","kao_0331"],"gold_categories":["resolute","grateful"]}
+{"id":"q_038","lang":"ko","bucket":"slang","query":"ㄱㅅ","gold_ids":["kao_0085","kao_0086","kao_0172","kao_0004","kao_0008","kao_0034","kao_0055","kao_0225","kao_0226","kao_0227","kao_0228","kao_0356","kao_0372","kao_0388","kao_0420","kao_0452","kao_0500"],"gold_categories":["grateful","begging"]}
+{"id":"q_039","lang":"ko","bucket":"slang","query":"ㅈㅅ","gold_ids":["kao_0171","kao_0106","kao_0096","kao_0168","kao_0021","kao_0037","kao_0038","kao_0063","kao_0226","kao_0233","kao_0234","kao_0235","kao_0371","kao_0419","kao_0467","kao_0499"],"gold_categories":["begging","sad","shy"]}
+{"id":"q_040","lang":"ko","bucket":"slang","query":"ㄴㅇㅅ","gold_ids":["kao_0090","kao_0091","kao_0071","kao_0191","kao_0020","kao_0208","kao_0214","kao_0216","kao_0225","kao_0310","kao_0324","kao_0336","kao_0379","kao_0459","kao_0475"],"gold_categories":["grateful","happy","resolute"]}
+{"id":"q_041","lang":"ko","bucket":"slang","query":"럭키비키","gold_ids":["kao_0166","kao_0070","kao_0076","kao_0032","kao_0211","kao_0216","kao_0369","kao_0459","kao_0491"],"gold_categories":["happy","playful"]}
+{"id":"q_042","lang":"ko","bucket":"slang","query":"멘붕","gold_ids":["kao_0136","kao_0140","kao_0142","kao_0114","kao_0002","kao_0017","kao_0031","kao_0057","kao_0062","kao_0240","kao_0277","kao_0281","kao_0325","kao_0394","kao_0442","kao_0458"],"gold_categories":["surprised","angry"]}
+{"id":"q_043","lang":"ko","bucket":"slang","query":"존버","gold_ids":["kao_0187","kao_0186","kao_0149","kao_0043","kao_0244","kao_0296","kao_0337","kao_0339","kao_0351","kao_0431"],"gold_categories":["resolute","tired"]}
+{"id":"q_044","lang":"ko","bucket":"slang","query":"개꿀","gold_ids":["kao_0076","kao_0090","kao_0020","kao_0048","kao_0206","kao_0209","kao_0216","kao_0307","kao_0369","kao_0443","kao_0459","kao_0475"],"gold_categories":["playful","happy","grateful"]}
+{"id":"q_045","lang":"ko","bucket":"slang","query":"알잘딱깔센","gold_ids":["kao_0091","kao_0193","kao_0090","kao_0272","kao_0304","kao_0310","kao_0324","kao_0331","kao_0367","kao_0385","kao_0449","kao_0465"],"gold_categories":["grateful","resolute","playful"]}
+{"id":"q_046","lang":"ko","bucket":"slang","query":"중꺾마","gold_ids":["kao_0186","kao_0187","kao_0082","kao_0043","kao_0333","kao_0337","kao_0339","kao_0351","kao_0399","kao_0431","kao_0447","kao_0479"],"gold_categories":["resolute","love"]}
+{"id":"q_047","lang":"ko","bucket":"slang","query":"갓생","gold_ids":["kao_0188","kao_0077","kao_0186","kao_0009","kao_0322","kao_0334","kao_0335","kao_0336","kao_0351","kao_0367","kao_0383","kao_0431","kao_0463","kao_0473","kao_0479"],"gold_categories":["resolute","happy"]}
+{"id":"q_048","lang":"ko","bucket":"slang","query":"퇴사마려워","gold_ids":["kao_0146","kao_0053","kao_0182","kao_0042","kao_0249","kao_0285","kao_0288","kao_0295","kao_0357","kao_0377","kao_0391","kao_0439","kao_0455"],"gold_categories":["tired","angry","work"]}
+{"id":"q_049","lang":"ko","bucket":"slang","query":"칼퇴","gold_ids":["kao_0182","kao_0163","kao_0076","kao_0010","kao_0032","kao_0045","kao_0209","kao_0212","kao_0379","kao_0417","kao_0475"],"gold_categories":["work","playful","happy"]}
+{"id":"q_050","lang":"ko","bucket":"slang","query":"월루","gold_ids":["kao_0181","kao_0098","kao_0153","kao_0018","kao_0045","kao_0290","kao_0294","kao_0312","kao_0359","kao_0391","kao_0407","kao_0453","kao_0497"],"gold_categories":["work","shy","blank"]}
+{"id":"q_051","lang":"ko","bucket":"slang","query":"ㄹㅇ","gold_ids":["kao_0192","kao_0190","kao_0066","kao_0305","kao_0306","kao_0410","kao_0490"],"gold_categories":["resolute","surprised"]}
+{"id":"q_052","lang":"ko","bucket":"slang","query":"ㅇㅇ","gold_ids":["kao_0195","kao_0189","kao_0134","kao_0323","kao_0331","kao_0375"],"gold_categories":["resolute","ironic"]}
+{"id":"q_053","lang":"ko","bucket":"slang","query":"ㅎㄷㄷ","gold_ids":["kao_0137","kao_0136","kao_0139","kao_0141","kao_0001","kao_0017","kao_0039","kao_0064","kao_0275","kao_0277","kao_0280","kao_0362","kao_0378","kao_0394","kao_0426","kao_0442","kao_0458","kao_0490"],"gold_categories":["surprised"]}
+{"id":"q_054","lang":"ko","bucket":"slang","query":"ㅂㄷㅂㄷ","gold_ids":["kao_0109","kao_0108","kao_0110","kao_0122","kao_0027","kao_0046","kao_0248","kao_0249","kao_0252","kao_0255","kao_0263","kao_0265","kao_0350","kao_0366","kao_0398","kao_0414","kao_0430","kao_0462","kao_0478"],"gold_categories":["angry","frustrated"]}
+{"id":"q_055","lang":"ko","bucket":"slang","query":"ㅜㅜ","gold_ids":["kao_0102","kao_0025","kao_0238","kao_0239","kao_0247","kao_0349","kao_0381","kao_0397"],"gold_categories":["sad"]}
+{"id":"q_056","lang":"ko","bucket":"slang","query":"오히려 좋아","gold_ids":["kao_0166","kao_0126","kao_0074","kao_0024","kao_0044","kao_0211","kao_0269","kao_0390","kao_0463"],"gold_categories":["playful","happy","ironic"]}
+{"id":"q_057","lang":"ko","bucket":"slang","query":"폼 미쳤다","gold_ids":["kao_0077","kao_0066","kao_0023","kao_0207","kao_0208","kao_0218","kao_0308","kao_0367","kao_0415","kao_0447","kao_0491","kao_0495"],"gold_categories":["playful","happy","surprised"]}
+{"id":"q_058","lang":"ko","bucket":"slang","query":"뇌정지","gold_ids":["kao_0151","kao_0007","kao_0155","kao_0140","kao_0057","kao_0277","kao_0278","kao_0282","kao_0344","kao_0359","kao_0375","kao_0378","kao_0423","kao_0439","kao_0474"],"gold_categories":["blank","surprised"]}
+{"id":"q_059","lang":"ko","bucket":"slang","query":"급발진","gold_ids":["kao_0110","kao_0053","kao_0114","kao_0249","kao_0250","kao_0251","kao_0325","kao_0350","kao_0398","kao_0430","kao_0462"],"gold_categories":["angry"]}
+{"id":"q_060","lang":"ko","bucket":"slang","query":"손절","gold_ids":["kao_0116","kao_0204","kao_0053","kao_0251","kao_0264","kao_0358","kao_0406","kao_0462"],"gold_categories":["angry","conflicted"]}
+{"id":"q_061","lang":"ko","bucket":"ironic","query":"겉으론 웃는데 속으론 빡침","gold_ids":["kao_0125","kao_0126","kao_0115","kao_0013","kao_0027","kao_0065","kao_0264","kao_0265","kao_0270","kao_0358","kao_0374","kao_0406","kao_0422","kao_0438","kao_0454","kao_0470","kao_0486"],"gold_categories":["ironic","angry"]}
+{"id":"q_062","lang":"ko","bucket":"ironic","query":"서운한데 아닌 척","gold_ids":["kao_0198","kao_0197","kao_0025","kao_0345"],"gold_categories":["conflicted","sad"]}
+{"id":"q_063","lang":"ko","bucket":"ironic","query":"억울한데 참는 중","gold_ids":["kao_0122","kao_0124","kao_0121","kao_0067","kao_0263","kao_0376","kao_0454"],"gold_categories":["frustrated"]}
+{"id":"q_064","lang":"ko","bucket":"ironic","query":"고맙긴 한데 좀 부담스러움","gold_ids":["kao_0196","kao_0127","kao_0096","kao_0273","kao_0342","kao_0416"],"gold_categories":["conflicted","ironic","shy"]}
+{"id":"q_065","lang":"ko","bucket":"ironic","query":"괜찮다고 했지만 사실 안 괜찮음","gold_ids":["kao_0197","kao_0126","kao_0129","kao_0198","kao_0266","kao_0269","kao_0273","kao_0358","kao_0470"],"gold_categories":["conflicted","ironic"]}
+{"id":"q_066","lang":"ko","bucket":"ironic","query":"화내기엔 애매해서 그냥 웃어넘김","gold_ids":["kao_0127","kao_0125","kao_0096","kao_0035","kao_0266","kao_0270","kao_0273","kao_0390","kao_0438"],"gold_categories":["ironic","shy"]}
+{"id":"q_067","lang":"ko","bucket":"ironic","query":"칭찬받아서 몸 둘 바를 모르겠음","gold_ids":["kao_0100","kao_0095","kao_0230","kao_0231","kao_0232","kao_0234","kao_0435","kao_0451"],"gold_categories":["shy"]}
+{"id":"q_068","lang":"ko","bucket":"ironic","query":"기대 안 했는데 은근 기쁨","gold_ids":["kao_0074","kao_0072","kao_0041","kao_0272","kao_0427"],"gold_categories":["happy"]}
+{"id":"q_069","lang":"ko","bucket":"ironic","query":"슬픈데 웃김","gold_ids":["kao_0129","kao_0126","kao_0201","kao_0044","kao_0266","kao_0273","kao_0365","kao_0413"],"gold_categories":["ironic","conflicted"]}
+{"id":"q_070","lang":"ko","bucket":"ironic","query":"하기 싫은데 해야 할 때","gold_ids":["kao_0200","kao_0288","kao_0289","kao_0294","kao_0391","kao_0457"],"gold_categories":["conflicted","blank","tired"]}
+{"id":"q_071","lang":"ko","bucket":"ironic","query":"알고도 모른 척","gold_ids":["kao_0132","kao_0178","kao_0157","kao_0299","kao_0312"],"gold_categories":["ironic","work","blank"]}
+{"id":"q_072","lang":"ko","bucket":"ironic","query":"미안한데 조금 억울함","gold_ids":["kao_0203","kao_0096","kao_0235","kao_0345","kao_0021"],"gold_categories":["conflicted","frustrated","shy"]}
+{"id":"q_073","lang":"ko","bucket":"ironic","query":"열심히 했는데 헛수고였을 때","gold_ids":["kao_0201","kao_0154","kao_0057","kao_0259","kao_0261","kao_0295","kao_0471"],"gold_categories":["frustrated","conflicted","blank","tired"]}
+{"id":"q_074","lang":"ko","bucket":"ironic","query":"거절하고 싶은데 말 못 할 때","gold_ids":["kao_0199","kao_0099","kao_0196","kao_0273","kao_0342","kao_0352","kao_0416","kao_0448"],"gold_categories":["conflicted","shy"]}
+{"id":"q_075","lang":"ko","bucket":"ironic","query":"내심 바랐던 대로 됐을 때","gold_ids":["kao_0128","kao_0074","kao_0267","kao_0268","kao_0272"],"gold_categories":["ironic","playful","happy"]}
+{"id":"q_076","lang":"ko","bucket":"ironic","query":"축하하지만 부러움","gold_ids":["kao_0133","kao_0087","kao_0127","kao_0215","kao_0271","kao_0438"],"gold_categories":["ironic","grateful"]}
+{"id":"q_077","lang":"ko","bucket":"ironic","query":"분명 방금 기억했는데 까먹음","gold_ids":["kao_0155","kao_0151","kao_0007","kao_0299","kao_0344","kao_0359","kao_0464"],"gold_categories":["blank"]}
+{"id":"q_078","lang":"ko","bucket":"ironic","query":"아무 생각 없는데 심각해 보임","gold_ids":["kao_0156","kao_0007","kao_0157","kao_0292","kao_0297","kao_0341","kao_0375"],"gold_categories":["blank"]}
+{"id":"q_079","lang":"ko","bucket":"ironic","query":"참다 참다 해탈함","gold_ids":["kao_0130","kao_0152","kao_0126","kao_0024","kao_0261","kao_0269","kao_0296","kao_0301","kao_0391","kao_0454","kao_0471"],"gold_categories":["ironic","blank"]}
+{"id":"q_080","lang":"ko","bucket":"ironic","query":"관심 없는 척 신경 쓰임","gold_ids":["kao_0202","kao_0098","kao_0157","kao_0029","kao_0318","kao_0400","kao_0480"],"gold_categories":["conflicted","shy","blank"]}
+{"id":"q_081","lang":"ko","bucket":"ironic","query":"웃고 있지만 눈물이 남","gold_ids":["kao_0129","kao_0197","kao_0126","kao_0266","kao_0273","kao_0365","kao_0413"],"gold_categories":["ironic","conflicted"]}
+{"id":"q_082","lang":"ko","bucket":"ironic","query":"진심 아닌데 일단 동의해 줌","gold_ids":["kao_0134","kao_0133","kao_0127","kao_0265","kao_0271","kao_0390","kao_0470"],"gold_categories":["ironic"]}
+{"id":"q_083","lang":"ko","bucket":"ironic","query":"별일 아닌 척 속으로 엄청 긴장됨","gold_ids":["kao_0205","kao_0139","kao_0141","kao_0029","kao_0039","kao_0273","kao_0347","kao_0352","kao_0448"],"gold_categories":["conflicted","surprised"]}
+{"id":"q_084","lang":"ko","bucket":"ironic","query":"장난인 줄 알았는데 진심이라 당황","gold_ids":["kao_0143","kao_0135","kao_0205","kao_0059","kao_0278","kao_0347","kao_0464"],"gold_categories":["surprised","conflicted"]}
+{"id":"q_085","lang":"ko","bucket":"ironic","query":"혼자만 모르고 있다가 뒤늦게 깨달음","gold_ids":["kao_0138","kao_0155","kao_0096","kao_0001","kao_0279","kao_0344"],"gold_categories":["surprised","blank","shy"]}
+{"id":"q_086","lang":"ko","bucket":"ironic","query":"말은 그렇게 해도 사실 엄청 고마움","gold_ids":["kao_0084","kao_0081","kao_0236","kao_0041","kao_0227","kao_0372"],"gold_categories":["love","shy"]}
+{"id":"q_087","lang":"ko","bucket":"ironic","query":"다 끝난 줄 알았는데 하나 더 남음","gold_ids":["kao_0201","kao_0118","kao_0146","kao_0257","kao_0259","kao_0261","kao_0288","kao_0289"],"gold_categories":["conflicted","frustrated","tired"]}
+{"id":"q_088","lang":"ko","bucket":"ironic","query":"정중하게 선 긋고 싶을 때","gold_ids":["kao_0204","kao_0116","kao_0127","kao_0065","kao_0264","kao_0406","kao_0446","kao_0470"],"gold_categories":["conflicted","angry","ironic"]}
+{"id":"q_089","lang":"ko","bucket":"ironic","query":"뻔뻔하게 모른 체 넘어가려 할 때","gold_ids":["kao_0132","kao_0178","kao_0128","kao_0303","kao_0312","kao_0313","kao_0481"],"gold_categories":["ironic","work"]}
+{"id":"q_090","lang":"ko","bucket":"ironic","query":"어이없어서 헛웃음만 나옴","gold_ids":["kao_0131","kao_0118","kao_0127","kao_0257","kao_0266","kao_0270","kao_0278","kao_0390"],"gold_categories":["ironic","frustrated"]}
+{"id":"q_091","lang":"ko","bucket":"dev","query":"LGTM","gold_ids":["kao_0090","kao_0091","kao_0191","kao_0195","kao_0323","kao_0324","kao_0331","kao_0385"],"gold_categories":["grateful","resolute"]}
+{"id":"q_092","lang":"ko","bucket":"dev","query":"서버 터짐","gold_ids":["kao_0177","kao_0142","kao_0126","kao_0136","kao_0002","kao_0011","kao_0019","kao_0281","kao_0328","kao_0425","kao_0441","kao_0489"],"gold_categories":["work","surprised","ironic"]}
+{"id":"q_093","lang":"ko","bucket":"dev","query":"핫픽스 기도","gold_ids":["kao_0174","kao_0167","kao_0173","kao_0011","kao_0028","kao_0314","kao_0317","kao_0361","kao_0377","kao_0393","kao_0409","kao_0498"],"gold_categories":["begging"]}
+{"id":"q_094","lang":"ko","bucket":"dev","query":"눈치 보며 PR 리뷰 요청","gold_ids":["kao_0169","kao_0098","kao_0099","kao_0003","kao_0005","kao_0068","kao_0316","kao_0354","kao_0402","kao_0418","kao_0434","kao_0466","kao_0482"],"gold_categories":["begging","shy"]}
+{"id":"q_095","lang":"ko","bucket":"dev","query":"AI가 코드 다 갈아엎음","gold_ids":["kao_0118","kao_0136","kao_0053","kao_0142","kao_0002","kao_0057","kao_0249","kao_0281","kao_0325"],"gold_categories":["frustrated","surprised","angry"]}
+{"id":"q_096","lang":"ko","bucket":"dev","query":"내 로컬에선 됐는데","gold_ids":["kao_0178","kao_0096","kao_0132","kao_0312","kao_0343","kao_0403"],"gold_categories":["work","shy","ironic"]}
+{"id":"q_097","lang":"ko","bucket":"dev","query":"금요일 저녁 배포","gold_ids":["kao_0141","kao_0174","kao_0139","kao_0126","kao_0039","kao_0269","kao_0280","kao_0361","kao_0393","kao_0441","kao_0498"],"gold_categories":["surprised","begging","ironic"]}
+{"id":"q_098","lang":"ko","bucket":"dev","query":"테스트 다 깨짐","gold_ids":["kao_0142","kao_0136","kao_0114","kao_0118","kao_0002","kao_0031","kao_0281","kao_0325","kao_0394","kao_0458"],"gold_categories":["surprised","angry","frustrated"]}
+{"id":"q_099","lang":"ko","bucket":"dev","query":"레거시 코드 보고 충격","gold_ids":["kao_0136","kao_0140","kao_0137","kao_0118","kao_0017","kao_0057","kao_0277","kao_0278","kao_0282","kao_0426"],"gold_categories":["surprised","frustrated"]}
+{"id":"q_100","lang":"ko","bucket":"dev","query":"머지 충돌 지옥","gold_ids":["kao_0114","kao_0140","kao_0177","kao_0118","kao_0002","kao_0031","kao_0249","kao_0258","kao_0325","kao_0425","kao_0457"],"gold_categories":["angry","surprised","work","frustrated"]}
+{"id":"q_101","lang":"ko","bucket":"dev","query":"빌드 기다리며 멍때리기","gold_ids":["kao_0158","kao_0151","kao_0007","kao_0153","kao_0293","kao_0330","kao_0359","kao_0407"],"gold_categories":["blank"]}
+{"id":"q_102","lang":"ko","bucket":"dev","query":"오타 1줄 PR 머쓱","gold_ids":["kao_0096","kao_0101","kao_0169","kao_0035","kao_0037","kao_0233","kao_0234","kao_0237","kao_0403","kao_0467","kao_0483"],"gold_categories":["shy","begging"]}
+{"id":"q_103","lang":"ko","bucket":"dev","query":"프로덕션 DB 실수 식은땀","gold_ids":["kao_0139","kao_0137","kao_0171","kao_0177","kao_0016","kao_0064","kao_0277","kao_0279","kao_0280","kao_0441"],"gold_categories":["surprised","begging","work"]}
+{"id":"q_104","lang":"ko","bucket":"dev","query":"장애 복구 완료 안도","gold_ids":["kao_0148","kao_0150","kao_0071","kao_0208","kao_0225","kao_0227","kao_0389"],"gold_categories":["tired","happy"]}
+{"id":"q_105","lang":"ko","bucket":"dev","query":"리팩터링 쾌감","gold_ids":["kao_0193","kao_0194","kao_0077","kao_0076","kao_0009","kao_0208","kao_0310","kao_0336","kao_0395"],"gold_categories":["resolute","happy"]}
+{"id":"q_106","lang":"ko","bucket":"dev","query":"끝없는 회의 지침","gold_ids":["kao_0180","kao_0146","kao_0145","kao_0014","kao_0061","kao_0284","kao_0288","kao_0289","kao_0294","kao_0357","kao_0455"],"gold_categories":["work","tired"]}
+{"id":"q_107","lang":"ko","bucket":"dev","query":"요구사항 또 바뀜","gold_ids":["kao_0118","kao_0125","kao_0123","kao_0201","kao_0254","kao_0257","kao_0265","kao_0270","kao_0358","kao_0390","kao_0438","kao_0454"],"gold_categories":["frustrated","ironic","conflicted"]}
+{"id":"q_108","lang":"ko","bucket":"dev","query":"문서화 미루기","gold_ids":["kao_0200","kao_0132","kao_0290","kao_0294","kao_0312","kao_0327","kao_0391"],"gold_categories":["blank","conflicted","ironic"]}
+{"id":"q_109","lang":"ko","bucket":"dev","query":"야근 확정","gold_ids":["kao_0179","kao_0149","kao_0146","kao_0042","kao_0285","kao_0288","kao_0377","kao_0425","kao_0457"],"gold_categories":["work","tired"]}
+{"id":"q_110","lang":"ko","bucket":"dev","query":"배포 성공 환호","gold_ids":["kao_0183","kao_0071","kao_0088","kao_0191","kao_0006","kao_0015","kao_0208","kao_0214","kao_0216","kao_0229","kao_0379","kao_0475","kao_0491"],"gold_categories":["work","happy","grateful","resolute"]}
+{"id":"q_111","lang":"ko","bucket":"dev","query":"버그 원인 찾았을 때","gold_ids":["kao_0184","kao_0138","kao_0077","kao_0001","kao_0207","kao_0208","kao_0311","kao_0336"],"gold_categories":["work","surprised","happy","playful"]}
+{"id":"q_112","lang":"ko","bucket":"dev","query":"무한 로딩 대기","gold_ids":["kao_0151","kao_0158","kao_0007","kao_0293","kao_0330","kao_0359","kao_0423","kao_0439"],"gold_categories":["blank"]}
+{"id":"q_113","lang":"ko","bucket":"dev","query":"코드 리뷰 폭탄 맞음","gold_ids":["kao_0140","kao_0142","kao_0168","kao_0031","kao_0057","kao_0285","kao_0288","kao_0377"],"gold_categories":["surprised","begging","tired"]}
+{"id":"q_114","lang":"ko","bucket":"dev","query":"드디어 퇴근","gold_ids":["kao_0182","kao_0163","kao_0076","kao_0094","kao_0010","kao_0032","kao_0045","kao_0209","kao_0212","kao_0291","kao_0379","kao_0417","kao_0475"],"gold_categories":["work","playful","happy","grateful"]}
+{"id":"q_115","lang":"ko","bucket":"dev","query":"슬랙 알림 공포","gold_ids":["kao_0137","kao_0141","kao_0139","kao_0205","kao_0019","kao_0039","kao_0064","kao_0279","kao_0280","kao_0328","kao_0489"],"gold_categories":["surprised","conflicted"]}
+{"id":"q_116","lang":"ko","bucket":"dev","query":"임시 방편 땜빵","gold_ids":["kao_0185","kao_0096","kao_0126","kao_0329","kao_0269","kao_0425","kao_0035"],"gold_categories":["work","shy","ironic"]}
+{"id":"q_117","lang":"ko","bucket":"dev","query":"테스트 커버리지 통과","gold_ids":["kao_0191","kao_0091","kao_0077","kao_0071","kao_0006","kao_0208","kao_0216","kao_0317","kao_0324","kao_0336","kao_0475"],"gold_categories":["resolute","grateful","happy"]}
+{"id":"q_118","lang":"ko","bucket":"dev","query":"온콜 호출","gold_ids":["kao_0137","kao_0177","kao_0139","kao_0179","kao_0019","kao_0279","kao_0280","kao_0328","kao_0425","kao_0489"],"gold_categories":["surprised","work"]}
+{"id":"q_119","lang":"ko","bucket":"dev","query":"성능 10배 개선 뿌듯","gold_ids":["kao_0077","kao_0183","kao_0193","kao_0009","kao_0208","kao_0216","kao_0311","kao_0336","kao_0479"],"gold_categories":["happy","playful","work","resolute"]}
+{"id":"q_120","lang":"ko","bucket":"dev","query":"깃 리베이스 실패","gold_ids":["kao_0114","kao_0142","kao_0168","kao_0118","kao_0002","kao_0031","kao_0281","kao_0325","kao_0394"],"gold_categories":["angry","surprised","begging","frustrated"]}
+{"id":"en_01","lang":"en","bucket":"direct","query":"so happy","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0072","kao_0010","kao_0023","kao_0206","kao_0209","kao_0216","kao_0363","kao_0379","kao_0459"],"gold_categories":["happy"]}
+{"id":"en_02","lang":"en","bucket":"direct","query":"thank you so much","gold_ids":["kao_0085","kao_0086","kao_0081","kao_0004","kao_0008","kao_0034","kao_0055","kao_0227","kao_0228","kao_0356","kao_0388","kao_0420","kao_0468","kao_0500"],"gold_categories":["grateful","love"]}
+{"id":"en_03","lang":"en","bucket":"direct","query":"blushing shy","gold_ids":["kao_0095","kao_0097","kao_0230","kao_0231","kao_0232","kao_0236","kao_0387","kao_0435","kao_0451"],"gold_categories":["shy"]}
+{"id":"en_04","lang":"en","bucket":"direct","query":"crying sad","gold_ids":["kao_0102","kao_0103","kao_0025","kao_0238","kao_0239","kao_0240","kao_0241","kao_0349","kao_0381","kao_0397","kao_0445","kao_0477"],"gold_categories":["sad"]}
+{"id":"en_05","lang":"en","bucket":"direct","query":"so angry table flip","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0110","kao_0248","kao_0249","kao_0250","kao_0350","kao_0366","kao_0398"],"gold_categories":["angry"]}
+{"id":"en_06","lang":"en","bucket":"direct","query":"sleepy good night","gold_ids":["kao_0036","kao_0144","kao_0145","kao_0049","kao_0283","kao_0286","kao_0291","kao_0373","kao_0389","kao_0421","kao_0453"],"gold_categories":["tired"]}
+{"id":"en_07","lang":"en","bucket":"slang","query":"tysm","gold_ids":["kao_0085","kao_0086","kao_0081","kao_0004","kao_0008","kao_0055","kao_0227","kao_0228","kao_0356","kao_0372","kao_0388","kao_0404","kao_0420","kao_0436","kao_0484","kao_0500"],"gold_categories":["grateful","love"]}
+{"id":"en_08","lang":"en","bucket":"slang","query":"smh","gold_ids":["kao_0118","kao_0120","kao_0117","kao_0257","kao_0258","kao_0261","kao_0423","kao_0439","kao_0454","kao_0471"],"gold_categories":["frustrated"]}
+{"id":"en_09","lang":"en","bucket":"slang","query":"fr fr no cap","gold_ids":["kao_0190","kao_0090","kao_0189","kao_0305","kao_0306","kao_0333"],"gold_categories":["resolute","grateful"]}
+{"id":"en_10","lang":"en","bucket":"slang","query":"im literally ded","gold_ids":["kao_0146","kao_0042","kao_0031","kao_0285","kao_0286","kao_0288","kao_0377","kao_0455","kao_0485"],"gold_categories":["tired","frustrated"]}
+{"id":"en_11","lang":"en","bucket":"slang","query":"lgtm ship it","gold_ids":["kao_0090","kao_0191","kao_0189","kao_0323","kao_0324","kao_0331","kao_0385"],"gold_categories":["grateful","resolute"]}
+{"id":"en_12","lang":"en","bucket":"slang","query":"oof yikes","gold_ids":["kao_0139","kao_0096","kao_0135","kao_0201","kao_0012","kao_0016","kao_0039","kao_0059","kao_0259","kao_0266","kao_0273","kao_0277","kao_0280","kao_0352","kao_0376"],"gold_categories":["surprised","shy","conflicted"]}
+{"id":"en_13","lang":"en","bucket":"ironic","query":"smiling politely while screaming inside","gold_ids":["kao_0125","kao_0126","kao_0197","kao_0013","kao_0027","kao_0065","kao_0264","kao_0265","kao_0270","kao_0358","kao_0374","kao_0390","kao_0406","kao_0438","kao_0454","kao_0470"],"gold_categories":["ironic","conflicted"]}
+{"id":"en_14","lang":"en","bucket":"ironic","query":"everything is burning totally fine","gold_ids":["kao_0126","kao_0177","kao_0130","kao_0024","kao_0269","kao_0425","kao_0441","kao_0457"],"gold_categories":["ironic","work"]}
+{"id":"en_15","lang":"en","bucket":"ironic","query":"oh great one more last minute change","gold_ids":["kao_0201","kao_0125","kao_0127","kao_0120","kao_0257","kao_0265","kao_0271","kao_0358","kao_0390","kao_0438","kao_0454"],"gold_categories":["conflicted","ironic","frustrated"]}
+{"id":"en_16","lang":"en","bucket":"ironic","query":"laughing so I dont cry","gold_ids":["kao_0129","kao_0126","kao_0127","kao_0266","kao_0273","kao_0365","kao_0413"],"gold_categories":["ironic"]}
+{"id":"en_17","lang":"en","bucket":"ironic","query":"sure whatever you say","gold_ids":["kao_0127","kao_0120","kao_0130","kao_0178","kao_0261","kao_0270","kao_0271","kao_0294","kao_0343","kao_0390","kao_0470"],"gold_categories":["ironic","frustrated","work"]}
+{"id":"en_18","lang":"en","bucket":"ironic","query":"staring at my screen soul left my body","gold_ids":["kao_0007","kao_0151","kao_0154","kao_0057","kao_0293","kao_0359","kao_0375","kao_0423","kao_0439","kao_0455"],"gold_categories":["blank"]}
+{"id":"en_19","lang":"en","bucket":"dev","query":"production server crashed on friday","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139","kao_0002","kao_0019","kao_0280","kao_0281","kao_0328","kao_0425","kao_0441","kao_0489"],"gold_categories":["work","surprised"]}
+{"id":"en_20","lang":"en","bucket":"dev","query":"shyly asking for a PR review","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170","kao_0003","kao_0005","kao_0068","kao_0316","kao_0354","kao_0402","kao_0418","kao_0434","kao_0466","kao_0482"],"gold_categories":["begging","shy"]}
+{"id":"en_21","lang":"en","bucket":"dev","query":"works on my machine","gold_ids":["kao_0178","kao_0127","kao_0312","kao_0343","kao_0403"],"gold_categories":["work","ironic"]}
+{"id":"en_22","lang":"en","bucket":"dev","query":"all CI tests finally passed green","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090","kao_0006","kao_0208","kao_0214","kao_0216","kao_0324","kao_0336","kao_0475"],"gold_categories":["resolute","happy","grateful"]}
+{"id":"en_23","lang":"en","bucket":"dev","query":"stuck in a two hour status meeting","gold_ids":["kao_0180","kao_0179","kao_0153","kao_0014","kao_0061","kao_0284","kao_0288","kao_0289","kao_0294","kao_0357","kao_0455"],"gold_categories":["work","tired","blank"]}
+{"id":"en_24","lang":"en","bucket":"dev","query":"secretly slacking off at my desk","gold_ids":["kao_0181","kao_0098","kao_0153","kao_0018","kao_0045","kao_0290","kao_0294","kao_0312","kao_0391","kao_0407","kao_0497"],"gold_categories":["work","shy","blank"]}
+{"id":"ja_01","lang":"ja","bucket":"direct","query":"嬉しい 最高","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0010","kao_0023","kao_0206","kao_0209","kao_0216","kao_0363","kao_0379","kao_0459"],"gold_categories":["happy"]}
+{"id":"ja_02","lang":"ja","bucket":"direct","query":"ありがとうございます","gold_ids":["kao_0085","kao_0086","kao_0081","kao_0004","kao_0008","kao_0034","kao_0038","kao_0055","kao_0226","kao_0228","kao_0356","kao_0388","kao_0420","kao_0452","kao_0468","kao_0500"],"gold_categories":["grateful","love"]}
+{"id":"ja_03","lang":"ja","bucket":"direct","query":"恥ずかしい 照れる","gold_ids":["kao_0095","kao_0097","kao_0230","kao_0231","kao_0232","kao_0236","kao_0387","kao_0435","kao_0451"],"gold_categories":["shy"]}
+{"id":"ja_04","lang":"ja","bucket":"direct","query":"悲しい 泣きたい","gold_ids":["kao_0102","kao_0103","kao_0025","kao_0238","kao_0239","kao_0240","kao_0241","kao_0349","kao_0381","kao_0397","kao_0445","kao_0477"],"gold_categories":["sad"]}
+{"id":"ja_05","lang":"ja","bucket":"direct","query":"ごめんなさい 謝罪","gold_ids":["kao_0171","kao_0168","kao_0096","kao_0021","kao_0037","kao_0038","kao_0063","kao_0226","kao_0235","kao_0371","kao_0419"],"gold_categories":["begging","shy"]}
+{"id":"ja_06","lang":"ja","bucket":"direct","query":"眠い おやすみ","gold_ids":["kao_0036","kao_0144","kao_0145","kao_0049","kao_0283","kao_0286","kao_0291","kao_0373","kao_0389","kao_0421","kao_0453"],"gold_categories":["tired"]}
+{"id":"ja_07","lang":"ja","bucket":"slang","query":"あざす","gold_ids":["kao_0085","kao_0086","kao_0090","kao_0004","kao_0034","kao_0055","kao_0225","kao_0227","kao_0356","kao_0388","kao_0420","kao_0468","kao_0500"],"gold_categories":["grateful"]}
+{"id":"ja_08","lang":"ja","bucket":"slang","query":"ぴえん","gold_ids":["kao_0025","kao_0238","kao_0239","kao_0241","kao_0244","kao_0349","kao_0381","kao_0397","kao_0461","kao_0477","kao_0493"],"gold_categories":["sad"]}
+{"id":"ja_09","lang":"ja","bucket":"slang","query":"草 わろた","gold_ids":["kao_0159","kao_0162","kao_0160","kao_0267","kao_0303","kao_0305","kao_0401","kao_0411","kao_0481"],"gold_categories":["playful"]}
+{"id":"ja_10","lang":"ja","bucket":"slang","query":"おつ","gold_ids":["kao_0089","kao_0085","kao_0189","kao_0215","kao_0225","kao_0229","kao_0326","kao_0500"],"gold_categories":["grateful","resolute"]}
+{"id":"ja_11","lang":"ja","bucket":"slang","query":"それな","gold_ids":["kao_0190","kao_0090","kao_0189","kao_0305","kao_0306","kao_0323"],"gold_categories":["resolute","grateful"]}
+{"id":"ja_12","lang":"ja","bucket":"slang","query":"しんどい 無理","gold_ids":["kao_0146","kao_0042","kao_0061","kao_0258","kao_0285","kao_0288","kao_0289","kao_0357","kao_0376","kao_0377","kao_0469"],"gold_categories":["tired","frustrated"]}
+{"id":"ja_13","lang":"ja","bucket":"ironic","query":"笑顔だけど内心ブチギレ","gold_ids":["kao_0125","kao_0126","kao_0109","kao_0013","kao_0027","kao_0065","kao_0264","kao_0265","kao_0270","kao_0358","kao_0374","kao_0390","kao_0406","kao_0438","kao_0454","kao_0470"],"gold_categories":["ironic","angry"]}
+{"id":"ja_14","lang":"ja","bucket":"ironic","query":"全部燃えてるけど大丈夫","gold_ids":["kao_0126","kao_0177","kao_0130","kao_0024","kao_0269","kao_0425","kao_0441","kao_0457"],"gold_categories":["ironic","work"]}
+{"id":"ja_15","lang":"ja","bucket":"ironic","query":"泣き笑い もうどうでもいい","gold_ids":["kao_0129","kao_0130","kao_0044","kao_0261","kao_0266","kao_0273","kao_0365","kao_0413","kao_0471"],"gold_categories":["ironic","frustrated"]}
+{"id":"ja_16","lang":"ja","bucket":"ironic","query":"はいはい了解です 真顔","gold_ids":["kao_0007","kao_0120","kao_0127","kao_0012","kao_0257","kao_0271","kao_0292","kao_0375","kao_0470"],"gold_categories":["blank","frustrated","ironic"]}
+{"id":"ja_17","lang":"ja","bucket":"ironic","query":"計画通り ニヤリ","gold_ids":["kao_0128","kao_0162","kao_0267","kao_0268","kao_0272"],"gold_categories":["ironic","playful"]}
+{"id":"ja_18","lang":"ja","bucket":"ironic","query":"虚無 魂が抜けた","gold_ids":["kao_0007","kao_0154","kao_0151","kao_0057","kao_0295","kao_0301","kao_0359","kao_0391","kao_0423","kao_0439","kao_0455"],"gold_categories":["blank"]}
+{"id":"ja_19","lang":"ja","bucket":"dev","query":"本番サーバー落ちた 障害","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139","kao_0002","kao_0019","kao_0280","kao_0281","kao_0328","kao_0425","kao_0441","kao_0489"],"gold_categories":["work","surprised"]}
+{"id":"ja_20","lang":"ja","bucket":"dev","query":"そっとPRレビューお願い","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170","kao_0003","kao_0005","kao_0068","kao_0316","kao_0354","kao_0402","kao_0418","kao_0434","kao_0466","kao_0482"],"gold_categories":["begging","shy"]}
+{"id":"ja_21","lang":"ja","bucket":"dev","query":"自分の環境では動く","gold_ids":["kao_0178","kao_0127","kao_0312","kao_0343","kao_0403"],"gold_categories":["work","ironic"]}
+{"id":"ja_22","lang":"ja","bucket":"dev","query":"テスト全部通った","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090","kao_0006","kao_0208","kao_0214","kao_0216","kao_0324","kao_0336","kao_0475"],"gold_categories":["resolute","happy","grateful"]}
+{"id":"ja_23","lang":"ja","bucket":"dev","query":"長い会議で疲れた","gold_ids":["kao_0180","kao_0179","kao_0014","kao_0061","kao_0284","kao_0288","kao_0289","kao_0294","kao_0357","kao_0455"],"gold_categories":["work","tired"]}
+{"id":"ja_24","lang":"ja","bucket":"dev","query":"仕事中にこっそりサボる","gold_ids":["kao_0181","kao_0098","kao_0153","kao_0018","kao_0045","kao_0290","kao_0294","kao_0312","kao_0391","kao_0407","kao_0497"],"gold_categories":["work","shy","blank"]}
+{"id":"zh_hans_01","lang":"zh-hans","bucket":"direct","query":"好开心","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0072","kao_0010","kao_0023","kao_0206","kao_0209","kao_0216","kao_0363","kao_0379","kao_0459"],"gold_categories":["happy"]}
+{"id":"zh_hans_02","lang":"zh-hans","bucket":"direct","query":"太感谢了","gold_ids":["kao_0085","kao_0086","kao_0081","kao_0004","kao_0008","kao_0034","kao_0055","kao_0227","kao_0228","kao_0356","kao_0388","kao_0420","kao_0468","kao_0500"],"gold_categories":["grateful","love"]}
+{"id":"zh_hans_03","lang":"zh-hans","bucket":"direct","query":"害羞 脸红","gold_ids":["kao_0095","kao_0097","kao_0230","kao_0231","kao_0232","kao_0236","kao_0387","kao_0435","kao_0451"],"gold_categories":["shy"]}
+{"id":"zh_hans_04","lang":"zh-hans","bucket":"direct","query":"难过 想哭","gold_ids":["kao_0102","kao_0103","kao_0025","kao_0238","kao_0239","kao_0240","kao_0241","kao_0349","kao_0381","kao_0397","kao_0445","kao_0477"],"gold_categories":["sad"]}
+{"id":"zh_hans_05","lang":"zh-hans","bucket":"direct","query":"气死了 掀桌","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0110","kao_0248","kao_0249","kao_0250","kao_0350","kao_0366","kao_0398"],"gold_categories":["angry"]}
+{"id":"zh_hans_06","lang":"zh-hans","bucket":"direct","query":"困了 晚安","gold_ids":["kao_0036","kao_0144","kao_0145","kao_0049","kao_0283","kao_0286","kao_0291","kao_0373","kao_0389","kao_0421","kao_0453"],"gold_categories":["tired"]}
+{"id":"zh_hans_07","lang":"zh-hans","bucket":"slang","query":"感恩","gold_ids":["kao_0085","kao_0086","kao_0081","kao_0004","kao_0008","kao_0055","kao_0227","kao_0228","kao_0356","kao_0372","kao_0388","kao_0420","kao_0452","kao_0468","kao_0500"],"gold_categories":["grateful","love"]}
+{"id":"zh_hans_08","lang":"zh-hans","bucket":"slang","query":"无语","gold_ids":["kao_0118","kao_0120","kao_0117","kao_0012","kao_0257","kao_0258","kao_0261","kao_0300","kao_0375","kao_0423","kao_0439","kao_0487"],"gold_categories":["frustrated","blank"]}
+{"id":"zh_hans_09","lang":"zh-hans","bucket":"slang","query":"确实 说得对","gold_ids":["kao_0190","kao_0090","kao_0189","kao_0305","kao_0306","kao_0323","kao_0331"],"gold_categories":["resolute","grateful"]}
+{"id":"zh_hans_10","lang":"zh-hans","bucket":"slang","query":"累麻了","gold_ids":["kao_0146","kao_0042","kao_0061","kao_0285","kao_0288","kao_0289","kao_0357","kao_0377","kao_0455","kao_0469","kao_0485"],"gold_categories":["tired","frustrated"]}
+{"id":"zh_hans_11","lang":"zh-hans","bucket":"slang","query":"xswl","gold_ids":["kao_0159","kao_0162","kao_0160","kao_0267","kao_0303","kao_0305","kao_0401","kao_0411","kao_0481"],"gold_categories":["playful"]}
+{"id":"zh_hans_12","lang":"zh-hans","bucket":"slang","query":"呜呜呜","gold_ids":["kao_0025","kao_0238","kao_0239","kao_0240","kao_0241","kao_0349","kao_0381","kao_0397","kao_0445","kao_0461","kao_0477"],"gold_categories":["sad"]}
+{"id":"zh_hans_13","lang":"zh-hans","bucket":"ironic","query":"表面微笑内心崩溃","gold_ids":["kao_0125","kao_0126","kao_0197","kao_0013","kao_0027","kao_0065","kao_0264","kao_0265","kao_0270","kao_0358","kao_0374","kao_0390","kao_0406","kao_0438","kao_0454","kao_0470"],"gold_categories":["ironic","conflicted"]}
+{"id":"zh_hans_14","lang":"zh-hans","bucket":"ironic","query":"全炸了 但我没事","gold_ids":["kao_0126","kao_0177","kao_0130","kao_0024","kao_0269","kao_0425","kao_0441","kao_0457"],"gold_categories":["ironic","work"]}
+{"id":"zh_hans_15","lang":"zh-hans","bucket":"ironic","query":"笑着笑着就哭了","gold_ids":["kao_0129","kao_0126","kao_0127","kao_0266","kao_0273","kao_0365","kao_0413"],"gold_categories":["ironic"]}
+{"id":"zh_hans_16","lang":"zh-hans","bucket":"ironic","query":"好好好 你说得都对","gold_ids":["kao_0127","kao_0120","kao_0130","kao_0178","kao_0265","kao_0270","kao_0271","kao_0390","kao_0454","kao_0470"],"gold_categories":["ironic","frustrated","work"]}
+{"id":"zh_hans_17","lang":"zh-hans","bucket":"ironic","query":"一切尽在掌握 坏笑","gold_ids":["kao_0128","kao_0162","kao_0267","kao_0268","kao_0272"],"gold_categories":["ironic","playful"]}
+{"id":"zh_hans_18","lang":"zh-hans","bucket":"ironic","query":"灵魂出窍 放空","gold_ids":["kao_0007","kao_0151","kao_0154","kao_0057","kao_0293","kao_0295","kao_0359","kao_0375","kao_0423","kao_0439","kao_0455"],"gold_categories":["blank"]}
+{"id":"zh_hans_19","lang":"zh-hans","bucket":"dev","query":"周五线上服务器崩了","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139","kao_0002","kao_0019","kao_0280","kao_0281","kao_0328","kao_0425","kao_0441","kao_0489"],"gold_categories":["work","surprised"]}
+{"id":"zh_hans_20","lang":"zh-hans","bucket":"dev","query":"小心翼翼求大佬看下PR","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170","kao_0003","kao_0005","kao_0068","kao_0316","kao_0354","kao_0402","kao_0418","kao_0434","kao_0466","kao_0482"],"gold_categories":["begging","shy"]}
+{"id":"zh_hans_21","lang":"zh-hans","bucket":"dev","query":"在我电脑上是好的","gold_ids":["kao_0178","kao_0127","kao_0312","kao_0343","kao_0403"],"gold_categories":["work","ironic"]}
+{"id":"zh_hans_22","lang":"zh-hans","bucket":"dev","query":"测试全部通过了","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090","kao_0006","kao_0208","kao_0214","kao_0216","kao_0324","kao_0336","kao_0475"],"gold_categories":["resolute","happy","grateful"]}
+{"id":"zh_hans_23","lang":"zh-hans","bucket":"dev","query":"开了两小时的会 好累","gold_ids":["kao_0180","kao_0179","kao_0153","kao_0014","kao_0061","kao_0284","kao_0288","kao_0289","kao_0294","kao_0357","kao_0455"],"gold_categories":["work","tired","blank"]}
+{"id":"zh_hans_24","lang":"zh-hans","bucket":"dev","query":"上班偷偷摸鱼","gold_ids":["kao_0181","kao_0098","kao_0153","kao_0018","kao_0045","kao_0290","kao_0294","kao_0312","kao_0391","kao_0407","kao_0497"],"gold_categories":["work","shy","blank"]}
+{"id":"zh_hant_01","lang":"zh-hant","bucket":"direct","query":"超開心","gold_ids":["kao_0070","kao_0071","kao_0073","kao_0072","kao_0010","kao_0023","kao_0206","kao_0209","kao_0216","kao_0363","kao_0379","kao_0459"],"gold_categories":["happy"]}
+{"id":"zh_hant_02","lang":"zh-hant","bucket":"direct","query":"真的很謝謝你","gold_ids":["kao_0085","kao_0086","kao_0081","kao_0004","kao_0008","kao_0034","kao_0055","kao_0227","kao_0228","kao_0356","kao_0388","kao_0420","kao_0468","kao_0500"],"gold_categories":["grateful","love"]}
+{"id":"zh_hant_03","lang":"zh-hant","bucket":"direct","query":"好害羞 臉紅","gold_ids":["kao_0095","kao_0097","kao_0230","kao_0231","kao_0232","kao_0236","kao_0387","kao_0435","kao_0451"],"gold_categories":["shy"]}
+{"id":"zh_hant_04","lang":"zh-hant","bucket":"direct","query":"好難過 想哭","gold_ids":["kao_0102","kao_0103","kao_0025","kao_0238","kao_0239","kao_0240","kao_0241","kao_0349","kao_0381","kao_0397","kao_0445","kao_0477"],"gold_categories":["sad"]}
+{"id":"zh_hant_05","lang":"zh-hant","bucket":"direct","query":"氣死 翻桌","gold_ids":["kao_0053","kao_0108","kao_0109","kao_0110","kao_0248","kao_0249","kao_0250","kao_0350","kao_0366","kao_0398"],"gold_categories":["angry"]}
+{"id":"zh_hant_06","lang":"zh-hant","bucket":"direct","query":"好睏 晚安","gold_ids":["kao_0036","kao_0144","kao_0145","kao_0049","kao_0283","kao_0286","kao_0291","kao_0373","kao_0389","kao_0421","kao_0453"],"gold_categories":["tired"]}
+{"id":"zh_hant_07","lang":"zh-hant","bucket":"slang","query":"謝啦","gold_ids":["kao_0085","kao_0086","kao_0081","kao_0004","kao_0008","kao_0055","kao_0227","kao_0228","kao_0356","kao_0372","kao_0388","kao_0420","kao_0468","kao_0500"],"gold_categories":["grateful","love"]}
+{"id":"zh_hant_08","lang":"zh-hant","bucket":"slang","query":"很無言","gold_ids":["kao_0118","kao_0120","kao_0117","kao_0012","kao_0257","kao_0258","kao_0261","kao_0300","kao_0375","kao_0423","kao_0439","kao_0487"],"gold_categories":["frustrated","blank"]}
+{"id":"zh_hant_09","lang":"zh-hant","bucket":"slang","query":"+1 說得對","gold_ids":["kao_0190","kao_0090","kao_0189","kao_0305","kao_0306","kao_0323","kao_0331"],"gold_categories":["resolute","grateful"]}
+{"id":"zh_hant_10","lang":"zh-hant","bucket":"slang","query":"累到快掛了","gold_ids":["kao_0146","kao_0042","kao_0061","kao_0285","kao_0288","kao_0289","kao_0357","kao_0377","kao_0455","kao_0469","kao_0485"],"gold_categories":["tired","frustrated"]}
+{"id":"zh_hant_11","lang":"zh-hant","bucket":"slang","query":"笑死","gold_ids":["kao_0159","kao_0162","kao_0160","kao_0267","kao_0303","kao_0305","kao_0401","kao_0411","kao_0481"],"gold_categories":["playful"]}
+{"id":"zh_hant_12","lang":"zh-hant","bucket":"slang","query":"嗚嗚嗚","gold_ids":["kao_0025","kao_0238","kao_0239","kao_0240","kao_0241","kao_0349","kao_0381","kao_0397","kao_0445","kao_0461","kao_0477"],"gold_categories":["sad"]}
+{"id":"zh_hant_13","lang":"zh-hant","bucket":"ironic","query":"表面微笑 內心崩潰","gold_ids":["kao_0125","kao_0126","kao_0197","kao_0013","kao_0027","kao_0065","kao_0264","kao_0265","kao_0270","kao_0358","kao_0374","kao_0390","kao_0406","kao_0438","kao_0454","kao_0470"],"gold_categories":["ironic","conflicted"]}
+{"id":"zh_hant_14","lang":"zh-hant","bucket":"ironic","query":"全部燒起來了 但我很好","gold_ids":["kao_0126","kao_0177","kao_0130","kao_0024","kao_0269","kao_0425","kao_0441","kao_0457"],"gold_categories":["ironic","work"]}
+{"id":"zh_hant_15","lang":"zh-hant","bucket":"ironic","query":"笑著笑著就哭了","gold_ids":["kao_0129","kao_0126","kao_0127","kao_0266","kao_0273","kao_0365","kao_0413"],"gold_categories":["ironic"]}
+{"id":"zh_hant_16","lang":"zh-hant","bucket":"ironic","query":"好啦好啦 你說的都對","gold_ids":["kao_0127","kao_0120","kao_0130","kao_0178","kao_0265","kao_0270","kao_0271","kao_0390","kao_0454","kao_0470"],"gold_categories":["ironic","frustrated","work"]}
+{"id":"zh_hant_17","lang":"zh-hant","bucket":"ironic","query":"一切都在計畫之中 壞笑","gold_ids":["kao_0128","kao_0162","kao_0267","kao_0268","kao_0272"],"gold_categories":["ironic","playful"]}
+{"id":"zh_hant_18","lang":"zh-hant","bucket":"ironic","query":"靈魂出竅 放空中","gold_ids":["kao_0007","kao_0151","kao_0154","kao_0057","kao_0293","kao_0295","kao_0359","kao_0375","kao_0423","kao_0439","kao_0455"],"gold_categories":["blank"]}
+{"id":"zh_hant_19","lang":"zh-hant","bucket":"dev","query":"禮拜五正式機掛了","gold_ids":["kao_0177","kao_0136","kao_0137","kao_0139","kao_0002","kao_0019","kao_0280","kao_0281","kao_0328","kao_0425","kao_0441","kao_0489"],"gold_categories":["work","surprised"]}
+{"id":"zh_hant_20","lang":"zh-hant","bucket":"dev","query":"偷偷拜託大大幫忙看PR","gold_ids":["kao_0169","kao_0098","kao_0167","kao_0170","kao_0003","kao_0005","kao_0068","kao_0316","kao_0354","kao_0402","kao_0418","kao_0434","kao_0466","kao_0482"],"gold_categories":["begging","shy"]}
+{"id":"zh_hant_21","lang":"zh-hant","bucket":"dev","query":"在我電腦上是好的啊","gold_ids":["kao_0178","kao_0127","kao_0312","kao_0343","kao_0403"],"gold_categories":["work","ironic"]}
+{"id":"zh_hant_22","lang":"zh-hant","bucket":"dev","query":"測試全部通過了","gold_ids":["kao_0191","kao_0071","kao_0088","kao_0090","kao_0006","kao_0208","kao_0214","kao_0216","kao_0324","kao_0336","kao_0475"],"gold_categories":["resolute","happy","grateful"]}
+{"id":"zh_hant_23","lang":"zh-hant","bucket":"dev","query":"開了兩小時的會 好累","gold_ids":["kao_0180","kao_0179","kao_0153","kao_0014","kao_0061","kao_0284","kao_0288","kao_0289","kao_0294","kao_0357","kao_0455"],"gold_categories":["work","tired","blank"]}
+{"id":"zh_hant_24","lang":"zh-hant","bucket":"dev","query":"上班當薪水小偷","gold_ids":["kao_0181","kao_0098","kao_0153","kao_0018","kao_0045","kao_0290","kao_0294","kao_0312","kao_0391","kao_0407","kao_0497"],"gold_categories":["work","shy","blank"]}
