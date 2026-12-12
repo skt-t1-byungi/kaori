@@ -2,9 +2,10 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "kaori",
   "title": "Kaori",
-  "description": "Multilingual semantic kaomoji search by nuance ($0 Workers AI backend)",
+  "description": "Search for kaomoji by mood or situation and paste them into any app.",
   "icon": "command-icon.png",
   "author": "byungi",
+  "platforms": ["macOS"],
   "categories": ["Communication", "Productivity"],
   "license": "MIT",
   "commands": [
@@ -53,18 +54,19 @@
   "scripts": {
     "build": "ray build -e dist -o dist",
     "dev": "ray develop",
+    "bundle": "ray bundle -o dist/kaori.rayext",
     "lint": "ray lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run build",
     "test": "vitest run"
   },
   "dependencies": {
     "@kaori/contract": "workspace:*",
-    "@raycast/api": "^1.93.0"
+    "@raycast/api": "2.16.1"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "@types/react": "^19.0.0",
-    "react": "^19.0.0",
+    "@types/node": "26.6.5",
+    "@types/react": "19.3.0",
+    "react": "19.3.1",
     "typescript": "^5.8.2",
     "vitest": "^3.1.1"
   }

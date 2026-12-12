@@ -15,9 +15,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "pnpm --filter @kaori/contract build && pnpm --filter @kaori/web build && pnpm --filter kaori-cli build && pnpm --filter ./apps/raycast build",
-    "test": "pnpm --filter @kaori/contract test && pnpm --filter @kaori/api test && pnpm --filter kaori-cli test && pnpm --filter ./apps/raycast test && node --test tools/factory/*.test.mjs",
-    "typecheck": "pnpm --filter @kaori/contract typecheck && pnpm --filter @kaori/web typecheck && pnpm --filter @kaori/api typecheck && pnpm --filter kaori-cli typecheck && pnpm --filter ./apps/raycast typecheck",
+    "build": "pnpm --filter @kaori/contract build && pnpm --filter @kaori/web build && pnpm --filter @byungi/kaori build && pnpm --filter ./apps/raycast build",
+    "test": "pnpm --filter @kaori/contract test && pnpm --filter @kaori/api test && pnpm --filter @byungi/kaori test && pnpm --filter ./apps/raycast test && node --test tools/factory/*.test.mjs",
+    "typecheck": "pnpm --filter @kaori/contract typecheck && pnpm --filter @kaori/web typecheck && pnpm --filter @kaori/api typecheck && pnpm --filter @byungi/kaori typecheck && pnpm --filter ./apps/raycast typecheck",
     "validate:bundle": "pnpm --filter @kaori/contract validate:bundle",
     "factory:bundle": "pnpm --filter @kaori/contract build && node tools/factory/build-bundle.mjs",
     "factory:eval": "pnpm --filter @kaori/contract build && node tools/factory/eval-bundle.mjs",

@@ -21,7 +21,7 @@ kaori/
 ├── apps/
 │   ├── api/               # Cloudflare Worker (/v1/search · /v1/health · /v1/events/copy · Static Assets)
 │   ├── web/               # 얇은 커맨드 팔레트 UI (Vite + TS, light-dark(), 사전·로컬검색기 없음)
-│   ├── cli/               # 얇은 터미널 검색 래퍼 (kaori / kao, npm kaori-cli)
+│   ├── cli/               # 얇은 터미널 검색 래퍼 (kaori / kao, npm @byungi/kaori)
 │   └── raycast/           # 얇은 Raycast 확장 (250ms 디바운스 · 24h 캐시 · Action.Paste · ⌘I 인박스)
 ├── tools/factory/         # build-bundle.mjs · eval-bundle.mjs · review-workbench.mjs (4화면 검수)
 └── docs/                  # 설계 문서 및 Wave 0 / 0B-bis 실측 요약

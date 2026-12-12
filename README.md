@@ -39,9 +39,11 @@ $ kaori "ㅇㅇ" -1
 | **Web** | [kaori.byungi.dev](https://kaori.byungi.dev) | 바로 검색하고 클릭해서 복사 *(한·영·일·중 혼용)* |
 | **CLI** | `kaori` / `kao` *(Node 22+)* | 터미널 검색 & 파이프 복사 → [설치](#cli) |
 | **HTTP API** | `GET /v1/search` | API 키 없이 바로 호출 → [예시](#http-api) |
-| **Raycast** | Import Extension → [`apps/raycast`](apps/raycast) | 검색 후 `Enter`로 바로 붙여넣기 |
+| **Raycast** | [Raycast 2 설치](#raycast) · macOS | 검색 후 `Enter`로 바로 붙여넣기 |
 
 ### CLI
+
+npm 패키지명은 `@byungi/kaori`이고 실행 명령은 `kaori`와 `kao`입니다. npm 공개 전에는 저장소 루트에서 설치하세요.
 
 ```bash
 pnpm install && pnpm build
@@ -49,6 +51,18 @@ cd apps/cli && npm link
 
 kaori "고마워" -1 | pbcopy
 ```
+
+### Raycast
+
+macOS용 Raycast 2와 Node.js 22.22.2 이상에서 저장소 루트 기준으로 실행하세요.
+
+```bash
+pnpm install
+pnpm --filter @kaori/contract build
+pnpm --filter ./apps/raycast dev
+```
+
+Raycast에서 **Search Kaomoji**를 열고 기분을 입력하세요. `Enter`는 붙여넣기, `⌘C`는 복사입니다. 확장 파일은 `pnpm --filter ./apps/raycast run bundle`로 `apps/raycast/dist/kaori.rayext`에 만듭니다.
 
 ### HTTP API
 

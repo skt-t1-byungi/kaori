@@ -521,6 +521,7 @@ function renderDemo(): void {
 
 function renderAnywhere(): void {
   const c = t();
+  const install = 'npm i -g @byungi/kaori';
   const curl = `curl -sG "${location.origin}/v1/search" --data-urlencode "q=${c.apiQuery}"`;
   const column = (id: ChannelId, shown: string, shell: boolean, onAct: (btn: HTMLButtonElement) => void, actIcon: 'copy' | 'link') => {
     const ch = c.channels[id];
@@ -560,7 +561,7 @@ function renderAnywhere(): void {
     }, 1500);
   };
   anyCols.replaceChildren(
-    column('cli', 'npm i -g kaori-cli', true, copyCmd('npm i -g kaori-cli'), 'copy'),
+    column('cli', install, true, copyCmd(install), 'copy'),
     column('api', `curl …/search?q=${c.apiQuery}`, true, copyCmd(curl), 'copy'),
     column('ray', c.rayChip, false, () => window.open(RAYCAST_STORE_URL, '_blank', 'noopener'), 'link'),
   );

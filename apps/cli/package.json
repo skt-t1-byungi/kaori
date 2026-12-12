@@ -1,6 +1,7 @@
 {
-  "name": "kaori-cli",
+  "name": "@byungi/kaori",
   "version": "0.1.0",
+  "publishConfig": { "access": "public" },
   "description": "Multilingual semantic kaomoji search CLI for kaori",
   "homepage": "https://kaori.byungi.dev",
   "repository": {
@@ -21,6 +22,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "prepack": "npm run build",
     "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"

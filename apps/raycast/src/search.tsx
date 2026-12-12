@@ -10,8 +10,7 @@ import {
   showToast,
   useNavigation,
 } from '@raycast/api';
-import type { SearchMode } from '@kaori/contract';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   DEBOUNCE_MS,
   DEFAULT_INBOX_PATH,
@@ -19,14 +18,8 @@ import {
   fetchSearch,
   reportCopy,
   resolveApiUrl,
-  type KaomojiItem,
+  type SearchPayload,
 } from './client';
-
-interface Preferences {
-  apiUrl?: string;
-  lang?: string;
-  inboxPath?: string;
-}
 
 const cache = new Cache({ namespace: 'kaori' });
 
@@ -67,45 +60,36 @@ function InboxForm({ initialQuery, inboxPath }: { initialQuery: string; inboxPat
 }
 
 export default function SearchKaomojiCommand() {
-  const prefs = getPreferenceValues<Preferences>();
-  const baseUrl = useMemo(() => resolveApiUrl(prefs.apiUrl), [prefs.apiUrl]);
+  const prefs = getPreferenceValues<Preferences.Search>();
+  const baseUrl = resolveApiUrl(prefs.apiUrl);
   const lang = prefs.lang ?? 'auto';
   const inboxPath = prefs.inboxPath?.trim() || DEFAULT_INBOX_PATH;
 
   const [searchText, setSearchText] = useState('');
-  const [items, setItems] = useState<KaomojiItem[]>([]);
-  const [mode, setMode] = useState<SearchMode>('default');
-  const [fromCache, setFromCache] = useState(false);
+  const [result, setResult] = useState<SearchPayload>();
+  const { items = [], mode = 'default', fromCache } = result ?? {};
   const [isLoading, setIsLoading] = useState(true);
-  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    abortRef.current?.abort();
     const controller = new AbortController();
-    abortRef.current = controller;
-    const delay = searchText.trim() ? DEBOUNCE_MS : 0;
-
+    const { signal } = controller;
     setIsLoading(true);
-    const timer = setTimeout(() => {
-      void fetchSearch({ baseUrl, rawQuery: searchText, lang, cache, signal: controller.signal })
-        .then((res) => {
-          if (abortRef.current !== controller) return;
-          setItems(res.items);
-          setMode(res.mode);
-          setFromCache(res.fromCache);
-        })
-        .catch((err) => {
-          if (abortRef.current !== controller || (err instanceof Error && err.name === 'AbortError')) return;
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetchSearch({ baseUrl, rawQuery: searchText, lang, cache, signal });
+        if (!signal.aborted) setResult(response);
+      } catch (err) {
+        if (!signal.aborted) {
           void showToast({
             style: Toast.Style.Failure,
-            title: 'kaori search failed',
+            title: 'Kaori search failed',
             message: err instanceof Error ? err.message : String(err),
           });
-        })
-        .finally(() => {
-          if (abortRef.current === controller) setIsLoading(false);
-        });
-    }, delay);
+        }
+      } finally {
+        if (!signal.aborted) setIsLoading(false);
+      }
+    }, searchText.trim() ? DEBOUNCE_MS : 0);
 
     return () => {
       clearTimeout(timer);
@@ -113,23 +97,28 @@ export default function SearchKaomojiCommand() {
     };
   }, [baseUrl, lang, searchText]);
 
-  const quickSaveInbox = useCallback(
-    (fallbackText?: string) => {
-      const trimmed = searchText.trim();
-      try {
-        appendInboxEntry(inboxPath, trimmed ? { query: trimmed, text: fallbackText } : { query: 'bookmark', text: fallbackText });
-        void showToast({ style: Toast.Style.Success, title: 'Saved to inbox.jsonl', message: trimmed || fallbackText });
-      } catch (err) {
-        void showToast({
-          style: Toast.Style.Failure,
-          title: 'Could not save to inbox',
-          message: err instanceof Error ? err.message : String(err),
-        });
-      }
-    },
-    [inboxPath, searchText],
-  );
+  function quickSaveInbox(text?: string) {
+    const query = searchText.trim();
+    try {
+      appendInboxEntry(inboxPath, { query: query || 'bookmark', text });
+      void showToast({ style: Toast.Style.Success, title: 'Saved to inbox.jsonl', message: query || text });
+    } catch (err) {
+      void showToast({
+        style: Toast.Style.Failure,
+        title: 'Could not save to inbox',
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
 
+  const addToInbox = (
+    <Action.Push
+      title="Add New Candidate to Inbox…"
+      icon={Icon.Plus}
+      shortcut={{ modifiers: ['cmd', 'shift'], key: 'i' }}
+      target={<InboxForm initialQuery={searchText} inboxPath={inboxPath} />}
+    />
+  );
   const sectionTitle =
     mode === 'default'
       ? 'Curated'
@@ -141,6 +130,7 @@ export default function SearchKaomojiCommand() {
 
   return (
     <List
+      filtering={false}
       isLoading={isLoading}
       searchText={searchText}
       onSearchTextChange={setSearchText}
@@ -175,12 +165,7 @@ export default function SearchKaomojiCommand() {
                   shortcut={{ modifiers: ['cmd'], key: 'i' }}
                   onAction={() => quickSaveInbox(item.text)}
                 />
-                <Action.Push
-                  title="Add New Candidate to Inbox…"
-                  icon={Icon.Plus}
-                  shortcut={{ modifiers: ['cmd', 'shift'], key: 'i' }}
-                  target={<InboxForm initialQuery={searchText} inboxPath={inboxPath} />}
-                />
+                {addToInbox}
               </ActionPanel>
             }
           />
@@ -199,12 +184,7 @@ export default function SearchKaomojiCommand() {
                 onAction={() => quickSaveInbox()}
               />
             ) : null}
-            <Action.Push
-              title="Add New Candidate to Inbox…"
-              icon={Icon.Plus}
-              shortcut={{ modifiers: ['cmd', 'shift'], key: 'i' }}
-              target={<InboxForm initialQuery={searchText} inboxPath={inboxPath} />}
-            />
+            {addToInbox}
           </ActionPanel>
         }
       />

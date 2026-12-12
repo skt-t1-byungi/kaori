@@ -55,7 +55,7 @@ afterAll(async () => {
   await new Promise<void>((resolve, reject) => server.close((e) => (e ? reject(e) : resolve())));
 });
 
-describe('kaori-cli', () => {
+describe('@byungi/kaori', () => {
   it('outputs raw kaomoji text with zero ANSI when piped or passed -1/--plain, and formats TTY output', async () => {
     const piped = captureIo(false);
     expect(await runCli(['겉으론 웃는데 속으론 빡침'], piped.io)).toBe(0);

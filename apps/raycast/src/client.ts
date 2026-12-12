@@ -40,6 +40,7 @@ interface StoredEntry {
 export function resolveApiUrl(raw: string | undefined): string {
   try {
     const url = new URL((raw?.trim() || DEFAULT_API_URL).replace(/\/+$/, ''));
+    if (url.hostname === 'kaori.spanby.workers.dev') return DEFAULT_API_URL;
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return DEFAULT_API_URL;
     return url.toString().replace(/\/+$/, '');
   } catch {

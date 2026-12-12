@@ -18,8 +18,8 @@
 
 ## Wave 1B · 래퍼 · 로컬 워크벤치 — **구현 완료 (로컬 검증 · 스토어/npm 배포 전)**
 
-- `apps/cli` (`kaori` / 별칭 `kao`, npm `kaori-cli`) 파이프 무ANSI stdout 검색 검증
-- `apps/raycast` (`250ms` 디바운스 · `24h` 캐시 · `Action.Paste` · `⌘I` 1키 `inbox.jsonl`) 타입체크 · 번들 · 단위 테스트 완료 *(스토어 제출은 Wave 3)*
+- `apps/cli` (`kaori` / 별칭 `kao`, npm `@byungi/kaori`) 파이프 무ANSI stdout 검색 검증
+- `apps/raycast` (macOS · Raycast 2 · `250ms` 디바운스 · `24h` 캐시 · `Action.Paste` · `⌘I` 1키 `inbox.jsonl`) 타입체크 · 번들 · 단위 테스트 완료 *(스토어 제출은 Wave 3)*
 - `tools/factory/review-workbench.mjs` 로컬 4화면 키보드 스와이프 워크벤치(`pnpm review`, `127.0.0.1:4174`) + 독립 `blind-verify`
 
 ## Wave 2 · 다국어 검색 평가와 D1 연결 — 완료 (2026-12-12)
@@ -31,7 +31,7 @@
 
 ## Wave 3 · 공개
 
-- 문서 영문화, `kaori-cli` npm 공개, Raycast Store 제출, 실측 벤치마크 공개
+- 문서 영문화, `@byungi/kaori` npm 공개, Raycast Store 제출, 실측 벤치마크 공개
 
 ## 향후 백로그 · 일정 미정
 

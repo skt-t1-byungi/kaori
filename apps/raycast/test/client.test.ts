@@ -25,6 +25,11 @@ const jsonRes = (body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...headers } });
 
 describe('@kaori/raycast client', () => {
+  it('migrates the retired Worker endpoint while keeping custom API URLs', () => {
+    expect(resolveApiUrl('https://kaori.spanby.workers.dev/')).toBe('https://kaori.byungi.dev');
+    expect(resolveApiUrl('http://localhost:8787/')).toBe('http://localhost:8787');
+  });
+
   it('caches semantic responses for 24h and expires them cleanly', async () => {
     let clock = 1_000;
     const cache = memoryCache();
