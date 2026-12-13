@@ -30,7 +30,7 @@ These controls reduce model calls. They do not cap account spending or guarantee
 | Client | Search and display | Local behavior |
 | --- | --- | --- |
 | [Web](../apps/web/src/search-client.ts) | Astro serves static pages in five locales. The browser waits 350 ms after typing stops, requests up to 12 results and labels keyword fallback. | Keeps up to 120 eligible responses in a per-tab cache. Click a card to copy, or use the arrow keys and Enter. |
-| [CLI](../apps/cli/README.md) | `kaori` and `kao` run on Node.js 22 or later. `string-width` aligns terminal columns. | Piping, `-1` or `--plain` prints one face per line. `--json` takes precedence. Set `DO_NOT_TRACK=1` to send `DNT: 1`. |
+| [CLI](cli.md) | `kaori` and `kao` run on Node.js 22 or later. `string-width` aligns terminal columns. | Piping, `-1` or `--plain` prints one face per line. `--json` takes precedence. Set `DO_NOT_TRACK=1` to send `DNT: 1`. |
 | [Raycast 2 for macOS](../apps/raycast/README.md) | Waits 250 ms for nonempty input and requests up to 16 results. Every search request sends `DNT: 1`. | Caches eligible results for up to 24 hours. Return pastes, ⌘C copies and ⌘I appends to a local inbox, by default `~/.kaori/inbox.jsonl`. Copy and paste send no events. |
 
 The web and Raycast clients share a lightweight [response parser](../packages/contract/src/search-client.ts). Both skip caching keyword results and responses marked `no-store`. The [shared contract](../packages/contract/src/) also supplies text normalization, validation and vector math. The client-side imports keep Zod out of the browser bundle.
@@ -43,4 +43,4 @@ Korean is served at `/`, with `/en/`, `/ja/`, `/zh-hans/` and `/zh-hant/` for th
 
 Korean input methods can leave the last syllable in composition until the next keystroke. The client searches visible Hangul and kana after the usual pause. On Chinese pages, it waits for pinyin or Zhuyin composition to finish before sending a search. It reuses matching pending requests and cancels superseded ones.
 
-Press `/`, ⌘K or Ctrl+K to focus the search box. The [interface](../apps/web/src/main.ts) reuses 12 card buttons, adapts the layout for wide faces and delays the loading indicator by 140 ms for nonempty searches. After a successful copy it can send a copy event. See [telemetry and privacy](data-contract.md#telemetry) for filtering, opt-out headers and local development settings.
+Press `/`, ⌘K or Ctrl+K to focus the search box. The [interface](../apps/web/src/main.ts) reuses 12 card buttons, adapts the layout for wide faces and delays the loading indicator by 140 ms for nonempty searches. After a successful copy it can send a copy event. See [telemetry and privacy](data-contract.md#telemetry-and-privacy) for filtering, opt-out headers and local development settings.

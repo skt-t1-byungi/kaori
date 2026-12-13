@@ -1,10 +1,52 @@
 # Kaori search benchmark
 
-The first December 13 review produced a 4,821-face candidate. It found a clear match in the first five results on **114 of 125 new searches**, compared with **96 of 125** for the 500-face reference. A model judged the matches. Actual user preferences and copy rates remain unmeasured.
+## December 14, 2026 · 4,938 faces
+
+This run used [bundle `2026.12.14.4938`](https://github.com/skt-t1-byungi/kaori/blob/153fc00f70c7e6a24f5a12885aeaae88b36ae288/data/published/manifest.json). The release added 71 evergreen memes and revised seven recent entries. Use [the health endpoint](https://kaori.byungi.dev/v1/health) to check which version is live.
+
+### Can you still find a familiar face?
+
+The [216 regression queries](../data/factory/eval_golden.jsonl) list acceptable IDs from the original catalog. A useful new face receives no credit unless its ID is on the list.
+
+| Mode | First | Top five | MRR@10 | Category in top five |
+| --- | ---: | ---: | ---: | ---: |
+| Semantic with tag bonus | 167/216 | 203/216 | 0.8326 | 99.07% |
+| Keyword fallback | 151/216 | 195/216 | 0.7804 | 91.67% |
+
+Compared with the 4,867-face release, both modes retained their top-five counts. Keyword search returned one fewer accepted first result. A separate check found at least one tag that retrieved each face in the first five keyword results in each locale, covering all 24,690 face–locale pairs.
+
+### Can you find a reaction for a situation?
+
+The [situation test](#new-situations) covers 25 everyday situations in five locales. A model graded query–face pairs without seeing the rankings. The table counts queries with a known strong match. Some new results have no grade, so these counts are lower bounds.
+
+| Mode | Strong first result | Strong match in top five | Ungraded pairs |
+| --- | ---: | ---: | ---: |
+| Semantic with tag bonus | 83/125 | 114/125 | 20 of 625 |
+| Keyword fallback | 77/125 | 100/125 | 5 of 526 |
+
+These tests measure retrieval. They do not measure how many people recognize a meme or choose to copy a result.
+
+### How long does ranking take?
+
+A warmed run on macOS arm64 with Node.js 26.13.0 timed the same 216 regression queries. Each call returned up to ten results. The timings include ranking and presentation and exclude model inference, network time, storage and Worker startup.
+
+| Catalog | Semantic median | Semantic p95 | Keyword median | Keyword p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 500 | 0.046 ms | 0.060 ms | 0.104 ms | 0.381 ms |
+| 4,938 | 0.291 ms | 0.316 ms | 0.733 ms | 2.552 ms |
+
+## Reproduce the comparison
+
+```sh
+pnpm install --frozen-lockfile
+pnpm benchmark
+```
+
+The [runner](../tools/factory/benchmark.mjs) works offline after installation. It compares the archived seed with this checkout, checks every original ID, replays both evaluation sets and checks lexical reachability across all five locales. It uses the serving ranker and verifies each accelerated vector score against the portable implementation. On another computer the timings will vary.
 
 ## December 13 multilingual release
 
-The [4,867-face bundle](../data/published/manifest.json) adds 25 named memes to Wave 3. First-place and top-five counts on the 216 frozen queries stayed the same in both modes. Semantic MRR@10 moved from 0.8327 to 0.8326 and keyword MRR@10 from 0.7829 to 0.7827. All 24,335 face and locale pairs had a tag that retrieved the face in the keyword top five.
+The 4,867-face bundle added 25 named memes to Wave 3. First-place and top-five counts on the 216 frozen queries stayed the same in both modes. Semantic MRR@10 moved from 0.8327 to 0.8326 and keyword MRR@10 from 0.7829 to 0.7827. All 24,335 face and locale pairs had a tag that retrieved the face in the keyword top five.
 
 The separate 125-query test returned a known strong match in the first five results for 114 semantic queries and 100 keyword queries. The existing judgments leave 18 semantic and four keyword results ungraded.
 
@@ -21,16 +63,7 @@ The update used ten Korean topics. Both faces tagged `이거지` took the first 
 
 The separate 125-query test still returned at least one strong match for 114 queries in semantic mode and 100 in keyword mode. We pooled and [graded 13 new query–face pairs](../tools/factory/growth/fixtures/situations-wave3.jsonl) across eight queries using the same blind rubric and a control. Ten clapping results scored 2 and three sleepy reading results scored 1. All earlier grades remain frozen. In total, 369 of 625 semantic results and 338 of 523 keyword results scored 2. No results were left ungraded.
 
-On the latest local run, median and p95 ranking times were 0.300 and 0.352 ms for semantic search, and 0.767 and 2.705 ms for keyword search. These are single-run local measurements. The earlier timing table below covers the original comparison.
-
-## Reproduce the comparison
-
-```sh
-pnpm install --frozen-lockfile
-pnpm benchmark
-```
-
-The [runner](../tools/factory/benchmark.mjs) works offline after installation. It compares the archived seed with this checkout, checks every original ID, replays both evaluation sets and checks lexical reachability across all five locales. It uses the serving ranker and verifies each accelerated vector score against the portable implementation. On another computer the timings will vary.
+In the Wave 3 run, median and p95 ranking times were 0.300 and 0.352 ms for semantic search, and 0.767 and 2.705 ms for keyword search. These are single-run local measurements. The earlier timing table below covers the original comparison.
 
 ## Original comparison at 4,821 faces
 
@@ -62,7 +95,7 @@ Keyword search may return fewer than five results. The [saved judgments](../tool
 
 Mixed emotions remained difficult. Examples include `시원섭섭`, `jealous but happy for you` and `五味杂陈`. The small sample per language makes one or two judgments influential.
 
-## Original regression questions
+### Original regression questions
 
 The [216 questions](../data/factory/eval_golden.jsonl) name 467 different seed IDs as acceptable answers. A useful addition with a new ID receives no credit for this test. Hit counts measure whether a listed ID appeared in the first result or the top five. MRR@10 averages the reciprocal rank of the first accepted answer, with zero for a miss.
 
@@ -77,7 +110,7 @@ Two Japanese questions gained an accepted answer in the top five. No question lo
 
 A separate reachability check found a tag that retrieved the intended face among the top five keyword results for all 24,105 face–locale pairs. The check starts from known tags. It cannot measure how people phrase a search.
 
-## Development observations
+### Development observations
 
 These checks informed selection and are recorded for context. Intermediate checkpoints and model calls are outside the offline benchmark.
 
@@ -92,7 +125,7 @@ The development searches cover 24 situations in five locales. The final four des
 
 **Finding a particular old face became harder.** A reader saw seed faces without labels and supplied 490 nonempty searches. The exact face appeared in the top five for 189 searches with the seed and 75 with the candidate. Many prompts described multiple plausible answers. Taking the first occurrence of each distinct query gave 380 prompts. When the judge accepted other suitable faces, the top-five counts were 359 and 372 respectively. Some generated prompts used a different language than requested. This exploratory test measures a different task from retrieving a known ID.
 
-## Local ranking time
+### Local ranking time
 
 On macOS arm64 with Node 26.13.0, one warmed pass over the 216 original questions produced these timings for ten results. They include ranking and presentation. They exclude model time, HTTP, storage, bundle startup and input normalization.
 

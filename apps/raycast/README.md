@@ -11,6 +11,18 @@ Try `smiling politely while screaming inside`, `겉으론 웃는데 속으론 �
 | ⌘I | Save the selected face and search to your local inbox. With no matches, save just the search. |
 | ⇧⌘I | Add a face or a search with an optional note. |
 
+## Run from source
+
+Open Raycast 2 on macOS. From the repository root, use Node.js 22 or later and the pnpm version in [package.json](../../package.json).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @kaori/contract build
+pnpm --filter ./apps/raycast dev
+```
+
+Keep the development command running while you try **Search Kaomoji**. For a local install file, follow the [standalone build instructions](STORE.md#build-a-standalone-copy).
+
 ## Preferences and privacy
 
 - **Result Language** controls the category, tags, and caption. Hover over a category to see its caption. In **Auto**, Kaori uses your query and your Mac’s locale to choose a language. Choose a specific language to keep it fixed across searches. You can search in any supported language.

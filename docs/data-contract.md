@@ -118,6 +118,15 @@ Send `DNT: 1` or `Sec-GPC: 1` on a request to suppress Kaori's search or copy te
 
 ### Local development and self-hosting
 
+From the repository root, use Node.js 22 or later and the pnpm version in [package.json](../package.json).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev:api
+```
+
+Open [localhost on port 8787](http://127.0.0.1:8787/) for keyword search. For hot reload, run `pnpm dev:web` in another terminal and open [port 5173](http://127.0.0.1:5173/).
+
 `pnpm dev:api` uses the [local Wrangler environment](../apps/api/wrangler.jsonc) without AI or D1. To run a deployment without Kaori telemetry, remove the `d1_databases` binding and leave `TELEMETRY` unbound. If both are configured, the Analytics Engine binding `TELEMETRY` takes precedence over D1.
 
 For D1, check the target account and database name before deploying. The configuration names `kaori-telemetry` and binds it as `TELEMETRY_DB`. Review [Wrangler automatic provisioning](https://developers.cloudflare.com/workers/wrangler/configuration/#automatic-provisioning), apply the [D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/) from [the migrations directory](../apps/api/migrations/) to the intended database and keep account-specific `database_id` values out of public changes.
