@@ -96,7 +96,7 @@ const channels = [
               <Icon name="link" />
             </a>
           ) : (
-            <button id={id === 'api' ? 'copy-command' : 'copy-install'} data-query={id === 'api' ? c.apiQuery : undefined}
+            <button id={id === 'api' ? 'copy-command' : 'copy-install'} data-path={id === 'api' ? query : undefined}
               data-command={id === 'cli' ? text : undefined} class="cmd-btn" type="button" aria-label={action} title={action}>
               <Icon name="copy" /><Icon name="check" />
             </button>

@@ -51,6 +51,10 @@ it('publishes each translation as a complete, discoverable document at the confi
       expect(html).toContain(`>${copy.headline}</h1>`);
       expect(html).toContain(`>${copy.anyTitle}</h2>`);
       expect(html).toContain(copy.channels.api.line);
+      const langParam = copy.demo.api.lang ? `&amp;lang=${copy.demo.api.lang}` : '';
+      const request = `/v1/search?q=${copy.apiQuery}&amp;limit=2${langParam}`;
+      expect(html).toContain(`<span>${request}</span>`);
+      expect(html).toContain(`data-path="${request}"`);
       expect(html).toContain('github.com/skt-t1-byungi/kaori#cli');
       expect(html).toContain('github.com/skt-t1-byungi/kaori#raycast');
       expect(html).not.toContain('id="copy-install"');
