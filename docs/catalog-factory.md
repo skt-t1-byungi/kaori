@@ -79,4 +79,4 @@ The four panes simulate light and dark Slack messages, a mobile chat bubble and 
 
 ## Monthly review
 
-Monthly automation remains a proposal. The [telemetry report](../tools/factory/telemetry-report.sql) can identify a query, locale and score bucket with at least three `zero_hit` or `low_score` events in 30 days. Review those gaps separately from inbox submissions and optional public trend leads. The historical [Wave 0A decisions](../data/factory/taste_memory.jsonl) are archived separately from the local log.
+The [hosted biweekly update](growth.md#hosted-biweekly-updates) handles meme discovery. Monthly review of search telemetry stays separate. The [telemetry report](../tools/factory/telemetry-report.sql) can identify a query, locale and score bucket with at least three `zero_hit` or `low_score` events in 30 days. Review those gaps separately from inbox submissions and optional public trend leads. The historical [Wave 0A decisions](../data/factory/taste_memory.jsonl) are archived separately from the local log.

@@ -1,6 +1,6 @@
 # Growing the catalog
 
-Four local tools produce proposals. None applies changes, deploys a bundle, schedules future runs or reads your Raycast inbox, decision log or search telemetry.
+Four local tools produce proposals. The [hosted workflow](#hosted-biweekly-updates) handles scheduled publication. None applies changes, deploys a bundle, schedules future runs or reads your Raycast inbox, decision log or search telemetry.
 
 | Goal | Tool | Starting point |
 | --- | --- | --- |
@@ -79,6 +79,27 @@ For search diagnostics, repeat the same arguments with `--mode=measure` after ge
 The [December discovery list](../tools/factory/growth/fixtures/trend-links-2026-12.json) supplements the live listings. Use `--sources=/path/to/links.json` to replace it with dated HTTPS articles from the [publisher list](../tools/factory/growth/signals.mjs). These fixed links expire. A locale can have too few sources in a later run.
 
 All model roles use separate calls to the same model. Use the results to evaluate the sample. They are not human votes or an estimate of monthly yield.
+
+## Hosted biweekly updates
+
+[Biweekly memes](../.github/workflows/biweekly.yml) runs on GitHub-hosted Linux runners. A Sunday trigger checks a fixed two-week interval starting on December 13, 2026. The next eligible date is December 27 at 20:17 Korea time. The [GitHub schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can run late. On public repositories GitHub disables schedules after 60 days without repository activity.
+
+The workflow uses the default branch. Run it manually with **publish** unchecked to test the current bundle, hosted Chrome, all five live home routes, search, tests, rebuild and Worker dry run without a paid model call. Scheduled runs and **publish** runs also generate a proposal. The local Claude login is never used.
+
+1. Set the repository variable `CLOUDFLARE_ACCOUNT_ID`. The optional variable `OPENROUTER_MODEL` overrides the provisional default `anthropic/claude-sonnet-5.5`. Choose an explicit model ID that accepts images and uses token pricing.
+2. When ready to enable generation and deployment, add `OPENROUTER_API_KEY` and `CLOUDFLARE_API_TOKEN` as [Actions secrets](https://github.com/skt-t1-byungi/kaori/settings/secrets/actions). Use a dedicated OpenRouter key with a spending limit. Scope the [Workers deployment token](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) to the Kaori account and zone, including access to the existing D1 binding, [Workers AI](https://developers.cloudflare.com/workers-ai/get-started/rest-api/) and [Account Analytics read](https://developers.cloudflare.com/analytics/graphql-api/getting-started/authentication/api-token-auth/) for the embedding capacity check. Never copy a local login token into CI.
+3. Keep **Actions** enabled and allow the repository token to push catalog commits to `main`. Missing credentials stop the scheduled job before generation. No passing title means no commit or deploy. Each run allows up to USD 2 of OpenRouter inference across discovery, drawing review and captions. The journal reserves a conservative maximum for one request at a time, checks reported usage, and stops on unverified charges. GitHub reruns cannot repeat paid generation. A new manual publish starts a new budget.
+
+The job checks the current published version and builds against the same base. It verifies the proposal hashes, full catalog, captions, search regression, rebuild and Worker package. After deploying it verifies the live site API and pushes only the six catalog files. A failed post-deploy check or push triggers rollback if the run still owns the deployment. Inspect the run log and compare live health with the repository before retrying a failed release. No npm or Raycast publication is performed.
+
+### Try another model locally
+
+Local runs use the Claude subscription by default. To explicitly test an OpenRouter model with `OPENROUTER_API_KEY` set in the process environment, use a new directory for each run. This spends up to USD 2 per run. For a fixed set of drawings, use the same initial topics file across models to compare the review and translation stages.
+
+```sh
+pnpm factory:refresh --mode=biweekly --provider=openrouter --model="$MODEL_ID" --work-dir="$(mktemp -d)"
+pnpm factory:refresh --mode=initial --sources="$TOPICS" --provider=openrouter --model="$MODEL_ID" --work-dir="$(mktemp -d)"
+```
 
 ## Produce a local update
 

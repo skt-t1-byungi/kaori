@@ -1,0 +1,108 @@
+name: Biweekly memes
+
+on:
+  schedule:
+    - cron: '17 11 * * 0' # Sunday 20:17 KST. Run alternate weeks from Dec 13, 2026.
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Spend up to USD 2 on OpenRouter and publish passing additions
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaori-biweekly
+  cancel-in-progress: false
+
+jobs:
+  calendar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      due: ${{ steps.date.outputs.due }}
+    steps:
+      - id: date
+        run: |
+          weeks=$(( ($(date -u +%s) - $(date -ud 2026-12-13 +%s)) / 604800 ))
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || $((weeks % 2)) == 0 ]]; then
+            echo 'due=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  refresh:
+    needs: calendar
+    if: needs.calendar.outputs.due == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    env:
+      PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+      KAORI_SITE_URL: https://kaori.byungi.dev
+      KAORI_NPM_LIVE: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install locked tools
+        run: |
+          echo "RUN_DIR=$RUNNER_TEMP/kaori" >> "$GITHUB_ENV"
+          npm install --global pnpm@11.17.0 --ignore-scripts
+          pnpm install --frozen-lockfile
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+      - name: Verify the base and the production target
+        run: |
+          pnpm --filter @kaori/contract build
+          node tools/factory/biweekly.mjs check
+      - name: Generate, verify receipts and prepare additions
+        id: generate
+        if: env.PUBLISH == 'true'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo '::error::Refusing to repeat paid generation on a rerun. Check the previous run first.'
+            exit 1
+          fi
+          : "${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY in Actions secrets}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in Actions variables}"
+          : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in Actions secrets}"
+          args=(--mode=biweekly --provider=openrouter --model="$OPENROUTER_MODEL" --work-dir="$RUN_DIR")
+          node tools/factory/refresh.mjs "${args[@]}"
+          node tools/factory/refresh.mjs "${args[@]}"
+          node tools/factory/biweekly.mjs prepare
+      - name: Test, rebuild and check a Worker dry run
+        if: env.PUBLISH != 'true' || steps.generate.outputs.changed == 'true'
+        run: |
+          pnpm test
+          pnpm typecheck
+          pnpm --filter @kaori/web... run build
+          node tools/factory/display-captions.mjs
+          pnpm validate:bundle
+          pnpm benchmark
+          pnpm factory:bundle --output="$RUNNER_TEMP/rebuild"
+          for file in catalog.json manifest.json vectors_int8.bin; do
+            cmp "data/published/$file" "$RUNNER_TEMP/rebuild/$file"
+          done
+          cmp NOTICE apps/web/dist/notice.txt
+          pnpm --filter @kaori/api exec wrangler deploy --env="" --dry-run
+      - name: Deploy and record verified data on main
+        if: steps.generate.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          gh auth setup-git
+          node tools/factory/biweekly.mjs publish

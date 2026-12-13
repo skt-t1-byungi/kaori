@@ -9,7 +9,7 @@ import { SOURCE, readSource } from './build-bundle.mjs';
 import { generate as generateCaptions, checkCaptions } from './display-captions.mjs';
 import { child, directory, fixtures, hash, journal, json, locked, readRecord, root, saveRecord, sha, write } from './growth/state.mjs';
 import { currentBaseline, missingTags, snapshotBaseline, stage } from './growth/baseline.mjs';
-import { cloudflare, model } from './growth/providers.mjs';
+import { cloudflare, defaultRouterModel, model as localModel, openRouter } from './growth/providers.mjs';
 import { subscription } from './growth/local.mjs';
 import { nextRound } from './growth/comparison.mjs';
 import { frameReader } from './growth/visuals.mjs';
@@ -22,6 +22,8 @@ import { newTopics, collectTopics, drawMonthly, qualifyMonthly } from './growth/
 
 const { values } = parseArgs({ options: {
   mode: { type: 'string', default: 'plan' },
+  provider: { type: 'string', default: 'local' },
+  model: { type: 'string' },
   sources: { type: 'string' },
   previous: { type: 'string' },
   snapshot: { type: 'string' },
@@ -30,6 +32,9 @@ const { values } = parseArgs({ options: {
   'work-dir': { type: 'string' },
 } });
 const routine = ['initial', 'monthly', 'biweekly'].includes(values.mode);
+const remote = values.provider === 'openrouter';
+assert(remote ? routine : values.provider === 'local' && !values.model, 'Choose local or openrouter for a catalog update');
+const model = remote ? values.model || defaultRouterModel : localModel;
 assert(routine || ['plan', 'run', 'compare'].includes(values.mode));
 assert(routine ? !values.from.length && !values.ratings.length : !values.sources, 'Choose one source path');
 assert(values.mode !== 'initial' || values.sources, 'Use --sources=<verified initial topics>');
@@ -112,13 +117,15 @@ async function run(dir) {
     return console.log(report.summary);
   }
   assert(now >= saved.now && now - saved.now < 86400000, 'Expired snapshot');
-  const book = journal(dir, { id: config, freeInputs: 256, maxUsd: 0, deadline: now + 15 * 60000 });
+  const book = journal(dir, { id: config, freeInputs: 256, maxUsd: remote ? 2 : 0, deadline: now + 15 * 60000 });
   let provider, session;
   const embed = async texts => {
     provider ??= cloudflare(await discoverAuth(), base.embedding, book);
     return provider(texts);
   };
-  const ask = (...args) => (session ??= subscription(dir))(...args);
+  const ask = (...args) => (session ??= remote
+    ? openRouter(process.env.OPENROUTER_API_KEY, model, book)
+    : subscription(dir))(...args);
   async function checkpoint(name, produce) {
     book.remaining();
     const target = child(dir, name + '.json');

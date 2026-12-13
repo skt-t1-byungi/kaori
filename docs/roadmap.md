@@ -8,7 +8,7 @@ The production run drew on ten Korean topics. Of 95 drawings, 80 were new attemp
 
 The source and serving files include the 21 additions. A later ten-topic comparison used the older 4,821-face snapshot. Of the 18 drawings that passed, three were already in the release candidate. The comparison produced no proposal and changed no catalog entries.
 
-[Biweekly updates](growth.md#produce-a-local-update) run on demand over a rolling 14-day window. Aim for five to ten distinct names per month across all locales. Each qualifying title can be added independently, even if all titles come from one locale. Release and scheduling are separate steps.
+[Biweekly updates](growth.md#hosted-biweekly-updates) use a rolling 14-day window on GitHub Actions. Publishing requires configured repository secrets. Aim for five to ten distinct names per month across all locales. Each qualifying title can be added independently, even if all titles come from one locale.
 
 ## Multilingual update
 
@@ -38,4 +38,3 @@ Keep the npm copy button enabled with `KAORI_NPM_LIVE=1` in site builds. Follow 
 These projects can proceed independently of the release.
 
 - **Search improvements from usage.** Review repeated `zero_hit` and `low_score` cases in the [aggregate report](../tools/factory/telemetry-report.sql) when needed. Investigate missing labels, slang and abbreviations before considering query rewriting.
-- **Biweekly collection in CI.** Explore [scheduled collection and regression checks](catalog-factory.md#monthly-review) in a dry run. Choose providers, spending limits and eligible sources before enabling any schedule.
