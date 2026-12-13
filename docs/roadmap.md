@@ -1,8 +1,8 @@
 # Roadmap
 
-## Wave 3 complete · local release candidate
+## Wave 3 complete · web and API released
 
-The [local release candidate](../data/published/manifest.json) is **2026.12.13.4842**, with **4,842 faces** in five locales. Initial collection reached 5,000 including the seed. Review set aside 183 and added four, leaving 4,821. The first [local trend update](growth.md#produce-a-local-update) added 21 without changing any existing entry or vector. All 500 original IDs remain. The 5,000 figure is a collection goal. Additions can continue beyond it. See the [benchmark](benchmark.md) for search quality and timing.
+The December 13 [release](../data/published/manifest.json) is **2026.12.13.4842**, with **4,842 faces** in five locales. Initial collection reached 5,000 including the seed. Review set aside 183 and added four, leaving 4,821. The first [local trend update](growth.md#produce-a-local-update) added 21 without changing any existing entry or vector. All 500 original IDs remain. The 5,000 figure is a collection goal. Additions can continue beyond it. See the [benchmark](benchmark.md) for search quality and timing.
 
 The production run drew on ten Korean topics. Of 95 drawings, 80 were new attempts and 15 came from the trials. Two expressions qualified for the keyword `이거지`, both showing group agreement. Nineteen others qualified as everyday replies. The remaining 74 stayed out of the release candidate. The run used nine blind comparison pairs as optional tie breakers. Replaying the same checks without any votes produced the same selection. These figures describe one run.
 
@@ -10,9 +10,13 @@ The source and serving files include the 21 additions. A later ten-topic compari
 
 [Future updates](growth.md#produce-a-local-update) run on demand. They start with fresh Korean-first discovery against the current bundle. Keep the existing catalog and vectors intact, give eligible blank search readings one independent retry and require corroboration for a name. Personal ratings are optional. A run can return zero additions. Public release and further collection are independent of this milestone.
 
-## Public release · pending
+## Release channels
 
-Follow the [release checklist](release.md) to stage the site and Worker, publish `@byungi/kaori` and submit the [macOS extension](../apps/raycast/STORE.md) to the Raycast Store. Confirm the deployed bundle and each public destination before enabling its install button. Record the deployed version and any platform limitations with the release.
+- **[Web and API](https://kaori.byungi.dev/).** Verified all five language routes, credits, static assets and semantic search against the [live bundle](https://kaori.byungi.dev/v1/health). The existing D1 schema needed no changes.
+- **[CLI](https://www.npmjs.com/package/@byungi/kaori).** Published `@byungi/kaori@0.1.0` for Node.js 22 and later. Verified the downloaded archive and both commands, `kaori` and `kao`, from fresh installs.
+- **Raycast 2 for macOS.** Verified local search against the public API. [Store submission](../apps/raycast/STORE.md) is pending. Keep the Store link disabled until the listing is public and verified.
+
+The December 13 site deployment kept both installation buttons disabled. Enable the npm button with `KAORI_NPM_LIVE=1` on the next site build. Follow the [release checklist](release.md) for the Store link, subsequent deployments and rollback.
 
 ## Earlier milestones
 

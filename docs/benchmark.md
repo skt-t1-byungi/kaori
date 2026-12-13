@@ -2,9 +2,9 @@
 
 The first December 13 review produced a 4,821-face candidate. It found a clear match in the first five results on **114 of 125 new searches**, compared with **96 of 125** for the 500-face reference. A model judged the matches. Actual user preferences and copy rates remain unmeasured.
 
-## Wave 3 local update
+## Wave 3 release
 
-The [current release candidate](../data/published/manifest.json) adds 21 faces to the 4,821-face snapshot documented below. In the 216-question test, semantic search retained all 203 top-five hits. One exact answer moved from first to second for `+1 說得對` when a new three-person thumbs-up ranked first. Keyword search retained 152 first-place and 195 top-five hits. Each of the 4,842 faces has at least one tag in each locale that retrieves it among the first five keyword results.
+The [December 13 release](../data/published/manifest.json) adds 21 faces to the 4,821-face snapshot documented below. In the 216-question test, semantic search retained all 203 top-five hits. One exact answer moved from first to second for `+1 說得對` when a new three-person thumbs-up ranked first. Keyword search retained 152 first-place and 195 top-five hits. Each of the 4,842 faces has at least one tag in each locale that retrieves it among the first five keyword results.
 
 | Search mode | First | Top five | MRR@10 | Category top five |
 | --- | ---: | ---: | ---: | ---: |

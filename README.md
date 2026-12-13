@@ -72,6 +72,12 @@ Run `pnpm benchmark` to [reproduce the comparison](tools/factory/benchmark.mjs) 
 
 ### CLI
 
+Install [@byungi/kaori](https://www.npmjs.com/package/@byungi/kaori) with Node.js 22 or later.
+
+```sh
+npm install -g @byungi/kaori
+```
+
 ```console
 $ kao "이불 속에서 나오기 싫어" -1
 (¦3[▓▓]
@@ -85,7 +91,7 @@ Both commands support [plain text and JSON](apps/cli/README.md). Pipe the output
 <details>
 <summary>Install the CLI from source</summary>
 
-The CLI requires Node.js 22 or later. From the repository root, use a current Node.js LTS release and the pnpm version in [package.json](package.json).
+From the repository root, use a current Node.js LTS release and the pnpm version in [package.json](package.json).
 
 ```sh
 pnpm install --frozen-lockfile
