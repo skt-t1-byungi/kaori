@@ -1,6 +1,21 @@
 # Kaori search benchmark
 
-The [December 13 candidate](../data/published/manifest.json) contains 4,821 faces. It found a clear match in the first five results on **114 of 125 new searches**, compared with **96 of 125** for the 500-face reference. A model judged the matches. Actual user preferences and copy rates remain unmeasured.
+The first December 13 review produced a 4,821-face candidate. It found a clear match in the first five results on **114 of 125 new searches**, compared with **96 of 125** for the 500-face reference. A model judged the matches. Actual user preferences and copy rates remain unmeasured.
+
+## Wave 3 local update
+
+The [current release candidate](../data/published/manifest.json) adds 21 faces to the 4,821-face snapshot documented below. In the 216-question test, semantic search retained all 203 top-five hits. One exact answer moved from first to second for `+1 說得對` when a new three-person thumbs-up ranked first. Keyword search retained 152 first-place and 195 top-five hits. Each of the 4,842 faces has at least one tag in each locale that retrieves it among the first five keyword results.
+
+| Search mode | First | Top five | MRR@10 | Category top five |
+| --- | ---: | ---: | ---: | ---: |
+| Semantic · 4,842 | 167 | 203 | 0.8327 | 99.07% |
+| Keyword · 4,842 | 152 | 195 | 0.7829 | 91.67% |
+
+The update used ten Korean topics. Both faces tagged `이거지` took the first two positions for that query in each search mode. Of the 21 additions, 18 appeared in the semantic top five for the query from a reader who saw only the face. Three qualified on a separately prepared situation query. The situation checks measure retrieval. The workflow also checks scene match and dialogue use before attaching a trend name.
+
+The separate 125-query test still returned at least one strong match for 114 queries in semantic mode and 100 in keyword mode. We pooled and [graded 13 new query–face pairs](../tools/factory/growth/fixtures/situations-wave3.jsonl) across eight queries using the same blind rubric and a control. Ten clapping results scored 2 and three sleepy reading results scored 1. All earlier grades remain frozen. In total, 369 of 625 semantic results and 338 of 523 keyword results scored 2. No results were left ungraded.
+
+On the latest local run, median and p95 ranking times were 0.300 and 0.352 ms for semantic search, and 0.767 and 2.705 ms for keyword search. These are single-run local measurements. The earlier timing table below covers the original comparison.
 
 ## Reproduce the comparison
 
@@ -11,15 +26,15 @@ pnpm benchmark
 
 The [runner](../tools/factory/benchmark.mjs) works offline after installation. It compares the archived seed with this checkout, checks every original ID, replays both evaluation sets and checks lexical reachability across all five locales. It uses the serving ranker and verifies each accelerated vector score against the portable implementation. On another computer the timings will vary.
 
-## What changed in the catalog
+## Original comparison at 4,821 faces
 
 The [initial collection](growth.md#initial-expansion) started from two source snapshots and 33,134 eligible originals before width checks. Model selection, recombination and new designs produced a 5,000-entry trial including the seed.
 
 - Review set aside 183 additions. These included 110 that depended on reading words, 30 width-only variants, 16 repeated props, 21 unclear expressions or props, four problematic symbols and two duplicates. The review kept differences in gaze, intensity and gesture that could change how someone uses a face.
-- Four new faces covered frantic typing, posing for a photo, jolting awake and failing to suppress a laugh. The 4,321 additions include 3,057 source picks, 709 recombinations and 555 original designs. The complete catalog contains 2,095 faces with pictographic emoji. See [source credits](../NOTICE).
+- Four new faces covered frantic typing, posing for a photo, jolting awake and failing to suppress a laugh. The 4,321 additions include 3,057 source picks, 709 recombinations and 555 original designs. The 4,821-face candidate contained 2,095 faces with pictographic emoji. See [source credits](../NOTICE).
 - All 500 seed IDs remain. Of those, 34 glyphs, 16 categories, 22 captions and 22 source tag sets changed. These groups overlap. The archived [original](../data/factory/seed_500.json) stays unchanged.
 
-## New situations
+### New situations
 
 A separate model session generated five everyday situations for each of five themes, with a localized query for each situation in every supported locale. It had no catalog, tag list or previous questions. We used the first eligible rows per theme after excluding overlaps with the two earlier question sets. The catalog was frozen before testing. The 125 queries cover 25 situations, so the five versions of a situation are related.
 

@@ -13,6 +13,8 @@ Use this guide to inspect, rebuild or evaluate a catalog. To collect new faces w
 
 Edit the source JSONL. Keep existing IDs stable even when there are gaps in the numbering. Preserve source references and the [notices](../NOTICE). The [builder](../tools/factory/build-bundle.mjs) hashes the exact source bytes, including line endings. Use LF.
 
+The initial expansion targeted 5,000 faces. The catalog has no fixed item limit. As it grows, check the [benchmark](benchmark.md) and [Worker deployment size](release.md#check-a-clean-checkout) before release.
+
 - Write a distinct Korean sentence followed by an English sentence. Describe what changes the meaning of a face, such as its eyes, posture, intensity or a prop.
 - Put colloquial terms such as `ㄱㅅ`, `tysm` and `あざす` in the relevant locale's tags. The embedding uses the caption and original tags. The builder derives Traditional Chinese tags from Simplified Chinese and merges any original Traditional Chinese tags.
 - Use `lookup` for a display or search alias. Each entry contains `lang`, `term` and optionally `replace`, which must name an existing tag. These edits apply after the conversion and stay out of the embedding text.

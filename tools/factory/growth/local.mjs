@@ -19,7 +19,7 @@ export function subscription(dir) {
       ['max', 'ultra', 'pro'].includes(auth.subscriptionType),
     'Subscription login required',
   );
-  async function send(content) {
+  async function send(content, effort) {
     const args = [
       '-p',
       '--safe-mode',
@@ -30,7 +30,7 @@ export function subscription(dir) {
       '--model',
       model,
       '--effort',
-      'low',
+      effort,
       '--input-format',
       'stream-json',
       '--verbose',
@@ -48,8 +48,9 @@ export function subscription(dir) {
     });
     return parseEvents(stdout);
   }
-  return async function ask(prompt, png) {
-    const key = hash([model, prompt, png && sha(png)]);
+  return async function ask(prompt, png, effort = 'low') {
+    assert(['low', 'medium', 'high'].includes(effort));
+    const key = hash([model, prompt, png && sha(png), ...(effort === 'low' ? [] : [effort])]);
     const file = child(dir, key + '.json');
     if (fs.existsSync(file)) return readRecord(file);
     const content = [{ type: 'text', text: prompt }];
@@ -62,7 +63,7 @@ export function subscription(dir) {
     if (fs.existsSync(pending)) throw new Pause('UNKNOWN: ' + key);
     while (true) {
       fs.writeFileSync(pending, String(Date.now()), { flag: 'wx', mode: 0o600 });
-      const response = await send(content);
+      const response = await send(content, effort);
       if (!response.wait) {
         saveRecord(file, response);
         fs.unlinkSync(pending);
@@ -116,4 +117,18 @@ export function decode(reply) {
       .replace(/^```(?:json)?\s*/i, '')
       .replace(/\s*```$/, ''),
   );
+}
+
+// Retry only a malformed reply. Provider errors or uncertain usage still stop the run.
+export async function askArray(ask, prompt, valid = () => true) {
+  for (const suffix of ['', '\nReturn just the JSON array. No analysis or markdown.']) {
+    const reply = await ask(prompt + suffix);
+    try {
+      const rows = decode(reply);
+      if (Array.isArray(rows) && valid(rows)) return rows;
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+  }
+  throw new Pause('INVALID_ARRAY');
 }

@@ -6,6 +6,13 @@ export interface LexicalItem {
   tags: Readonly<Record<string, readonly string[]>>;
 }
 
+const idOrder = new Intl.Collator('en', { numeric: true });
+
+/** Keep numeric runs in order across digit boundaries and distinguish equivalent spellings. */
+export function compareCatalogIds(a: string, b: string): number {
+  return idOrder.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0);
+}
+
 /** Language-agnostic literal tag equality against a pre-normalized (NFC, lowercase) query. */
 export function hasExactTag(normalizedQuery: string, tags: Readonly<Record<string, readonly string[]>>): boolean {
   if (!normalizedQuery) return false;

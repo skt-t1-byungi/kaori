@@ -7,7 +7,6 @@ import { baseline, currentBaseline, display, currentFingerprint, lexical, stage 
 import { child, directory, fixtures, hash, journal, locked, Pause, readRecord, saveRecord, sha, write } from './growth/state.mjs';
 import { collect, origins, pool, publicReader, sample } from './growth/sources.mjs';
 import { providers } from './growth/providers.mjs';
-import { MAX_CATALOG_ITEMS } from '../../packages/contract/dist/index.js';
 import { render } from './growth/render.mjs';
 import { recorded, produce, qualify } from './growth/batch.mjs';
 
@@ -145,7 +144,6 @@ async function live(dir, work, run, base, index, report, book) {
     book.remaining();
     assert.equal(currentFingerprint(), base.id, 'STALE');
     const catalog = display([...base.seed, ...state.candidates.map(c => c.item)], [...base.aliases, ...state.aliases]);
-    if (catalog.length === MAX_CATALOG_ITEMS) return 'CAPACITY';
     // Freeze the sample and blind IDs across a budget handoff.
     // A queued response is retrieved from the journal before calling a provider.
     if (!state.inflight) {
@@ -161,7 +159,6 @@ async function live(dir, work, run, base, index, report, book) {
     const batch = await produce({ ask, source, salt, leads, catalog, draw: drawing(dir, n), read, now: run.start });
     const record = { ...batch, source, accepted: 0 };
     write(child(dir, 'draft-' + n + '.json'), record);
-    if (catalog.length + batch.candidates.length > MAX_CATALOG_ITEMS) return 'CAPACITY';
     if (batch.candidates.length && !embed) {
       report.draft = record;
       return 'DRAFT_ONLY';

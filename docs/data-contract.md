@@ -8,7 +8,7 @@ Treat the three files in [`data/published/`](../data/published/) as one immutabl
 
 | File | Contents |
 | --- | --- |
-| [`manifest.json`](../data/published/manifest.json) | `schema_version`, `bundle_version` (`YYYY.MM.DD` with an optional numeric suffix), `count` (1–5,000), embedding settings, artifact hashes and evaluation scores |
+| [`manifest.json`](../data/published/manifest.json) | `schema_version`, `bundle_version` (`YYYY.MM.DD` with an optional numeric suffix), `count` (positive integer), embedding settings, artifact hashes and evaluation scores |
 | [`catalog.json`](../data/published/catalog.json) | An ordered array of faces with localized tags, captions, rendering metadata and source labels |
 | [`vectors_int8.bin`](../data/published/vectors_int8.bin) | A row-major matrix of signed 8-bit integers, exactly `count × embedding.dims` bytes, with no header |
 
@@ -38,7 +38,9 @@ The manifest's `embedding` object specifies the model and input format. The Work
 - The Worker prepends `query_instruction` to the normalized query.
 - For both vectors, keep the first `dims` of `raw_dims`, normalize to unit L2 length, multiply by 127, round and clamp to `[-127, 127]`. The builder records `dtype: int8`, `scale: 127` and `renormalize_after_truncate: true`.
 
-The [semantic ranker](../apps/api/src/search.ts) approximates cosine similarity with `dot(query, row) / 127²`. It adds `exact_tag_boost` once if the entire normalized query equals a tag in any locale after NFC normalization and lowercasing. The bonus ranges from 0 to 1 and defaults to 0. Ties are resolved by ID with `localeCompare`. Returned scores are rounded to four decimal places. Scores can exceed 1 and are not probabilities.
+The [semantic ranker](../apps/api/src/search.ts) approximates cosine similarity with `dot(query, row) / 127²`. It adds `exact_tag_boost` once if the entire normalized query equals a tag in any locale after NFC normalization and lowercasing. The bonus ranges from 0 to 1 and defaults to 0. Returned scores are rounded to four decimal places. Scores can exceed 1 and are not probabilities.
+
+Both search modes break ties before rounding using the [same ID order](../packages/contract/src/text.ts) as evaluation and review. English collation treats digit runs numerically, so `kao_9999` precedes `kao_10000` and `custom-2` precedes `custom-10`. IDs that collate equally are compared by UTF-16 code unit.
 
 ### Integrity and evaluation
 

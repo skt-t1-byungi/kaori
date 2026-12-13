@@ -23,6 +23,8 @@
     "factory:bundle": "pnpm --filter @kaori/contract build && node tools/factory/build-bundle.mjs",
     "factory:eval": "pnpm --filter @kaori/contract build && node tools/factory/eval-bundle.mjs",
     "factory:initial": "pnpm --filter @kaori/contract build && node tools/factory/initial.mjs",
+    "factory:refresh": "pnpm --filter @kaori/contract build && node tools/factory/refresh.mjs",
+    "factory:trends": "pnpm --filter @kaori/contract build && node tools/factory/trends.mjs",
     "factory:grow": "pnpm --filter @kaori/contract build && node tools/factory/grow.mjs",
     "review": "pnpm --filter @kaori/contract build && node tools/factory/review-workbench.mjs",
     "dev:api": "pnpm --filter @kaori/web... run build && pnpm --filter @kaori/api dev",

@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import { normalizeQuery } from '../../../packages/contract/dist/index.js';
 import { rankPacked, rankLexicalFallback } from '../eval-bundle.mjs';
 import { assemble, display, exact, lastId, missingTags, queryRanker, script } from './baseline.mjs';
@@ -51,28 +50,56 @@ export function protect(base, bundle, pressure) {
   return blocked;
 }
 
-// A separate reader receives no tags, captions, source labels or scene hints.
-export async function probes(rows, ask) {
-  const input = rows.map(({ item }, i) => [i + 1, langs[i % langs.length], item.text]);
-  const response = await ask(
-    'Read every [number,locale,glyph] without a caption. For each give one short natural search query in that locale for the visible action or expression. Use empty string if it needs words, is incoherent or lacks a clear use. Return a JSON array of [number,query] pairs, one per input.\n' +
-      JSON.stringify(input),
-  );
+export function safeQuery(value) {
+  if (value === '') return '';
+  if (typeof value !== 'string' || value.length > 64 || /[\p{C}\p{Zl}\p{Zp}]/u.test(value)) return null;
+  if (/https?:|@/iu.test(value.normalize('NFKC'))) return null;
+  return value.trim() || null;
+}
+
+// Both readings see only numbered glyphs and the requested locale.
+async function readQueries(input, ask, retry = false) {
+  const instruction = retry
+    ? 'Look at each [number,locale,glyph] at chat size. Describe the visible gesture from the sender’s perspective in one short search query in that locale. If it needs an explanation or cannot be read, return an empty string. '
+    : 'Read every [number,locale,glyph] without a caption. For each give one short natural search query in that locale for the visible action or expression. Use empty string if it needs words, is incoherent or lacks a clear use. ';
+  const response = await ask(instruction + 'Return a JSON array of [number,query] pairs, one per input.\n' + JSON.stringify(input));
+  let pairs;
   try {
-    const pairs = decode(response);
-    assert(Array.isArray(pairs) && pairs.every((x) => Array.isArray(x) && x.length === 2 && typeof x[1] === 'string'));
-    const byId = new Map(pairs);
-    assert(pairs.length === input.length && byId.size === input.length);
-    return input.map(([id, lang]) => {
-      assert(byId.has(id), 'Missing probe ID');
-      const query = byId.get(id).trim();
-      return { lang, query: query.length <= 64 && !/https?:|@|[\p{Cf}\p{Cc}]/u.test(query) ? query : '' };
-    });
+    pairs = decode(response);
   } catch {
-    if (rows.length <= 12) return rows.map((_, i) => ({ lang: langs[i % langs.length], query: '' }));
-    const mid = Math.ceil(rows.length / 2);
-    return [...(await probes(rows.slice(0, mid), ask)), ...(await probes(rows.slice(mid), ask))];
+    return null;
   }
+  if (!Array.isArray(pairs) || !pairs.length) return null;
+  // A bad ID must not cause another row's rejected query to be asked again.
+  const byId = new Map();
+  for (const pair of pairs) {
+    if (!Array.isArray(pair)) continue;
+    const [id, value] = pair;
+    byId.set(id, pair.length === 2 && !byId.has(id) ? safeQuery(value) : null);
+  }
+  return input.map(([id]) => byId.get(id) ?? null);
+}
+
+// Only an explicit abstention can trigger a second reading. Never retry an
+// unsafe value, malformed ID or uncertain provider response as a blank.
+export async function probes(rows, ask, retryBlank, offset = 0) {
+  if (!rows.length) return [];
+  const input = rows.map(({ item }, i) => [i + 1, langs[(offset + i) % langs.length], item.text]);
+  const queries = await readQueries(input, ask);
+  if (!queries && (rows.length > 12 || new Set(rows.map(r => r.signal)).size > 1)) {
+    const mid = Math.ceil(rows.length / 2);
+    return [...await probes(rows.slice(0, mid), ask, retryBlank, offset),
+      ...await probes(rows.slice(mid), ask, retryBlank, offset + mid)];
+  }
+  const results = input.map(([, lang], i) => ({ lang, query: queries?.[i] ?? '' }));
+  const blanks = input.filter((_, i) => queries?.[i] === '' && retryBlank?.(rows[i]));
+  if (blanks.length) {
+    const second = await readQueries(blanks, ask, true);
+    blanks.forEach(([id, lang], i) => {
+      results[id - 1] = { lang, query: second?.[i] ?? '', retried: true };
+    });
+  }
+  return results;
 }
 
 export const reviewSize = 48;

@@ -33,12 +33,24 @@ function timeRanking(base, bundle, mode) {
   };
 }
 
-// Freeze the order of the blind questions and their vectors together. Only
-// the original top-five pools were graded. Future faces may need new labels.
+// Preserve the first evaluation. Subsequent runs can add ratings only for
+// previously unseen query and face pairs, never replace an existing grade.
 const labels = fs.readFileSync(path.join(fixtures, 'situations.jsonl'));
 const vectors = fs.readFileSync(path.join(fixtures, 'situations.int8'));
 assert.equal(sha(Buffer.concat([labels, vectors])), 'b19eaeb96488ce4081d686abaf4445dd945dc579a92a6b3426048c042c56b04b');
 const situations = labels.toString().trim().split('\n').map(line => JSON.parse(line));
+const extra = fs.readFileSync(path.join(fixtures, 'situations-wave3.jsonl'));
+assert.equal(sha(extra), '2b45775269ce3e52d95712adb61fb239d462a308d897b860c4a1abee7506148e');
+for (const line of extra.toString().trim().split('\n')) {
+  const { lang, query, grades } = JSON.parse(line);
+  const matches = situations.filter(row => row.lang === lang && row.query === query);
+  assert.equal(matches.length, 1);
+  for (const [text, score] of Object.entries(grades)) {
+    assert([0, 1, 2].includes(score) && !Object.hasOwn(matches[0].grades, text));
+    matches[0].grades[text] = score;
+  }
+}
+
 function blindResults(bundle, packed, mode) {
   const perLocale = Object.fromEntries(langs.map(lang => [lang, 0]));
   let h1 = 0, h5 = 0, strong = 0, returned = 0, ungraded = 0;

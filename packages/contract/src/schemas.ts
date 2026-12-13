@@ -4,7 +4,6 @@ import { QUANTIZATION_SCALE } from './quantization.js';
 
 export const CONTRACT_SCHEMA_VERSION = '1.0.0' as const;
 export const MAX_CHAT_WIDTH_PX = 220 as const;
-export const MAX_CATALOG_ITEMS = 5000 as const;
 
 // Loose, data-driven identifiers — taxonomy and ID format live in catalog data, not rigid enums.
 export const CategorySchema = z.string().trim().min(1).max(32);
@@ -35,12 +34,12 @@ export const CatalogItemSchema = z.object({
 });
 export type CatalogItem = z.infer<typeof CatalogItemSchema>;
 
-export const CatalogSchema = z.array(CatalogItemSchema).min(1).max(MAX_CATALOG_ITEMS);
+export const CatalogSchema = z.array(CatalogItemSchema).min(1);
 
 export const ManifestSchema = z.object({
   schema_version: z.literal(CONTRACT_SCHEMA_VERSION),
   bundle_version: z.string().regex(/^\d{4}\.\d{2}\.\d{2}(\.\d+)?$/),
-  count: z.number().int().min(1).max(MAX_CATALOG_ITEMS),
+  count: z.number().int().positive(),
   embedding: z.object({
     model: z.string().min(1),
     input_field: z.enum(['text', 'input']).optional().default('text'),

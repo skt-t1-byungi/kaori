@@ -1,10 +1,14 @@
 # Roadmap
 
-## Current stage · Wave 3A
+## Wave 3 complete · local release candidate
 
-The [release candidate](../data/published/manifest.json) contains 4,821 faces in five locales. The initial run reached 5,000 including the seed. Review held back 183 additions and added four new expressions. The original 500 IDs are still present. The [benchmark](benchmark.md) explains what changed, where ranking improved and where it became harder to find a particular face.
+The [local release candidate](../data/published/manifest.json) is **2026.12.13.4842**, with **4,842 faces** in five locales. Initial collection reached 5,000 including the seed. Review set aside 183 and added four, leaving 4,821. The first [local trend update](growth.md#produce-a-local-update) added 21 without changing any existing entry or vector. All 500 original IDs remain. The 5,000 figure is a collection goal. Additions can continue beyond it. See the [benchmark](benchmark.md) for search quality and timing.
 
-The [local production workflow](growth.md) supports two jobs. Initial collection screens source pages in bulk. Routine updates build small proposals against the current catalog. Neither job publishes a release. [Source notices](../NOTICE), evaluation fixtures, a local review workbench and a reproducible bundle are included in the checkout.
+The production run drew on ten Korean topics. Of 95 drawings, 80 were new attempts and 15 came from the trials. Two expressions qualified for the keyword `이거지`, both showing group agreement. Nineteen others qualified as everyday replies. The remaining 74 stayed out of the release candidate. The run used nine blind comparison pairs as optional tie breakers. Replaying the same checks without any votes produced the same selection. These figures describe one run.
+
+The source and serving files include the 21 additions. A later ten-topic comparison used the older 4,821-face snapshot. Of the 18 drawings that passed, three were already in the release candidate. The comparison produced no proposal and changed no catalog entries.
+
+[Future updates](growth.md#produce-a-local-update) run on demand. They start with fresh Korean-first discovery against the current bundle. Keep the existing catalog and vectors intact, give eligible blank search readings one independent retry and require corroboration for a name. Personal ratings are optional. A run can return zero additions. Public release and further collection are independent of this milestone.
 
 ## Public release · pending
 

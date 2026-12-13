@@ -5,6 +5,22 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { createReviewServer } from './review-workbench.mjs';
 
+test('neighbor scores are rounded only for display and exact ties use numeric IDs', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-neighbors-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const catalog = ['0001', '0002', '10000', '9999'].map(id => ({ id: 'kao_' + id, text: id, tags: {} }));
+  fs.writeFileSync(path.join(dir, 'catalog.json'), JSON.stringify(catalog));
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ embedding: { dims: 2 }, artifacts: {} }));
+  fs.writeFileSync(path.join(dir, 'vectors_int8.bin'), Buffer.from([127, 1, 127, 0, 127, 1, 127, 1]));
+  const server = createReviewServer({ inboxPath: path.join(dir, 'inbox.jsonl'), publishedDir: dir });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/seed?limit=1');
+  const { neighbors } = (await response.json()).items[0].diag;
+  assert.deepEqual(neighbors.map(n => n.id), ['kao_9999', 'kao_10000', 'kao_0002']);
+  assert.equal(neighbors[0].score.toFixed(3), neighbors[2].score.toFixed(3));
+});
+
 test('review-workbench handles keep, edited_keep, reject, undo, hygiene, duplicates, CSRF origin, and 413 cap in isolation', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-review-test-'));
   const inboxPath = path.join(tmp, 'inbox.jsonl');

@@ -17,7 +17,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import { createApp, type KaoriEnv } from '../src/app.js';
 import { buildEdgeCacheRequest, LruCache } from '../src/cache.js';
-import { extractEmbeddingVector, localizedCaption, rankPacked, type KaoriBundle } from '../src/search.js';
+import { extractEmbeddingVector, localizedCaption, rankLexicalFallback, rankPacked, type KaoriBundle } from '../src/search.js';
 import {
   classifyStatusBucket,
   type AnalyticsEngineDataPointLike,
@@ -178,6 +178,25 @@ describe('@kaori/api', () => {
       }
     }
     expect(() => rankPacked(bundle, query.slice(1), 5, 'auto', '')).toThrow(/dimensions/);
+  });
+
+  it('keeps older exact matches visible when tied IDs cross 9999 in either search mode', () => {
+    const bundle = createTestBundle({ dims: 8 });
+    const expected = [
+      'kao_0001', 'kao_0529', 'kao_0683', 'kao_1533', 'kao_2191', 'kao_9999', 'kao_10000',
+      'other', 'other-02', 'other-2', 'other-10',
+    ];
+    const term = '瞪大眼';
+    const item = bundle.catalog[0]!;
+    bundle.catalog = [...expected].reverse().map(id => ({ ...item, id, tags: { ...item.tags, 'zh-hans': [term] } }));
+    const query = quantizeInt8(makeBasisVector(0, 8), 8);
+    bundle.vectors = new Int8Array(expected.length * 8);
+    bundle.catalog.forEach((_, i) => bundle.vectors.set(query, i * 8));
+    for (const limit of [5, expected.length]) {
+      const ids = expected.slice(0, limit);
+      expect(rankPacked(bundle, query, limit, 'zh-hans', term).map(x => x.id)).toEqual(ids);
+      expect(rankLexicalFallback(bundle, term, limit, 'zh-hans').map(x => x.id)).toEqual(ids);
+    }
   });
 
   it('serves /v1/health reflecting manifest model, dims, count, and ai_binding', async () => {

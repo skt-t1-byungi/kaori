@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 import { buildDocText, CatalogSchema, ManifestSchema, normalizeQuery, quantizeInt8, splitCaption } from '../../../packages/contract/dist/index.js';
 import { display, readSource, SOURCE, writeBundle } from '../build-bundle.mjs';
 export { display };
@@ -22,12 +23,13 @@ const bundleHashes = dir => names.map(f => sha(bytes(path.join(dir, f))));
 export const fingerprint = () => hash([
   json(seedManifest).artifacts.catalog_sha256, sha(bytes(seedVectors)), sha(bytes(seedManifest)), sha(bytes(source)), sha(bytes(golden)),
 ]);
-export const currentFingerprint = () => hash([...bundleHashes(published), sha(bytes(SOURCE)), sha(bytes(golden))]);
+const catalogFingerprint = (hashes, sourceHash) => hash([...hashes, sourceHash, sha(bytes(golden))]);
+export const currentFingerprint = () => catalogFingerprint(bundleHashes(published), sha(bytes(SOURCE)));
 export const exact = text => text.normalize('NFC').replace(/\s/gu, '');
 export const lexical = (catalog, q) => rankLexicalFallback({ catalog }, normalizeQuery(q), 5).map(x => x.id);
 export const docKey = (item, settings) => hash([settings, buildDocText(item)]);
 // A curated catalog may have gaps. Appending at catalog.length can reuse a live ID.
-export const lastId = catalog => Math.max(0, ...catalog.map(x => Number(/^kao_(\d+)$/.exec(x.id)?.[1] ?? 0)));
+export const lastId = catalog => catalog.reduce((max, { id }) => Math.max(max, Number(/^kao_(\d+)$/.exec(id)?.[1] ?? 0)), 0);
 export const script = {
   ko: /[가-힣ㄱ-ㅎㅏ-ㅣ]/u, en: /[a-z]/iu, ja: /[ぁ-ヿ一-鿿]/u,
   'zh-hans': /[一-鿿]/u, 'zh-hant': /[一-鿿]/u,
@@ -88,20 +90,43 @@ export function baseline() {
 // Refresh from the deployed candidate, while initial runs and the recorded pilot
 // remain reproducible against the untouched 500-item checkpoint.
 export function currentBaseline() {
-  const id = currentFingerprint();
+  return loadBaseline(published, SOURCE, currentFingerprint());
+}
+
+// Compare against the exact inputs recorded by an earlier run. Never create the
+// archive or make it the target of currentFingerprint()'s staging check.
+export function snapshotBaseline(dir, expectedId) {
+  const target = path.resolve(dir);
+  const real = fs.realpathSync(target);
+  // macOS resolves /tmp and /var through /private.
+  assert(real === target || real === '/private' + target, 'Symlink in snapshot directory');
+  for (const name of [...names, 'catalog.jsonl']) {
+    assert(fs.lstatSync(path.join(real, name)).isFile(), 'Symlink or non-file in snapshot');
+  }
+  return loadBaseline(real, path.join(real, 'catalog.jsonl'), expectedId);
+}
+
+function loadBaseline(dir, file, expectedId) {
+  const files = names.map(name => bytes(path.join(dir, name)));
+  const hashes = files.map(sha);
+  const { seed, aliases, sourceHash } = readSource(file);
+  const id = catalogFingerprint(hashes, sourceHash);
+  assert.equal(id, expectedId, 'STALE: baseline fingerprint mismatch');
+  const [catalogBytes, vectors, manifestBytes] = files;
+  const manifest = JSON.parse(manifestBytes);
+  ManifestSchema.parse(manifest);
   const base = baseline();
-  const { seed, aliases, sourceHash } = readSource();
-  const manifest = json(path.join(published, 'manifest.json'));
-  const vectors = bytes(path.join(published, names[1]));
   const { embedding, artifacts } = manifest;
   assert.equal(artifacts.source_sha256, sourceHash, 'Stale source');
   assert.deepEqual(embedding, base.embedding, 'Rebuild the frozen question vectors before changing models');
-  assert.equal(sha(vectors), artifacts.vectors_sha256);
+  assert.equal(artifacts.vectors_file, names[1]);
+  assert.equal(artifacts.vectors_byte_length, vectors.length);
+  assert.equal(hashes[1], artifacts.vectors_sha256);
   assert.equal(vectors.length, seed.length * embedding.dims);
   assert.equal(seed.length, manifest.count);
   const catalog = display(seed, aliases);
-  assert.equal(sha(bytes(path.join(published, names[0]))), artifacts.catalog_sha256);
-  assert.deepEqual(catalog, json(path.join(published, names[0])));
+  assert.equal(hashes[0], artifacts.catalog_sha256);
+  assert.deepEqual(catalog, JSON.parse(catalogBytes));
   inspectCatalog(catalog);
   const rows = new Map(seed.map((item, i) => [docKey(item, embedding),
     vectors.subarray(i * embedding.dims, (i + 1) * embedding.dims)]));
@@ -177,9 +202,19 @@ export async function queryRanker(base, embed, phrases) {
   };
 }
 
+// Current-catalog runs may only append. The original seed audit can still
+// repair an entry before its first release.
+export function checkAppend(base, seed, bundle) {
+  assert(isDeepStrictEqual(seed.slice(0, base.seed.length), base.seed), 'Existing source changed');
+  assert(isDeepStrictEqual(bundle.catalog.slice(0, base.catalog.length), base.catalog), 'Existing lookup changed');
+  const prefix = bundle.vectors.subarray(0, base.vectors.length);
+  assert(Buffer.from(prefix).equals(Buffer.from(base.vectors)), 'Existing vectors changed');
+}
+
 // Serialize to a new temporary directory, then read back exactly what would ship.
-export function stage(base, dir, seed, aliases, bundle, scores) {
+export function stage(base, dir, seed, aliases, bundle, scores, sourceHash) {
   assert.equal(base.aliases ? currentFingerprint() : fingerprint(), base.id, 'STALE');
+  if (base.aliases) checkAppend(base, seed, bundle);
   assert.deepEqual(bundle.catalog, display(seed, [...(base.aliases ?? []), ...aliases]));
   assert.deepEqual(bundle.manifest.embedding, base.embedding);
   const rows = mapping(base, seed, bundle.vectors);
@@ -190,7 +225,7 @@ export function stage(base, dir, seed, aliases, bundle, scores) {
     ...bundle.manifest,
     bundle_version: new Date().toISOString().slice(0, 10).replaceAll('-', '.') + '.' + seed.length,
     eval_scores: scores.semantic.scores,
-  });
+  }, sourceHash);
   ManifestSchema.parse(manifest);
   assert.equal(manifest.eval_scores.eval_set_size, base.questions.length);
   execFileSync(process.execPath, [path.join(root, 'packages/contract/dist/validate-bundle.js'), dir], { stdio: 'pipe' });

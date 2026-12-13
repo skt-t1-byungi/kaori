@@ -90,12 +90,15 @@ const selectors = { ja: /^\/memes\/[^/]+\/?$/, en: /^\/memes\/[^/]+\.html$/, 'zh
 const bot = 'KaoriFactory';
 const allowed = new Set([...Object.values(feeds).map(x => new URL(x).origin), 'https://public.api.bsky.app']);
 
-export function publicReader(remaining) {
+export function publicReader(remaining, additionalOrigins = []) {
+  const permitted = new Set([...allowed, ...additionalOrigins]);
   const rules = new Map();
-  async function read(url) {
+  async function read(url, image) {
     const res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(Math.min(12000, remaining())), headers: { 'User-Agent': bot } });
     if (url.pathname === '/robots.txt' && res.status === 404) return '';
     if (!res.ok) throw new Error('HTTP_' + res.status);
+    const type = res.headers.get('content-type')?.split(';')[0];
+    if (image && !['image/jpeg', 'image/png', 'image/webp'].includes(type)) throw new Error('NOT_IMAGE');
     const parts = [];
     let size = 0;
     for await (const chunk of res.body) {
@@ -103,15 +106,16 @@ export function publicReader(remaining) {
       if (size > 3_000_000) throw new Error('TOO_LARGE');
       parts.push(chunk);
     }
-    return Buffer.concat(parts).toString();
+    const bytes = Buffer.concat(parts);
+    return image ? { bytes, type } : bytes.toString();
   }
-  return async address => {
+  return async (address, { image = false } = {}) => {
     const url = new URL(address);
-    assert(allowed.has(url.origin));
+    assert(permitted.has(url.origin) && !url.username && !url.password);
     const robots = new URL('/robots.txt', url);
     if (!rules.has(url.origin)) rules.set(url.origin, robotsParser(robots.href, await read(robots)));
     if (!rules.get(url.origin).isAllowed(address, bot)) throw new Error('DISALLOWED');
-    return read(url);
+    return read(url, image);
   };
 }
 

@@ -18,6 +18,7 @@ import { DEFAULT_INBOX_PATH, KAORI_DIR } from '../../packages/contract/dist/loca
 import { int8RowCosine } from '../../packages/contract/dist/quantization.js';
 import {
   checkKaomojiHygiene,
+  compareCatalogIds,
   computeLexicalFallbackScore,
   estimateDisplayCells,
   hasPictographicEmoji,
@@ -29,6 +30,7 @@ const MAX_BODY_BYTES = 8 * 1024;
 export const REJECT_REASONS = ['broken', 'too_long', 'cringe', 'duplicate', 'vague'];
 
 const stripWs = (s) => s.replace(/\s+/g, '');
+const byScore = (a, b) => b.score - a.score || compareCatalogIds(a.id, b.id);
 
 function writeAtomic(filePath, content) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
@@ -188,20 +190,20 @@ export function createReviewServer(opts = {}) {
       const idx = vecIndex.indexById.get(selfId);
       const row = vecIndex.matrix.subarray(idx * vecIndex.dims, (idx + 1) * vecIndex.dims);
       return vecIndex.pubCatalog
-        .map((it, i) => (it.id === selfId ? null : { id: it.id, text: it.text, category: it.category, metric: 'cosine', score: Number(int8RowCosine(row, vecIndex.matrix, i, vecIndex.dims).toFixed(3)) }))
+        .map((it, i) => (it.id === selfId ? null : { id: it.id, text: it.text, category: it.category, metric: 'cosine', score: int8RowCosine(row, vecIndex.matrix, i, vecIndex.dims) }))
         .filter(Boolean)
-        .sort((a, b) => b.score - a.score)
+        .sort(byScore)
         .slice(0, 3);
     }
     const bg = charBigrams(text);
     const nq = normalizeQuery(query);
     return catalog
       .map((it, i) => {
-        const score = Number(Math.max(jaccard(bg, bigrams[i]), nq ? computeLexicalFallbackScore(nq, it) * 0.75 : 0).toFixed(3));
+        const score = Math.max(jaccard(bg, bigrams[i]), nq ? computeLexicalFallbackScore(nq, it) * 0.75 : 0);
         return score > 0 ? { id: it.id, text: it.text, category: it.category, metric: 'lexical', score } : null;
       })
       .filter(Boolean)
-      .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+      .sort(byScore)
       .slice(0, 3);
   }
 

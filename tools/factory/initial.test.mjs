@@ -9,21 +9,28 @@ import { arrange, chosen, queue, languageRisk, screen } from './growth/selection
 import { expandRows } from './growth/label.mjs';
 import { mapSheets } from './growth/production.mjs';
 import { probes, protect } from './growth/verify.mjs';
-import { baseline } from './growth/baseline.mjs';
+import { baseline, lastId } from './growth/baseline.mjs';
+import { withIds } from './growth/batch.mjs';
 import { CatalogSchema, ManifestSchema } from '../../packages/contract/dist/index.js';
 
-test('plan is offline, upper bounds explicit, existing fingerprint is unchanged', async () => {
+test('offline planning accepts targets beyond 5,000 and keeps job and budget checks', async () => {
   assert.equal(settings([]).mode, 'plan');
-  for (const bad of ['--jobs=5', '--mode=publish', '--target=5001', '--target=NaN', '--target=500', '--max-usd=2'])
+  for (const bad of ['--jobs=5', '--mode=publish', '--target=500.5', '--target=NaN', '--target=500', '--max-usd=2'])
     assert.throws(() => settings([bad]));
-  const plan = await run(settings(['--target=5000']));
+  const plan = await run(settings(['--target=10001']));
   assert.equal(plan.originals, 33134);
+  assert.equal(plan.target, 10001);
+});
+
+test('the catalog and manifest accept 5,001 new rows and five-digit IDs', () => {
   const base = baseline();
-  const rows = Array.from({ length: 5000 }, () => base.catalog[0]);
-  assert(CatalogSchema.safeParse(rows).success);
-  assert(!CatalogSchema.safeParse([...rows, rows[0]]).success);
-  assert(ManifestSchema.safeParse({ ...base.manifest, count: 5000 }).success);
-  assert(!ManifestSchema.safeParse({ ...base.manifest, count: 5001 }).success);
+  const candidates = Array.from({ length: 5001 }, () => ({ item: base.catalog[0] }));
+  const catalog = CatalogSchema.parse(withIds(candidates, 5000).map(x => x.item));
+  assert.equal(catalog.at(-1).id, 'kao_10001');
+  assert.equal(lastId(catalog), 10001);
+  assert(ManifestSchema.safeParse({ ...base.manifest, count: catalog.length }).success);
+  assert(!CatalogSchema.safeParse([]).success);
+  for (const count of [0, -1, 5000.5]) assert(!ManifestSchema.safeParse({ ...base.manifest, count }).success);
 });
 
 test('local CLI rejects overages, absent receipts and unapproved models; rate limits with reset can resume', () => {

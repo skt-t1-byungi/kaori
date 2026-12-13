@@ -176951,5 +176951,746 @@
       "has_emoji": true,
       "rich_unicode": true
     }
+  },
+  {
+    "id": "kao_5005",
+    "text": "ヽ(≧▽≦)ノ📕✨",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "책 자랑",
+        "신나"
+      ],
+      "en": [
+        "new book",
+        "so excited"
+      ],
+      "ja": [
+        "本ゲット",
+        "わくわく"
+      ],
+      "zh-hans": [
+        "新书",
+        "好兴奋"
+      ],
+      "zh-hant": [
+        "新書",
+        "好興奮"
+      ]
+    },
+    "caption": "책 들고 반짝이며 신남. excitedly holding up a book.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 99,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5006",
+    "text": "(￣ρ￣)っ📖zZ",
+    "category": "tired",
+    "tags": {
+      "ko": [
+        "책 읽다 잠",
+        "졸려"
+      ],
+      "en": [
+        "reading then dozing",
+        "so sleepy"
+      ],
+      "ja": [
+        "読書中に寝落ち",
+        "眠い"
+      ],
+      "zh-hans": [
+        "看书睡着",
+        "好困"
+      ],
+      "zh-hant": [
+        "看書睡著",
+        "好睏"
+      ]
+    },
+    "caption": "책 읽다 졸음. Dozing off while reading.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 90,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5007",
+    "text": "↓↓ σ(;ᗒᗣᗕ;)",
+    "category": "sad",
+    "tags": {
+      "ko": [
+        "울먹이는 나",
+        "속상해"
+      ],
+      "en": [
+        "sobbing me",
+        "so upset"
+      ],
+      "ja": [
+        "泣きそうな私",
+        "つらい"
+      ],
+      "zh-hans": [
+        "哭唧唧的我",
+        "好委屈"
+      ],
+      "zh-hant": [
+        "哭唧唧的我",
+        "好委屈"
+      ]
+    },
+    "caption": "울먹이며 자기 가리킴. Sobbing, pointing at self.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 85,
+      "display_cells": 11,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5008",
+    "text": "(´；ω；`)ﾉ👏",
+    "category": "grateful",
+    "tags": {
+      "ko": [
+        "감동 박수",
+        "눈물 나"
+      ],
+      "en": [
+        "teary applause",
+        "so moved"
+      ],
+      "ja": [
+        "感動の拍手",
+        "泣ける"
+      ],
+      "zh-hans": [
+        "感动鼓掌",
+        "好感动"
+      ],
+      "zh-hant": [
+        "感動鼓掌",
+        "好感動"
+      ]
+    },
+    "caption": "눈물 흘리며 박수 침. Teary-eyed clapping.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 84,
+      "display_cells": 12,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5009",
+    "text": "(｀Д´)✋📕🚫",
+    "category": "angry",
+    "tags": {
+      "ko": [
+        "책 거부 화남",
+        "싫어"
+      ],
+      "en": [
+        "angry book refusal",
+        "no way"
+      ],
+      "ja": [
+        "本を拒否して怒る",
+        "いやだ"
+      ],
+      "zh-hans": [
+        "生气拒绝看书",
+        "不要"
+      ],
+      "zh-hant": [
+        "生氣拒絕看書",
+        "不要"
+      ]
+    },
+    "caption": "화내며 책을 거절함. Angrily refusing a book.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 94,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5010",
+    "text": "≡≡┏( ˙-˙ )┛🏢",
+    "category": "work",
+    "tags": {
+      "ko": [
+        "출근 달리기",
+        "지각이다"
+      ],
+      "en": [
+        "rushing to work",
+        "running late"
+      ],
+      "ja": [
+        "出勤ダッシュ",
+        "遅刻だ"
+      ],
+      "zh-hans": [
+        "赶着上班",
+        "要迟到了"
+      ],
+      "zh-hant": [
+        "趕著上班",
+        "要遲到了"
+      ]
+    },
+    "caption": "건물로 급히 달려감. Rushing toward the office building.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 98,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5011",
+    "text": "✋(－_－;)✋",
+    "category": "conflicted",
+    "tags": {
+      "ko": [
+        "두 손 들고 진땀",
+        "잠깐만"
+      ],
+      "en": [
+        "hands up nervously",
+        "wait wait"
+      ],
+      "ja": [
+        "両手あげて焦る",
+        "ちょっと待って"
+      ],
+      "zh-hans": [
+        "举手冒汗",
+        "等一下"
+      ],
+      "zh-hant": [
+        "舉手冒汗",
+        "等一下"
+      ]
+    },
+    "caption": "땀 흘리며 두 손 들어 멈춤. Sweating with both hands up.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 83,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5012",
+    "text": "( ˙ ˙ )⇄🪥ᗜ",
+    "category": "blank",
+    "tags": {
+      "ko": [
+        "양치 중",
+        "이 닦기"
+      ],
+      "en": [
+        "brushing teeth",
+        "bedtime routine"
+      ],
+      "ja": [
+        "歯みがき中",
+        "歯をみがく"
+      ],
+      "zh-hans": [
+        "正在刷牙",
+        "刷牙"
+      ],
+      "zh-hant": [
+        "正在刷牙",
+        "刷牙"
+      ]
+    },
+    "caption": "무표정하게 칫솔로 양치함. Blankly brushing teeth.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 77,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5013",
+    "text": "(￣□￣)ノ📣",
+    "category": "blank",
+    "tags": {
+      "ko": [
+        "확성기 외침",
+        "공지"
+      ],
+      "en": [
+        "megaphone shout",
+        "announcement"
+      ],
+      "ja": [
+        "メガホンで叫ぶ",
+        "お知らせ"
+      ],
+      "zh-hans": [
+        "拿喇叭喊话",
+        "通知"
+      ],
+      "zh-hant": [
+        "拿喇叭喊話",
+        "通知",
+        "拿大聲公喊話",
+        "公告"
+      ]
+    },
+    "caption": "무표정으로 확성기를 들고 외침. Blank-faced shouting into a megaphone.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 78,
+      "display_cells": 9,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5014",
+    "text": "(￣ε￣)ﾉ~♪",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "휘파람 불기",
+        "모르는 척"
+      ],
+      "en": [
+        "whistling innocently",
+        "la la la"
+      ],
+      "ja": [
+        "口笛を吹く",
+        "知らんぷり"
+      ],
+      "zh-hans": [
+        "吹口哨",
+        "装没事"
+      ],
+      "zh-hant": [
+        "吹口哨",
+        "裝沒事"
+      ]
+    },
+    "caption": "입을 내밀고 휘파람 불며 손 흔듦. Whistling with pursed lips and a wave.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 65,
+      "display_cells": 8,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5015",
+    "text": "(≧▽≦)👍(•ᴗ•)👍(ᵔᴗᵔ)👍",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "단체 엄지척",
+        "좋아요",
+        "이거지"
+      ],
+      "en": [
+        "group thumbs up",
+        "nice job"
+      ],
+      "ja": [
+        "みんなでグッド",
+        "いいね"
+      ],
+      "zh-hans": [
+        "一起点赞",
+        "赞"
+      ],
+      "zh-hant": [
+        "一起點贊",
+        "一起按讚",
+        "讚"
+      ]
+    },
+    "caption": "셋이 함께 엄지척하며 웃음. Three smiling faces giving thumbs up.",
+    "source": "part_combo",
+    "traits": {
+      "chat_width_px": 152,
+      "display_cells": 21,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5016",
+    "text": "＼(￣ー￣)!!",
+    "category": "blank",
+    "tags": {
+      "ko": [
+        "무표정 손들기",
+        "덤덤"
+      ],
+      "en": [
+        "deadpan arm raise",
+        "meh"
+      ],
+      "ja": [
+        "無表情で手を挙げる",
+        "しれっと"
+      ],
+      "zh-hans": [
+        "面无表情举手",
+        "淡定"
+      ],
+      "zh-hant": [
+        "面無表情舉手",
+        "淡定"
+      ]
+    },
+    "caption": "덤덤하게 팔을 들고 외침. Deadpan raising an arm and exclaiming.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 67,
+      "display_cells": 10,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5017",
+    "text": "🛏️⇠⇠( ᴗ_ᴗ )",
+    "category": "tired",
+    "tags": {
+      "ko": [
+        "침대로 직행",
+        "졸려"
+      ],
+      "en": [
+        "off to bed",
+        "so sleepy"
+      ],
+      "ja": [
+        "ベッドへ直行",
+        "眠い"
+      ],
+      "zh-hans": [
+        "奔向床铺",
+        "好困"
+      ],
+      "zh-hant": [
+        "奔向床鋪",
+        "好睏"
+      ]
+    },
+    "caption": "졸린 얼굴로 침대로 향함. Sleepy face heading to bed.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 84,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5018",
+    "text": "(¬‿¬)σ🍞",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "빵 찜하기",
+        "이거 내 거"
+      ],
+      "en": [
+        "smirk at bread",
+        "dibs on this"
+      ],
+      "ja": [
+        "パン狙い",
+        "これもらう"
+      ],
+      "zh-hans": [
+        "盯上面包",
+        "这个归我"
+      ],
+      "zh-hant": [
+        "這個歸我",
+        "盯上麵包"
+      ]
+    },
+    "caption": "능글맞게 빵을 가리키는 얼굴. Smirking and pointing at bread.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 63,
+      "display_cells": 8,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5019",
+    "text": "(っ˘ω˘)っ🍞✨",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "빵 줄게",
+        "나눠 먹자"
+      ],
+      "en": [
+        "bread for you",
+        "sharing snack"
+      ],
+      "ja": [
+        "パンどうぞ",
+        "おすそわけ"
+      ],
+      "zh-hans": [
+        "给你面包",
+        "分享一下"
+      ],
+      "zh-hant": [
+        "給你麵包",
+        "分享一下"
+      ]
+    },
+    "caption": "빵을 건네며 흐뭇한 얼굴. Content face offering bread.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 95,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5020",
+    "text": "🎉ヽ( ᐛ )ノ⇢🏠",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "파티 끝 귀가",
+        "집에 갈래"
+      ],
+      "en": [
+        "party over going home",
+        "heading home"
+      ],
+      "ja": [
+        "パーティー後帰宅",
+        "帰ります"
+      ],
+      "zh-hans": [
+        "派对结束回家",
+        "回家啦"
+      ],
+      "zh-hant": [
+        "派對結束回家",
+        "回家啦"
+      ]
+    },
+    "caption": "파티 후 집으로 달려감. Leaving the party, heading home.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 103,
+      "display_cells": 14,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5021",
+    "text": "(＾▽＾)b(･∀･)b(･ᴗ･)b",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "다같이 엄지척",
+        "좋아요",
+        "이거지"
+      ],
+      "en": [
+        "group thumbs up",
+        "sounds good"
+      ],
+      "ja": [
+        "みんなでグッド",
+        "いいね"
+      ],
+      "zh-hans": [
+        "一起点赞",
+        "好的"
+      ],
+      "zh-hant": [
+        "一起點贊",
+        "好的",
+        "一起按讚"
+      ]
+    },
+    "caption": "셋이 엄지 척. Three faces giving thumbs up.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 140,
+      "display_cells": 20,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5022",
+    "text": "ヽ(￣д￣)ﾉ👏👏",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "영혼 없는 박수",
+        "대단하네"
+      ],
+      "en": [
+        "sarcastic clapping",
+        "wow great"
+      ],
+      "ja": [
+        "棒読み拍手",
+        "すごいね"
+      ],
+      "zh-hans": [
+        "敷衍鼓掌",
+        "真厉害呢"
+      ],
+      "zh-hant": [
+        "敷衍鼓掌",
+        "真厲害呢"
+      ]
+    },
+    "caption": "시큰둥한 표정으로 박수. Clapping with a deadpan face.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 100,
+      "display_cells": 12,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5023",
+    "text": "(･ᴗ･)ノ(ᵔᴗᵔ)ノ(≧ᴗ≦)ノ",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "셋이 손 흔들기",
+        "안녕"
+      ],
+      "en": [
+        "group wave",
+        "hi everyone"
+      ],
+      "ja": [
+        "みんなで手を振る",
+        "やっほー"
+      ],
+      "zh-hans": [
+        "一起挥手",
+        "大家好"
+      ],
+      "zh-hant": [
+        "一起揮手",
+        "大家好"
+      ]
+    },
+    "caption": "셋이 함께 손 흔들기. Three friends waving together.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 132,
+      "display_cells": 21,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5024",
+    "text": "✋(｀Д´;)✋",
+    "category": "surprised",
+    "tags": {
+      "ko": [
+        "두손 들고 당황",
+        "헉"
+      ],
+      "en": [
+        "hands up panic",
+        "whoa"
+      ],
+      "ja": [
+        "両手上げ焦り",
+        "うわっ"
+      ],
+      "zh-hans": [
+        "举手慌张",
+        "哇"
+      ],
+      "zh-hant": [
+        "舉手慌張",
+        "哇"
+      ]
+    },
+    "caption": "두 손 들고 당황한 얼굴. panicked face with both hands up.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 80,
+      "display_cells": 9,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5025",
+    "text": "·‹‹σ(;ᗜ;)",
+    "category": "sad",
+    "tags": {
+      "ko": [
+        "울면서 가리키기",
+        "너무해"
+      ],
+      "en": [
+        "teary pointing",
+        "so mean"
+      ],
+      "ja": [
+        "泣きながら指差し",
+        "ひどい"
+      ],
+      "zh-hans": [
+        "哭着指",
+        "太过分了"
+      ],
+      "zh-hant": [
+        "哭著指",
+        "太過分了"
+      ]
+    },
+    "caption": "눈물 흘리며 손가락질하는 얼굴. Teary face pointing.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 55,
+      "display_cells": 9,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
   }
 ]

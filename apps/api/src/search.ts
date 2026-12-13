@@ -1,5 +1,6 @@
 import {
   chineseScript,
+  compareCatalogIds,
   createSearchIndex,
   quantizeInt8,
   scoreAllInt8,
@@ -114,7 +115,7 @@ export function searchIndex(catalog: CatalogItem[]) {
 }
 
 type Scored = { item: CatalogItem; score: number };
-const byScore = (a: Scored, b: Scored) => b.score - a.score || a.item.id.localeCompare(b.item.id);
+const byScore = (a: Scored, b: Scored) => b.score - a.score || compareCatalogIds(a.item.id, b.item.id);
 
 export function present(
   scored: readonly Scored[],

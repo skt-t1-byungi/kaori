@@ -51,7 +51,7 @@ test('offline default, strict caps, containment, lock and record integrity', asy
 
 test('new sizes compare only with the same protocol and golden set', () => {
   const scores = base.semantic.evalScores;
-  for (const n of [499, 501]) checkRegression(scores, { ...scores, scope: `catalog-${n}-multilingual-exact-gold` });
+  for (const n of [499, 501, 5001, 10001]) checkRegression(scores, { ...scores, scope: `catalog-${n}-multilingual-exact-gold` });
   for (const change of [{ scope: 'unscored' }, { protocol_sha256: 'a'.repeat(64) }, { eval_set_size: 215 },
     { eval_set_sha256: '0'.repeat(64) }, { mrr_at_10: scores.mrr_at_10 - 0.02 }]) {
     assert.throws(() => checkRegression(scores, { ...scores, ...change }));
@@ -225,8 +225,10 @@ test('provider boundary reserves cost before sending and fails closed on missing
 });
 
 test('assigns IDs after the last surviving number and holds unseen language tags after repair', async () => {
-  const catalog = base.catalog.map((x, i) => i ? x : { ...x, id: 'kao_0910' });
-  assert.equal(replay(catalog).candidates[0].item.id, 'kao_0911');
+  for (const [id, next] of [['kao_0910', 'kao_0911'], ['kao_9999', 'kao_10000'], ['kao_10000', 'kao_10001']]) {
+    const catalog = base.catalog.map((x, i) => i ? x : { ...x, id });
+    assert.equal(replay(catalog).candidates[0].item.id, next);
+  }
   const copy = { ...base, rows: new Map(base.rows) };
   const candidate = structuredClone(draft.candidates[0]);
   // Five older items will win the exact match tie in Korean.

@@ -5,7 +5,6 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
-import { MAX_CATALOG_ITEMS } from '../../packages/contract/dist/index.js';
 import { discoverAuth } from './embeddings.mjs';
 import { subscription } from './growth/local.mjs';
 import { alternatives, audit } from './growth/audit.mjs';
@@ -26,7 +25,7 @@ export function settings(args) {
   const target = Number(values.target ?? 600);
   const jobs = Number(values.jobs ?? 2);
   assert(['plan', 'audit', 'run', 'verify'].includes(mode));
-  assert(Number.isInteger(target) && target > 500 && target <= MAX_CATALOG_ITEMS);
+  assert(Number.isSafeInteger(target) && target > 500);
   assert([1, 2, 3, 4].includes(jobs));
   return { mode, target, jobs, work: values['work-dir'] ?? path.join(os.homedir(), '.kaori/initial') };
 }
@@ -235,9 +234,8 @@ export async function run(opts) {
         completed: Date.now(),
       };
       saveRecord(child(dir, 'review-' + index + '.json'), { ...stats, approved, vectors });
-      const capacity = MAX_CATALOG_ITEMS - total();
-      state.rows.push(...approved.slice(0, capacity));
-      state.vectors.push(...vectors.slice(0, capacity));
+      state.rows.push(...approved);
+      state.vectors.push(...vectors);
       state.stats.push(stats);
       state.page++;
       saveRecord(progress, state);
