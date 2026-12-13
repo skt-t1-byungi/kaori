@@ -177695,37 +177695,39 @@
   },
   {
     "id": "kao_5026",
-    "text": "💼(－_－)︙🏢",
+    "text": "(∪｡∪)💼→🏢(꒪⌓꒪)",
     "category": "tired",
     "tags": {
       "ko": [
-        "출근 무표정",
-        "회사 가기 싫다",
+        "얼떨결에 출근",
         "회사에 와졌어",
-        "회사에와졌어"
+        "회사에와졌어",
+        "눈이 번쩍"
       ],
       "en": [
-        "commute blank face",
-        "work again"
+        "sleepy commute",
+        "wide awake"
       ],
       "ja": [
-        "無表情出勤",
-        "会社行きたくない"
+        "寝ぼけて出勤",
+        "目が覚めた"
       ],
       "zh-hans": [
-        "面无表情上班",
-        "不想上班"
+        "一睁眼就到公司了",
+        "睡眼惺忪",
+        "通勤路上"
       ],
       "zh-hant": [
-        "面無表情上班",
-        "不想上班"
+        "一睜眼就到公司了",
+        "睡眼惺忪",
+        "通勤路上"
       ]
     },
-    "caption": "서류가방 들고 무표정, 회사 앞. blank-faced with briefcase by office.",
+    "caption": "눈을 감고 가방을 든 모습에서 사무실 앞에 멍하니 선 모습으로 바뀐다. A sleepy face with a briefcase turns into a stunned stare outside an office.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 91,
-      "display_cells": 13,
+      "chat_width_px": 119,
+      "display_cells": 17,
       "has_emoji": true,
       "rich_unicode": true
     }
@@ -177916,37 +177918,42 @@
   },
   {
     "id": "kao_5032",
-    "text": "💨(ง •̀○•́)ノ🏀",
+    "text": "💨(ง •̀o•́)つ↕🏀",
     "category": "playful",
     "tags": {
       "ko": [
         "숨찬 농구",
-        "운동",
+        "농구공 드리블",
         "후스 후스",
-        "후스후스"
+        "후스후스",
+        "운동"
       ],
       "en": [
-        "panting basketball",
-        "exercise"
+        "basketball dribble",
+        "out of breath",
+        "basketball practice"
       ],
       "ja": [
         "息切れバスケ",
-        "運動"
+        "ドリブル",
+        "バスケの練習"
       ],
       "zh-hans": [
-        "喘气打球",
-        "运动"
+        "篮球运球",
+        "喘着气打球",
+        "练球"
       ],
       "zh-hant": [
-        "喘氣打球",
-        "運動"
+        "籃球運球",
+        "喘著氣打球",
+        "練球"
       ]
     },
-    "caption": "숨차게 농구공 던짐. Panting while tossing basketball.",
+    "caption": "입을 동그랗게 오므리고 숨을 몰아쉬며 농구공을 튀긴다. A player pants through pursed lips while dribbling a basketball.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 95,
-      "display_cells": 13,
+      "chat_width_px": 98,
+      "display_cells": 14,
       "has_emoji": true,
       "rich_unicode": true
     }
@@ -178169,36 +178176,44 @@
   },
   {
     "id": "kao_5041",
-    "text": "ฅ^•̀ω•́^☞✅",
+    "text": "⛑️ฅ(=ↀωↀ=)☞✅",
     "category": "happy",
     "tags": {
       "ko": [
-        "체크 완료 가리키기",
-        "완료"
+        "현장 고양이",
+        "안전 확인",
+        "체크 완료",
+        "요시"
       ],
       "en": [
+        "construction cat",
+        "safety check",
         "pointing at checkmark",
         "done"
       ],
       "ja": [
-        "チェックを指差す",
-        "完了",
-        "現場猫"
+        "現場猫",
+        "ヨシ",
+        "指差し確認",
+        "安全確認"
       ],
       "zh-hans": [
-        "指着打勾",
-        "搞定"
+        "工地猫",
+        "安全检查",
+        "指着对勾"
       ],
       "zh-hant": [
-        "指著打勾",
-        "搞定"
+        "工地貓",
+        "安全檢查",
+        "指著對勾",
+        "指著勾勾"
       ]
     },
-    "caption": "웃으며 체크 표시를 가리킴. smiling and pointing at a checkmark.",
+    "caption": "안전모 옆에서 고양이가 눈을 동그랗게 뜨고 체크 표시를 가리킨다. A wide-eyed cat next to a helmet points at a check mark.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 81,
-      "display_cells": 8,
+      "chat_width_px": 125,
+      "display_cells": 11,
       "has_emoji": true,
       "rich_unicode": true
     }
@@ -178278,35 +178293,41 @@
   },
   {
     "id": "kao_5046",
-    "text": "╮(￣▽￣)╭📺",
+    "text": "╮(¬‿¬)☞📺",
     "category": "ironic",
     "tags": {
       "ko": [
         "TV 으쓱",
-        "몰라",
-        "어쩔티비"
+        "어쩌라고",
+        "어쩔티비",
+        "어쩔TV",
+        "몰라"
       ],
       "en": [
         "tv shrug",
-        "whatever"
+        "smug comeback",
+        "pointing at the TV"
       ],
       "ja": [
-        "テレビ肩すくめ",
-        "知らない"
+        "テレビを指さす",
+        "だから何",
+        "肩をすくめる"
       ],
       "zh-hans": [
-        "电视耸肩",
-        "不知道"
+        "指着电视",
+        "那又怎样",
+        "耸肩"
       ],
       "zh-hant": [
-        "電視聳肩",
-        "不知道"
+        "指著電視",
+        "那又怎樣",
+        "聳肩"
       ]
     },
-    "caption": "TV 옆에서 으쓱하는 얼굴. Shrugging next to a TV.",
+    "caption": "한쪽 어깨를 으쓱하며 능청스럽게 텔레비전을 가리킨다. A smirking face shrugs and points at the TV.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 91,
+      "chat_width_px": 80,
       "display_cells": 9,
       "has_emoji": true,
       "rich_unicode": true
@@ -178350,73 +178371,85 @@
   },
   {
     "id": "kao_5048",
-    "text": "(^▽^;)👏",
+    "text": "👏( ◉▽◉ ;)💦",
     "category": "happy",
     "tags": {
       "ko": [
         "어색한 박수",
-        "짝짝",
-        "억텐"
+        "억지 텐션",
+        "억텐",
+        "억지웃음",
+        "짝짝"
       ],
       "en": [
         "awkward clapping",
-        "clap clap"
+        "forced enthusiasm",
+        "fake excitement"
       ],
       "ja": [
-        "苦笑い拍手",
-        "パチパチ"
+        "苦笑いで拍手",
+        "無理に盛り上げる",
+        "作り笑い"
       ],
       "zh-hans": [
         "尴尬鼓掌",
-        "啪啪"
+        "强颜欢笑",
+        "假装兴奋"
       ],
       "zh-hant": [
         "尷尬鼓掌",
-        "啪啪"
+        "強顏歡笑",
+        "假裝興奮"
       ]
     },
-    "caption": "땀 흘리며 웃고 박수. sheepish smile and clapping.",
+    "caption": "눈을 부릅뜨고 땀을 뻘뻘 흘리며 억지로 웃고 박수친다. A wide-eyed face forces a grin and claps, dripping with sweat.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 61,
-      "display_cells": 8,
+      "chat_width_px": 93,
+      "display_cells": 12,
       "has_emoji": true,
       "rich_unicode": true
     }
   },
   {
     "id": "kao_5049",
-    "text": "(¬‿¬)ﾉ🍦",
+    "text": "🎤( •̀_•́)つ🌰🍦",
     "category": "ironic",
     "tags": {
       "ko": [
-        "시큰둥 아이스크림",
-        "이거 먹어",
+        "바밤바",
+        "밤 아이스크림",
         "박성웅 바밤바 삼행시",
-        "박성웅바밤바삼행시"
+        "박성웅바밤바삼행시",
+        "바밤바 삼행시",
+        "정색 개그"
       ],
       "en": [
         "deadpan ice cream",
-        "here you go"
+        "chestnut ice cream",
+        "deadpan joke"
       ],
       "ja": [
-        "無表情アイス",
-        "はいどうぞ"
+        "栗のソフトクリーム",
+        "真顔でボケる",
+        "マイク"
       ],
       "zh-hans": [
-        "面无表情冰淇淋",
-        "给你"
+        "栗子冰淇淋",
+        "冷笑话",
+        "麦克风"
       ],
       "zh-hant": [
-        "面無表情冰淇淋",
-        "給你"
+        "栗子冰淇淋",
+        "冷笑話",
+        "麥克風"
       ]
     },
-    "caption": "시큰둥하게 아이스크림을 내미는 얼굴. deadpan face offering ice cream.",
+    "caption": "마이크 앞에서 정색하고 밤과 아이스크림을 내민다. A deadpan face offers a chestnut and an ice cream cone at the mic.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 61,
-      "display_cells": 8,
+      "chat_width_px": 102,
+      "display_cells": 14,
       "has_emoji": true,
       "rich_unicode": true
     }
@@ -178497,36 +178530,43 @@
   },
   {
     "id": "kao_5052",
-    "text": "(⌐■_■)🧠",
+    "text": "( •̀ᴗ•́ )σ💡✨",
     "category": "playful",
     "tags": {
       "ko": [
-        "선글라스 두뇌",
-        "잘난 척",
-        "고능하다"
+        "번뜩이는 아이디어",
+        "똑똑한데",
+        "고능하다",
+        "명쾌한 한 수"
       ],
       "en": [
-        "galaxy brain cool",
-        "big brain"
+        "bright idea",
+        "big brain",
+        "clever move"
       ],
       "ja": [
-        "サングラスドヤ顔",
-        "頭脳派"
+        "ひらめきの電球",
+        "頭脳派",
+        "さすが",
+        "ひらめき"
       ],
       "zh-hans": [
-        "墨镜大脑",
-        "机智"
+        "灵机一动",
+        "机智",
+        "真聪明"
       ],
       "zh-hant": [
-        "墨鏡大腦",
-        "機智"
+        "靈機一動",
+        "機智",
+        "真聰明",
+        "好聰明"
       ]
     },
-    "caption": "선글라스 쓰고 머리 쓰는 얼굴. Face in sunglasses with a brain.",
+    "caption": "자신만만하게 웃으며 반짝이는 전구를 가리킨다. Pointing to a glowing light bulb with a confident smile.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 70,
-      "display_cells": 8,
+      "chat_width_px": 84,
+      "display_cells": 12,
       "has_emoji": true,
       "rich_unicode": true
     }
@@ -178601,6 +178641,2616 @@
     "traits": {
       "chat_width_px": 84,
       "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5055",
+    "text": "ㄴ(°ᗝ°)ㄱ",
+    "category": "surprised",
+    "tags": {
+      "ko": [
+        "양팔 꺾고 놀람",
+        "뜻밖의 정체",
+        "상상도 못한 정체",
+        "ㄴㅇㄱ",
+        "상상도못한정체",
+        "신봉선"
+      ],
+      "en": [
+        "arms bent in shock",
+        "jaw dropped"
+      ],
+      "ja": [
+        "両腕を曲げてびっくり",
+        "あんぐり"
+      ],
+      "zh-hans": [
+        "双臂弯曲吃惊",
+        "惊掉下巴"
+      ],
+      "zh-hant": [
+        "雙臂彎曲吃驚",
+        "驚掉下巴"
+      ]
+    },
+    "caption": "상상도 못한 반전에 두 팔을 서로 반대로 꺾고 입을 떡 벌린다. Jaw drops at a surprise reveal, one arm bent up and the other down.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 59,
+      "display_cells": 9,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5056",
+    "text": "Σ(°口° ) 🚪|･ᴗ･)ﾉ",
+    "category": "surprised",
+    "tags": {
+      "ko": [
+        "문 뒤에서 깜짝 등장",
+        "네가 여기 왜",
+        "형이 왜 거기서 나와",
+        "형이왜거기서나와"
+      ],
+      "en": [
+        "surprise at the door",
+        "unexpected guest"
+      ],
+      "ja": [
+        "ドアからひょっこり",
+        "まさかの登場"
+      ],
+      "zh-hans": [
+        "门后招手",
+        "意外现身"
+      ],
+      "zh-hant": [
+        "門後招手",
+        "意外現身"
+      ]
+    },
+    "caption": "문 뒤에서 손을 흔드는 얼굴을 보고 화들짝 놀란다. A startled face spots someone waving from behind a door.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 108,
+      "display_cells": 17,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5057",
+    "text": "(╥﹏╥)🤳",
+    "category": "sad",
+    "tags": {
+      "ko": [
+        "울면서 셀카 찍기",
+        "감성 폭발",
+        "난 가끔 눈물을 흘린다",
+        "난가끔눈물을흘린다",
+        "눈물 셀카"
+      ],
+      "en": [
+        "crying selfie",
+        "feeling dramatic"
+      ],
+      "ja": [
+        "泣きながら自撮り",
+        "涙ぽろぽろ"
+      ],
+      "zh-hans": [
+        "哭着自拍",
+        "泪流满面"
+      ],
+      "zh-hant": [
+        "哭著自拍",
+        "淚流滿面"
+      ]
+    },
+    "caption": "눈물을 줄줄 흘리며 휴대폰으로 셀카를 찍는다. Tears stream down a face posing for a selfie.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 70,
+      "display_cells": 8,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5058",
+    "text": "👑(◼_ಠ)☞",
+    "category": "angry",
+    "tags": {
+      "ko": [
+        "안대 쓴 왕",
+        "누구냐",
+        "누가 기침 소리를 내었는가",
+        "누가기침소리를내었는가",
+        "궁예",
+        "관심법"
+      ],
+      "en": [
+        "king with an eye patch",
+        "who did it"
+      ],
+      "ja": [
+        "眼帯の王様",
+        "誰だ"
+      ],
+      "zh-hans": [
+        "戴眼罩的国王",
+        "是谁"
+      ],
+      "zh-hant": [
+        "戴眼罩的國王",
+        "是誰"
+      ]
+    },
+    "caption": "왕관을 쓰고 한쪽 눈을 가린 채 매섭게 손가락질한다. A stern face with a crown and eye patch points accusingly.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 71,
+      "display_cells": 8,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5059",
+    "text": "🛏️(〃>皿<)ﾉ彡🦶",
+    "category": "shy",
+    "tags": {
+      "ko": [
+        "창피해서 발차기",
+        "흑역사 생각남",
+        "이불킥"
+      ],
+      "en": [
+        "embarrassed kick in bed",
+        "cringing at myself"
+      ],
+      "ja": [
+        "恥ずかしくて足をばたばた",
+        "黒歴史を思い出した"
+      ],
+      "zh-hans": [
+        "尴尬得踢被子",
+        "想起黑历史"
+      ],
+      "zh-hant": [
+        "尷尬得踢被子",
+        "想起黑歷史"
+      ]
+    },
+    "caption": "침대 옆에서 얼굴을 붉히고 이를 악물며 발을 찬다. A blushing face grits its teeth and kicks beside a bed.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 104,
+      "display_cells": 15,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5060",
+    "text": "❄️((•̀﹏•́))っ🧊☕",
+    "category": "resolute",
+    "tags": {
+      "ko": [
+        "한겨울 아이스커피",
+        "추워도 아아",
+        "얼죽아"
+      ],
+      "en": [
+        "iced coffee in winter",
+        "still want it iced"
+      ],
+      "ja": [
+        "真冬のアイスコーヒー",
+        "寒くてもアイス"
+      ],
+      "zh-hans": [
+        "冬天喝冰咖啡",
+        "再冷也要冰的"
+      ],
+      "zh-hant": [
+        "冬天喝冰咖啡",
+        "再冷也要冰的"
+      ]
+    },
+    "caption": "눈송이 옆에서 덜덜 떨면서도 얼음과 커피를 내민다. Shivering beside a snowflake while holding out ice and coffee.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 114,
+      "display_cells": 14,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5061",
+    "text": "🖐(˘▿˘)🤚",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "양손 들고 감탄",
+        "이건 예술이다"
+      ],
+      "en": [
+        "palms raised in delight",
+        "what a masterpiece",
+        "Absolute Cinema"
+      ],
+      "ja": [
+        "両手を上げて感嘆",
+        "まさに傑作"
+      ],
+      "zh-hans": [
+        "举起双手赞叹",
+        "神作"
+      ],
+      "zh-hant": [
+        "舉起雙手讚歎",
+        "神作",
+        "舉起雙手讚嘆"
+      ]
+    },
+    "caption": "눈을 감고 흡족하게 웃으며 양 손바닥을 들어 올린다. Eyes closed in delight with both palms raised.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 73,
+      "display_cells": 9,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5062",
+    "text": "(¬‿¬)👈",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "관자놀이 짚기",
+        "잔머리"
+      ],
+      "en": [
+        "tapping temple with a smirk",
+        "clever loophole",
+        "Roll Safe"
+      ],
+      "ja": [
+        "こめかみを指さす",
+        "その手があったか"
+      ],
+      "zh-hans": [
+        "指着太阳穴坏笑",
+        "小聪明"
+      ],
+      "zh-hant": [
+        "指著太陽穴壞笑",
+        "小聰明"
+      ]
+    },
+    "caption": "눈을 가늘게 뜨고 씩 웃으며 손가락으로 머리 옆을 짚는다. A sly grin with a finger pointed at the temple.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 54,
+      "display_cells": 7,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5063",
+    "text": "(；꒪⌓꒪)σ 🔴🔴",
+    "category": "conflicted",
+    "tags": {
+      "ko": [
+        "빨간 버튼 고민",
+        "둘 중에 뭘 고르지"
+      ],
+      "en": [
+        "sweating over red buttons",
+        "impossible choice",
+        "Two Buttons",
+        "Daily Struggle"
+      ],
+      "ja": [
+        "赤いボタンで迷う",
+        "究極の二択"
+      ],
+      "zh-hans": [
+        "红色按钮二选一",
+        "选择困难"
+      ],
+      "zh-hant": [
+        "紅色按鈕二選一",
+        "選擇困難"
+      ]
+    },
+    "caption": "빨간 버튼 두 개 앞에서 식은땀을 흘리며 손을 뻗는다. A sweaty face hesitates with a finger over a pair of red buttons.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 96,
+      "display_cells": 15,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5064",
+    "text": "✋(눈_눈 )☞🧑‍🍳",
+    "category": "resolute",
+    "tags": {
+      "ko": [
+        "요리사 가리키기",
+        "일단 지켜보자"
+      ],
+      "en": [
+        "pointing to the chef",
+        "give him a chance",
+        "Let Him Cook"
+      ],
+      "ja": [
+        "料理人を指さす",
+        "ちょっと待って"
+      ],
+      "zh-hans": [
+        "指着厨师",
+        "先别打断"
+      ],
+      "zh-hant": [
+        "指著廚師",
+        "先別打斷"
+      ]
+    },
+    "caption": "한 손으로 멈추라는 신호를 보내며 요리사를 가리킨다. One hand signals stop while the other points to a chef.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 95,
+      "display_cells": 14,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5065",
+    "text": "💻(¬_¬)づ🌱",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "노트북 옆 새싹",
+        "밖에 좀 나가"
+      ],
+      "en": [
+        "offering a sprout by a laptop",
+        "go outside",
+        "Touch Grass"
+      ],
+      "ja": [
+        "パソコンと新芽",
+        "外に出よう"
+      ],
+      "zh-hans": [
+        "电脑旁递小苗",
+        "出去走走"
+      ],
+      "zh-hant": [
+        "電腦旁遞小苗",
+        "出去走走",
+        "電腦旁遞幼苗"
+      ]
+    },
+    "caption": "노트북 옆에서 곁눈질하며 새싹을 내민다. A sideways glance by a laptop while holding out a sprout.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 84,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5066",
+    "text": "🌌ฅ(◎ᆽ◎)ฅ🌌",
+    "category": "blank",
+    "tags": {
+      "ko": [
+        "우주 고양이",
+        "뇌 정지"
+      ],
+      "en": [
+        "galaxy cat stare",
+        "mind went blank"
+      ],
+      "ja": [
+        "銀河でぼうぜんとする猫",
+        "思考停止",
+        "宇宙猫",
+        "宇宙ネコ"
+      ],
+      "zh-hans": [
+        "银河发呆猫",
+        "大脑宕机"
+      ],
+      "zh-hant": [
+        "銀河發呆貓",
+        "大腦宕機",
+        "大腦當機"
+      ]
+    },
+    "caption": "은하 사이에서 고양이가 눈을 동그랗게 뜨고 멍하니 바라본다. A wide-eyed cat stares blankly between two galaxies.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 101,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5067",
+    "text": "(シ_ _)シ🍵",
+    "category": "grateful",
+    "tags": {
+      "ko": [
+        "고개 숙여 차 올리기",
+        "한 수 배웁니다"
+      ],
+      "en": [
+        "bowing with tea",
+        "my respects"
+      ],
+      "ja": [
+        "お辞儀してお茶を出す",
+        "恐れ入ります"
+      ],
+      "zh-hans": [
+        "鞠躬奉茶",
+        "佩服佩服",
+        "给大佬递茶"
+      ],
+      "zh-hant": [
+        "鞠躬奉茶",
+        "佩服佩服",
+        "給大佬遞茶"
+      ]
+    },
+    "caption": "고개를 깊이 숙이며 따뜻한 차를 올린다. A deep bow while offering a cup of tea.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 73,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5069",
+    "text": "☕(￣ー￣)☝🐴",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "커피와 말",
+        "나 때는 말이야",
+        "라떼는 말이야",
+        "라떼는말이야"
+      ],
+      "en": [
+        "coffee and a horse",
+        "back in my day"
+      ],
+      "ja": [
+        "コーヒーと馬",
+        "昔はね"
+      ],
+      "zh-hans": [
+        "咖啡和马",
+        "想当年"
+      ],
+      "zh-hant": [
+        "咖啡和馬",
+        "想當年"
+      ]
+    },
+    "caption": "커피와 말 사이에서 뽐내듯 검지를 세운다. A smug face raises a finger between a coffee and a horse.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 95,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5070",
+    "text": "(@﹏@;)っ🍜",
+    "category": "begging",
+    "tags": {
+      "ko": [
+        "어지러워 라면 줘",
+        "배고파 쓰러질 듯",
+        "현기증 난단 말이에요",
+        "현기증난단말이에요"
+      ],
+      "en": [
+        "dizzy for noodles",
+        "feed me now"
+      ],
+      "ja": [
+        "目を回してラーメン",
+        "お腹ぺこぺこ"
+      ],
+      "zh-hans": [
+        "饿晕了想吃面",
+        "快给我吃的"
+      ],
+      "zh-hant": [
+        "餓暈了想吃麵",
+        "快給我吃的"
+      ]
+    },
+    "caption": "어지러운 눈으로 라면 그릇을 향해 손을 뻗는다. A dizzy face reaches for a bowl of noodles.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 84,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5071",
+    "text": "🚪(¬‿¬)づ✨",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "문 앞에서 환영",
+        "처음 왔어",
+        "어서 와 처음이지",
+        "어서와처음이지"
+      ],
+      "en": [
+        "smirking at the door",
+        "welcome aboard"
+      ],
+      "ja": [
+        "ドアでお出迎え",
+        "いらっしゃい"
+      ],
+      "zh-hans": [
+        "门口迎接",
+        "第一次来吧"
+      ],
+      "zh-hant": [
+        "門口迎接",
+        "第一次來吧"
+      ]
+    },
+    "caption": "문 옆에서 눈을 가늘게 뜨고 웃으며 한 팔을 펼친다. A sly smile and an outstretched arm by the door.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 85,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5072",
+    "text": "🍖ԅ(º﹃ºԅ)",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "고기 보고 침 흘리기",
+        "군침이 싹 돈다",
+        "군침이 싹 도노",
+        "군침이싹도노",
+        "군싹"
+      ],
+      "en": [
+        "drooling over meat",
+        "looks delicious"
+      ],
+      "ja": [
+        "肉によだれ",
+        "おいしそう"
+      ],
+      "zh-hans": [
+        "看着肉流口水",
+        "馋了"
+      ],
+      "zh-hant": [
+        "看著肉流口水",
+        "饞了"
+      ]
+    },
+    "caption": "눈이 휘둥그레져 침을 흘리며 고기에 손을 뻗는다. Wide eyes and a drooling mouth reaching for meat.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 74,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5073",
+    "text": "🔥(>﹏<)→(˘◡˘)✨",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "속쓰림에서 해방",
+        "속이 뻥",
+        "개비스콘",
+        "개비스콘 짤"
+      ],
+      "en": [
+        "heartburn relief",
+        "instant relief"
+      ],
+      "ja": [
+        "胸焼けがすっきり",
+        "ほっとした"
+      ],
+      "zh-hans": [
+        "烧心缓解",
+        "瞬间舒坦"
+      ],
+      "zh-hant": [
+        "燒心緩解",
+        "瞬間舒坦"
+      ]
+    },
+    "caption": "불길 옆에서 찡그리던 얼굴이 편안한 미소로 바뀐다. A grimace beside flames turns into a peaceful smile.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 123,
+      "display_cells": 16,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5075",
+    "text": "(っ✧ω✧)っ🖼️⤵📁",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "짤 저장",
+        "이거 가져갈게",
+        "짤줍"
+      ],
+      "en": [
+        "saving a meme",
+        "keeping this"
+      ],
+      "ja": [
+        "画像を保存",
+        "もらっていくね"
+      ],
+      "zh-hans": [
+        "收藏表情包",
+        "存图了"
+      ],
+      "zh-hant": [
+        "收藏表情包",
+        "存圖了"
+      ]
+    },
+    "caption": "눈을 반짝이며 그림을 폴더에 담는다. Sparkling eyes as a picture goes into a folder.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 115,
+      "display_cells": 14,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5076",
+    "text": "🌸♪ᕕ( ᐛ )ᕗ🌷🌸",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "꽃길 산책",
+        "앞날을 응원해",
+        "꽃길만 걷자",
+        "꽃길만걷자"
+      ],
+      "en": [
+        "walking among flowers",
+        "all the best"
+      ],
+      "ja": [
+        "花道を歩く",
+        "幸せを願う"
+      ],
+      "zh-hans": [
+        "漫步花丛",
+        "祝你前程似锦"
+      ],
+      "zh-hant": [
+        "漫步花叢",
+        "祝你前程似錦"
+      ]
+    },
+    "caption": "꽃 사이로 콧노래를 부르며 씩씩하게 걷는다. Humming a tune and striding through flowers.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 113,
+      "display_cells": 14,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5079",
+    "text": "❄️(っ˘ω˘)[▓▓]❄️",
+    "category": "tired",
+    "tags": {
+      "ko": [
+        "눈 오는 날 이불 속",
+        "나가기 싫다",
+        "이불 밖은 위험해",
+        "이불밖은위험해"
+      ],
+      "en": [
+        "snowy blanket cocoon",
+        "staying in bed"
+      ],
+      "ja": [
+        "雪の日の布団",
+        "布団から出たくない"
+      ],
+      "zh-hans": [
+        "下雪裹被子",
+        "不想起床"
+      ],
+      "zh-hant": [
+        "下雪裹被子",
+        "不想起床"
+      ]
+    },
+    "caption": "눈이 내려도 눈을 감고 이불에 파묻혀 있다. Snuggled under a blanket with eyes closed as snow falls.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 121,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5081",
+    "text": "🔥ヽ(≧▽≦)ﾉ🍻",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "불타는 금요일",
+        "주말 건배",
+        "불금"
+      ],
+      "en": [
+        "fiery beer toast",
+        "friday night"
+      ],
+      "ja": [
+        "炎とビールで乾杯",
+        "華金"
+      ],
+      "zh-hans": [
+        "火热的周五",
+        "周末干杯"
+      ],
+      "zh-hant": [
+        "火熱的週五",
+        "週末乾杯"
+      ]
+    },
+    "caption": "불꽃 옆에서 두 팔을 번쩍 들고 신나게 맥주로 건배한다. Arms up for a jubilant beer toast beside a flame.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 94,
+      "display_cells": 12,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5082",
+    "text": "💵💵⊂( •̀ᴗ•́ )つ🏪",
+    "category": "grateful",
+    "tags": {
+      "ko": [
+        "착한 가게 응원",
+        "여기 돈 받으세요",
+        "돈쭐",
+        "돈쭐내자"
+      ],
+      "en": [
+        "support a good shop",
+        "spending for a cause"
+      ],
+      "ja": [
+        "お店を応援",
+        "買って応援"
+      ],
+      "zh-hans": [
+        "支持良心小店",
+        "买爆它"
+      ],
+      "zh-hant": [
+        "支援良心小店",
+        "買爆它",
+        "支持良心小店"
+      ]
+    },
+    "caption": "눈에 힘을 주고 지폐 뭉치를 들고 가게로 향한다. A determined face heads for a shop with cash in hand.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 117,
+      "display_cells": 16,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5083",
+    "text": "🍞꒰=˘ω˘=꒱",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "식빵 고양이",
+        "발 쏙 숨기기",
+        "고양이 식빵 굽기",
+        "고양이식빵굽기",
+        "식빵냥"
+      ],
+      "en": [
+        "cat loaf",
+        "tucked paws"
+      ],
+      "ja": [
+        "食パンと香箱座り",
+        "猫の前足"
+      ],
+      "zh-hans": [
+        "面包猫",
+        "猫咪揣手"
+      ],
+      "zh-hant": [
+        "麵包貓",
+        "貓咪揣手",
+        "貓咪收手手"
+      ]
+    },
+    "caption": "식빵 옆에서 고양이가 발을 감추고 눈을 감았다. A cat rests with paws tucked away beside a loaf of bread.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 71,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5084",
+    "text": "( •̀_•́)つ🃏💰💰",
+    "category": "resolute",
+    "tags": {
+      "ko": [
+        "판돈 두 배",
+        "두 배로 가자",
+        "묻고 더블로 가",
+        "묻고더블로가"
+      ],
+      "en": [
+        "card and two money bags",
+        "double down"
+      ],
+      "ja": [
+        "カードと二つの金袋",
+        "倍にしよう"
+      ],
+      "zh-hans": [
+        "一张牌两袋钱",
+        "加倍"
+      ],
+      "zh-hant": [
+        "一張牌兩袋錢",
+        "加倍"
+      ]
+    },
+    "caption": "단호한 표정으로 카드 한 장과 돈주머니 두 개를 내민다. A determined face offers a card and two bags of money.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 102,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5085",
+    "text": "💸(¬_¬)☞🍲",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "국밥 추천",
+        "가성비 따지기",
+        "그 돈이면 국밥",
+        "그돈이면국밥"
+      ],
+      "en": [
+        "pointing at soup",
+        "better value"
+      ],
+      "ja": [
+        "スープを指さす",
+        "コスパ重視"
+      ],
+      "zh-hans": [
+        "指着一碗汤",
+        "还是这个划算"
+      ],
+      "zh-hant": [
+        "指著一碗湯",
+        "還是這個划算"
+      ]
+    },
+    "caption": "날아가는 돈을 곁눈질하며 국 한 그릇을 가리킨다. A wry glance at flying cash while pointing to a bowl of soup.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 84,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5086",
+    "text": "(˶ᵔᵕᵔ) (♡o♡ )彡 (ಠ益ಠ)",
+    "category": "conflicted",
+    "tags": {
+      "ko": [
+        "한눈파는 남친",
+        "질투의 눈빛"
+      ],
+      "en": [
+        "wandering eyes and jealous glare",
+        "checking someone out",
+        "Distracted Boyfriend"
+      ],
+      "ja": [
+        "よそ見する彼氏",
+        "嫉妬の視線"
+      ],
+      "zh-hans": [
+        "男友回头看别人",
+        "吃醋了"
+      ],
+      "zh-hant": [
+        "男友回頭看別人",
+        "吃醋了"
+      ]
+    },
+    "caption": "가운데 얼굴이 하트 눈으로 왼쪽을 돌아보자 오른쪽 얼굴이 노려본다. A heart-eyed glance to the left draws a glare from the right.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 144,
+      "display_cells": 22,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5087",
+    "text": "(╬°Д°)☞ 🥗(=ಠωಠ=)",
+    "category": "angry",
+    "tags": {
+      "ko": [
+        "샐러드 고양이",
+        "삿대질과 정색"
+      ],
+      "en": [
+        "yelling at a salad cat",
+        "unimpressed cat",
+        "Woman Yelling at a Cat"
+      ],
+      "ja": [
+        "サラダの前の猫",
+        "猫に怒鳴る"
+      ],
+      "zh-hans": [
+        "指着餐桌上的猫",
+        "沙拉猫"
+      ],
+      "zh-hant": [
+        "指著餐桌上的貓",
+        "沙拉貓"
+      ]
+    },
+    "caption": "한쪽에서 손가락질하며 소리치자 샐러드 앞 고양이가 뚱하게 쳐다본다. A shouting face points at an unimpressed cat behind a salad.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 139,
+      "display_cells": 17,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5088",
+    "text": "(⌐■_■)ゞ∵🧂🥩",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "소금 뿌리는 아저씨",
+        "마무리 한 꼬집"
+      ],
+      "en": [
+        "sprinkling salt on steak",
+        "finishing touch",
+        "Salt Bae"
+      ],
+      "ja": [
+        "ステーキに塩を振る",
+        "仕上げのひと振り"
+      ],
+      "zh-hans": [
+        "墨镜撒盐哥",
+        "最后撒点盐"
+      ],
+      "zh-hant": [
+        "墨鏡撒鹽哥",
+        "最後撒點鹽"
+      ]
+    },
+    "caption": "선글라스를 끼고 손목을 꺾어 고기에 소금을 뿌린다. A face in shades sprinkles salt on a steak with a flick of the wrist.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 110,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5089",
+    "text": "(•̀ᴗ•́)و✊🏖️",
+    "category": "resolute",
+    "tags": {
+      "ko": [
+        "해변 주먹 불끈",
+        "해냈다"
+      ],
+      "en": [
+        "beach fist pump",
+        "small victory",
+        "Success Kid"
+      ],
+      "ja": [
+        "浜辺でガッツポーズ",
+        "やったぞ"
+      ],
+      "zh-hans": [
+        "海滩握拳",
+        "成功了"
+      ],
+      "zh-hant": [
+        "海灘握拳",
+        "成功了"
+      ]
+    },
+    "caption": "해변에서 입을 꾹 다물고 작은 주먹을 불끈 쥔다. A determined little fist pump at the beach.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 74,
+      "display_cells": 9,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5090",
+    "text": "♪ฅ(=^ω^=)ฅ🎹♫",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "피아노 치는 고양이",
+        "퇴장 음악"
+      ],
+      "en": [
+        "cat playing piano",
+        "play him off",
+        "Keyboard Cat"
+      ],
+      "ja": [
+        "ピアノを弾く猫",
+        "退場曲"
+      ],
+      "zh-hans": [
+        "小猫弹琴",
+        "退场音乐"
+      ],
+      "zh-hant": [
+        "小貓彈琴",
+        "退場音樂"
+      ]
+    },
+    "caption": "고양이가 두 앞발로 건반을 신나게 두드린다. A cat cheerfully plays the keys with both paws.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 112,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5091",
+    "text": "🔥🏠🔥 (¬‿¬ )",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "불난 집 앞 미소",
+        "내가 그랬지"
+      ],
+      "en": [
+        "smirking at a house fire",
+        "chaos behind me",
+        "Disaster Girl"
+      ],
+      "ja": [
+        "燃える家と笑み",
+        "しれっとした顔"
+      ],
+      "zh-hans": [
+        "火场回眸一笑",
+        "背后着火"
+      ],
+      "zh-hant": [
+        "火場回眸一笑",
+        "背後著火"
+      ]
+    },
+    "caption": "불타는 집을 힐끗 돌아보며 의미심장하게 웃는다. A knowing smirk and a sideways glance at a burning house.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 98,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5092",
+    "text": "∑(⊙_⊙;)√π÷",
+    "category": "conflicted",
+    "tags": {
+      "ko": [
+        "수학 공식에 혼란",
+        "계산 중"
+      ],
+      "en": [
+        "confused by equations",
+        "doing the math",
+        "Confused Math Lady",
+        "Math Lady"
+      ],
+      "ja": [
+        "数式に困惑",
+        "計算中"
+      ],
+      "zh-hans": [
+        "满脑子公式",
+        "算不明白"
+      ],
+      "zh-hant": [
+        "滿腦子公式",
+        "算不明白"
+      ]
+    },
+    "caption": "수학 기호에 둘러싸여 눈을 크게 뜨고 식은땀을 흘린다. A bewildered face sweats among mathematical symbols.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 83,
+      "display_cells": 10,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5093",
+    "text": "✋(－_－) → (☞°ヮ°)☞",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "거절 후 찬성",
+        "이거 말고 저거"
+      ],
+      "en": [
+        "reject then approve",
+        "no to yes",
+        "Drakeposting",
+        "Hotline Bling"
+      ],
+      "ja": [
+        "拒否から賛成",
+        "こっちがいい"
+      ],
+      "zh-hans": [
+        "先拒绝后赞同",
+        "不要这个要那个"
+      ],
+      "zh-hant": [
+        "先拒絕後贊同",
+        "不要這個要那個"
+      ]
+    },
+    "caption": "손바닥을 들고 외면하다 활짝 웃으며 손가락으로 가리킨다. A raised palm in refusal gives way to an enthusiastic double point.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 141,
+      "display_cells": 19,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5095",
+    "text": "(¬‿¬)つ🃏🔄",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "역방향 카드",
+        "그대로 반사"
+      ],
+      "en": [
+        "playing a reverse card",
+        "right back at you",
+        "Uno Reverse Card",
+        "Uno Reverse"
+      ],
+      "ja": [
+        "逆回りのカード",
+        "そっくり返す"
+      ],
+      "zh-hans": [
+        "亮出反转牌",
+        "反弹"
+      ],
+      "zh-hant": [
+        "亮出反轉牌",
+        "反彈"
+      ]
+    },
+    "caption": "능청스럽게 웃으며 방향 전환 표시 옆에 카드를 내민다. A sly grin plays a card beside a reversal symbol.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 85,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5096",
+    "text": "(≧▽≦)ノ🖨️💵💵💵",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "지폐 찍는 프린터",
+        "돈 복사"
+      ],
+      "en": [
+        "printing cash endlessly",
+        "free money",
+        "Money Printer Go Brrr"
+      ],
+      "ja": [
+        "お札を印刷",
+        "お金が増える"
+      ],
+      "zh-hans": [
+        "疯狂印钞",
+        "钞票源源不断"
+      ],
+      "zh-hant": [
+        "瘋狂印鈔",
+        "鈔票源源不斷"
+      ]
+    },
+    "caption": "두 팔을 들고 웃는 옆에서 프린터가 지폐를 줄줄 뽑아낸다. Arms raised in glee as a printer churns out banknotes.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 121,
+      "display_cells": 15,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5098",
+    "text": "♪(⌐■_■)ノ⚰️ヽ(■_■¬)♫",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "관짝 댄스",
+        "장엄한 퇴장"
+      ],
+      "en": [
+        "dancing with a coffin",
+        "dramatic exit",
+        "Coffin Dance",
+        "Dancing Pallbearers"
+      ],
+      "ja": [
+        "棺桶を運ぶダンス",
+        "盛大な退場"
+      ],
+      "zh-hans": [
+        "抬棺跳舞",
+        "欢乐送行"
+      ],
+      "zh-hant": [
+        "抬棺跳舞",
+        "歡樂送行"
+      ]
+    },
+    "caption": "선글라스를 쓴 둘이 관을 사이에 두고 춤을 춘다. Two dancers in sunglasses carry a coffin between them.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 168,
+      "display_cells": 19,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5099",
+    "text": "💊(；￣Д￣)っ🥛",
+    "category": "conflicted",
+    "tags": {
+      "ko": [
+        "삼키기 힘든 알약",
+        "불편한 진실"
+      ],
+      "en": [
+        "struggling with a pill",
+        "bitter truth",
+        "Hard to Swallow Pills"
+      ],
+      "ja": [
+        "飲みにくい薬",
+        "厳しい現実"
+      ],
+      "zh-hans": [
+        "难以下咽的药丸",
+        "残酷的事实"
+      ],
+      "zh-hant": [
+        "難以下嚥的藥丸",
+        "殘酷的事實"
+      ]
+    },
+    "caption": "커다란 알약 앞에서 난처한 얼굴로 컵을 집으려 한다. A worried face reaches for a glass beside a large pill.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 106,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5100",
+    "text": "🕸️( •̀_•́)☞☜(•̀_•́ )🕸️",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "스파이더맨 서로 지목",
+        "너도 똑같아"
+      ],
+      "en": [
+        "identical faces pointing at each other",
+        "spider man pointing",
+        "Spider-Man Pointing at Spider-Man",
+        "Spider-Man Pointing"
+      ],
+      "ja": [
+        "同じ顔で指さし合う",
+        "お互い様"
+      ],
+      "zh-hans": [
+        "蜘蛛侠互指",
+        "你也是"
+      ],
+      "zh-hant": [
+        "蜘蛛俠互指",
+        "你也是",
+        "蜘蛛人互指"
+      ]
+    },
+    "caption": "거미줄 사이에서 똑같이 생긴 두 얼굴이 서로를 가리킨다. Two identical faces point at each other between spiderwebs.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 131,
+      "display_cells": 18,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5101",
+    "text": "(งಠДಠ)ง☁️",
+    "category": "angry",
+    "tags": {
+      "ko": [
+        "구름에 대고 호통",
+        "하늘에 화풀이"
+      ],
+      "en": [
+        "shaking fist at a cloud",
+        "angry rant",
+        "Old Man Yells at Cloud"
+      ],
+      "ja": [
+        "雲に怒鳴る",
+        "八つ当たり"
+      ],
+      "zh-hans": [
+        "对着云发火",
+        "冲天抱怨"
+      ],
+      "zh-hant": [
+        "對著雲發火",
+        "沖天抱怨",
+        "對天抱怨"
+      ]
+    },
+    "caption": "주먹을 불끈 쥐고 구름을 향해 화를 낸다. An angry face shakes a fist at a cloud.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 71,
+      "display_cells": 8,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5102",
+    "text": "🧢( ͡° ͜ʖ ͡°)ノ🛹",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "모자 쓰고 스케이트보드",
+        "젊은 척"
+      ],
+      "en": [
+        "skateboard greeting",
+        "trying to fit in",
+        "How Do You Do Fellow Kids",
+        "Fellow Kids"
+      ],
+      "ja": [
+        "スケボーであいさつ",
+        "若者ぶる"
+      ],
+      "zh-hans": [
+        "滑板打招呼",
+        "假装年轻"
+      ],
+      "zh-hant": [
+        "滑板打招呼",
+        "假裝年輕"
+      ]
+    },
+    "caption": "야구 모자와 스케이트보드 사이에서 어색하게 웃으며 손을 든다. An awkward wave between a cap and a skateboard.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 90,
+      "display_cells": 14,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5103",
+    "text": "🔥ε=┌(°Д°)┘🔥",
+    "category": "surprised",
+    "tags": {
+      "ko": [
+        "불바닥 피하기",
+        "바닥 밟지 마"
+      ],
+      "en": [
+        "running between flames",
+        "don't touch the floor",
+        "The Floor Is Lava"
+      ],
+      "ja": [
+        "炎の間を走る",
+        "床を踏まないで"
+      ],
+      "zh-hans": [
+        "逃离火海",
+        "别踩地板"
+      ],
+      "zh-hant": [
+        "逃離火海",
+        "別踩地板"
+      ]
+    },
+    "caption": "양옆으로 불길이 치솟자 양팔을 휘두르며 달린다. A panicked dash between rising flames.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 110,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5104",
+    "text": "📰(=ಠωಠ=)💭⛵",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "신문 보는 고양이",
+        "요트 살까"
+      ],
+      "en": [
+        "newspaper cat dreaming of a boat",
+        "sudden purchase idea",
+        "I Should Buy a Boat"
+      ],
+      "ja": [
+        "新聞を読む猫",
+        "ヨットが欲しい"
+      ],
+      "zh-hans": [
+        "看报纸的猫",
+        "想买帆船"
+      ],
+      "zh-hant": [
+        "看報紙的貓",
+        "想買帆船"
+      ]
+    },
+    "caption": "신문을 읽는 고양이가 돛단배를 떠올린다. A newspaper-reading cat daydreams about a sailboat.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 112,
+      "display_cells": 12,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5105",
+    "text": "🗑️🔥(；￢_￢)",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "불타는 쓰레기통",
+        "총체적 난국"
+      ],
+      "en": [
+        "burning trash can",
+        "complete mess",
+        "Dumpster Fire"
+      ],
+      "ja": [
+        "燃えるごみ箱",
+        "大惨事"
+      ],
+      "zh-hans": [
+        "垃圾桶着火",
+        "一团糟"
+      ],
+      "zh-hant": [
+        "垃圾桶著火",
+        "一團糟"
+      ]
+    },
+    "caption": "쓰레기통 옆에 불이 붙자 땀을 흘리며 곁눈질한다. A sweaty sideways glance at flames by a trash can.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 91,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5106",
+    "text": "💢(๑•̀ε•́๑)💢",
+    "category": "angry",
+    "tags": {
+      "ko": [
+        "볼 빵빵 화남",
+        "완전 삐졌어"
+      ],
+      "en": [
+        "angry puffed cheeks",
+        "furious pout"
+      ],
+      "ja": [
+        "ほっぺを膨らませて怒る",
+        "ぷんぷん",
+        "激おこぷんぷん丸"
+      ],
+      "zh-hans": [
+        "气鼓鼓地噘嘴",
+        "生气了"
+      ],
+      "zh-hant": [
+        "氣鼓鼓地噘嘴",
+        "生氣了"
+      ]
+    },
+    "caption": "볼을 부풀리고 입을 내민 채 양옆에 분노 표시를 띄운다. A puffed-up pout flanked by anger marks.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 84,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5107",
+    "text": "(ಥ﹏ಥ) → 🐘💦",
+    "category": "sad",
+    "tags": {
+      "ko": [
+        "울보 코끼리",
+        "눈물 폭발"
+      ],
+      "en": [
+        "crying elephant",
+        "crying even harder"
+      ],
+      "ja": [
+        "涙からゾウへ",
+        "大泣き",
+        "ぴえん超えてぱおん",
+        "ぱおん"
+      ],
+      "zh-hans": [
+        "哭泣的大象",
+        "哭得更凶"
+      ],
+      "zh-hant": [
+        "哭泣的大象",
+        "哭得更兇"
+      ]
+    },
+    "caption": "눈물을 흘리던 얼굴이 물방울을 내뿜는 코끼리로 바뀐다. A crying face turns into an elephant spraying droplets.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 105,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5108",
+    "text": "💘(×﹏×)†👼",
+    "category": "love",
+    "tags": {
+      "ko": [
+        "최애 심쿵사",
+        "너무 좋아 쓰러짐"
+      ],
+      "en": [
+        "angel after a heart shot",
+        "dying of cuteness"
+      ],
+      "ja": [
+        "ハートに撃ち抜かれる",
+        "推しが尊すぎる",
+        "尊死"
+      ],
+      "zh-hans": [
+        "爱心中箭",
+        "可爱到晕倒"
+      ],
+      "zh-hant": [
+        "愛心中箭",
+        "可愛到暈倒"
+      ]
+    },
+    "caption": "하트 화살에 맞아 눈이 가위표로 바뀌고 천사가 나타난다. Crossed-out eyes and an angel follow a heart struck by an arrow.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 85,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5109",
+    "text": "(╬ಠ益ಠ)ノ💥💑",
+    "category": "angry",
+    "tags": {
+      "ko": [
+        "커플 질투 폭발",
+        "솔로의 분노"
+      ],
+      "en": [
+        "jealous of a couple",
+        "single and bitter"
+      ],
+      "ja": [
+        "カップルに嫉妬",
+        "爆発しろ",
+        "リア充爆発しろ"
+      ],
+      "zh-hans": [
+        "嫉妒情侣",
+        "单身的愤怒"
+      ],
+      "zh-hant": [
+        "嫉妒情侶",
+        "單身的憤怒"
+      ]
+    },
+    "caption": "다정한 커플을 향해 화를 내자 폭발 표시가 번쩍인다. An angry face waves at a couple with a burst between them.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 104,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5110",
+    "text": "🌙(っ¬‿¬)っ🍜📸",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "야식 라면 사진",
+        "배고프게 하지 마"
+      ],
+      "en": [
+        "midnight noodle photo",
+        "food temptation"
+      ],
+      "ja": [
+        "深夜のラーメン写真",
+        "お腹がすく",
+        "飯テロ"
+      ],
+      "zh-hans": [
+        "深夜晒拉面",
+        "深夜放毒"
+      ],
+      "zh-hant": [
+        "深夜曬拉麵",
+        "深夜放毒"
+      ]
+    },
+    "caption": "달이 뜬 밤에 슬쩍 웃으며 라면 그릇을 카메라 앞에 내민다. A sly smile presents noodles to a camera under the moon.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 115,
+      "display_cells": 15,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5111",
+    "text": "🌱🌿(≧∀≦)🌿🌱",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "새싹 사이 폭소",
+        "웃겨 죽겠다"
+      ],
+      "en": [
+        "laughing in a field of grass",
+        "cracking up"
+      ],
+      "ja": [
+        "草が生えるほど笑う",
+        "大爆笑",
+        "大草原不可避",
+        "草不可避"
+      ],
+      "zh-hans": [
+        "草丛里大笑",
+        "笑疯了"
+      ],
+      "zh-hant": [
+        "草叢裡大笑",
+        "笑瘋了"
+      ]
+    },
+    "caption": "양옆으로 잎사귀와 새싹이 돋을 만큼 활짝 웃는다. A laughing face surrounded by fresh green shoots.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 111,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5112",
+    "text": "🎮(╬°Д°)つ💥┳━┳",
+    "category": "angry",
+    "tags": {
+      "ko": [
+        "게임하다 책상 쾅",
+        "분노의 책상 치기"
+      ],
+      "en": [
+        "gamer desk slam",
+        "raging at a game"
+      ],
+      "ja": [
+        "ゲームで机をたたく",
+        "ブチギレ",
+        "台パン"
+      ],
+      "zh-hans": [
+        "玩游戏拍桌子",
+        "气得捶桌"
+      ],
+      "zh-hant": [
+        "玩遊戲拍桌子",
+        "氣得捶桌"
+      ]
+    },
+    "caption": "게임 패드 옆에서 화를 내며 탁자를 쾅 내리친다. A furious face slams the table beside a game controller.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 132,
+      "display_cells": 15,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5113",
+    "text": "☎️ฅ(=⊙ω⊙=)❓",
+    "category": "conflicted",
+    "tags": {
+      "ko": [
+        "전화 받는 고양이",
+        "왜 그런 거죠"
+      ],
+      "en": [
+        "cat on the phone",
+        "why is that"
+      ],
+      "ja": [
+        "猫が電話で質問",
+        "どうしてですか",
+        "電話猫"
+      ],
+      "zh-hans": [
+        "猫咪打电话",
+        "怎么回事"
+      ],
+      "zh-hant": [
+        "貓咪打電話",
+        "怎麼回事"
+      ]
+    },
+    "caption": "전화기 옆에서 고양이가 앞발을 들고 눈을 동그랗게 뜬다. A wide-eyed cat raises a paw beside a telephone.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 108,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5114",
+    "text": "━━━(°∀°)━━━!!",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "드디어 왔다",
+        "기다리던 순간"
+      ],
+      "en": [
+        "grin with speed lines",
+        "finally here"
+      ],
+      "ja": [
+        "待ってました",
+        "ついに来た",
+        "キター"
+      ],
+      "zh-hans": [
+        "终于来了",
+        "等到了"
+      ],
+      "zh-hant": [
+        "終於來了",
+        "等到了"
+      ]
+    },
+    "caption": "양옆으로 긴 선이 뻗으며 눈이 동그래진 얼굴이 활짝 웃는다. A wide-eyed grin bursts between long horizontal lines.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 117,
+      "display_cells": 13,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5115",
+    "text": "(¬‿¬)っ🍚🥢",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "고소해서 밥맛 좋다",
+        "남의 불행"
+      ],
+      "en": [
+        "smirking over rice",
+        "delicious schadenfreude"
+      ],
+      "ja": [
+        "にやにやしながらご飯",
+        "人の不幸は蜜の味",
+        "メシウマ"
+      ],
+      "zh-hans": [
+        "偷笑着吃饭",
+        "幸灾乐祸"
+      ],
+      "zh-hant": [
+        "偷笑著吃飯",
+        "幸災樂禍"
+      ]
+    },
+    "caption": "곁눈질하며 능청스럽게 웃고 밥과 젓가락을 내민다. A mischievous side glance over rice and chopsticks.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 85,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5116",
+    "text": "💻Σ(°Д°;) → ヽ(＾ω＾)ﾉ♪",
+    "category": "conflicted",
+    "tags": {
+      "ko": [
+        "노트북 보고 춤",
+        "이게 무슨 일이야"
+      ],
+      "en": [
+        "laptop shock dance",
+        "how did this happen"
+      ],
+      "ja": [
+        "パソコンの前で踊る",
+        "なぜこうなった",
+        "どうしてこうなった"
+      ],
+      "zh-hans": [
+        "电脑前跳舞",
+        "怎么会这样"
+      ],
+      "zh-hant": [
+        "電腦前跳舞",
+        "怎麼會這樣"
+      ]
+    },
+    "caption": "컴퓨터를 보고 놀라더니 두 손을 들고 춤을 춘다. Shock at a laptop turns into a dance with both arms up.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 158,
+      "display_cells": 23,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5117",
+    "text": "(￣ー￣)ゞ🛁♨️",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "승리의 목욕",
+        "씻고 올게"
+      ],
+      "en": [
+        "confident bath break",
+        "celebrating too soon"
+      ],
+      "ja": [
+        "余裕でお風呂へ",
+        "勝利を確信",
+        "勝ったな風呂入ってくる"
+      ],
+      "zh-hans": [
+        "得意地去洗澡",
+        "提前庆祝"
+      ],
+      "zh-hant": [
+        "得意地去洗澡",
+        "提前慶祝"
+      ]
+    },
+    "caption": "의기양양하게 손을 들고 김이 나는 욕조 쪽으로 향한다. A smug salute on the way to a steaming bath.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 97,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5118",
+    "text": "( ˘ ³˘)≋ฅ(=•ω•=)ฅ",
+    "category": "love",
+    "tags": {
+      "ko": [
+        "고양이 냄새 맡기",
+        "고양이 충전"
+      ],
+      "en": [
+        "sniffing a cat",
+        "kitty cuddle"
+      ],
+      "ja": [
+        "猫の匂いを嗅ぐ",
+        "猫に顔をうずめる",
+        "猫吸い"
+      ],
+      "zh-hans": [
+        "吸猫",
+        "闻猫咪的味道"
+      ],
+      "zh-hant": [
+        "吸貓",
+        "聞貓咪的味道"
+      ]
+    },
+    "caption": "눈을 감고 고양이 얼굴 가까이 코를 대고 숨을 들이쉰다. Eyes closed for a deep sniff beside a cat's face.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 116,
+      "display_cells": 17,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5119",
+    "text": "🚇(ಠ_ಠ)ゞ📱",
+    "category": "conflicted",
+    "tags": {
+      "ko": [
+        "지하철에서 폰 보고 찡그림",
+        "이게 대체 뭐야"
+      ],
+      "en": [
+        "squinting at a phone",
+        "what am I reading"
+      ],
+      "ja": [
+        "地下鉄でスマホに困惑",
+        "何これ"
+      ],
+      "zh-hans": [
+        "皱眉看手机",
+        "这是什么东西",
+        "地铁老人看手机",
+        "地铁老人手机"
+      ],
+      "zh-hant": [
+        "皺眉看手機",
+        "這是什麼東西",
+        "地鐵老人看手機",
+        "地鐵老人手機"
+      ]
+    },
+    "caption": "지하철에서 휴대폰을 멀찍이 들고 미간을 찌푸린다. A suspicious squint at a phone held away on the subway.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 88,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5120",
+    "text": "(≧﹏≦)っ🍋",
+    "category": "conflicted",
+    "tags": {
+      "ko": [
+        "레몬 먹고 찡그림",
+        "부러워 죽겠네"
+      ],
+      "en": [
+        "sour lemon face",
+        "so jealous"
+      ],
+      "ja": [
+        "レモンでしかめっ面",
+        "うらやましい"
+      ],
+      "zh-hans": [
+        "柠檬酸脸",
+        "羡慕了",
+        "我酸了"
+      ],
+      "zh-hant": [
+        "檸檬酸臉",
+        "羨慕了",
+        "我酸了"
+      ]
+    },
+    "caption": "레몬을 들고 두 눈을 질끈 감으며 입을 찡그린다. Eyes squeezed shut in a sour grimace with a lemon.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 71,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5121",
+    "text": "🍚ヾ(๑´ڡ`๑)ﾉ🥢",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "밥 먹을 생각에 신남",
+        "밥부터 먹자"
+      ],
+      "en": [
+        "excited for rice",
+        "ready to eat"
+      ],
+      "ja": [
+        "ご飯に大喜び",
+        "食べる気満々"
+      ],
+      "zh-hans": [
+        "举手抢饭",
+        "开饭啦",
+        "干饭人"
+      ],
+      "zh-hant": [
+        "舉手搶飯",
+        "開飯啦",
+        "乾飯人"
+      ]
+    },
+    "caption": "밥그릇과 젓가락 사이에서 입맛을 다시며 두 팔을 든다. Arms up and lips licked between rice and chopsticks.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 111,
+      "display_cells": 14,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5122",
+    "text": "💙(╥﹏╥)🍄",
+    "category": "sad",
+    "tags": {
+      "ko": [
+        "버섯과 파란 눈물",
+        "속상해 울고 싶어"
+      ],
+      "en": [
+        "crying with a mushroom",
+        "feeling blue"
+      ],
+      "ja": [
+        "キノコと泣き顔",
+        "悲しくて泣きたい"
+      ],
+      "zh-hans": [
+        "蓝心蘑菇流泪",
+        "难受想哭",
+        "蓝瘦香菇"
+      ],
+      "zh-hant": [
+        "藍心蘑菇流淚",
+        "難受想哭",
+        "藍瘦香菇"
+      ]
+    },
+    "caption": "파란 하트와 버섯 사이에서 두 줄기 눈물을 흘린다. Tears stream between a blue heart and a mushroom.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 88,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5123",
+    "text": "🍰ლ(｀∀´ლ)🍔",
+    "category": "resolute",
+    "tags": {
+      "ko": [
+        "케이크도 햄버거도",
+        "둘 다 내 거"
+      ],
+      "en": [
+        "grabbing cake and a burger",
+        "want it all"
+      ],
+      "ja": [
+        "ケーキもハンバーガーも",
+        "両方欲しい"
+      ],
+      "zh-hans": [
+        "蛋糕汉堡一起拿",
+        "两个都要",
+        "我全都要"
+      ],
+      "zh-hant": [
+        "蛋糕漢堡一起拿",
+        "兩個都要",
+        "我全都要"
+      ]
+    },
+    "caption": "케이크와 햄버거를 향해 양손을 동시에 뻗는다. A determined reach for both cake and a burger.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 105,
+      "display_cells": 12,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5124",
+    "text": "(•_•)☞🪞🤡",
+    "category": "ironic",
+    "tags": {
+      "ko": [
+        "거울 속 광대",
+        "나만 바보였네"
+      ],
+      "en": [
+        "clown in the mirror",
+        "joke's on me"
+      ],
+      "ja": [
+        "鏡の中のピエロ",
+        "自分が笑い者"
+      ],
+      "zh-hans": [
+        "镜子里的小丑",
+        "原来是我",
+        "小丑竟是我自己"
+      ],
+      "zh-hant": [
+        "鏡子裡的小丑",
+        "原來是我",
+        "小丑竟是我自己"
+      ]
+    },
+    "caption": "무표정하게 거울 속 광대 얼굴을 가리킨다. A deadpan face points to a clown in the mirror.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 80,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5125",
+    "text": "🏊(ง°〇°)ง💦",
+    "category": "resolute",
+    "tags": {
+      "ko": [
+        "수영하고 두 주먹 불끈",
+        "온 힘을 다했어"
+      ],
+      "en": [
+        "astonished swimmer",
+        "used all my strength"
+      ],
+      "ja": [
+        "水泳でびっくり",
+        "全力を出した"
+      ],
+      "zh-hans": [
+        "游泳举拳",
+        "使出全力",
+        "洪荒之力"
+      ],
+      "zh-hant": [
+        "游泳舉拳",
+        "使出全力",
+        "洪荒之力"
+      ]
+    },
+    "caption": "수영하는 사람 옆에서 크게 입을 벌리고 두 주먹을 번쩍 든다. An astonished face with raised fists beside a swimmer.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 85,
+      "display_cells": 12,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5126",
+    "text": "💑  U´•̥ᴥ•̥`U",
+    "category": "sad",
+    "tags": {
+      "ko": [
+        "커플 옆 강아지",
+        "나만 솔로"
+      ],
+      "en": [
+        "lonely dog beside a couple",
+        "forever single"
+      ],
+      "ja": [
+        "カップルと泣きそうな犬",
+        "ぼっち"
+      ],
+      "zh-hans": [
+        "情侣旁的小狗",
+        "只有我单身",
+        "单身狗"
+      ],
+      "zh-hant": [
+        "情侶旁的小狗",
+        "只有我單身",
+        "單身狗"
+      ]
+    },
+    "caption": "다정한 커플 옆에서 강아지가 눈물을 글썽인다. A teary puppy sits beside a couple in love.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 81,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5127",
+    "text": "🍐⛰️⊂(×﹏×)⊃",
+    "category": "tired",
+    "tags": {
+      "ko": [
+        "배와 산에 짓눌림",
+        "부담 백배"
+      ],
+      "en": [
+        "pear and mountain",
+        "under pressure"
+      ],
+      "ja": [
+        "梨と山の横でぐったり",
+        "重圧"
+      ],
+      "zh-hans": [
+        "梨子和大山",
+        "压力好大",
+        "鸭梨山大"
+      ],
+      "zh-hant": [
+        "梨子和大山",
+        "壓力好大",
+        "鴨梨山大"
+      ]
+    },
+    "caption": "배와 산 옆에서 눈이 가위표가 된 채 두 팔을 벌린다. Arms spread in exhaustion beside a pear and a mountain.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 102,
+      "display_cells": 11,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5128",
+    "text": "(－_－╎╎╎)",
+    "category": "blank",
+    "tags": {
+      "ko": [
+        "얼굴에 세로줄",
+        "할 말을 잃음"
+      ],
+      "en": [
+        "blank face with three lines",
+        "speechless"
+      ],
+      "ja": [
+        "顔に三本の縦線",
+        "絶句"
+      ],
+      "zh-hans": [
+        "脸上三道竖线",
+        "无语"
+      ],
+      "zh-hant": [
+        "臉上三道豎線",
+        "無語",
+        "臉上三條線"
+      ]
+    },
+    "caption": "무표정한 얼굴 한쪽으로 세 줄이 내려온다. Three vertical lines hang over a blank face.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 68,
+      "display_cells": 10,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5129",
+    "text": "ฅ(=⊙口⊙=)ฅ…",
+    "category": "surprised",
+    "tags": {
+      "ko": [
+        "앞발 든 얼음 고양이",
+        "깜짝 놀란 냥이"
+      ],
+      "en": [
+        "cat frozen in disbelief",
+        "stunned kitty"
+      ],
+      "ja": [
+        "両手を上げて固まる猫",
+        "びっくり猫"
+      ],
+      "zh-hans": [
+        "举爪看呆的猫",
+        "看傻了"
+      ],
+      "zh-hant": [
+        "舉爪看呆的貓",
+        "看傻了",
+        "傻眼貓咪"
+      ]
+    },
+    "caption": "고양이가 두 앞발을 들고 눈과 입을 크게 벌린 채 굳었다. A cat freezes with paws up and mouth agape.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 94,
+      "display_cells": 11,
+      "has_emoji": false,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5130",
+    "text": "ꉂ(≧🐽≦)彡",
+    "category": "happy",
+    "tags": {
+      "ko": [
+        "돼지 코 폭소",
+        "웃다가 꿀꿀"
+      ],
+      "en": [
+        "snorting with laughter",
+        "pig nose laugh"
+      ],
+      "ja": [
+        "豚鼻で大笑い",
+        "鼻が鳴る"
+      ],
+      "zh-hans": [
+        "猪鼻子大笑",
+        "笑到打呼噜",
+        "笑出猪叫"
+      ],
+      "zh-hant": [
+        "豬鼻子大笑",
+        "笑到打呼嚕",
+        "笑出豬叫"
+      ]
+    },
+    "caption": "돼지 코를 한 얼굴이 눈을 꼭 감고 웃으며 몸을 흔든다. A pig snout wiggles as eyes squeeze shut with laughter.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 65,
+      "display_cells": 10,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5131",
+    "text": "(っ♡▽♡)っ🤝💰",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "돈가방 앞 악수",
+        "우리 친구 하자"
+      ],
+      "en": [
+        "handshake by a money bag",
+        "let's be friends"
+      ],
+      "ja": [
+        "お金と握手",
+        "友達になろう"
+      ],
+      "zh-hans": [
+        "钱袋旁握手",
+        "交个朋友",
+        "土豪我们做朋友吧"
+      ],
+      "zh-hant": [
+        "錢袋旁握手",
+        "交個朋友",
+        "土豪我們做朋友吧"
+      ]
+    },
+    "caption": "눈이 하트로 바뀌어 돈주머니 옆으로 악수를 청한다. Heart-shaped eyes and an eager handshake beside a money bag.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 108,
+      "display_cells": 13,
+      "has_emoji": true,
+      "rich_unicode": true
+    }
+  },
+  {
+    "id": "kao_5132",
+    "text": "ᕕ( ᐛ )ᕗ≋🦐💨",
+    "category": "playful",
+    "tags": {
+      "ko": [
+        "새우랑 출발",
+        "같이 가자"
+      ],
+      "en": [
+        "running with a shrimp",
+        "let's roll"
+      ],
+      "ja": [
+        "エビと走る",
+        "さあ行こう"
+      ],
+      "zh-hans": [
+        "和虾一起跑",
+        "出发啦",
+        "皮皮虾我们走"
+      ],
+      "zh-hant": [
+        "和蝦一起跑",
+        "出發啦",
+        "皮皮蝦我們走"
+      ]
+    },
+    "caption": "활짝 웃으며 새우와 함께 재빠르게 달려간다. A cheerful face dashes off with a shrimp.",
+    "source": "zeroshot",
+    "traits": {
+      "chat_width_px": 98,
+      "display_cells": 12,
       "has_emoji": true,
       "rich_unicode": true
     }
