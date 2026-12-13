@@ -31,6 +31,11 @@ export function newTopics(rows, catalog) {
 // an undated dictionary alone never establishes usage. Never follow model URLs.
 export async function collectTopics(mode, now, extra, remaining, ask, recent = []) {
   const feeds = await scan(now, extra, remaining, mode);
+  if (mode === 'biweekly') {
+    const reached = feeds.filter(f => ['OK', 'STALE_OR_EMPTY', 'NO_ISSUE'].includes(f.status)).length;
+    console.log('Sources reached', reached, 'of', feeds.length, '· articles', feeds.reduce((n, f) => n + (f.pages?.length ?? 0), 0));
+    assert(reached > 0, 'All biweekly sources failed');
+  }
   const rows = await fromArticles(feeds, ask, recent);
   if (mode === 'biweekly') rows.sort((a, b) => b.date - a.date);
   return { rows, feeds: feeds.map(({ pages, ...status }) => ({ ...status, articles: pages?.length ?? 0 })) };

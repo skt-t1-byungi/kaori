@@ -9,7 +9,7 @@ import { SOURCE, readSource } from './build-bundle.mjs';
 import { generate as generateCaptions, checkCaptions } from './display-captions.mjs';
 import { child, directory, fixtures, hash, journal, json, locked, readRecord, root, saveRecord, sha, write } from './growth/state.mjs';
 import { currentBaseline, missingTags, snapshotBaseline, stage } from './growth/baseline.mjs';
-import { cloudflare, defaultRouterModel, model as localModel, openRouter } from './growth/providers.mjs';
+import { cloudflare, defaultRouterModel, freeCapacity, model as localModel, openRouter } from './growth/providers.mjs';
 import { subscription } from './growth/local.mjs';
 import { nextRound } from './growth/comparison.mjs';
 import { frameReader } from './growth/visuals.mjs';
@@ -119,13 +119,18 @@ async function run(dir) {
   assert(now >= saved.now && now - saved.now < 86400000, 'Expired snapshot');
   const book = journal(dir, { id: config, freeInputs: 256, maxUsd: remote ? 2 : 0, deadline: now + 15 * 60000 });
   let provider, session;
+  if (remote) {
+    // Check embedding capacity before spending on discovery or drawings.
+    const auth = await discoverAuth();
+    await freeCapacity(auth, book.remaining);
+    provider = cloudflare(auth, base.embedding, book);
+    session = openRouter(process.env.OPENROUTER_API_KEY, model, book);
+  }
   const embed = async texts => {
     provider ??= cloudflare(await discoverAuth(), base.embedding, book);
     return provider(texts);
   };
-  const ask = (...args) => (session ??= remote
-    ? openRouter(process.env.OPENROUTER_API_KEY, model, book)
-    : subscription(dir))(...args);
+  const ask = (...args) => (session ??= subscription(dir))(...args);
   async function checkpoint(name, produce) {
     book.remaining();
     const target = child(dir, name + '.json');
@@ -187,6 +192,7 @@ async function run(dir) {
   }
   const byLocale = Object.fromEntries(Object.entries(Object.groupBy(candidates, c => c.lang)).map(([l, rows]) => [l, rows.length]));
   const summary = { base: base.catalog.length, topics: batch.length, drafts: draw.drafts.length,
+    ...remote && { openRouterUsd: book.usage().usd },
     ...routine && { mode: values.mode, byLocale },
     ...inputs.feeds && { supplementalLinks: sources.length },
     accepted: candidates.length, named: candidates.filter(c => c.named).length, total: seed?.length ?? base.catalog.length,

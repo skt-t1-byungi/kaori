@@ -310,6 +310,14 @@ test('monthly discovery can follow dated English articles without a supplemental
   assert(!visited.includes('other.test'));
 });
 
+test('biweekly discovery distinguishes a complete outage from a quiet fortnight', async t => {
+  const run = () => collectTopics('biweekly', now, [], () => 5000, assert.fail);
+  const request = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Offline'); });
+  await assert.rejects(run(), /All biweekly sources failed/);
+  request.mock.mockImplementation(async () => new Response(''));
+  assert.deepEqual((await run()).rows, []);
+});
+
 test('biweekly discovery admits the last 14 days, newest first, and excludes future or undated articles', async t => {
   const home = 'https://hellofellowkids.com/';
   const dates = [now - 14 * 86400000, now - 14 * 86400000 - 1, now, now + 1, null];
