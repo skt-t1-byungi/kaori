@@ -126,7 +126,9 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   try {
     const headers = io.env.DO_NOT_TRACK === '1' ? { DNT: '1' } : undefined;
     const res = await fetchFn(`${baseUrl}/v1/search?${params}`, { signal, headers, redirect: 'error' });
-    const data = await res.json().catch((err: unknown) => {
+    // On Node 22 fetch can stop forwarding aborts after the headers arrive.
+    const body = res.body?.pipeThrough(new TransformStream(), { signal });
+    const data = await new Response(body).json().catch((err: unknown) => {
       if (err instanceof SyntaxError) return null;
       throw err;
     }) as { error?: unknown; query?: unknown; bundle_version?: unknown; results?: unknown; mode?: unknown } | null;

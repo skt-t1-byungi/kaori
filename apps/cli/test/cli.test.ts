@@ -136,6 +136,25 @@ describe('@byungi/kaori', () => {
     }
   });
 
+  it('cancels a stalled response body when the request deadline expires', async () => {
+    const controller = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(controller.signal);
+    const cancel = vi.fn();
+    try {
+      const body = new ReadableStream({
+        start(stream) { stream.enqueue(new TextEncoder().encode('{')); },
+        cancel,
+      });
+      const result = run(['hi'], { fetchImpl: async () => new Response(body) });
+      setImmediate(() => controller.abort());
+      expect(await result).toEqual({ code: 1, out: '', err: 'kaori: Search timed out after 15s\n' });
+      expect(timeout).toHaveBeenCalledWith(15_000);
+      expect(cancel).toHaveBeenCalledOnce();
+    } finally {
+      timeout.mockRestore();
+    }
+  });
+
   it('reports HTTP, non-JSON and connection errors without polluting stdout', async () => {
     for (const [fetchImpl, message] of [
       [async () => Response.json({ error: 'Upstream failure' }, { status: 500 }), 'HTTP 500: Upstream failure'],
