@@ -54,22 +54,58 @@ describe('@byungi/kaori', () => {
     }
   });
 
+  it('uses localized labels and tags in the terminal while keeping plain output and JSON intact', async () => {
+    const data = {
+      ...payload, display_lang: 'ja',
+      results: [
+        { ...results[0], category_label: '皮肉', tags: ['笑顔', '無言'], caption: 'にっこり。' },
+        { ...results[1], tags: ['了解'] },
+      ],
+    };
+    const fetchImpl = async () => Response.json(data);
+    const { out } = await run(['hi'], { isTTY: true, env: { NO_COLOR: '1' }, fetchImpl });
+    expect(out).toContain('[皮肉] 笑顔 · 無言');
+    expect(out).toContain('[work] 了解');
+    expect((await run(['hi'], { fetchImpl })).out).toBe(plain);
+    expect((await run(['hi', '-p'], { isTTY: true, fetchImpl })).out).toBe(plain);
+    expect((await run(['hi', '-j'], { fetchImpl })).out).toBe(JSON.stringify(data) + '\n');
+  });
+
+  it.each([
+    [{ LANG: 'ja_JP.UTF-8' }, 'ja-JP'],
+    [{ LANG: 'en_US', LC_MESSAGES: 'zh_Hant_TW.UTF-8@custom' }, 'zh-Hant-TW'],
+    [{ LANG: 'en_US', LC_MESSAGES: 'ja_JP', LC_ALL: 'ko_KR.utf8' }, 'ko-KR'],
+    [{ LANG: 'en_US', LC_ALL: 'C.UTF-8' }, null],
+    [{ LANG: 'POSIX' }, null],
+    [{ LANG: 'invalid locale!' }, null],
+  ] as const)('sends a locale hint from %j and leaves language detection to the API', async (env, expected) => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => Response.json(payload));
+    expect((await run(['고마워'], { env, fetchImpl })).code).toBe(0);
+    const params = new URL(String(fetchImpl.mock.calls[0]![0])).searchParams;
+    expect(params.get('display')).toBe('localized');
+    expect(params.get('lang')).toBe('auto');
+    expect(params.get('locale')).toBe(expected);
+  });
+
   it('encodes multiword queries, aliases and path prefixes, with flags taking priority over the environment', async () => {
     let requested = '';
     const result = await run(['-u', 'https://example.test/proxy///', '-l', 'zh-TW', '-n', '20', '--', '-_-', '好&+ #?'], {
-      env: { KAORI_API_URL: 'https://unused.test' },
+      env: { KAORI_API_URL: 'https://unused.test', LANG: 'ja_JP.UTF-8' },
       fetchImpl: async (input) => { requested = String(input); return Response.json(payload); },
     });
     expect(result.code).toBe(0);
     const url = new URL(requested);
     expect(url.origin + url.pathname).toBe('https://example.test/proxy/v1/search');
-    expect(Object.fromEntries(url.searchParams)).toEqual({ q: '-_- 好&+ #?', limit: '20', lang: 'zh-TW' });
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      q: '-_- 好&+ #?', limit: '20', display: 'localized', lang: 'zh-TW', locale: 'ja-JP',
+    });
   });
 
   it('sends an explicit empty query for suggestions, with the default count and endpoint', async () => {
     const fetchImpl = vi.fn(async () => Response.json({ ...payload, mode: 'default' }));
     expect((await run([''], { fetchImpl })).code).toBe(0);
-    expect(fetchImpl).toHaveBeenCalledWith(`${DEFAULT_API_URL}/v1/search?q=&limit=8`, expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    expect(fetchImpl).toHaveBeenCalledWith(`${DEFAULT_API_URL}/v1/search?q=&limit=8&display=localized&lang=auto`,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
   it('passes the telemetry preference only when requested', async () => {
@@ -121,6 +157,7 @@ describe('@byungi/kaori', () => {
   it('rejects malformed responses, terminal escapes and embedded line breaks before writing anything', async () => {
     for (const data of [null, {}, { ...payload, results: [null] }, ...[
       { text: '' }, { text: 'hello\nworld' }, { text: '\x1b[31m' }, { category: '\x9b1m' }, { tags: [7] },
+      { category_label: '\x1b[31m' }, { category_label: 'two\nlines' }, { category_label: 123 },
       { category: ' ' }, { caption: 42 }, { score: undefined }, { id: 'x'.repeat(65) }, { category: 'x'.repeat(33) },
     ].map(change => ({ ...payload, results: [results[0], { ...results[1], ...change }] }))]) {
       const result = await run(['hi'], { fetchImpl: async () => Response.json(data) });

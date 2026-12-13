@@ -93,6 +93,34 @@ describe('@kaori/raycast client', () => {
     }
   });
 
+  it('keeps localized categories, tags and captions in separate caches by preference and device locale', async () => {
+    const cache = memoryCache();
+    const item = {
+      id: 'kao_1',
+      text: '(o^-^)b',
+      category: 'work',
+      category_label: '仕事',
+      tags: ['了解'],
+      caption: '任せて！',
+    };
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonRes({ display_lang: 'ja', results: [item] }));
+    const opts = { rawQuery: '', lang: 'auto', locale: 'ja-JP', cache, fetchImpl };
+    cache.set(
+      'kaori:v1:https://kaori.byungi.dev:auto:16:',
+      JSON.stringify({ mode: 'default', items: [], expiresAt: Date.now() + CACHE_TTL_MS }),
+    );
+    expect(await fetchSearch(opts)).toMatchObject({ fromCache: false, items: [item] });
+    expect(await fetchSearch(opts)).toMatchObject({ fromCache: true, items: [item] });
+    await fetchSearch({ ...opts, locale: 'zh-TW' });
+    await fetchSearch({ ...opts, lang: 'ko' });
+    const requests = fetchImpl.mock.calls.map(([url]) => Object.fromEntries(new URL(String(url)).searchParams));
+    expect(requests).toEqual([
+      { q: '', limit: '16', display: 'localized', lang: 'auto', locale: 'ja-JP' },
+      { q: '', limit: '16', display: 'localized', lang: 'auto', locale: 'zh-TW' },
+      { q: '', limit: '16', display: 'localized', lang: 'ko', locale: 'ja-JP' },
+    ]);
+  });
+
   it('caches semantic responses for 24h and expires them cleanly', async () => {
     let clock = 1_000;
     const cache = memoryCache();

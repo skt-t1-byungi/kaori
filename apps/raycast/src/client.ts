@@ -45,9 +45,6 @@ export function resolveApiUrl(raw: string | undefined): string {
   return url.href.replace(/\/+$/, '');
 }
 
-const cacheKeyFor = (baseUrl: string, lang: string, limit: number, q: string) =>
-  `kaori:v1:${baseUrl}:${lang}:${limit}:${q}`;
-
 export function readCached(cache: CacheLike, key: string, now = Date.now()): StoredEntry | null {
   const raw = cache.get(key);
   if (!raw) return null;
@@ -68,6 +65,7 @@ export async function fetchSearch(opts: {
   baseUrl?: string;
   rawQuery: string;
   lang: string;
+  locale?: string;
   limit?: number;
   cache: CacheLike;
   signal?: AbortSignal;
@@ -78,9 +76,10 @@ export async function fetchSearch(opts: {
   const limit = opts.limit ?? SEARCH_LIMIT;
   const baseUrl = resolveApiUrl(opts.baseUrl);
   const lang = opts.lang || 'auto';
+  const locale = opts.locale ?? Intl.DateTimeFormat().resolvedOptions().locale;
   const q = normalizeQuery(opts.rawQuery);
   const safe = q === '' || scrubTelemetryQuery(opts.rawQuery) !== null;
-  const key = cacheKeyFor(baseUrl, lang, limit, q);
+  const key = `kaori:v2:${baseUrl}:${lang}:${locale}:${limit}:${q}`;
 
   if (safe) {
     const hit = readCached(opts.cache, key, now());
@@ -92,6 +91,7 @@ export async function fetchSearch(opts: {
   const { mode, items, cacheable } = await requestSearch(wireQuery, lang, limit, {
     ...opts,
     baseUrl,
+    locale,
     doNotTrack: true,
   });
   if (safe && cacheable) {

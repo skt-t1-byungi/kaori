@@ -30,13 +30,13 @@
     },
     {
       "name": "lang",
-      "title": "Preferred Tag Locale",
-      "description": "Choose which language to show first in result tags.",
+      "title": "Result Language",
+      "description": "Choose the language for categories, tags, and captions. Auto uses your search and Mac locale.",
       "type": "dropdown",
       "required": false,
       "default": "auto",
       "data": [
-        { "title": "Auto (KO + EN)", "value": "auto" },
+        { "title": "Auto", "value": "auto" },
         { "title": "Korean", "value": "ko" },
         { "title": "English", "value": "en" },
         { "title": "Japanese", "value": "ja" },

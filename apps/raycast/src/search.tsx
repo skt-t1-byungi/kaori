@@ -1,3 +1,5 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import {
   Action,
   ActionPanel,
@@ -14,6 +16,10 @@ import { useEffect, useState } from 'react';
 import { DEBOUNCE_MS, appendInboxEntry, fetchSearch, type InboxEntry, type SearchPayload } from './client';
 
 const cache = new Cache({ namespace: 'kaori' });
+// The Node runtime's locale can differ from the user's macOS preferences.
+const deviceLocale = promisify(execFile)('/usr/bin/defaults', ['read', '-g', 'AppleLocale'], { timeout: 150 })
+  .then(({ stdout }) => new Intl.Locale(stdout.trim().split('@')[0]!.replaceAll('_', '-')).baseName)
+  .catch(() => undefined);
 
 function saveInbox(inboxPath: string | undefined, entry: InboxEntry): boolean {
   try {
@@ -77,7 +83,9 @@ export default function SearchKaomojiCommand() {
     const timer = setTimeout(
       async () => {
         try {
-          const response = await fetchSearch({ baseUrl, rawQuery: searchText, lang, cache, signal });
+          const locale = await deviceLocale;
+          if (signal.aborted) return;
+          const response = await fetchSearch({ baseUrl, rawQuery: searchText, lang, locale, cache, signal });
           if (!signal.aborted) setResult(response);
         } catch (err) {
           if (!signal.aborted) {
@@ -135,7 +143,7 @@ export default function SearchKaomojiCommand() {
             title={item.text}
             subtitle={item.tags.slice(0, 4).join(' · ')}
             accessories={[
-              { tag: item.category },
+              { tag: item.category_label ?? item.category, tooltip: item.caption || undefined },
               ...(typeof item.score === 'number' && mode === 'semantic' ? [{ text: item.score.toFixed(2) }] : []),
             ]}
             actions={

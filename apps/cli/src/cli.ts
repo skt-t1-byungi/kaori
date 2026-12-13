@@ -12,6 +12,7 @@ export interface CliItem {
   id: string;
   text: string;
   category: string;
+  category_label?: string;
   tags: string[];
   score: number;
   caption?: string;
@@ -39,7 +40,7 @@ Examples:
 Options:
   -1, --first               Request one result and print its text
   -n, --limit <1..20>       Number of results (default: 8)
-  -l, --lang <locale>       Preferred tags: auto, ko, en, ja, zh-hans, zh-hant
+  -l, --lang <locale>       Result language: auto, ko, en, ja, zh-hans, zh-hant
   -p, --plain               Print one kaomoji per line (automatic when piped)
   -j, --json                Print the full JSON response, even with -1 or -p
   -u, --url <base>          Override KAORI_API_URL (default: ${DEFAULT_API_URL})
@@ -58,6 +59,16 @@ export function normalizeBaseUrl(raw = DEFAULT_API_URL): string {
   return url.href.replace(/\/+$/, '');
 }
 
+function terminalLocale(env: NodeJS.ProcessEnv): string | undefined {
+  const locale = (env.LC_ALL || env.LC_MESSAGES || env.LANG)?.trim().split(/[.@]/)[0];
+  if (!locale || /^(C|POSIX)$/i.test(locale)) return;
+  try {
+    return new Intl.Locale(locale.replaceAll('_', '-')).baseName;
+  } catch {
+    return;
+  }
+}
+
 // Keep terminal escapes and extra lines out of both terminal and piped output.
 const isLine = (s: unknown): s is string => typeof s === 'string' && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(s);
 
@@ -66,6 +77,7 @@ function isItem(row: Partial<CliItem> | null): row is CliItem {
     && isLine(row.id) && !!row.id.trim() && row.id.trim().length <= 64
     && isLine(row.text) && !!row.text.trim()
     && isLine(row.category) && !!row.category.trim() && row.category.trim().length <= 32
+    && (row.category_label === undefined || isLine(row.category_label))
     && Array.isArray(row.tags) && row.tags.every(isLine) && Number.isFinite(row.score)
     && (row.caption === undefined || isLine(row.caption));
 }
@@ -77,7 +89,8 @@ function formatItems(items: readonly CliItem[], io: CliIo): string {
   const column = Math.max(...widths);
   return items.map((it, i) => {
     const idx = dim(`${String(i + 1).padStart(2)}.`);
-    const meta = dim(`[${it.category}] ${it.tags.slice(0, 3).join(' · ')}`.trim());
+    const category = it.category_label?.trim() || it.category;
+    const meta = dim(`[${category}] ${it.tags.slice(0, 3).join(' · ')}`.trim());
     return `${idx} ${it.text}${' '.repeat(column - widths[i]!)}  ${meta}`;
   }).join('\n');
 }
@@ -118,8 +131,11 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   }
 
   const { values, positionals } = parsed;
-  const params = new URLSearchParams({ q: positionals.join(' '), limit: String(limit) });
-  if (values.lang?.trim()) params.set('lang', values.lang.trim());
+  const params = new URLSearchParams({
+    q: positionals.join(' '), limit: String(limit), display: 'localized', lang: values.lang?.trim() || 'auto',
+  });
+  const locale = terminalLocale(io.env);
+  if (locale) params.set('locale', locale);
 
   const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   const fetchFn = io.fetchImpl ?? fetch;

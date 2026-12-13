@@ -13,7 +13,7 @@ Try `smiling politely while screaming inside`, `겉으론 웃는데 속으론 �
 
 ## Preferences and privacy
 
-- **Preferred Tag Locale** controls which tags appear first. Auto shows Korean and English. You can search in any supported language regardless of this setting.
-- **API Base URL** defaults to [Kaori](https://kaori.byungi.dev). Searches send your text, tag locale, and result limit to this server as you type, after a short pause. The server can use Cloudflare Workers AI to match the meaning of your search. Use a trusted server and avoid entering sensitive information. Requests include `DNT: 1`. Copying and pasting send no events.
+- **Result Language** controls the category, tags, and caption. Hover over a category to see its caption. In **Auto**, Kaori uses your query and your Mac’s locale to choose a language. Choose a specific language to keep it fixed across searches. You can search in any supported language.
+- **API Base URL** defaults to [Kaori](https://kaori.byungi.dev). Searches send your text, result language preference, device locale, and result limit to this server as you type, after a short pause. The server can use Cloudflare Workers AI to match the meaning of your search. Use a trusted server and avoid entering sensitive information. Requests include `DNT: 1`. Copying and pasting send no events.
 - Kaori reuses eligible results from Raycast's local cache for up to 24 hours. It skips caching when it detects sensitive text, the server requests `no-store`, or results come from the keyword fallback.
 - **Local Inbox File** defaults to `~/.kaori/inbox.jsonl`. Set an absolute path or one starting with `~/` to change it. Each save appends a line of plain text JSON containing a timestamp, source, query, and any face or note you included. The extension keeps these entries on your Mac. You can edit or delete the file at any time.
