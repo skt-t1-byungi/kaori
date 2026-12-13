@@ -63,6 +63,9 @@ jobs:
         run: |
           pnpm --filter @kaori/contract build
           node tools/factory/biweekly.mjs check
+      - name: Check live meme sources without generation
+        if: env.PUBLISH != 'true'
+        run: node tools/factory/biweekly.mjs sources
       - name: Generate, verify receipts and prepare additions
         id: generate
         if: env.PUBLISH == 'true'

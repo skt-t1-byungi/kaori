@@ -113,15 +113,16 @@ export function publicReader(remaining, additionalOrigins = []) {
     const url = new URL(address);
     assert(permitted.has(url.origin) && !url.username && !url.password);
     const robots = new URL('/robots.txt', url);
-    if (!rules.has(url.origin)) rules.set(url.origin, robotsParser(robots.href, await read(robots)));
-    if (!rules.get(url.origin).isAllowed(address, bot)) throw new Error('DISALLOWED');
+    if (!rules.has(url.origin)) rules.set(url.origin, read(robots).then(body => robotsParser(robots.href, body)));
+    const policy = await rules.get(url.origin);
+    if (!policy.isAllowed(address, bot)) throw new Error('DISALLOWED');
     return read(url, image);
   };
 }
 
-export function parseFeed(lang, body) {
-  const url = new URL(feeds[lang]);
-  const xml = !selectors[lang];
+export function parseFeed(lang, body, address = feeds[lang], selector = selectors[lang]) {
+  const url = new URL(address);
+  const xml = !selector;
   const $ = load(body, { xml });
   const rows = new Map();
   $(xml ? 'item' : 'a[href]').each((_, el) => {
@@ -129,10 +130,10 @@ export function parseFeed(lang, body) {
     const title = (xml ? node.find('title') : node).text().replace(/\s+/gu, ' ').trim().slice(0, 120);
     const link = xml ? node.find('link').text() : node.attr('href');
     if (!title || !URL.canParse(link, url)) return;
-    const source = new URL(link || feeds[lang], url);
-    if (source.origin !== url.origin || (!xml && !selectors[lang].test(source.pathname))) return;
+    const source = new URL(link || address, url);
+    if (source.origin !== url.origin || source.username || source.password || (selector && !selector.test(source.pathname))) return;
     const date = Date.parse(xml ? node.find('pubDate').text() : node.find('time').attr('datetime'));
-    const origin = link ? source.origin + source.pathname : feeds[lang] + '#' + sha(title);
+    const origin = link ? source.origin + source.pathname : address + '#' + sha(title);
     const key = hash([lang, origin, title]);
     rows.set(key, { key, lang, origin, title, date: Number.isFinite(date) ? date : null });
   });

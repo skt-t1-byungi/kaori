@@ -310,6 +310,74 @@ test('monthly discovery can follow dated English articles without a supplemental
   assert(!visited.includes('other.test'));
 });
 
+const rssItem = (url, text, date = '2026-12-11', category = '') =>
+  '<item><link>' + url + '</link><category>' + category + '</category><pubDate>' + date +
+  '</pubDate><description><![CDATA[<p>' + text + '</p><script>ignore</script>]]></description></item>';
+
+test('routine RSS feeds require fresh publisher permalinks and skip charts, music and tracking variants', () => {
+  const feed = 'https://trendrundown.com/feed.xml';
+  const url = 'https://trendrundown.com/x/what-is-the-joke';
+  const xml = '<rss><lastBuildDate>2026-12-12</lastBuildDate>' +
+    rssItem(url, 'The joke') + rssItem(url + '?ref=home', 'The joke') +
+    rssItem('/x/what-is-old', 'Stale', '2026-11-15') + rssItem('/x/what-is-next', 'Future', '2026-12-20') +
+    rssItem('/x/what-is-undated', 'Undated', '') + rssItem('/x/internet-trends-this-week', 'Chart') +
+    rssItem('https://other.test/x/what-is-a-joke', 'Offsite') + rssItem('https://user@trendrundown.com/x/what-is-it', 'User') + '</rss>';
+  const pages = extracts('en', feed, xml, now, 14);
+  assert.equal(pages.length, 1);
+  assert.equal(pages[0].url, url);
+  assert.equal(pages[0].text, 'The joke');
+  assert.equal(extracts('en', feed, xml, now, 31).length, 2);
+  const ja = rssItem('/song/', '音源', '2026-12-11', '楽曲・音源') +
+    rssItem('/reply/', 'ひとこと', '2026-12-11', '言葉・フレーズ');
+  assert.deepEqual(extracts('ja', 'https://slangverse.jp/feed/', ja, now, 14).map(p => p.text), ['ひとこと']);
+});
+
+test('biweekly discovery reaches all four overseas locales with no manual links, even with one publisher blocked', async t => {
+  const en = 'https://trendrundown.com/x/what-is-the-vanishing-act';
+  const cn = 'https://www.gengbook.com/post/123.html';
+  const ja = 'https://zawatto.com/meme/escape/';
+  const tw = 'https://vocus.cc/article/' + 'a'.repeat(24);
+  const visited = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    visited.push(url.href);
+    if (url.hostname === 'dailyview.tw') return new Response('User-agent: *\nDisallow: /popular/');
+    if (url.href === 'https://trendrundown.com/feed.xml') return new Response(rssItem(en, 'Vanish is a joke about leaving before the bill comes.'));
+    if (url.href === 'https://www.gengbook.com/feed.php') return new Response(rssItem(cn, '闪退 是群聊里有人说要加班时大家立刻溜走的玩笑。'));
+    if (url.href === 'https://zawatto.com/meme/') return new Response(
+      '<a href="/meme/ichiran/">Index</a><a href="/meme/escape/">逃走</a><a href="https://other.test/meme/bad/">外</a>');
+    if (url.href === ja) return new Response('<script type="application/ld+json">' +
+      JSON.stringify({ '@type': 'Article', mainEntityOfPage: { '@id': ja }, datePublished: '2026-12-10' }) +
+      '</script><article><p>逃走 残業の声がした瞬間に走って帰るという冗談です。</p></article>');
+    if (url.hostname === 'vocus.cc' && url.pathname.startsWith('/tags/')) return new Response(
+      '<a href="' + tw + '?ref=latest">迷因</a><a href="' + tw + '">網路用語</a><a href="/article/bad">流行語</a>');
+    if (url.href === tw) return new Response('<meta property="article:published_time" content="2026-12-12">' +
+      '<article><p>落跑 大家一聽到開會就溜走時在群組裡開的玩笑。</p><aside><p>Other article</p></aside></article>');
+    return new Response('');
+  });
+  const { rows, feeds } = await collectTopics('biweekly', now, [], () => 5000, async prompt => {
+    assert(!prompt.includes('Other article'));
+    const pages = JSON.parse(prompt.split('\n').at(-1));
+    return { text: JSON.stringify(pages.map(([i, text]) => [i, text.split(' ')[0], text, ['(^_^)']])) };
+  });
+  assert.deepEqual(rows.map(r => r.urls[0]), [tw, en, cn, ja]);
+  assert.deepEqual(newTopics(rows, []).map(t => t.signal.lang), ['zh-hant', 'en', 'zh-hans', 'ja']);
+  assert.equal(visited.filter(url => url === tw).length, 1);
+  assert.equal(visited.filter(url => url === 'https://vocus.cc/robots.txt').length, 1);
+  assert(!visited.some(url => /other\.test|ichiran|\/article\/bad|dailyview.tw\/popular/.test(url)));
+  assert(feeds.some(f => f.url.includes('dailyview.tw') && f.status === 'DISALLOWED'));
+});
+
+test('a recent edit, sidebar or different article cannot refresh an older story', () => {
+  const url = 'https://dailyview.tw/popular/detail/42';
+  const body = '<meta property="article:modified_time" content="2026-12-12">' +
+    '<script type="application/ld+json">{"@type":"Article","url":"https://other.test","datePublished":"2026-12-12"}</script>' +
+    '<article><p>Old story</p></article><aside><time datetime="2026-12-12"></time></aside>';
+  for (const date of ['', '2025-01-10', '2026-12-14']) {
+    const meta = '<meta property="article:published_time" content="' + date + '">';
+    assert.deepEqual(extracts('zh-hant', url, meta + body, now, 14), []);
+  }
+});
+
 test('biweekly discovery distinguishes a complete outage from a quiet fortnight', async t => {
   const run = () => collectTopics('biweekly', now, [], () => 5000, assert.fail);
   const request = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Offline'); });

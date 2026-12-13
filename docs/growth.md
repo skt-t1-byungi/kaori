@@ -84,7 +84,7 @@ All model roles use separate calls to the same model. Use the results to evaluat
 
 [Biweekly memes](../.github/workflows/biweekly.yml) runs on GitHub-hosted Linux runners. A Sunday trigger checks a fixed two-week interval starting on December 13, 2026. The next eligible date is December 27 at 20:17 Korea time. The [GitHub schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can run late. On public repositories GitHub disables schedules after 60 days without repository activity.
 
-The workflow uses the default branch. Run it manually with **publish** unchecked to test the current bundle, hosted Chrome, all five live home routes, search, tests, rebuild and Worker dry run without a paid model call. Scheduled runs and **publish** runs also generate a proposal. The local Claude login is never used.
+The workflow uses the default branch. Run it manually with **publish** unchecked to test the current bundle, hosted Chrome, all five live home routes, search, live meme sources, tests, rebuild and Worker dry run without a paid model call. Scheduled runs and **publish** runs also generate a proposal. The local Claude login is never used.
 
 1. Set the repository variable `CLOUDFLARE_ACCOUNT_ID`. The hosted workflow uses `openai/gpt-6.3-astra` for every language model call, including image review.
 2. When ready to enable generation and deployment, add `OPENROUTER_API_KEY` and `CLOUDFLARE_API_TOKEN` as [Actions secrets](https://github.com/skt-t1-byungi/kaori/settings/secrets/actions). Use a dedicated OpenRouter key with a spending limit. Scope the [Workers deployment token](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) to the Kaori account and zone, including access to the existing D1 binding, [Workers AI](https://developers.cloudflare.com/workers-ai/get-started/rest-api/) and [Account Analytics read](https://developers.cloudflare.com/analytics/graphql-api/getting-started/authentication/api-token-auth/) for the embedding capacity check. Never copy a local login token into CI.
@@ -115,7 +115,17 @@ pnpm factory:refresh --mode=biweekly --work-dir="$run/refresh"
 
 Use `--mode=biweekly` once every two weeks. Each invocation scans the preceding 14 days with live sources alone. It does not register a schedule or load the monthly link file. The date is the source publication date (the first day of the period for a dated digest), not necessarily the first appearance of a meme. The [collector](../tools/factory/growth/monthly.mjs) considers newer reports first and asks the model to skip translations and year variants of the latest additions. This check can miss aliases. It checks the exact term and usage excerpt against the source. Rankings and undated listings alone do not qualify.
 
-Sources include Korean newsletters and posts, the latest Japanese issue, and up to ten articles each from English and Simplified Chinese listings. Traditional Chinese discovery currently needs additional links. A supplemental list is an array of `{lang, url}` article links from [supported publishers](../tools/factory/growth/signals.mjs). It contains no ratings or drawings. Pass `--sources=links.json` to include one explicitly. The older `--mode=monthly` scans 31 days and defaults to the current month's `trend-links-YYYY-MM.json` if present.
+All five locales have automatic sources. Run `node tools/factory/biweekly.mjs sources` after building the contract to check the same 14-day window without generation. The log shows dated article counts by locale and publisher. A count of zero can mean that a feed was quiet, its format changed or the site blocked access. A single article can explain several expressions or supply none.
+
+| Locale | Automatic sources |
+| --- | --- |
+| Korean | K-Meme, Gogumafarm, HSAD, Creatrend, Trend A Word and LuckyVicky |
+| English | [Hello Fellow Kids](https://hellofellowkids.com/) and [Trend Rundown](https://trendrundown.com/) |
+| Japanese | [Internet Zukan](https://internet-zukan.com/weekly), [SLANGVERSE](https://slangverse.jp/) and [Zawatto](https://zawatto.com/meme/) |
+| Simplified Chinese | [Geng8](https://www.geng8.com/latest/) and [Gengbook](https://www.gengbook.com/) |
+| Traditional Chinese | [DailyView](https://dailyview.tw/popular/topic/meme) and the [迷因](https://vocus.cc/tags/迷因) and [網路用語](https://vocus.cc/tags/網路用語) tags on Vocus |
+
+The collector checks each RSS item's publication date. For linked articles it follows up to ten distinct same-site permalinks per listing and checks publication on the article itself. Multiple tags pointing to the same article share one fetch. To supplement the automatic sources, pass `--sources=links.json` with an array of `{lang, url}` entries from [supported publishers](../tools/factory/growth/signals.mjs). The older `--mode=monthly` scans 31 days and defaults to the current month's `trend-links-YYYY-MM.json` if present.
 
 For the initial collection, use `--mode=initial --sources=topics.json` instead of `--mode=biweekly`. Each input row in the JSON array has `lang`, `term`, `usage`, HTTPS `urls` and `faces` (one to three original drawings). Check the sources before supplying the list. Older recognizable memes are eligible here.
 

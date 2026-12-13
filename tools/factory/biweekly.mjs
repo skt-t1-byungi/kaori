@@ -6,6 +6,7 @@ import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { currentBaseline } from './growth/baseline.mjs';
+import { collectArticles } from './growth/monthly.mjs';
 import { defaultRouterModel, routerRunLimitUsd } from './growth/providers.mjs';
 import { render } from './growth/render.mjs';
 import { child, json, langs, readRecord, root } from './growth/state.mjs';
@@ -129,6 +130,7 @@ async function publish(next) {
 }
 
 async function main(command) {
+  if (command === 'sources') return collectArticles('biweekly', Date.now(), [], () => 12000);
   const base = currentBaseline();
   if (command === 'check') {
     const { measured } = await render([{ id: 'B01', glyph: '(•ᴗ•)👍' }]);
