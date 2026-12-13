@@ -12,7 +12,7 @@ import { produce, qualify } from './growth/batch.mjs';
 import { verify } from './growth/verify.mjs';
 import { checkpoint, restore } from './initial.mjs';
 import { evalBundle } from './eval-bundle.mjs';
-import { message, anthropic, freeCapacity, model, openRouter, defaultRouterModel } from './growth/providers.mjs';
+import { message, anthropic, freeCapacity, model, openRouter, defaultRouterModel, routerRunLimitUsd, editorRole } from './growth/providers.mjs';
 import { sceneTests, scoreScenes } from './growth/scenes.mjs';
 import { checkRegression } from './eval-gate.mjs';
 
@@ -32,33 +32,40 @@ const config = { id: 'A', deadline: Date.now() + 300000, maxUsd: 1, freeInputs: 
 
 test('OpenRouter bills every role against one ceiling and resumes without resending', async t => {
   const dir = scratch(t);
-  const budget = { ...config, maxUsd: 2 };
+  assert.equal(routerRunLimitUsd, 1);
+  assert.equal(defaultRouterModel, 'openai/gpt-6.3-astra');
+  const budget = { ...config, maxUsd: routerRunLimitUsd };
   const book = journal(dir, budget);
+  await book.request('discovery', { maximum: 0.7 }, async () => ({ result: [], usd: 0.7 }));
   const calls = [];
-  const id = 'test/vision';
+  const id = defaultRouterModel;
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     if (url.endsWith('/models')) return Response.json({ data: [
-      { id, architecture: { input_modalities: ['text', 'image'] }, pricing: { prompt: '0.000002', completion: '0.0002' } },
+      { id, architecture: { input_modalities: ['text', 'image'] },
+        pricing: { prompt: '0.000008', input_cache_write: '0.00001', completion: '0.00004' } },
     ] });
     assert.equal(url, 'https://openrouter.ai/api/v1/chat/completions');
     assert.equal(options.redirect, 'error');
     const body = JSON.parse(options.body);
     assert.equal(body.model, id);
-    assert.equal(body.provider.max_price.completion, 200);
+    assert.equal(body.provider.max_price.completion, 40);
     assert.equal(body.provider.allow_fallbacks, false);
-    assert.equal(body.max_tokens, 5000);
-    calls.push(body.messages.at(-1).content);
-    return Response.json({ model: id, usage: { cost: 1 }, choices: [{ finish_reason: 'stop', message: { content: '[]' } }] });
+    calls.push(body);
+    const cost = calls.length === 1 ? 0.15 : 0.13;
+    return Response.json({ model: id, usage: { cost }, choices: [{ finish_reason: 'stop', message: { content: '[]' } }] });
   });
   const ask = openRouter('test-only', id, book);
-  const [a, b] = await Promise.allSettled([ask('read', Buffer.from('sheet')), ask('review')]);
+  const [a, b, c] = await Promise.allSettled([ask('read', Buffer.from('sheet')), ask('review'), ask('caption')]);
   assert.equal(a.value.text, '[]');
-  assert.match(b.reason.message, /BUDGET/);
-  assert.match(calls[0][1].image_url.url, /^data:image\/png;base64,/);
-  assert.equal(book.usage().usd, 1);
+  assert.equal(b.value.text, '[]');
+  assert.match(c.reason.message, /BUDGET/);
+  assert.match(calls[0].messages.at(-1).content[1].image_url.url, /^data:image\/png;base64,/);
+  const input = Buffer.byteLength(editorRole + 'read') + 2048 + 16384;
+  assert.equal(calls[0].max_tokens, Math.floor((300000 - input * 10) / 40));
+  assert.equal(book.usage().usd, 0.98);
   const resume = openRouter('test-only', id, journal(dir, budget));
   assert.equal((await resume('read', Buffer.from('sheet'))).text, '[]');
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
 });
 
 test('OpenRouter stops on a missing receipt and rejects model routing suffixes', async t => {

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Spend up to USD 2 on OpenRouter and publish passing additions
+        description: Spend up to USD 1 on GPT-6.3 Astra and publish passing additions
         type: boolean
         default: false
 
@@ -67,7 +67,6 @@ jobs:
         if: env.PUBLISH == 'true'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -78,7 +77,7 @@ jobs:
           : "${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY in Actions secrets}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in Actions variables}"
           : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in Actions secrets}"
-          args=(--mode=biweekly --provider=openrouter --model="$OPENROUTER_MODEL" --work-dir="$RUN_DIR")
+          args=(--mode=biweekly --provider=openrouter --work-dir="$RUN_DIR")
           node tools/factory/refresh.mjs "${args[@]}"
           node tools/factory/refresh.mjs "${args[@]}"
           node tools/factory/biweekly.mjs prepare

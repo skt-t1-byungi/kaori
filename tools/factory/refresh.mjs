@@ -9,7 +9,7 @@ import { SOURCE, readSource } from './build-bundle.mjs';
 import { generate as generateCaptions, checkCaptions } from './display-captions.mjs';
 import { child, directory, fixtures, hash, journal, json, locked, readRecord, root, saveRecord, sha, write } from './growth/state.mjs';
 import { currentBaseline, missingTags, snapshotBaseline, stage } from './growth/baseline.mjs';
-import { cloudflare, defaultRouterModel, freeCapacity, model as localModel, openRouter } from './growth/providers.mjs';
+import { cloudflare, defaultRouterModel, freeCapacity, model as localModel, openRouter, routerRunLimitUsd } from './growth/providers.mjs';
 import { subscription } from './growth/local.mjs';
 import { nextRound } from './growth/comparison.mjs';
 import { frameReader } from './growth/visuals.mjs';
@@ -117,7 +117,7 @@ async function run(dir) {
     return console.log(report.summary);
   }
   assert(now >= saved.now && now - saved.now < 86400000, 'Expired snapshot');
-  const book = journal(dir, { id: config, freeInputs: 256, maxUsd: remote ? 2 : 0, deadline: now + 15 * 60000 });
+  const book = journal(dir, { id: config, freeInputs: 256, maxUsd: remote ? routerRunLimitUsd : 0, deadline: now + 15 * 60000 });
   let provider, session;
   if (remote) {
     // Check embedding capacity before spending on discovery or drawings.

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { currentBaseline } from './growth/baseline.mjs';
+import { defaultRouterModel, routerRunLimitUsd } from './growth/providers.mjs';
 import { render } from './growth/render.mjs';
 import { child, json, langs, readRecord, root } from './growth/state.mjs';
 
@@ -64,7 +65,9 @@ function prepare(dir, base) {
   const report = readRecord(child(dir, 'report.json'));
   assert.equal(report.base, base.id);
   assert.equal(report.summary.mode, 'biweekly');
-  assert(report.usage.usd <= 2 && !report.usage.unknown);
+  assert.equal(report.model, defaultRouterModel);
+  const { usd, unknown } = report.usage;
+  assert(Number.isFinite(usd) && usd >= 0 && usd <= routerRunLimitUsd && unknown === 0);
   if (!report.proposal) return console.log('No qualifying additions.');
   const proposal = child(dir, report.proposal.name);
   for (const file of files) fs.copyFileSync(child(proposal, path.basename(file)), file);
