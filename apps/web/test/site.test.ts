@@ -62,14 +62,22 @@ it('publishes each translation as a complete, discoverable document at the confi
         expect(html).toContain(`<a href="${target}" lang="${code}"`);
       }
     }
-    const store = 'https://www.raycast.com/test-author/kaori';
     vi.stubEnv('KAORI_NPM_LIVE', '1');
+    await build({ outDir, logLevel: 'silent' });
+    for (const path of Object.values(paths)) {
+      const html = await read(path + 'index.html');
+      expect(html).toContain('data-command="npm i -g @byungi/kaori"');
+      expect(html).toContain('github.com/skt-t1-byungi/kaori#raycast');
+      expect(html).not.toContain('href="https://www.raycast.com/');
+    }
+    const store = 'https://www.raycast.com/test-author/kaori';
     vi.stubEnv('KAORI_RAYCAST_URL', store);
     await build({ outDir, logLevel: 'silent' });
     for (const path of Object.values(paths)) {
       const html = await read(path + 'index.html');
       expect(html).toContain('data-command="npm i -g @byungi/kaori"');
       expect(html).toContain(`href="${store}"`);
+      expect(html).not.toContain('github.com/skt-t1-byungi/kaori#raycast');
       expect(html).not.toContain('badge-soon');
     }
   } finally {

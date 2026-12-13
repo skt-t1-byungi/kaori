@@ -59,7 +59,9 @@ The package installs both `kao` and `kaori` on Node.js 22+. See the [CLI guide](
 
 ## Raycast
 
-While writing a message, open **Search Kaomoji** and type `ㄱㅅ`. Press Return to paste the selected face into the active app or ⌘C to copy it. See how to [run Kaori from source in Raycast 2 for macOS](apps/raycast/README.md#run-from-source).
+Open **Search Kaomoji** to browse newly added memes or type `ㄱㅅ` to find a way to say thanks. Press Return to paste the selected face into the active app or ⌘C to copy it.
+
+[Run from source in Raycast 2 for macOS](apps/raycast/README.md#run-from-source) · [Store submission](https://github.com/raycast/extensions/pull/35049)
 
 ## HTTP API
 

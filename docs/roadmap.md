@@ -4,7 +4,7 @@
 
 - **[Web and API](https://kaori.byungi.dev/)** serve the same catalog across five locales. Check the [live version and count](https://kaori.byungi.dev/v1/health) or the [offline benchmark](benchmark.md).
 - **[CLI](https://www.npmjs.com/package/@byungi/kaori)** supports Node.js 22 and later. The [0.2 release](cli.md) adds localized results to both `kaori` and `kao`. Use `--lang` to choose a display language independently of the query.
-- **[Raycast 2 for macOS](../apps/raycast/README.md#run-from-source)** runs locally against the public API. [Store submission](../apps/raycast/STORE.md) is pending.
+- **[Raycast 2 for macOS](../apps/raycast/README.md#run-from-source)** runs locally against the public API and shows recent memes before you type. The [Store submission](https://github.com/raycast/extensions/pull/35049) is awaiting review.
 
 ## Catalog updates
 

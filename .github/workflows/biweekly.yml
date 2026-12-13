@@ -42,6 +42,7 @@ jobs:
       PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
       KAORI_SITE_URL: https://kaori.byungi.dev
       KAORI_NPM_LIVE: '1'
+      KAORI_RAYCAST_URL: ${{ vars.KAORI_RAYCAST_URL }}
       WRANGLER_SEND_METRICS: 'false'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

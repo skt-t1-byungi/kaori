@@ -74,10 +74,12 @@ Prepare the [standalone Raycast source and local install file](../apps/raycast/S
 | `KAORI_NPM_LIVE` | `1` enables copying the npm install command. |
 | `KAORI_RAYCAST_URL` | The actual HTTPS listing URL under `www.raycast.com/<author>/<extension>`. |
 
-Rebuild the site and check the generated links before releasing it. Keep previously verified flags in subsequent builds.
+After [the Raycast submission](https://github.com/raycast/extensions/pull/35049) merges, verify that the listing opens and installs Kaori. Set the repository variable `KAORI_RAYCAST_URL` to that URL and pass the same value to the first manual site build. The biweekly workflow reads the variable on subsequent builds. Leave it unset during review. A manual workflow run with publishing disabled only tests the build.
+
+Replace the submission link under [Raycast](../README.md#raycast) and the pending status in [the roadmap](roadmap.md) with the verified Store link. Keep the `#raycast` heading for older site links. Rebuild the site and check the install link and npm command on all five locales before releasing it.
 
 ## Rollback
 
 If searches fail, responses are mismatched or resource errors rise, restore the previous Worker deployment including its assets. Verify the [health endpoint](https://kaori.byungi.dev/v1/health) and test both semantic search and fallback. Restore the matching source, catalog, manifest and vectors together when rebuilding. Keep D1 events intact. Cached client results may persist until they expire, including up to 24 hours in Raycast.
 
-If a client package is faulty, disable its install link on the next site build and prepare a corrected version. Keep the original tarball and its checksum for diagnosis. An API rollback does not undo a client publication.
+If a client package is faulty, disable its install link on the next site build and prepare a corrected version. For Raycast, also clear the repository variable so a later catalog release keeps the source link. Keep the original tarball and its checksum for diagnosis. An API rollback does not undo a client publication.
