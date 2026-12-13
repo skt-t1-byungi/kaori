@@ -57,8 +57,10 @@ jobs:
           echo "RUN_DIR=$RUNNER_TEMP/kaori" >> "$GITHUB_ENV"
           npm install --global pnpm@11.17.0 --ignore-scripts
           pnpm install --frozen-lockfile
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+          # Both fonts ship in Ubuntu. Unrelated runner repositories can block apt update.
+          ubuntu=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${ubuntu[@]}" update -qq
+          sudo apt-get "${ubuntu[@]}" install -y -qq fonts-noto-cjk fonts-noto-color-emoji
       - name: Verify the base and the production target
         run: |
           pnpm --filter @kaori/contract build
