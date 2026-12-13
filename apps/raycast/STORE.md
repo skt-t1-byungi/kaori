@@ -14,7 +14,9 @@ npm test
 npm run bundle
 ```
 
-The [exporter](store.mjs) includes readable TypeScript for the three shared modules, flattens the TypeScript configuration and creates an npm lockfile. Reusing a generated directory refreshes those files and preserves captures in `metadata/`. Keep the lockfile, English README, changelog, license, assets, configuration, tests and code in the submission. Exclude `dist/`, `node_modules/` and `raycast-env.d.ts`.
+The [exporter](store.mjs) includes readable TypeScript for the three shared modules, flattens the TypeScript configuration and creates an npm lockfile. Reusing a generated directory refreshes those files and preserves captures in `metadata/`.
+
+The export is a local test build. For [the Store submission](https://github.com/raycast/extensions/pull/35049), sync the changed sources into `extensions/kaori` and retain the Store README, screenshots and formatting. Keep tests, Vitest, local build scripts and the standalone license file in the development project. Keep the MIT license field in the Store manifest. Exclude `dist/`, `node_modules/` and `raycast-env.d.ts`.
 
 Use `dist/kaori.rayext` from the standalone directory for a local install. The bundle script scopes its temporary directory to the project to keep local user paths out of source maps. The Store reviews the source.
 
@@ -22,7 +24,7 @@ Use `dist/kaori.rayext` from the standalone directory for a local install. The b
 
 1. Compare the manifest author, `byungi`, to the account that will submit the extension. `ray lint` can check that a username exists. To confirm ownership, sign in and check `npx ray profile`. See [preparing an extension](https://developers.raycast.com/basics/prepare-an-extension-for-store).
 2. In the standalone directory, run `npm run dev` to open the command in Raycast. The isolated build above uses `-o dist`. Stop development mode and run `npx ray build -e dist` to check a [production build](https://developers.raycast.com/information/developer-tools/cli) in the app.
-3. Open **Search Kaomoji**. Check suggestions on empty input, language preferences and sample searches from the [README](README.md). Paste into a scratch document with Return, then check ⌘C. Use a temporary **Local Inbox File** for ⌘I and ⇧⌘I and inspect the resulting JSONL. Restore the preference afterward.
+3. Open **Search Kaomoji**. With an empty field, check for up to three named memes above the curated list. If the latest release has none in the selected language, only the curated list should appear. Try a search from the [README](README.md), then clear it to return to the opening list. Paste into a scratch document with Return, then check ⌘C. Use a temporary **Local Inbox File** for ⌘I and ⇧⌘I and inspect the resulting JSONL. Restore the preference afterward.
 4. Capture the real window in development mode with **Capture Window → Save to Metadata**. Good views include a sentence search, the actions menu and the note form. Remove personal details and rerun `npm run lint`. Include a brief recording or screenshots of the interaction as described in the [pull request template](https://github.com/raycast/extensions/blob/main/.github/pull_request_template.md).
 
 ## Submission notes

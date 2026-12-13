@@ -106,7 +106,7 @@ describe('@kaori/raycast client', () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => jsonRes({ display_lang: 'ja', results: [item] }));
     const opts = { rawQuery: '', lang: 'auto', locale: 'ja-JP', cache, fetchImpl };
     cache.set(
-      'kaori:v1:https://kaori.byungi.dev:auto:16:',
+      'kaori:v2:https://kaori.byungi.dev:auto:ja-JP:16:',
       JSON.stringify({ mode: 'default', items: [], expiresAt: Date.now() + CACHE_TTL_MS }),
     );
     expect(await fetchSearch(opts)).toMatchObject({ fromCache: false, items: [item] });
@@ -114,11 +114,65 @@ describe('@kaori/raycast client', () => {
     await fetchSearch({ ...opts, locale: 'zh-TW' });
     await fetchSearch({ ...opts, lang: 'ko' });
     const requests = fetchImpl.mock.calls.map(([url]) => Object.fromEntries(new URL(String(url)).searchParams));
-    expect(requests).toEqual([
-      { q: '', limit: '16', display: 'localized', lang: 'auto', locale: 'ja-JP' },
-      { q: '', limit: '16', display: 'localized', lang: 'auto', locale: 'zh-TW' },
-      { q: '', limit: '16', display: 'localized', lang: 'ko', locale: 'ja-JP' },
-    ]);
+    const home = (lang: string, locale: string) => {
+      const params = { q: '', display: 'localized', lang, locale };
+      return [
+        { ...params, limit: '16' },
+        { ...params, limit: '3', home: '1' },
+      ];
+    };
+    expect(requests).toEqual([...home('auto', 'ja-JP'), ...home('auto', 'zh-TW'), ...home('ko', 'ja-JP')]);
+  });
+
+  it('previews up to three named memes in release order without repeating curated faces', async () => {
+    const faces = ['one', 'two', 'three', 'four'].map((meme, i) => ({ id: String(i), text: `(${i})`, meme }));
+    const picks = [
+      { id: '0', text: '(0)' },
+      { id: 'different', text: '(1)' },
+      { id: 'pick', text: ':)' },
+    ];
+    const fetchImpl = vi.fn<typeof fetch>(async (url) =>
+      jsonRes({ mode: 'default', results: new URL(String(url)).searchParams.has('home') ? faces : picks }),
+    );
+    const opts = { rawQuery: ' ', lang: 'en', cache: memoryCache(), fetchImpl };
+    for (const [seconds, fromCache] of [
+      [0, false],
+      [3599, true],
+      [3600, false],
+    ] as const) {
+      const result = await fetchSearch({ ...opts, now: () => seconds * 1000 });
+      expect(result.fromCache).toBe(fromCache);
+      expect(result.items).toMatchObject([...faces.slice(0, 3), picks[2]]);
+    }
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
+  });
+
+  it('keeps ordinary picks when the preview fails, retries, and ignores unnamed filler', async () => {
+    const pick = { id: '1', text: '(^_^)' };
+    const meme = { id: '2', text: 'ㄴ(°ᗝ°)ㄱ', meme: '상상도 못한 정체' };
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonRes({ results: [pick] }))
+      .mockRejectedValueOnce(new Error('Preview unavailable'))
+      .mockResolvedValueOnce(jsonRes({ results: [pick] }))
+      .mockResolvedValueOnce(jsonRes({ results: [meme, { id: '3', text: ':)' }] }));
+    const opts = { rawQuery: '', lang: 'ko', cache: memoryCache(), fetchImpl };
+    expect((await fetchSearch(opts)).items).toMatchObject([pick]);
+    expect((await fetchSearch(opts)).items).toMatchObject([meme, pick]);
+  });
+
+  it('does not cache a no-store preview or turn a cancelled home request into a successful result', async () => {
+    const cache = memoryCache();
+    const opts = { rawQuery: '', lang: 'en', cache };
+    const fetchImpl = vi.fn<typeof fetch>(async (url) =>
+      jsonRes({ results: [] }, new URL(String(url)).searchParams.has('home') ? { 'Cache-Control': 'no-store' } : {}),
+    );
+    await fetchSearch({ ...opts, fetchImpl });
+    expect((await fetchSearch({ ...opts, fetchImpl })).fromCache).toBe(false);
+    const controller = new AbortController();
+    const pending = fetchSearch({ ...opts, signal: controller.signal, fetchImpl });
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
   });
 
   it('caches semantic responses for 24h and expires them cleanly', async () => {
@@ -196,7 +250,8 @@ describe('@kaori/raycast client', () => {
     for (const rawQuery of ['', 'tysm', 'alice@secret.example.com']) {
       await fetchSearch({ baseUrl: 'https://kaori.test', rawQuery, lang: 'auto', cache: memoryCache(), fetchImpl });
     }
-    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
+    expect(fetchImpl.mock.calls.filter(([url]) => new URL(String(url)).searchParams.has('home'))).toHaveLength(1);
     for (const [url, init] of fetchImpl.mock.calls) {
       expect(new URL(String(url)).pathname).toBe('/v1/search');
       expect(new Headers(init?.headers).get('DNT')).toBe('1');

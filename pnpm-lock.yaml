@@ -88,6 +88,9 @@ importers:
       '@raycast/api':
         specifier: 2.16.2
         version: 2.16.2(@types/node@26.6.5)(@types/react@19.3.0)(supports-color@8.1.1)
+      '@raycast/utils':
+        specifier: 2.3.3
+        version: 2.3.3(@raycast/api@2.16.2(@types/node@26.6.5)(@types/react@19.3.0)(supports-color@8.1.1))(react@19.3.1)
     devDependencies:
       '@raycast/eslint-config':
         specifier: 2.2.0
@@ -1081,6 +1084,15 @@ packages:
     resolution: {integrity: sha512-ixO3PoRAEAZZcSQeRPvvDS/vs09D47tXdyXrs7hctoxxPtweXgJ6I24kjCD5GuuuQS5hGTiuL+Uy6hIg6a/a4w==}
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
+
+  '@raycast/utils@2.3.3':
+    resolution: {integrity: sha512-qtnuoRijFD+NDC4XEgoAyrmuIuqwYtl73RYPwuk/drhRNp0ywktNbb7wI58ZM9vPj+253iF/F5tr0TYwTuz0Fg==}
+    peerDependencies:
+      '@raycast/api': '>=1.99.4'
+      react: '>=19.0.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     resolution: {integrity: sha512-XvouOmCwiV6erLhn4u3gtzT3RE/tXmtG+0HS4r7t1sbUmSLzK4ZUsi8/dexfb/jGEgmjdh+9vWjsOz6pjpHw0Q==}
@@ -4151,6 +4163,13 @@ snapshots:
       - '@typescript/native'
       - supports-color
       - typescript
+
+  '@raycast/utils@2.3.3(@raycast/api@2.16.2(@types/node@26.6.5)(@types/react@19.3.0)(supports-color@8.1.1))(react@19.3.1)':
+    dependencies:
+      '@raycast/api': 2.16.2(@types/node@26.6.5)(@types/react@19.3.0)(supports-color@8.1.1)
+      dequal: 2.0.3
+    optionalDependencies:
+      react: 19.3.1
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     optional: true
