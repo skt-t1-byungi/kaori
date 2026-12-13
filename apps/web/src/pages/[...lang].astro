@@ -147,6 +147,11 @@ const canonical = new URL(localePath(locale), Astro.site);
                 <button type="button" class="status-reset" id="status-reset" hidden>{search.resetLabel}</button>
               </div>
               <p class="hint" id="kbd-hint">{intro}<kbd>{arrows}</kbd>{select}<kbd>{enter}</kbd></p>
+              <button type="button" id="show-captions" aria-pressed="false" aria-controls="cards-grid">{search.showCaptions}</button>
+              <select id="result-lang" aria-label={search.resultLang} title={search.resultLang} autocomplete="off" hidden>
+                <option value="auto">{search.auto}</option>
+                {languages.map(({ code, label }) => <option value={code} lang={code}>{label}</option>)}
+              </select>
             </div>
             <div class="cards-grid" id="cards-grid">
               <div class="empty-card" id="empty-card" hidden>
@@ -167,7 +172,7 @@ const canonical = new URL(localePath(locale), Astro.site);
             <p class="any-sub" id="any-sub">{c.anySub}</p>
           </div>
 
-          <Examples copy={c} />
+          <Examples copy={c} locale={locale} />
 
           <footer class="footer">
             <div class="footer-brand">

@@ -16,7 +16,7 @@ const publishers = {
 };
 const plain = s => s.normalize('NFC').replace(/\s+/gu, ' ').replace(/[\u200b-\u200f\ufeff]/gu, '').trim();
 const fold = s => plain(s).toLowerCase().replace(/’/g, "'").replace(/[-‐‑]/g, " ");
-const fresh = (date, now) => Number.isFinite(date) && date <= now && now - date <= 28 * 86400000;
+const fresh = (date, now, days = 28) => Number.isFinite(date) && date <= now && now - date <= days * 86400000;
 
 const koreanRss = ['https://blog.hsad.co.kr/rss', 'https://creatrend.tistory.com/rss'];
 const newsletter = 'https://maily.so/trendaword';
@@ -32,8 +32,10 @@ const termSources = term => [
   ['ko', board + encodeURIComponent(term)],
 ];
 
+const windows = new Map([['biweekly', 14], ['monthly', 31]]);
+
 export function sourcesFor(now, extra = [], focus = 'ko-first', term = '') {
-  assert(['ko-first', 'global'].includes(focus));
+  assert(windows.has(focus) || ['ko-first', 'global'].includes(focus));
   assert(!term || (focus === 'ko-first' && /^[가-힣A-Za-z0-9 ]{2,32}$/u.test(term) && /[가-힣]/u.test(term)), 'Invalid Korean term');
   const abroad = langs.filter(l => l !== 'ko');
   const comparison = abroad[Math.floor(now / (7 * 86400000)) % abroad.length];
@@ -53,11 +55,13 @@ export function sourcesFor(now, extra = [], focus = 'ko-first', term = '') {
     ['ja', 'https://internet-zukan.com/weekly'],
     ['zh-hans', 'https://www.geng8.com/rank/month/'],
     ...extra.map(({ lang, url }) => [lang, url]),
-  ].filter(([lang]) => focus === 'global' || lang === 'ko' || lang === comparison);
+  ].filter(([lang, url]) => windows.has(focus)
+    ? url !== feeds.en && !url.includes('geng8.com/rank/') && new URL(url).hostname !== 'virlo.ai'
+    : focus === 'global' || lang === 'ko' || lang === comparison);
 }
 
 // Keep each issue's own date and permalink. Never apply the index date to all stories.
-function koreanIndex(url, body, now) {
+function koreanIndex(url, body, now, days) {
   const rss = koreanRss.includes(url);
   const $ = load(body, { xml: rss });
   const items = new Map();
@@ -91,7 +95,7 @@ function koreanIndex(url, body, now) {
       node.find('time').remove();
       text = plain(node.text());
     }
-    if (fresh(date, now) && text) {
+    if (fresh(date, now, days) && text) {
       const origin = link.origin + link.pathname;
       items.set(origin, { url: origin, date, head, text: text.slice(0, rss ? 5000 : 400) });
     }
@@ -99,14 +103,14 @@ function koreanIndex(url, body, now) {
   return [...items.values()].slice(0, 24);
 }
 
-export function extracts(lang, url, body, now) {
-  if (koreanRss.includes(url) || url === newsletter || url.startsWith(digest)) return koreanIndex(url, body, now);
+export function extracts(lang, url, body, now, days = 28) {
+  if (koreanRss.includes(url) || url === newsletter || url.startsWith(digest)) return koreanIndex(url, body, now, days);
   if (url === feeds.ko) {
     const $ = load(body, { xml: true });
     const rows = parseFeed(lang, body);
     return $('item').toArray().flatMap(el => {
       const article = rows.find(x => x.origin === $(el).find('link').text());
-      if (!article || !fresh(article.date, now)) return [];
+      if (!article || !fresh(article.date, now, days)) return [];
       const html = load($(el).find('content\\:encoded').text());
       return [{ url: article.origin, date: article.date, text: plain(html('h2,p').text()).slice(0, 5000) }];
     });
@@ -130,7 +134,7 @@ export function extracts(lang, url, body, now) {
       const text = plain(node.find('img').first().attr('alt') ?? '');
       const match = node.text().trim().match(/(\d{4})\.(\d\d)\.(\d\d)$/);
       const date = match && Date.parse(match.slice(1).join('-') + 'T00:00:00+09:00');
-      if (!fresh(date, now) || !compact(text).includes(term)) return [];
+      if (!fresh(date, now, days) || !compact(text).includes(term)) return [];
       return [{ url: new URL(node.attr('href'), url).href, date, text, head: term }];
     }).slice(0, 12);
   }
@@ -141,13 +145,15 @@ export function extracts(lang, url, body, now) {
   if (url.startsWith(board)) {
     const head = plain($('h1').first().clone().children().remove().end().text());
     const date = Date.parse(published);
-    if (!head || !fresh(date, now) || !$('main').text().includes('첫 등장')) return [];
+    if (!head || !fresh(date, now, days) || !$('main').text().includes('첫 등장')) return [];
     if (compact(head) !== compact(decodeURIComponent(url.slice(board.length)))) return [];
     return [{ url, head, date, text: head + ' ' + ($('meta[name="description"]').attr('content') ?? '') }];
   }
   const articles = $('article');
   // Limit mixed pages to the current edition. The TikTok archive follows the chart.
   let content = articles.length ? articles.first() : $('main').first();
+  // Related stories in the sidebar have their own publication dates.
+  if (hostname === 'hellofellowkids.com') content.find('aside').remove();
   if (url === feeds.en && articles.length > 1) {
     content = articles.filter('[id^="meme-"]');
     if (!content.length) return [];
@@ -157,20 +163,25 @@ export function extracts(lang, url, body, now) {
   const localTimes = content.find('time[datetime]');
   const stamps = (localTimes.length ? localTimes : $('time[datetime]'))
     .map((_, el) => $(el).attr('datetime')).get();
-  const days = new Set(stamps.map(s => s.slice(0, 10)));
+  const dates = new Set(stamps.map(s => s.slice(0, 10)));
   if (chart && (!localTimes.length || !/^Updated /i.test(localTimes.first().parent().text().trim()))) return [];
-  if ((localTimes.length || !published) && days.size > 1) return [];
-  if (!chart && published && localTimes.length && !days.has(published.slice(0, 10))) return [];
+  if ((localTimes.length || !published) && dates.size > 1) return [];
+  if (!chart && published && localTimes.length && !dates.has(published.slice(0, 10))) return [];
   let date = Date.parse(chart ? stamps[0] : published ?? stamps[0]);
   let text = content.text();
   if (hostname === 'internet-zukan.com') date = Date.parse(pathname.slice('/weekly/'.length));
+  if (hostname === 'www.geng8.com' && pathname.startsWith('/word/')) {
+    const description = $('meta[name="description"]').attr('content');
+    const date = Date.parse(published);
+    return fresh(date, now, days) && description ? [{ url, date, text: plain(description).slice(0, 600) }] : [];
+  }
   if (hostname === 'www.kmeme.co.kr' || hostname === 'www.geng8.com') {
     const match = $('title').text().match(/(\d{4})\s*[년年]\s*(\d{1,2})\s*[월月]/);
     date = match ? Date.parse(match[1] + '-' + match[2].padStart(2, '0') + '-01') : NaN;
     if (hostname === 'www.geng8.com') text = $('.rk-word').map((_, e) => $(e).text()).get().join(' · ');
-    return fresh(date, now) && text ? [{ url, date, period: 'month', text: plain(text).slice(0, 4000) }] : [];
+    return fresh(date, now, days) && text ? [{ url, date, period: 'month', text: plain(text).slice(0, 4000) }] : [];
   }
-  return fresh(date, now) && text ? [{ url, date, text: plain(text).slice(0, 7000) }] : [];
+  return fresh(date, now, days) && text ? [{ url, date, text: plain(text).slice(0, 7000) }] : [];
 }
 
 // A short-form dictionary and a recent story can name different offshoots
@@ -192,6 +203,7 @@ export function leads(pages, now, term = '') {
 }
 
 export async function scan(now, extra, remaining, focus = 'ko-first', term = '') {
+  const days = windows.get(focus);
   const sources = sourcesFor(now, extra, focus);
   const read = publicReader(remaining, [...sources, ['ko', board], ['ko', videos]].map(([, url]) => new URL(url).origin));
   async function fetchSource([lang, start]) {
@@ -204,14 +216,21 @@ export async function scan(now, extra, remaining, focus = 'ko-first', term = '')
         url = new URL(href, url).href;
         body = await read(url);
       }
-      const pages = extracts(lang, url, body, now);
+      const pages = extracts(lang, url, body, now, days);
       return { lang, url, status: pages.length ? 'OK' : 'STALE_OR_EMPTY', pages };
     } catch (e) {
       return { lang, url, status: /^(HTTP_\d+|DISALLOWED|TOO_LARGE)$/.test(e.message) ? e.message : 'UNAVAILABLE' };
     }
   }
+  if (days) {
+    // Use dated articles, not the timestamp of the listing or ranking.
+    for (const lang of ['en', 'zh-hans']) {
+      const links = await read(feeds[lang]).then(body => parseFeed(lang, body).slice(0, 10), () => []);
+      sources.push(...links.map(x => [lang, x.origin]));
+    }
+  }
   const rows = await mapSheets(sources, 3, fetchSource);
-  if (focus === 'global') return rows;
+  if (days || focus === 'global') return rows;
   const pages = rows.filter(x => x.lang === 'ko').flatMap(x => x.pages ?? []);
   const lookups = leads(pages, now, term).flatMap(termSources);
   return [...rows, ...await mapSheets(lookups, 2, fetchSource)];

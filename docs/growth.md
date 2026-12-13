@@ -7,7 +7,7 @@ Four local tools produce proposals. None applies changes, deploys a bundle, sche
 | Run the initial expansion or inspect the original seed | [`factory:initial`](../tools/factory/initial.mjs) | Archived [500-item seed](../data/factory/seed_500.json) and its frozen vectors |
 | Propose a routine update | [`factory:grow --profile=refresh`](../tools/factory/grow.mjs) | Current [source JSONL](../data/factory/catalog.jsonl), [serving bundle](../data/published/) and pending proposals in the work directory |
 | Test a current meme in five locales | [`factory:trends`](../tools/factory/trends.mjs) | Current catalog, dated regional sources and the local Claude subscription |
-| Produce a local catalog update from Korean trends | [`factory:refresh`](../tools/factory/refresh.mjs) | Completed trend reports from the same catalog and optional A/B exports |
+| Add named memes across locales | [`factory:refresh`](../tools/factory/refresh.mjs) | Biweekly discovery, a curated initial list or a detailed trend report |
 | Check the original pilot | `factory:grow --mode=replay` | Recorded responses and the archived seed, after validating the current checkout |
 
 ## Start offline
@@ -87,14 +87,33 @@ Run this on demand from the repository root with local Chrome and the signed-in 
 ```sh
 run=$(mktemp -d "$HOME/kaori-XXXXXXXX")
 mkdir "$run/before"
-cp data/factory/catalog.jsonl data/published/catalog.json data/published/manifest.json data/published/vectors_int8.bin "$run/before/"
+cp data/factory/catalog.jsonl data/factory/latest-memes.json data/factory/display-captions.json \
+  data/published/catalog.json data/published/manifest.json data/published/vectors_int8.bin "$run/before/"
+pnpm factory:refresh --mode=biweekly --work-dir="$run/refresh"
+```
+
+Use `--mode=biweekly` once every two weeks. Each invocation scans the preceding 14 days with live sources alone. It does not register a schedule or load the monthly link file. The date is the source publication date (the first day of the period for a dated digest), not necessarily the first appearance of a meme. The [collector](../tools/factory/growth/monthly.mjs) considers newer reports first and asks the model to skip translations and year variants of the latest additions. This check can miss aliases. It checks the exact term and usage excerpt against the source. Rankings and undated listings alone do not qualify.
+
+Sources include Korean newsletters and posts, the latest Japanese issue, and up to ten articles each from English and Simplified Chinese listings. Traditional Chinese discovery currently needs additional links. A supplemental list is an array of `{lang, url}` article links from [supported publishers](../tools/factory/growth/signals.mjs). It contains no ratings or drawings. Pass `--sources=links.json` to include one explicitly. The older `--mode=monthly` scans 31 days and defaults to the current month's `trend-links-YYYY-MM.json` if present.
+
+For the initial collection, use `--mode=initial --sources=topics.json` instead of `--mode=biweekly`. Each input row in the JSON array has `lang`, `term`, `usage`, HTTPS `urls` and `faces` (one to three original drawings). Check the sources before supplying the list. Older recognizable memes are eligible here.
+
+All three modes skip names already in the tag index, including differences in spacing, case and Chinese script. A reader labels rendered faces without seeing the names. The editor sees the name and usage and chooses at most one reply per topic. Each face needs a searchable tag in every locale, a semantic top-five hit on a native tag from the blind reading, and top-five hits for the title in both search modes. Korean titles also need the unspaced spelling. These checks measure retrieval using the supplied metadata. They do not measure whether people can guess a title from the drawing. The ranking guard accounts for MRR already lost since the frozen seed.
+
+Each discovery batch can propose up to ten terms from up to 24 articles in any one language. Initial, monthly and biweekly runs keep every title that passes review and combined search checks, including a single title from any locale. There are no language quotas. Check source status and article counts in `inputs.json`. In `report.json`, `summary.supplementalLinks` counts supplied links, and `summary.byLocale` counts accepted names. The report and proposed files stay local until [applied](#apply-or-roll-back-a-local-refresh).
+
+### Optional detailed Korean trials
+
+For comparisons involving reference frames or human ratings, use the following commands in a fresh run directory in place of the biweekly command.
+
+```sh
 pnpm factory:trends --mode=run --work-dir="$run/trends"
 pnpm factory:refresh --mode=run --from="$run/trends" --work-dir="$run/refresh"
 ```
 
 Use `factory:trends` for discovery and initial designs. The default focus is Korean with limited international comparisons. `factory:refresh` uses Korean topics with two distinct recent sources, five name-free queries and visual evidence including verified playback for motion. Repeat `--from` for independent reports from the same base. The first occurrence supplies the examples and questions. A change to the source, serving files or evaluation set invalidates that base.
 
-### How a refresh qualifies a drawing
+#### How the detailed trial qualifies a drawing
 
 1. Mix the earlier examples with up to eight new drawings per topic. A brief can call for repeated figures, hands in a first-person view, partial occlusion or a fixed anchor for motion. Readers see rendered glyphs without names when creating labels. The editor groups interchangeable replies and keeps differences in expression separate.
 2. Check the reference image and title association independently. The title reader sees the Korean name and shuffled glyphs. If it selects a distractor, its positive matches cannot corroborate that name. Either an image match or a reliable association can reopen an editor omission.
@@ -107,9 +126,12 @@ Use `factory:trends` for discovery and initial designs. The default focus is Kor
 
 Read `data.summary` in `$run/refresh/report.json`. A null proposal means there is nothing to install. Comparison sheets and held choices are never release inputs. Keep private receipts, browser exports, prompts and source captures outside Git.
 
-1. Repeat the identical refresh command to verify the completed run against the current base and proposal hashes. Use the directory named in `data.summary.proposal` under `$run/refresh`. Check its `receipt.json`, `NOTICE` and the four data files. The staging check preserves the full source, visible catalog and vector prefix of a current-catalog run.
-2. Confirm that the four originals still match `$run/before`. With local readers stopped, copy the proposal’s `catalog.jsonl` to `data/factory/` and its `catalog.json`, `manifest.json` and `vectors_int8.bin` to `data/published/` as one change. Run the [offline rebuild and validation](catalog-factory.md#rebuild-offline), then `pnpm factory:eval --gate --baseline="$run/before/manifest.json"` and `pnpm benchmark`. Commit the four files together after the checks pass.
-3. On a partial copy or failed check, restore all four originals from `$run/before` to the same locations and run `pnpm validate:bundle` before resuming local use. Public release has a [separate checklist](release.md).
+Each proposal includes [`latest-memes.json`](../data/factory/latest-memes.json) for the homepage. The refresh groups only its final named drawings by locale and original title. The latest addition determines group order, newest first. IDs stay in catalog order, with the first drawing representing the group. A release with only ordinary replies has an empty list. The file contains the staged bundle version, locales, titles and IDs. Review details stay private.
+
+1. Repeat the identical refresh command to verify the current base, proposal hashes and meme list. It can reconstruct a missing list from the verified result. Use the directory named in `data.summary.proposal` under `$run/refresh`. Check its `receipt.json` and `NOTICE`. The staging check preserves the full source, visible catalog and vector prefix of a current-catalog run.
+2. Check the [display captions](#display-captions) staged by the run. For proposals created before this step existed, generate them separately in the proposal directory.
+3. Confirm that all six originals still match `$run/before`. With local readers stopped, copy `catalog.jsonl`, `latest-memes.json` and `display-captions.json` to `data/factory/` and `catalog.json`, `manifest.json` and `vectors_int8.bin` to `data/published/` as one change. Run the [offline rebuild and validation](catalog-factory.md#rebuild-offline), then `pnpm factory:eval --gate --baseline="$run/before/manifest.json"` and `pnpm benchmark`. Commit the six files together after the checks pass.
+4. On a partial copy or failed check, restore all six originals from `$run/before` to the same locations and run `pnpm validate:bundle` before resuming local use. Public release has a [separate checklist](release.md).
 
 Resume an interrupted run with the same arguments and work directory within 24 hours. Each invocation has a 15-minute request window and each run allows up to 256 new embedding inputs. Reconcile pending receipts before replay. A changed recipe needs a new work directory.
 
@@ -194,3 +216,18 @@ For routine updates, read `data` inside `~/.kaori/factory/<run-id>/report.json`.
 | `FAILED` | Inspect the failure reason. Exit code 1. Other incomplete live states exit 2. |
 
 Preserve `requests.json`, cached receipts and `queue.json`. They prevent duplicate requests and track unfinished batches, seen sources and leads. Keep the original seed, question vectors and top-ten ranking hashes together. A model or evaluation change requires revalidating the archived fixtures before growth can continue.
+
+## Display captions
+
+A new `factory:refresh` proposal includes translations for the appended IDs. The report records their file content hash. Resuming a completed proposal verifies that hash offline. Comparisons, plans and zero-addition runs do not generate captions. The report counts named drawings under `named` and distinct named topics under `namedTerms`. Initial, monthly and biweekly proposals count names by source locale in `byLocale`.
+
+The [caption tool](../tools/factory/display-captions.mjs) asks the signed-in Claude subscription to describe the face in Japanese and Simplified Chinese, converts the latter to Taiwanese Traditional Chinese with OpenCC and submits all three to a separate proofreading pass. It checks each response against the expected IDs, validates scripts and rejects missing entries. The existing Korean and English descriptions stay in the search catalog. Search requests incur no translation calls.
+
+Run the first command to check the current files offline. To check a proposal, set `proposal` to its directory and use the second command.
+
+```sh
+node tools/factory/display-captions.mjs
+node tools/factory/display-captions.mjs --catalog="$proposal/catalog.json" --output="$proposal/display-captions.json"
+```
+
+For an older proposal without translations, append `--write` to the second command. This can contact Claude using the subscription checks above. Use a separate output for each proposal. The tool reuses existing IDs, so when intentionally replacing a face or changing its source description, explicitly request regeneration, e.g. `--write --refresh=kao_0001,kao_0002`. A new proposal needs its own reviewed files if a recorded hash changes. The default standalone checkpoint directory is `~/.kaori/display-captions`. Use `--work-dir` for a private alternative and `--jobs` for concurrency (1–10, default 4).

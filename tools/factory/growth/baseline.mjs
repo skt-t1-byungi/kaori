@@ -135,7 +135,16 @@ function loadBaseline(dir, file, expectedId) {
   const semantic = evaluate(bundle, questions, packed);
   const literal = evaluate(bundle, questions, null, 'lexical');
   assert.deepEqual(semantic.evalScores, manifest.eval_scores, 'Stale evaluation');
-  return { id, manifest, catalog, seed, embedding, rows, aliases, questions, packed, semantic, literal, vectors };
+  // The benchmark compares against the frozen seed even after multiple
+  // releases. Charge earlier MRR losses against the same one-point budget.
+  const pressure = {};
+  for (const [mode, result] of Object.entries({ semantic, literal })) {
+    for (const [field, metric] of [['id', 'mrr_at_10'], ['category', 'category_mrr_at_10']]) {
+      const drop = base[mode].evalScores[metric] - result.evalScores[metric];
+      pressure[mode + '-' + field] = Math.max(0, drop) * questions.length;
+    }
+  }
+  return { id, manifest, catalog, seed, embedding, rows, aliases, questions, packed, semantic, literal, vectors, pressure };
 }
 
 export async function assemble(base, seed, aliases, embed) {

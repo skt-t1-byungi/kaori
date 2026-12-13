@@ -13,6 +13,7 @@ export interface SearchViewState {
   normalizedQuery: string;
   mode: SearchMode;
   items: DisplayItem[];
+  displayLang?: string;
   isPending: boolean;
   /** A request is actually on the wire (not just waiting out the input debounce). */
   inFlight: boolean;
@@ -39,23 +40,21 @@ export function sendCopyTelemetry(event: CopyEvent): void {
 const SEARCHABLE_COMPOSITION = /[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 export class KaoriSearchClient {
-  private readonly cache = new Map<string, { mode: SearchMode; items: DisplayItem[] }>();
+  private readonly cache = new Map<string, Pick<SearchViewState, 'items' | 'mode' | 'displayLang'>>();
   private debounceTimer: number | null = null;
   private activeAbort: AbortController | null = null;
   private isComposing = false;
   private compositionText = '';
   private pendingKey: string | null = null;
-  private lang: string;
+  private lang = 'auto';
   private currentQuery = '';
   private currentMode: SearchMode = 'default';
   private lastItems: DisplayItem[] = [];
 
   constructor(
     private readonly onState: (state: SearchViewState) => void,
-    initialLang = 'ko',
-  ) {
-    this.lang = initialLang;
-  }
+    private readonly locale = 'ko',
+  ) {}
 
   get composing(): boolean {
     return this.isComposing;
@@ -80,7 +79,7 @@ export class KaoriSearchClient {
    * (Other pages keep searching it, since Android keyboards compose plain Latin words too.)
    */
   onInput(rawValue: string): void {
-    if (this.isComposing && this.lang.startsWith('zh') && !SEARCHABLE_COMPOSITION.test(this.compositionText)) return;
+    if (this.isComposing && this.locale.startsWith('zh') && !SEARCHABLE_COMPOSITION.test(this.compositionText)) return;
     this.search(rawValue, true);
   }
 
@@ -103,7 +102,7 @@ export class KaoriSearchClient {
     this.currentQuery = q ? raw : '';
     if (!q) this.isComposing = false;
     const safe = !q || scrubTelemetryQuery(raw) !== null;
-    const key = safe ? `${this.lang}::${q}` : null;
+    const key = safe ? `${q ? this.lang : this.locale}::${q}` : null;
     // Enter flushes a debounce but never restarts the same in-flight request.
     if (key && key === this.pendingKey && (debounce || this.activeAbort)) return;
     this.cancelPending();
@@ -133,13 +132,15 @@ export class KaoriSearchClient {
     try {
       // Preserve the Worker's sensitive-query short circuit, including overlong input.
       const wire = key ? q : boundedUncacheableQuery(query);
-      const { items, mode, cacheable } = await requestSearch(wire, this.lang, DEFAULT_LIMIT, { signal: controller.signal });
+      const { items, mode, displayLang, cacheable } = await requestSearch(wire, q ? this.lang : this.locale, DEFAULT_LIMIT, {
+        signal: controller.signal, locale: this.locale, home: !q,
+      });
       if (controller.signal.aborted) return;
       if (key && cacheable) {
-        this.cache.set(key, { mode, items });
+        this.cache.set(key, { mode, items, displayLang });
         if (this.cache.size > MAX_CACHE_ENTRIES) this.cache.delete(this.cache.keys().next().value!);
       }
-      this.emit({ query, normalizedQuery: q, mode, items });
+      this.emit({ query, normalizedQuery: q, mode, items, displayLang });
     } catch {
       if (!controller.signal.aborted) this.emit({ ...pending, offline: true });
     } finally {

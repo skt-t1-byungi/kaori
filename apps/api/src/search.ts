@@ -1,4 +1,5 @@
 import {
+  CATEGORY_LABELS,
   chineseScript,
   compareCatalogIds,
   createSearchIndex,
@@ -6,6 +7,7 @@ import {
   scoreAllInt8,
   splitCaption,
   type CatalogItem,
+  type DisplayLocale,
   type Manifest,
   type SearchResultItem,
 } from '@kaori/contract';
@@ -22,7 +24,71 @@ export interface KaoriBundle {
   manifest: Manifest;
   catalog: CatalogItem[];
   vectors: Int8Array;
+  captions?: Record<string, Record<'ja' | 'zh-hans' | 'zh-hant', string>>;
+  latestMemes?: { bundle_version: string; memes: { locale: string; term: string; ids: string[] }[] };
   scorePacked?: (query: Int8Array) => Float32Array;
+}
+
+/** Plain strings retain the original v1 presentation for existing callers. */
+type Presentation = SearchLang | { lang: DisplayLocale; captions: KaoriBundle['captions'] };
+
+function localeCode(value?: string): DisplayLocale | null {
+  const tag = value?.trim().toLowerCase() ?? '';
+  const code = tag.split(/[-_]/, 1)[0];
+  return code === 'ko' || code === 'ja' || code === 'en' ? code : chineseScript(tag);
+}
+
+// Derive script hints once from the same catalog, without bundling a converter in the Worker.
+const scripts = new WeakMap<CatalogItem[], Map<string, number>>();
+function chineseHint(catalog: CatalogItem[], word: string): number {
+  let weights = scripts.get(catalog);
+  if (!weights) {
+    weights = new Map();
+    for (const lang of ['zh-hans', 'zh-hant']) {
+      const chars = new Set(catalog.map(item => item.tags[lang]?.join('')).join(''));
+      for (const char of chars) weights.set(char, (weights.get(char) ?? 0) + (lang === 'zh-hans' ? 1 : -1));
+    }
+    scripts.set(catalog, weights);
+  }
+  let score = 0;
+  for (const char of word) score += weights.get(char) ?? 0;
+  return score;
+}
+
+/** A display hint only. Never rewrite the submitted search or its ranking. */
+export function resultLocale(catalog: CatalogItem[], q: string, explicit?: string, hint?: string): DisplayLocale {
+  const override = localeCode(explicit);
+  if (override) return override;
+  const fallback = localeCode(hint) ?? 'en';
+  const korean = /\p{Script=Hangul}/u.test(q);
+  const japanese = /[\p{Script=Hiragana}\p{Script=Katakana}]|[日月火水木金土]曜日/u.test(q);
+  if (korean && japanese) return fallback;
+  if (korean) return 'ko';
+  if (japanese) return 'ja';
+
+  const word = q.replace(/[^\p{Script=Han}]/gu, '');
+  if ([...word].length === 1) return fallback;
+  const hits = searchIndex(catalog).exact.get(word || q) ?? [];
+  const matches = (lang: DisplayLocale) => hits.some(i =>
+    catalog[i]!.tags[lang]?.some(tag => tag.toLowerCase() === (word || q)));
+  if (!word) {
+    if (matches(fallback)) return fallback;
+    if (matches('en')) return 'en';
+    if (matches('ja')) return 'ja';
+    if (matches('zh-hans')) return 'zh-hans';
+    return /[a-z]{2}/.test(q) ? 'en' : fallback;
+  }
+
+  const hans = matches('zh-hans');
+  const hant = matches('zh-hant');
+  // Short Han words such as 拍手 can be shared. Longer Japanese-only
+  // titles such as 現場猫 often have just one representative.
+  if (matches('ja')) return hans || hant || ([...word].length < 3 && hits.length < 2) ? fallback : 'ja';
+  if (hans || hant) return hant && (!hans || fallback === 'zh-hant') ? 'zh-hant' : 'zh-hans';
+  const script = chineseHint(catalog, word);
+  if (script) return script > 0 ? 'zh-hans' : 'zh-hant';
+  if (fallback.startsWith('zh')) return fallback;
+  return /[你她很吧呢啊的了我]/u.test(word) ? 'zh-hans' : fallback;
 }
 
 const DEFAULT_LANG_FALLBACK = ['ko', 'en', 'ja'] as const;
@@ -120,16 +186,23 @@ const byScore = (a: Scored, b: Scored) => b.score - a.score || compareCatalogIds
 export function present(
   scored: readonly Scored[],
   limit: number,
-  lang: SearchLang,
+  display: Presentation,
 ): SearchResultItem[] {
-  return scored.slice(0, limit).map(({ item, score }) => ({
-    id: item.id,
-    text: item.text,
-    score: roundScore(score),
-    category: item.category,
-    tags: selectLocalizedTags(item, lang),
-    caption: localizedCaption(item, lang),
-  }));
+  return scored.slice(0, limit).map(({ item, score }) => {
+    const { id, text, category } = item;
+    const row = { id, text, category, score: roundScore(score) };
+    if (typeof display === 'string') {
+      return { ...row, tags: selectLocalizedTags(item, display), caption: localizedCaption(item, display) };
+    }
+    const { lang, captions } = display;
+    const labels: Record<string, string> = CATEGORY_LABELS[lang];
+    return {
+      ...row,
+      category_label: labels[category] ?? category,
+      tags: [...new Set(item.tags[lang])].slice(0, 4),
+      caption: lang === 'ko' || lang === 'en' ? localizedCaption(item, lang) : captions?.[id]?.[lang],
+    };
+  });
 }
 
 /** Scoring is independent of the language used to display tags and tooltips. */
@@ -200,7 +273,7 @@ export function rankLexicalFallback(
   bundle: KaoriBundle,
   normalizedQuery: string,
   limit: number,
-  lang: SearchLang = 'auto',
+  lang: Presentation = 'auto',
 ): SearchResultItem[] {
   if (!normalizedQuery || limit <= 0) return [];
   const scored = searchIndex(bundle.catalog).lexical(normalizedQuery)
@@ -232,20 +305,29 @@ function collectRoundRobin(items: readonly CatalogItem[], target: CatalogItem[],
 export function pickDefaultResults(
   bundle: KaoriBundle,
   limit: number,
-  lang: SearchLang = 'auto',
+  display: Presentation = 'auto',
+  home = false,
 ): SearchResultItem[] {
   if (limit <= 0 || bundle.catalog.length === 0) return [];
-  const kept = bundle.catalog.filter((it) => it.source === 'wave0a_keep');
-  const rest = bundle.catalog.filter((it) => it.source !== 'wave0a_keep');
+  const featured = new Map<string, string>();
   const picked: CatalogItem[] = [];
+  const latest = bundle.latestMemes;
+  if (home && typeof display !== 'string' && latest?.bundle_version === bundle.manifest.bundle_version) {
+    for (const { locale, term, ids } of latest.memes) {
+      if (locale !== display.lang) continue;
+      // One representative per term. All variants remain searchable.
+      const face = bundle.catalog.find(it => it.id === ids[0] && it.tags[locale]?.includes(term));
+      if (!face || featured.has(face.id)) continue;
+      picked.push(face);
+      featured.set(face.id, term);
+      if (picked.length === limit) break;
+    }
+  }
+  const kept = bundle.catalog.filter(it => it.source === 'wave0a_keep' && !featured.has(it.id));
+  const rest = bundle.catalog.filter(it => it.source !== 'wave0a_keep' && !featured.has(it.id));
   collectRoundRobin(kept, picked, limit);
   collectRoundRobin(rest, picked, limit);
-  return picked.map((item) => ({
-    id: item.id,
-    text: item.text,
-    score: 1,
-    category: item.category,
-    tags: selectLocalizedTags(item, lang),
-    caption: localizedCaption(item, lang),
-  }));
+  const rows = present(picked.map(item => ({ item, score: 1 })), limit, display);
+  for (const row of rows) if (featured.has(row.id)) row.meme = featured.get(row.id);
+  return rows;
 }

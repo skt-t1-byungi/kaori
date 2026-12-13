@@ -1,6 +1,7 @@
 import type { CopyEvent } from './schemas.js';
 import { scrubTelemetryQuery } from './query.js';
 
+export * from './display.js';
 export * from './search-client.js';
 
 export function copyEventBody({ query, id, rank, mode }: CopyEvent): string {

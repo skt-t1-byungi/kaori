@@ -10,13 +10,13 @@ it('uses real faces, categories and tags from the bundled catalog in every demo'
   const rows: { text: string; category: string; tags: Record<string, string[]> }[] =
     JSON.parse(await readFile(path, 'utf8'));
   const catalog = new Map(rows.map(row => [row.text, row]));
-  for (const { demo: { cli, api, ray } } of Object.values(COPY)) {
+  for (const [lang, { demo: { cli, api, ray } }] of Object.entries(COPY)) {
     expect(catalog.has(cli.one)).toBe(true);
     expect(catalog.has(api.next.text)).toBe(true);
     for (const hit of [...cli.rows, api.top, ...ray.rows]) {
       const row = catalog.get(hit.text);
       expect(row?.category, hit.text).toBe(hit.category);
-      expect(Object.values(row!.tags).flat(), hit.text).toEqual(expect.arrayContaining([...hit.tags]));
+      expect(hit.tags).toEqual(row!.tags[lang]!.slice(0, cli.rows.includes(hit) ? 3 : 4));
     }
   }
 });
@@ -51,8 +51,7 @@ it('publishes each translation as a complete, discoverable document at the confi
       expect(html).toContain(`>${copy.headline}</h1>`);
       expect(html).toContain(`>${copy.anyTitle}</h2>`);
       expect(html).toContain(copy.channels.api.line);
-      const langParam = copy.demo.api.lang ? `&amp;lang=${copy.demo.api.lang}` : '';
-      const request = `/v1/search?q=${copy.apiQuery}&amp;limit=2${langParam}`;
+      const request = `/v1/search?q=${copy.apiQuery}&amp;limit=2&amp;display=localized&amp;lang=${lang}`;
       expect(html).toContain(`<span>${request}</span>`);
       expect(html).toContain(`data-path="${request}"`);
       expect(html).toContain('github.com/skt-t1-byungi/kaori#cli');

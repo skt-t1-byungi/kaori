@@ -9,10 +9,10 @@ import { motionReady } from './visuals.mjs';
 import { koFirst } from './signals.mjs';
 
 export function testsFor(scenes, candidates, rank, bundle) {
-  return scenes.flatMap(({ signal, questions }) => {
+  return scenes.flatMap(({ signal, questions, locales = langs }) => {
     const ids = candidates.filter(c => c.signal === signal.id).map(c => c.item.id);
     return questions.map((query, i) => {
-      const lang = langs[i];
+      const lang = locales[i];
       const top = rank(bundle, query, lang);
       return { signal: signal.id, lang, query, top, hits: top.filter(id => ids.includes(id)) };
     });
@@ -58,23 +58,18 @@ export async function reviewBatch(scenes, fresh, original, rank, ask) {
 
 export async function trial(base, scenes, creation, embed, ask, focus, priorReviews = []) {
   const held = [...creation.held];
-  const stop = () => ({ held, candidates: [], comparisons, tests: before, before, termTests: priorTerms, priorTerms });
-  const keep = (c, reason) => {
-    if (!reason) return true;
-    held.push({ key: c.key, signal: c.signal, text: c.item.text, reason });
-    return false;
-  };
-  let comparisons = [], before = [], priorTerms = [];
-  if (!creation.candidates.length) return stop();
-  const terms = new Map(scenes.filter(x => x.signal.lookup).map(({ signal }) => [signal.id, signal.lookup]));
+  if (!creation.candidates.length)
+    return { held, candidates: [], comparisons: [], tests: [], before: [], termTests: [], priorTerms: [] };
+  const terms = new Set(scenes.filter(x => x.signal.lookup).map(x => x.signal.id));
   const rank = await queryRanker(base, embed, scenes.flatMap(x => [...x.questions, ...(x.signal.lookup ?? [])]));
   const original = { ...base, vectors: new Int8Array(base.vectors) };
-  before = testsFor(scenes, [], rank, original);
-  priorTerms = termTestsFor(scenes, rank, original);
+  const before = testsFor(scenes, [], rank, original);
+  const priorTerms = termTestsFor(scenes, rank, original);
   // Redrawing an unrelated topic must not reverse an earlier visual verdict.
   // Ranking, tag collisions and regression checks still use the full combined set.
   const fresh = creation.candidates.filter(c => !priorReviews.some(r => r.key === c.key));
-  comparisons = [...priorReviews, ...await reviewBatch(scenes, fresh, original, rank, ask)];
+  const comparisons = [...priorReviews, ...await reviewBatch(scenes, fresh, original, rank, ask)];
+  const keep = filterHeld(held);
   const relevant = creation.candidates.filter(c => {
     const review = comparisons.find(x => x.key === c.key);
     if (review.error) return keep(c, 'invalid-review');
@@ -84,20 +79,38 @@ export async function trial(base, scenes, creation, embed, ask, focus, priorRevi
     if (terms.has(c.signal) && !(review.use?.length || review.dialogue)) return keep(c, 'use');
     return keep(c, review.matches === false ? 'reference' : null);
   });
+  const select = focus === 'ko-first' ? rows => koFirst(rows, c => terms.has(c.signal)) : undefined;
+  const result = await verifySearch(base, scenes, relevant, embed, rank, held, select);
+  return { comparisons, before, priorTerms, tests: before, termTests: priorTerms, ...result };
+}
+
+function filterHeld(held) {
+  return (c, reason) => {
+    if (!reason) return true;
+    held.push({ key: c.key, signal: c.signal, text: c.item.text, reason });
+    return false;
+  };
+}
+
+// Both monthly production and detailed trials test the final, combined catalog.
+export async function verifySearch(base, scenes, relevant, embed, rank, held, select) {
+  const terms = new Map(scenes.filter(x => x.signal.lookup).map(({ signal }) => [signal.id, signal]));
+  const keep = filterHeld(held);
   const rows = withIds(relevant, lastId(base.catalog));
   const additions = display(rows.map(x => x.item));
   const missing = new Set(missingTags([...base.catalog, ...additions], additions).map(x => x.id));
   let candidates = rows.filter(c => keep(c, missing.has(c.item.id) ? 'tags' : null));
-  if (!candidates.length) return stop();
+  if (!candidates.length) return { held, candidates };
   // A trend name must never rescue an unreadable pose or a missing independent tag.
   for (const c of candidates) {
-    const names = terms.get(c.signal);
-    if (!names) continue;
+    const signal = terms.get(c.signal);
+    if (!signal) continue;
+    const { lang, lookup } = signal;
     const tags = c.item.tags;
-    c.item = { ...c.item, tags: { ...tags, ko: [...new Set([...tags.ko, ...names])] } };
+    c.item = { ...c.item, tags: { ...tags, [lang]: [...new Set([...tags[lang], ...lookup])] } };
   }
   const delta = await assemble({ ...base, aliases: [] }, candidates.map(x => x.item), [], embed);
-  const blocked = protect(base, delta, {});
+  const blocked = protect(base, delta, { ...base.pressure });
   candidates = candidates.filter(c => keep(c, blocked.has(c.item.id) ? 'regression' : null));
   while (candidates.length) {
     const seed = [...base.seed, ...candidates.map(c => c.item)];
@@ -116,8 +129,8 @@ export async function trial(base, scenes, creation, embed, ask, focus, priorRevi
       held.push({ key: c.key, text: c.item.text, matched, reason: hits.has(c.item.id) ? 'origin-search' : 'scene-search' });
       return false;
     });
-    if (focus === 'ko-first') {
-      const selected = koFirst(passed, c => terms.has(c.signal));
+    if (select) {
+      const selected = select(passed);
       passed = passed.filter(c => keep(c, selected.includes(c) ? null : 'comparison'));
     }
     if (passed.length < candidates.length) {
@@ -130,9 +143,9 @@ export async function trial(base, scenes, creation, embed, ask, focus, priorRevi
         return found.find(x => x.rank > 0);
       });
     }
-    return { held, comparisons, tests, before, termTests, priorTerms, candidates, seed, bundle, scores: compare(base, bundle) };
+    return { held, tests, termTests, candidates, seed, bundle, scores: compare(base, bundle) };
   }
-  return stop();
+  return { held, candidates };
 }
 
 // A direct mismatch can only veto. Freeze every existing hold and rerun

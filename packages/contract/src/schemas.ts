@@ -94,14 +94,17 @@ export const SearchResultItemSchema = z.object({
   text: z.string(),
   score: z.number(),
   category: CategorySchema,
+  category_label: z.string().optional(),
+  meme: z.string().optional(),
   tags: z.array(z.string()),
-  /** One-language half of the catalog caption (`ko` for ko/auto, `en` otherwise). */
+  /** Omitted if the requested display translation is unavailable. */
   caption: z.string().optional(),
 });
 export type SearchResultItem = z.infer<typeof SearchResultItemSchema>;
 
 export const SearchResponseSchema = z.object({
   query: z.string(),
+  display_lang: z.string().optional(),
   mode: SearchModeSchema,
   bundle_version: z.string(),
   results: z.array(SearchResultItemSchema),

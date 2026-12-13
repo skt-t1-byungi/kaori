@@ -603,3 +603,89 @@ describe('@kaori/api', () => {
     expect(atNoon[1]!.all()).toHaveLength(0);
   });
 });
+
+describe('localized display', () => {
+  function sample() {
+    const bundle = createTestBundle();
+    bundle.captions = {
+      kao_0001: { ja: 'ハートで感謝する猫', 'zh-hans': '微笑的猫咪比心道谢', 'zh-hant': '微笑的貓咪比心道謝' },
+    };
+    bundle.catalog[0]!.tags.ja.push('拍手', '現場猫');
+    bundle.catalog[0]!.tags['zh-hans']!.push('开心');
+    bundle.catalog[0]!.tags['zh-hant']!.push('開心');
+    return bundle;
+  }
+
+  it.each([
+    ['ありがとう', 'ko', 'auto', 'ja'], ['ありがとう', 'ko', 'zh-TW', 'zh-hant'],
+    ['谢谢', 'ko', 'auto', 'zh-hans'], ['謝謝', 'ko', 'auto', 'zh-hant'],
+    ['我好开心！', 'ko', 'auto', 'zh-hans'], ['我好開心！', 'ko', 'auto', 'zh-hant'],
+    ['我好开心', 'ja', 'auto', 'zh-hans'], ['我好開心', 'ja', 'auto', 'zh-hant'],
+    ['月曜日', 'zh-TW', 'auto', 'ja'], ['現場猫', 'ko', 'auto', 'ja'],
+    ['拍手', 'ja-JP', 'auto', 'ja'], ['拍手', 'zh_HK', 'auto', 'zh-hant'],
+    ['拍手', 'en-US', 'auto', 'en'], ['감사', 'ja', 'auto', 'ko'],
+    ['猫', 'zh-CN', 'auto', 'zh-hans'], ['雨', 'ko', 'auto', 'ko'],
+    ['thanks', 'ja', 'auto', 'en'], ['감사', 'en', 'ja-JP', 'ja'],
+    ['💖', 'zh-TW', 'auto', 'zh-hant'], ['', 'ko_KR', 'auto', 'ko'],
+  ])('resolves %s on %s with %s to %s without mixing tags', async (q, locale, lang, expected) => {
+    const app = createApp(sample());
+    const params = new URLSearchParams({ display: 'localized', q, lang, locale, limit: '1' });
+    const res = await app.request('/v1/search?' + params, {}, { AI: { run: async () => [makeBasisVector(0)] } });
+    const result = SearchResponseSchema.parse(await res.json());
+    expect(result.display_lang).toBe(expected);
+    const top = result.results[0]!;
+    expect(top.tags).toEqual(sample().catalog[0]!.tags[expected]);
+    expect(top.category).toBe('grateful');
+    expect(top.category_label).toBeTruthy();
+    expect(top.caption).toBeTruthy();
+  });
+
+  it('shares one ranking and isolates translated and legacy responses, including missing translations', async () => {
+    const app = createApp(sample());
+    const run = vi.fn(async () => [makeBasisVector(0)]);
+    async function search(params: string) {
+      const res = await app.request('/v1/search?q=ありがとう&limit=2&' + params, {}, { AI: { run } });
+      return SearchResponseSchema.parse(await res.json());
+    }
+    const legacy = await search('lang=auto');
+    const localized = await search('display=localized');
+    const tw = await search('lang=zh-TW&display=localized');
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(legacy).not.toHaveProperty('display_lang');
+    expect(legacy.results[0]!.tags).toEqual(['감사', '고마워', 'thanks', 'grateful']);
+    expect(localized.results[0]).toMatchObject({ category_label: '感謝', caption: 'ハートで感謝する猫' });
+    expect(tw.results[0]).toMatchObject({ tags: ['謝謝', '感恩', '開心'], caption: '微笑的貓咪比心道謝' });
+    expect(localized.results[1]).not.toHaveProperty('caption');
+    const scores = (rows: typeof localized.results) => rows.map(r => [r.id, r.score]);
+    expect(scores(tw.results)).toEqual(scores(legacy.results));
+    expect(scores(localized.results)).toEqual(scores(legacy.results));
+  });
+
+  it('features only named phrases from the matching release and locale on the empty home request', async () => {
+    const bundle = sample();
+    bundle.latestMemes = {
+      bundle_version: bundle.manifest.bundle_version,
+      memes: [
+        { locale: 'ko', term: '화이팅', ids: ['stale'] },
+        { locale: 'ko', term: '피곤', ids: ['kao_0005', 'kao_0001'] },
+        { locale: 'ko', term: '미소', ids: ['kao_0002'] },
+      ],
+    };
+    const app = createApp(bundle);
+    const search = async (query: string) => SearchResponseSchema.parse(
+      await (await app.request('/v1/search?limit=3&' + query)).json(),
+    );
+    const home = await search('lang=ko&display=localized&home=1');
+    expect(home.results.map(r => r.id)).toEqual(['kao_0005', 'kao_0002', 'kao_0001']);
+    expect(home.results.map(r => r.meme)).toEqual(['피곤', '미소', undefined]);
+    for (const params of ['lang=ja&display=localized&home=1', 'lang=ko&home=1', 'display=localized&lang=ko']) {
+      expect((await search(params)).results[0]!.id).toBe('kao_0001');
+    }
+    const hit = await search('q=피곤&display=localized&home=1');
+    expect(hit.mode).toBe('lexical-fallback');
+    expect(hit.results[0]).not.toHaveProperty('meme');
+    expect(hit.results[0]!.tags).toEqual(['피곤', '지침', '퇴근']);
+    bundle.latestMemes.bundle_version = '2020.01.01';
+    expect((await search('lang=ko&display=localized&home=1')).results[0]!.id).toBe('kao_0001');
+  });
+});

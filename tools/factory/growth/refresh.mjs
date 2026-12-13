@@ -32,6 +32,20 @@ export function topicsFrom(reports, base, now) {
   return [...topics.values()];
 }
 
+// Only final candidates carry the name decision after the combined search checks.
+export function latestMemes(bundle_version, topics, candidates) {
+  const groups = new Map();
+  for (const { signal, item, named } of candidates.toReversed()) {
+    if (!named) continue;
+    const { lang: locale, term } = topics.find(t => t.signal.id === signal).signal;
+    assert(item.tags[locale].includes(term), 'Missing verified meme tag');
+    const key = locale + '/' + term;
+    if (!groups.has(key)) groups.set(key, { locale, term, ids: [] });
+    groups.get(key).ids.unshift(item.id);
+  }
+  return { bundle_version, memes: [...groups.values()] };
+}
+
 // Match composition to the visual brief, never to a list of meme titles.
 // Multiple constraints can apply to the same scene.
 export function composition({ core, cue, motion, type }) {

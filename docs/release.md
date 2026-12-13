@@ -14,6 +14,7 @@ pnpm typecheck
 pnpm test
 pnpm build
 pnpm validate:bundle
+node tools/factory/display-captions.mjs
 pnpm factory:eval --gate
 pnpm benchmark
 ```
@@ -35,6 +36,8 @@ pnpm --filter @kaori/api exec wrangler check startup --env="" --worker="$out/wor
 ```
 
 Inspect the bindings and the size of the output. Check [Worker limits](https://developers.cloudflare.com/workers/platform/limits/) for the target account. A local startup profile and warm ranking timings cannot establish production CPU usage. Exercise the five language routes and `/notice.txt` with `pnpm dev:api`. Local development uses keyword fallback without a live AI binding. See the [API contract](data-contract.md#http-api).
+
+Include the matching [display files](growth.md#apply-or-roll-back-a-local-refresh) in a release and its rollback. Check that localized queries return `display_lang`, the translated caption and category label with the same IDs and scores as the original API. Check the homepage against the latest verified list in each language. Use the public API origin for packaged clients and keep any loopback preview builds local.
 
 ## Prepare clients without publishing
 

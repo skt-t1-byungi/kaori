@@ -72,9 +72,11 @@ a { color: var(--ink); }
 html[lang='en'] .display { font-family: var(--font-brand); font-weight: 600; letter-spacing: -0.01em; }
 html[lang='ja'] .display { font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-display); font-weight: 800; letter-spacing: -0.01em; }
 /* Japanese and Chinese pages skip the Korean fonts in --font-sans (and each other's), whose Han glyphs would mix shapes and weights. */
-html[lang='ja'] { --font-sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans JP', system-ui, sans-serif; }
-html[lang='zh-hans'] { --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif; }
-html[lang='zh-hant'] { --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif; }
+[lang='ja'] { --font-sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, 'Noto Sans JP', system-ui, sans-serif; }
+[lang='zh-hans'] { --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif; }
+[lang='zh-hant'] { --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif; }
+.kao-card [lang] { font-family: var(--font-sans); }
+.kao-card .kao-tip:is([lang^='zh'], [lang='ja']) { word-break: normal; }
 html[lang^='zh'] .display { font-family: var(--font-sans); font-weight: 600; }
 /* Keep Korean words together but allow line breaks between Chinese and Japanese characters. */
 html:is([lang^='zh'], [lang='ja']) * { word-break: normal; }
@@ -258,6 +260,9 @@ html:is([lang^='zh'], [lang='ja']) * { word-break: normal; }
 .status-dots i:nth-child(3) { animation-delay: 0.3s; }
 .status-reset { flex-shrink: 0; white-space: nowrap; height: 32px; padding: 0 12px; border: 1.5px solid #d9c9ba; border-radius: 999px; background: var(--white); color: var(--ink-soft); font-size: 14px; font-weight: 700; }
 .status-reset:hover { color: var(--ink); border-color: var(--ink-mute); }
+#result-lang, #show-captions { flex: none; height: 32px; padding: 0 10px; border: 1.5px solid #d9c9ba; border-radius: 999px; background: var(--white); color: var(--ink-soft); font: 650 13px var(--font-sans); cursor: pointer; }
+#show-captions { display: none; }
+#show-captions[aria-pressed='true'] { background: var(--pink-card); color: var(--ink); border-color: var(--pink); }
 .hint { flex-shrink: 0; margin: 0; white-space: nowrap; font-size: 14px; color: var(--ink-mute); }
 .hint kbd { padding: 1px 7px; border: 1.5px solid #e6d9cc; border-radius: 6px; background: var(--white); font: inherit; }
 
@@ -304,6 +309,14 @@ html:is([lang^='zh'], [lang='ja']) * { word-break: normal; }
 .tone-o { --card-sh: #f6b99e; --card-dot: #f29a6c; }
 .tone-c { --card-sh: #f2a497; --card-dot: #f07a68; }
 .tone-l { --card-sh: #dcc2f4; --card-dot: #b98ae8; }
+.featured .kao-surface { background: var(--pink-card); }
+.featured .kao-glyph-wrap { padding-top: 16px; }
+.featured .kao-meta { flex: auto; padding-block: 4px; }
+.featured .kao-cat { max-width: max(130px, 100% - 54px); white-space: normal; text-wrap: balance; overflow-wrap: anywhere; line-height: 1.2; }
+.featured .kao-cat:lang(ko) { word-break: keep-all; }
+.featured .kao-cat::before { flex: none; }
+.kao-new { position: absolute; top: 7px; left: 8px; z-index: 2; padding: 2px 8px; border-radius: 8px; background: var(--ink); color: var(--cream); font-size: 12px; font-weight: 750; transform: rotate(-3deg); }
+.kao-card.is-copied .kao-new, .cards-grid[data-pending='true'] .kao-new { visibility: hidden; }
 
 .kao-glyph-wrap { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; height: 92px; padding: 0 18px; overflow: hidden; }
 .kao-glyph { display: inline-block; font-family: var(--font-kao); font-variant-east-asian: proportional-width; font-size: 30px; line-height: 1; letter-spacing: 0; white-space: nowrap; transform-origin: center; transition: opacity 200ms ease; }
@@ -432,10 +445,11 @@ html:is([lang^='zh'], [lang='ja']) * { word-break: normal; }
 .term .cursor { display: inline-block; width: 8px; height: 16px; vertical-align: -3px; background: var(--mint); animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
-.json { color: #9a8f91; flex: 1; padding: 14px 20px; font-family: var(--font-mono); font-size: 13px; line-height: 20px; white-space: nowrap; overflow: hidden; }
-.json .req { color: var(--ink); display: flex; align-items: center; gap: 8px; height: 24px; margin-bottom: 6px; }
+.json { color: #9a8f91; flex: 1; padding: 10px 16px; font-family: var(--font-mono); font-size: 12px; line-height: 17px; overflow: hidden; }
+.json .req { color: var(--ink); display: flex; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 6px; }
+.json .req > :nth-child(2) { overflow-wrap: anywhere; }
 .json .get { padding: 1px 7px; border-radius: 5px; background: var(--sky); font-weight: 800; line-height: 18px; }
-.json .ok { margin-left: auto; color: var(--ink-mute); }
+.json .ok { margin-left: auto; color: var(--ink-mute); white-space: nowrap; }
 .json .k { color: #2f6497; }
 .json .s { color: #c2416e; }
 .json .n { color: #b4600a; }
@@ -507,6 +521,7 @@ html:is([lang^='zh'], [lang='ja']) * { word-break: normal; }
   .term, .json { overflow-x: auto; }
 }
 @media (max-width: 850px) {
+  .status-row:has(#result-lang:not([hidden])) .hint { display: none; }
   :root { --rows: 6; }
   .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -532,11 +547,14 @@ html:is([lang^='zh'], [lang='ja']) * { word-break: normal; }
   .search-sticker { left: 8px; font-size: 13px; }
   .candy-face { padding-inline: 14px; font-size: 14px; }
   .status-row { margin-top: 44px; }
+  .status-row, .status-left { gap: 6px; }
+  .status-reset { padding-inline: 8px; font-size: 12px; }
   .kao-card.wide { grid-column: 1 / -1; }
   .kao-glyph-wrap { height: 84px; padding: 0 10px; }
   .kao-meta, .kao-skel { padding: 0 10px; }
+  .featured .kao-cat { max-width: 100%; }
+  .featured .kao-tags { display: none; }
   .kao-skel { height: 38px; }
-  .kao-tip { display: none; }
   .anywhere { padding-top: 80px; }
   .term, .json { font-size: 13px; white-space: normal; overflow-wrap: anywhere; padding-inline: 16px; }
   .term .row { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 8px; margin: 6px 0; }
@@ -548,6 +566,30 @@ html:is([lang^='zh'], [lang='ja']) * { word-break: normal; }
   .json .req > :nth-child(2) { min-width: 0; }
   .lrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; height: auto; padding-block: 8px; }
   .lrow .kao { grid-column: 1 / -1; }
+}
+
+/* Touch users can read descriptions before tapping a card to copy. */
+@media (max-width: 640px), (hover: none) {
+  .status-row { height: auto; flex-wrap: wrap; gap: 6px; }
+  .hint { display: none; }
+  #show-captions { display: block; margin-left: auto; }
+  #show-captions, #result-lang, .status-reset { height: 38px; }
+  .kao-tip { display: none; }
+  .with-captions .kao-card { height: auto; min-height: var(--card-h); }
+  .with-captions .kao-meta { flex: none; min-height: 34px; }
+  .with-captions .kao-tags { white-space: normal; overflow-wrap: anywhere; }
+  .with-captions .kao-card .kao-tip {
+    display: block; position: static; order: 1; width: 100%; max-width: none;
+    padding: 0 10px 10px; font-size: 12px; color: var(--ink-soft); text-align: center;
+    overflow-wrap: anywhere; opacity: 1; transform: none; background: none; box-shadow: none;
+  }
+  .with-captions .kao-tip::after { display: none; }
+  .with-captions[data-pending='true'] .kao-card .kao-tip { opacity: 0; }
+}
+@media (max-width: 640px) {
+  .status-row:has(#result-lang:not([hidden])) { margin-top: 12px; }
+  .status-row:has(#result-lang:not([hidden])) .status-left { flex-basis: 100%; min-height: 38px; }
+  .status { white-space: normal; overflow-wrap: anywhere; font-size: 14px; line-height: 1.35; }
 }
 
 @media (max-width: 640px) and (max-height: 700px) {

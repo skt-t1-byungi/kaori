@@ -6,6 +6,8 @@ export interface DisplayItem {
   id: string;
   text: string;
   category: string;
+  category_label?: string;
+  meme?: string;
   tags: string[];
   caption: string;
   score?: number;
@@ -25,6 +27,8 @@ export function parseDisplayItems(results: unknown): DisplayItem[] {
       id: row.id,
       text: row.text,
       category: isLine(row.category) ? row.category : '',
+      ...(isLine(row.category_label) && { category_label: row.category_label }),
+      ...(isLine(row.meme) && { meme: row.meme }),
       tags: Array.isArray(row.tags) ? row.tags.filter(isLine) : [],
       caption: isLine(row.caption) ? row.caption : '',
       score: Number.isFinite(row.score) ? row.score : undefined,
@@ -35,6 +39,8 @@ export function parseDisplayItems(results: unknown): DisplayItem[] {
 }
 
 interface SearchOptions {
+  locale?: string;
+  home?: boolean;
   baseUrl?: string;
   signal?: AbortSignal;
   fetchImpl?: typeof fetch;
@@ -43,20 +49,27 @@ interface SearchOptions {
 
 export async function requestSearch(
   query: string, lang: string, limit: number,
-  { baseUrl = '', signal, fetchImpl = fetch, doNotTrack = false }: SearchOptions,
+  { baseUrl = '', signal, fetchImpl = fetch, doNotTrack = false, locale, home }: SearchOptions,
 ) {
   const params = new URLSearchParams({ q: query, limit: String(limit), lang });
+  if (locale !== undefined) {
+    params.set('display', 'localized');
+    if (locale) params.set('locale', locale);
+    if (home && !query) params.set('home', '1');
+  }
   const res = await fetchImpl(`${baseUrl}/v1/search?${params}`, {
     signal,
     redirect: 'error',
     headers: doNotTrack ? { DNT: '1' } : undefined,
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const { results, mode: bodyMode } = await res.json() as { results?: unknown; mode?: unknown };
+  const { results, mode: bodyMode, display_lang } = await res.json() as {
+    results?: unknown; mode?: unknown; display_lang?: unknown;
+  };
   const header = res.headers.get('X-Kaori-Mode');
   const mode = header ?? bodyMode ?? (query ? 'semantic' : 'default');
   if (!isSearchMode(mode)) throw new Error('Invalid search mode');
   const items = parseDisplayItems(results);
   const cacheable = mode !== 'lexical-fallback' && !res.headers.get('Cache-Control')?.toLowerCase().includes('no-store');
-  return { mode, items, cacheable };
+  return { mode, items, cacheable, displayLang: isLine(display_lang) ? display_lang : undefined };
 }

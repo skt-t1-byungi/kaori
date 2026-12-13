@@ -1,12 +1,13 @@
 ---
-import type { LocaleCopy } from '../i18n';
+import { SEARCH, type Locale, type LocaleCopy } from '../i18n';
 import Icon from './Icon.astro';
 
-interface Props { copy: LocaleCopy }
-const { copy: c } = Astro.props;
+interface Props { copy: LocaleCopy; locale: Locale }
+const { copy: c, locale } = Astro.props;
+const labels = SEARCH[locale].categories;
 const { cli, api, ray } = c.demo;
 const { top, next } = api;
-const query = `/v1/search?q=${c.apiQuery}&limit=2${api.lang ? `&lang=${api.lang}` : ''}`;
+const query = `/v1/search?q=${c.apiQuery}&limit=2&display=localized&lang=${locale}`;
 // Each channel can ship independently. Keep source links until its listing is live.
 const store = process.env.KAORI_RAYCAST_URL;
 if (store && !/^https:\/\/(www\.)?raycast\.com\/[\w-]+\/[\w-]+\/?$/.test(store)) {
@@ -29,7 +30,7 @@ const channels = [
         <div class="row">
           <span class="d">{i + 1}.</span>
           <span class="k">{hit.text}</span>
-          <span><span class="c">[{hit.category}]</span> <span class="m">{hit.tags.join(' · ')}</span></span>
+          <span><span class="c">[{labels[hit.category]}]</span> <span class="m">{hit.tags.join(' · ')}</span></span>
         </div>
       ))}
       <div class="gap"><span class="p">$</span> kaori "{cli.oneQuery}" <span class="f">-1</span></div>
@@ -62,7 +63,7 @@ const channels = [
           <div class:list={['lrow', { sel: i === 0 }]}>
             <span class="kao">{hit.text}</span>
             <span class="tags">{hit.tags.join(' · ')}</span>
-            <span class="acc">{hit.category}</span>
+            <span class="acc">{labels[hit.category]}</span>
           </div>
         ))}
       </div>

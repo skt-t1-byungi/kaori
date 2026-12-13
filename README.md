@@ -52,14 +52,14 @@ Why does “smiling politely while screaming inside” bring up `(◡‿◡)💢
 | Setting | Kaori's configuration |
 | --- | --- |
 | Model | [Google EmbeddingGemma 2](https://developers.cloudflare.com/workers-ai/models/embeddinggemma-2/) on Cloudflare Workers AI (`@cf/google/embeddinggemma-2`) |
-| Storage | 768 dimensions packed as `int8`, or 768 bytes per face. The vectors for all 4,842 faces fit in 3.55 MiB. |
+| Storage | 768 dimensions packed as `int8`, or 768 bytes per face. The vectors for all 4,867 faces fit in 3.56 MiB. |
 | Ranking | [In-memory dot product](apps/api/src/search.ts) with a 0.05 bonus for a whole-tag match in any supported language. |
 
 In our [first comparison on 500 faces and 168 queries](docs/wave0-summary.md#seed-500--unique-captions-and-the-exact-tag-bonus), EmbeddingGemma 2 returned an accepted face in the top five for **72.6%** of queries. Qwen3 Embedding 0.6B reached **64.9%** with the same tag bonus.
 
 ### Search quality
 
-We tested both search modes on [4,842 faces](data/published/manifest.json) (2026.12.13.4842) using [216 queries across five locales](data/factory/eval_golden.jsonl). For each query, we checked whether an accepted face came first or appeared anywhere in the top five.
+We tested both search modes on [4,867 faces](data/published/manifest.json) (2026.12.13.4867) using [216 queries across five locales](data/factory/eval_golden.jsonl). For each query, we checked whether an accepted face came first or appeared anywhere in the top five.
 
 | Search mode | First result | Top five |
 | --- | ---: | ---: |

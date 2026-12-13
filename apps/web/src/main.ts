@@ -35,6 +35,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, .
 
 const brandResetBtn = byId<HTMLAnchorElement>('brand-reset');
 const langSelect = byId<HTMLSelectElement>('lang-select');
+const resultLang = byId<HTMLSelectElement>('result-lang');
+const captions = byId<HTMLButtonElement>('show-captions');
 const searchForm = byId<HTMLFormElement>('search-form');
 const searchSticker = byId<HTMLButtonElement>('search-sticker');
 const searchInput = byId<HTMLInputElement>('search-input');
@@ -76,6 +78,7 @@ const copiedTimers = new WeakMap<HTMLElement, number>();
 
 interface CardParts {
   btn: HTMLButtonElement;
+  badge: HTMLSpanElement;
   glyph: HTMLSpanElement;
   cat: HTMLSpanElement;
   tags: HTMLSpanElement;
@@ -85,6 +88,8 @@ interface CardParts {
 }
 
 const cards: CardParts[] = Array.from({ length: DEFAULT_LIMIT }, (_, i) => {
+  const badge = el('span', 'kao-new', messages.newMeme);
+  badge.hidden = true;
   const glyph = el('span', 'kao-glyph');
   const cat = el('span', 'kao-cat');
   const tags = el('span', 'kao-tags');
@@ -103,7 +108,7 @@ const cards: CardParts[] = Array.from({ length: DEFAULT_LIMIT }, (_, i) => {
   const meta = el('span', 'kao-meta', cat, tags);
   wrap.style.setProperty('--i', String(i));
   meta.style.setProperty('--i', String(i));
-  const btn = el('button', 'kao-card', el('span', 'kao-surface', confetti, pill, tip, hint, wrap, rule, meta, skel, shim));
+  const btn = el('button', 'kao-card', el('span', 'kao-surface', confetti, pill, tip, hint, badge, wrap, rule, meta, skel, shim));
   btn.type = 'button';
   btn.disabled = true;
   tip.hidden = true;
@@ -121,7 +126,7 @@ const cards: CardParts[] = Array.from({ length: DEFAULT_LIMIT }, (_, i) => {
     void copyCard(i, pressed);
     pressed = undefined;
   });
-  return { btn, glyph, cat, tags, tip, pill, hintText };
+  return { btn, badge, glyph, cat, tags, tip, pill, hintText };
 });
 cardsGrid.prepend(...cards.map((card) => card.btn));
 
@@ -132,23 +137,29 @@ function classifyLen(text: string): 'normal' | 'medium' | 'long' | 'xlong' {
 
 function cardTags(item: DisplayItem): string {
   const q = displayed.normalizedQuery;
-  return item.tags.filter((tag) => normalizeQuery(tag) !== q).slice(0, 2).join(' · ');
+  const tags = item.tags.filter(tag => tag !== item.meme && normalizeQuery(tag) !== q);
+  const distinct = tags.filter(tag => tag !== item.category_label);
+  return (distinct.length ? distinct : tags).slice(0, item.meme ? 1 : 2).join(' · ');
 }
 
 function fillCard(parts: CardParts, item: DisplayItem): void {
-  const tone = CATEGORY_TONE[item.category] ?? 'o';
+  const tone = item.meme ? 'p' : CATEGORY_TONE[item.category] ?? 'o';
   for (const cls of [...parts.btn.classList]) if (cls.startsWith('tone-')) parts.btn.classList.remove(cls);
   parts.btn.classList.add(`tone-${tone}`);
   parts.glyph.textContent = item.text;
   parts.glyph.dataset.len = classifyLen(item.text);
-  parts.cat.textContent = messages.categories[item.category] ?? item.category;
+  parts.btn.classList.toggle('featured', !!item.meme);
+  parts.badge.hidden = !item.meme;
+  parts.cat.textContent = item.meme ?? item.category_label ?? messages.categories[item.category] ?? item.category;
+  parts.cat.lang = parts.tags.lang = parts.tip.lang = displayed.displayLang ?? locale;
   const tags = cardTags(item);
   parts.tags.textContent = tags;
   parts.tip.textContent = item.caption;
   parts.tip.hidden = !item.caption;
   if (item.caption) parts.btn.setAttribute('aria-describedby', parts.tip.id);
   else parts.btn.removeAttribute('aria-describedby');
-  parts.btn.setAttribute('aria-label', `${item.text} ${messages.copyLabel} · ${parts.cat.textContent}${tags ? `, ${tags}` : ''}`);
+  const name = item.meme ? `${messages.newMeme} ${item.meme}` : parts.cat.textContent;
+  parts.btn.setAttribute('aria-label', `${item.text} ${messages.copyLabel} · ${name}${tags ? `, ${tags}` : ''}`);
   parts.pill.textContent = messages.copiedBadge;
   parts.hintText.textContent = messages.copyHint;
   parts.btn.disabled = false;
@@ -315,6 +326,11 @@ function syncPending(): void {
 
 function applyState(next: SearchViewState): void {
   state = next;
+  if (!state.isPending) {
+    resultLang.hidden = !state.normalizedQuery;
+    const detected = resultLang.value === 'auto' && languages.find(l => l.code === state.displayLang);
+    resultLang.options[0]!.text = detected ? `${messages.auto} · ${detected.label}` : messages.auto;
+  }
   syncPending();
   for (const chip of chips) {
     chip.setAttribute('aria-pressed', String(normalizeQuery(chip.textContent) === state.normalizedQuery));
@@ -483,6 +499,10 @@ function resetHome(): void {
 }
 
 const client = new KaoriSearchClient(applyState, locale);
+resultLang.addEventListener('change', () => client.setLang(resultLang.value));
+captions.addEventListener('click', () => {
+  captions.setAttribute('aria-pressed', String(cardsGrid.classList.toggle('with-captions')));
+});
 
 // Carry a non-sensitive search across language navigation without putting it in the URL.
 const transferKey = 'kaori:locale-query';
@@ -557,6 +577,7 @@ cardsGrid.addEventListener('focusin', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.isComposing || client.composing || e.keyCode === 229) return;
+  if (e.target instanceof HTMLSelectElement) return;
   const mod = e.metaKey || e.ctrlKey;
   const editable = e.target instanceof HTMLElement && (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable);
   if ((mod && e.key.toLowerCase() === 'k') || (e.key === '/' && !mod && !e.altKey && !editable)) {
@@ -574,7 +595,6 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (e.target === langSelect) return; // arrows, Space and Enter pick a language natively
   const list = visibleCards();
   if (mod || e.altKey || e.shiftKey || list.length === 0) return;
   const active = document.activeElement;

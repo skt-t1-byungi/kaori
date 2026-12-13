@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { baseline } from './growth/baseline.mjs';
 import { readDrafts } from './growth/reactions.mjs';
+import { newTopics, fromArticles, collectTopics, drawMonthly, qualifyMonthly } from './growth/monthly.mjs';
+import { extracts, scan, sourcesFor } from './growth/signals.mjs';
 import { probes } from './growth/verify.mjs';
-import { aliasesFor, auditLabels, topicsFrom, representatives, qualifyBatch, drawBatch, shortlist } from './growth/refresh.mjs';
+import { aliasesFor, auditLabels, topicsFrom, representatives, qualifyBatch, drawBatch, shortlist, latestMemes } from './growth/refresh.mjs';
 
 const now = Date.UTC(2026, 11, 13);
 const proof = ['a.test', 'b.test'].map((host, i) => ({ url: 'https://' + host, date: now, digest: String(i).repeat(64) }));
@@ -26,6 +28,30 @@ test('only current independent sources and unrevealing queries can seed producti
   for (const q of ['퇴근왕', '＠귀가', 'HTTPS://a.test/귀가']) {
     assert.throws(() => topicsFrom([{ ...report, probes: [{ signal: 's', queries: [q, ...queries.slice(1)] }] }], 'test', now));
   }
+});
+
+test('release names group by locale and title, newest group first, without private review fields', () => {
+  const topics = [
+    { signal },
+    { signal: { ...signal, id: 'other' } },
+    { signal: { id: 'en', lang: 'en', term: 'OK' } },
+    { signal: { id: 'ja', lang: 'ja', term: 'OK' } },
+  ];
+  const entry = (signal, id) => ({ signal, named: true, probe: 'private', item: {
+    id, tags: { ko: ['퇴근 왕', '퇴근왕'], en: ['OK'], ja: ['OK'] },
+  } });
+  const rows = [entry('s', 'kao_0001'), entry('ja', 'kao_0002'), entry('en', 'kao_0003'),
+    entry('other', 'kao_0004'), { ...entry('ja', 'kao_0005'), named: false }];
+  assert.deepEqual(latestMemes('2026.12.13.5', topics, rows), {
+    bundle_version: '2026.12.13.5',
+    memes: [
+      { locale: 'ko', term: '퇴근 왕', ids: ['kao_0001', 'kao_0004'] },
+      { locale: 'en', term: 'OK', ids: ['kao_0003'] },
+      { locale: 'ja', term: 'OK', ids: ['kao_0002'] },
+    ],
+  });
+  rows[0].item.tags.ko = ['퇴근왕'];
+  assert.throws(() => latestMemes('2026.12.13.5', topics, rows), /Missing verified meme tag/);
 });
 
 test('blind answers only resolve ties within a set of interchangeable replies', () => {
@@ -126,6 +152,7 @@ test('named replies pass separate dialogue, metadata, situation and both spellin
   const demoted = (await run(false, true)).candidates[0];
   assert(!demoted.named);
   assert.deepEqual(demoted.item.tags.ko, item.tags.ko);
+  assert.deepEqual(latestMemes('2026.12.13.501', [{ signal }], [demoted]).memes, []);
   assert.equal((await run(true)).held[0].reason, 'label-conflict');
 });
 
@@ -169,4 +196,141 @@ test('a malformed mixed rendering sheet is retried by topic only once', async ()
   assert.deepEqual(sizes, [2, 1, 1]);
   assert.deepEqual(result.candidates.map(c => c.signal), ['b']);
   assert.deepEqual(result.held.map(c => c.key), ['D1']);
+});
+
+test('monthly titles are new across spellings, regions, and the existing catalog', () => {
+  const row = (lang, term) => ({ lang, term, usage: 'reaction', urls: ['https://example.org'], faces: ['(^_^)'] });
+  const topics = newTopics([
+    row('ko', '퇴근 왕'), row('ko', '퇴근왕!'), row('zh-hant', '貓咪'), row('zh-hans', '猫咪'),
+    row('en', 'This Is Fine'), row('en', 'Touch Grass'),
+  ], [{ tags: { en: ['this is fine'] } }]);
+  assert.deepEqual(topics.map(t => t.signal.lookup), [['퇴근 왕', '퇴근왕'], ['貓咪'], ['Touch Grass']]);
+  assert.throws(() => newTopics([row('ja', 'https://example.org/猫')], []));
+});
+
+test('monthly discovery keeps dated verbatim examples only and never follows model links', async () => {
+  const text = 'Touch grass is a teasing reply to someone who has been online too long.';
+  const pages = [{ url: 'https://example.org/a', text, date: now }];
+  const row = [0, 'Touch grass', text, ['(*･ω･)つ🌱', '(｡･ω･)ﾉ🌱']];
+  const articles = [{ lang: 'en', pages }];
+  const output = await fromArticles(articles, async () => ({ text: JSON.stringify([
+    row, [1, ...row.slice(1)], [0, 'Touch grass', text + '!', ...row.slice(3)],
+    [0, 'Fake', ...row.slice(2)], [0, 'https://example.net', ...row.slice(2)],
+  ]) }));
+  assert.equal(output.length, 1);
+  assert.deepEqual(output[0].urls, [pages[0].url]);
+  assert.equal(output[0].usage, text);
+  pages[0].url = 'https://virlo.ai/trends';
+  assert.deepEqual(await fromArticles(articles, assert.fail), []);
+  pages[0].url = 'https://example.org/a';
+  pages[0].date = null;
+  assert.deepEqual(await fromArticles(articles, assert.fail), []);
+});
+
+test('discovery applies the same batch limit to every language', async () => {
+  const feeds = [['ko', '퇴근'], ['en', 'Dash'], ['ja', '退勤'], ['zh-hans', '下班'], ['zh-hant', '下班']].map(([lang, word]) => ({
+    lang, pages: Array.from({ length: 11 }, (_, i) => ({
+      url: 'https://example.org/' + i, date: now, text: word + i + ' is a joke about rushing home.',
+    })),
+  }));
+  const rows = await fromArticles(feeds, async prompt => {
+    const pages = JSON.parse(prompt.split('\n').at(-1));
+    return { text: JSON.stringify(pages.map(([i, text]) => [i, text.split(' ')[0], text, ['(^_^)']])) };
+  });
+  for (const { lang } of feeds) assert.equal(rows.filter(r => r.lang === lang).length, 10);
+});
+
+test('single-locale drafts reach the normal checks and empty runs need no model', async () => {
+  const text = '(◕ᴗ◕)';
+  const base = { catalog: [{ text }] };
+  const draw = await drawMonthly([{ signal, faces: [text] }], base, assert.fail);
+  assert.equal(draw.held[0].reason, 'duplicate');
+  const empty = await drawMonthly([], base, assert.fail);
+  assert.deepEqual(await qualifyMonthly(base, [], empty, assert.fail, assert.fail), { candidates: [], held: [] });
+});
+
+test('monthly search verifies a foreign title in its own locale with an independent reading', async () => {
+  const base = baseline();
+  const rows = ['ko', 'ko', 'ja'].map((lang, i) => ({
+    lang, term: ['퇴근 왕', '퇴근 요정', '退勤ダッシュ'][i], usage: '퇴근', urls: ['https://a.test'], faces: ['x'],
+  }));
+  const topics = newTopics(rows, []);
+  const candidates = topics.map(({ signal }, i) => ({ signal: signal.id, key: 'D' + i, item: {
+    ...base.seed[0], text: ['≡ヽ(◕ᴗ◕)ﾉ🏠', '≡ヽ(◠ᴗ◠)ﾉ🏡', '≡ヽ(◉ᴗ◉)ﾉ🏠'][i],
+    caption: '활기찬 귀가. Racing home ' + i + '.', tags: { ko: ['달려서 귀가'], en: ['dash home'], ja: ['自宅にダッシュ'], 'zh-hans': ['飞奔回家'] },
+  } }));
+  const vector = Array.from({ length: base.embedding.dims }, (_, i) => Number(!i));
+  const run = (rows = candidates) => qualifyMonthly(base, topics, { candidates: rows, held: [] }, texts => texts.map(() => vector),
+    async () => ({ text: JSON.stringify(rows.map(c => c.key)) }));
+  for (const group of [[candidates[0]], [candidates[2]], candidates.slice(1)]) {
+    assert.deepEqual((await run(group)).candidates.map(c => c.key), group.map(c => c.key));
+  }
+  const ok = await run();
+  assert.equal(ok.candidates.length, 3);
+  const item = ok.candidates.at(-1).item;
+  assert(item.tags.ja.includes('退勤ダッシュ'));
+  assert(!item.tags.ko.includes('退勤ダッシュ'));
+  assert.equal(ok.tests.at(-1).lang, 'ja');
+  assert.equal(ok.tests.at(-1).query, '自宅にダッシュ');
+  candidates[2].item.tags.ja = ['退勤ダッシュ'];
+  const leaked = await run();
+  assert.deepEqual(leaked.candidates.map(c => c.key), ['D0', 'D1']);
+  assert.equal(leaked.held.find(c => c.key === 'D2').reason, 'blind-reading');
+  topics[2].signal = { id: candidates[2].signal, lang: 'zh-hant', term: '閃電回家', lookup: ['閃電回家'] };
+  candidates[2].item.tags['zh-hant'] = ['闪电回家'];
+  assert.equal((await run()).held.find(c => c.key === 'D2').reason, 'blind-reading');
+});
+
+test('monthly sources cover a long month and skip rankings, detailed trials still use four weeks', () => {
+  assert(!sourcesFor(now, [], 'monthly').some(([, url]) => /virlo|geng8.*rank/.test(url)));
+  const parse = (daysAgo, days) => extracts('zh-hans', 'https://www.geng8.com/word/example.html',
+    '<meta property="article:published_time" content="' + new Date(now - daysAgo * 86400000).toISOString() +
+    '"><meta name="description" content="网络热词的释义">', now, days);
+  assert.equal(parse(30, 31).length, 1);
+  assert.deepEqual(parse(30), []);
+  assert.deepEqual(parse(32, 31), []);
+  assert.deepEqual(parse(-1, 31), []);
+});
+
+test('monthly discovery can follow dated English articles without a supplemental list', async t => {
+  const home = 'https://hellofellowkids.com/';
+  const visited = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    visited.push(url.hostname);
+    if (url.href === home) return new Response(
+      '<a href="/memes/fresh.html">Fresh</a><a href="/memes/stale.html">Old</a><a href="https://other.test/memes/out.html">Offsite</a>');
+    if (url.pathname.startsWith('/memes/')) {
+      const date = url.pathname.includes('fresh') ? '2026-12-10' : '2025-12-10';
+      return new Response('<article><time datetime="' + date + '"></time>Usage example</article>');
+    }
+    return new Response('');
+  });
+  const feeds = await scan(now, [], () => 5000, 'monthly');
+  assert.deepEqual(feeds.flatMap(f => f.pages ?? []).map(p => p.url), [home + 'memes/fresh.html']);
+  assert(!visited.includes('other.test'));
+});
+
+test('biweekly discovery admits the last 14 days, newest first, and excludes future or undated articles', async t => {
+  const home = 'https://hellofellowkids.com/';
+  const dates = [now - 14 * 86400000, now - 14 * 86400000 - 1, now, now + 1, null];
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url.href === home) return new Response(dates.map((_, i) => '<a href="/memes/' + i + '.html">Entry</a>').join(''));
+    const match = url.pathname.match(/^\/memes\/(\d+)\.html$/);
+    if (!match) return new Response('');
+    const date = dates[match[1]];
+    const stamp = date ? '<time datetime="' + new Date(date).toISOString() + '"></time>' : '';
+    return new Response('<article>' + stamp + 'A reply using example ' + match[1] +
+      ' in a conversation<aside>A different story</aside></article>');
+  });
+  const ask = async prompt => {
+    assert.match(prompt, /Year-end exit song/);
+    assert(!prompt.includes('A different story'));
+    const pages = JSON.parse(prompt.split('\n').at(-1));
+    return { text: JSON.stringify(pages.map(([i, text]) => [i, 'example ' + text.match(/\d/)[0], text, ['(^_^)']])) };
+  };
+  const run = mode => collectTopics(mode, now, [], () => 5000, ask, ['Year-end exit song']);
+  const result = await run('biweekly');
+  assert.deepEqual(result.rows.map(r => r.date), [dates[2], dates[0]]);
+  assert.equal(result.feeds.reduce((n, f) => n + f.articles, 0), 2);
+  assert.equal((await run('monthly')).rows.length, 3);
 });

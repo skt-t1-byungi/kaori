@@ -14,7 +14,7 @@ Treat the three files in [`data/published/`](../data/published/) as one immutabl
 
 ### Source and catalog fields
 
-The [builder](../tools/factory/build-bundle.mjs) reads one record per line from `data/factory/catalog.jsonl`. The record's `item` supplies the embedding text. Its optional `lookup` terms can add or replace tags in the published catalog. The Worker reads only the resulting bundle.
+The [builder](../tools/factory/build-bundle.mjs) reads one record per line from `data/factory/catalog.jsonl`. The record's `item` supplies the embedding text. Its optional `lookup` terms can add or replace tags in the published catalog. The ranker reads the resulting bundle. Presentation also uses [display captions](../data/factory/display-captions.json) keyed by stable ID and the [latest meme groups](../data/factory/latest-memes.json) for the same release. These files are excluded from embedding and lexical indexing.
 
 | Item field | Contract |
 | --- | --- |
@@ -75,8 +75,15 @@ curl -sG 'http://127.0.0.1:8787/v1/search' \
 | `q` | Optional. Empty or missing input returns curated suggestions. The Worker normalizes to NFC, replaces ASCII controls with spaces, trims, collapses whitespace, lowercases, takes the first 64 Unicode code points and trims again. |
 | `limit` | Defaults to 10. The Worker parses a base-10 integer and clamps it to 1–20. |
 | `lang` | Prefers a tag locale without restricting the search. Defaults to `auto`. Simple language codes of 2–8 ASCII letters are accepted. Chinese variants map to `zh-hant` for `zh-Hant`, `zh-TW`, `zh-HK` and `zh-MO` prefixes and otherwise to `zh-hans`. A hyphen or underscore works. |
+| `display=localized` | Return one language for tags, the category label and the caption. Leave this parameter out for the original v1 behavior. |
+| `locale` | Optional page or device language hint, e.g. `ja-JP` or `zh_TW`. Applies to localized results. |
+| `home=1` | For localized empty searches only, put the latest verified meme groups for this language first. |
 
-The response contains `{ query, mode, bundle_version, results }`. Each result contains `{ id, text, score, category, tags, caption? }`. The API returns up to four distinct tags, preferring the requested locale. In `auto`, it starts with up to two Korean and two English tags, then fills gaps from the remaining tags. The optional caption is Korean for `ko` and `auto`, English otherwise.
+The original response contains `{ query, mode, bundle_version, results }`. Each result contains `{ id, text, score, category, tags, caption? }`. The API returns up to four distinct tags, preferring the requested locale. In `auto`, it starts with up to two Korean and two English tags, then fills gaps from the remaining tags. The optional caption is Korean for `ko` and `auto`, English otherwise.
+
+With `display=localized`, the response adds `display_lang` and each result adds `category_label`. The `category` key remains stable. Tags are unique within that locale, up to four, without filling from other languages. Missing translations omit `caption`. On the homepage a featured row adds `meme`, the verified title of its group. Only its representative appears at the front. A missing or stale list leaves the usual suggestions in place.
+
+For example, `/v1/search?q=ありがとう&display=localized&locale=ko` returns Japanese metadata. Set `lang=ko` to override this. Explicit supported locales take precedence, including regional forms. For auto, the Worker uses the query script, matching tags, and Han character evidence from the catalog. Detection is approximate. Ambiguous terms, single Han characters and empty queries can use the supplied locale, with English as the default hint. A Chinese term shared by both scripts defaults to Simplified unless the hint prefers Traditional. The display options do not affect scoring or the query sent to the embedding model.
 
 | Mode | When it applies | HTTP cache policy |
 | --- | --- | --- |

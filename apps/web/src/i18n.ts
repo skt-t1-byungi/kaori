@@ -1,3 +1,5 @@
+import { CATEGORY_LABELS } from '@kaori/contract/client';
+
 export const languages = [
   { code: 'ko', label: '한국어' },
   { code: 'en', label: 'English' },
@@ -24,15 +26,19 @@ export interface DemoHit {
  * (release candidate 2026.12.13). The terminal's `<apiQuery> -n 1 --plain` line prints `api.top.text`.
  */
 export interface LocaleDemo {
-  /** `kaori <query> <flags>`: four TTY rows with three tags each; then `kaori "<oneQuery>" -1` prints `one`. */
+  /** `kaori <query> <flags>`: four TTY rows with up to three tags each; then `kaori "<oneQuery>" -1` prints `one`. */
   cli: { query: string; flags: string; rows: readonly DemoHit[]; oneQuery: string; one: string };
-  /** `GET /v1/search?q=<apiQuery>&limit=2[&lang=]`: the top hit with three tags, then the runner-up's score. */
-  api: { lang?: string; top: DemoHit; next: { text: string; score: number } };
-  /** Raycast search for `query`: the top three rows with four tags each. */
+  /** `GET /v1/search?q=<apiQuery>&limit=2&display=localized`: the top hit with localized tags, then the runner-up's score. */
+  api: { top: DemoHit; next: { text: string; score: number } };
+  /** Raycast search for `query`: the top three rows with up to four tags each. */
   ray: { query: string; rows: readonly DemoHit[] };
 }
 
 interface SearchCopy {
+  auto: string;
+  resultLang: string;
+  newMeme: string;
+  showCaptions: string;
   statusIdle: string;
   statusSearching: (q: string) => string;
   statusDone: (q: string, n: number) => string;
@@ -128,24 +134,24 @@ export const COPY: Record<Locale, LocaleCopy> = {
         query: '퇴근하고 싶다',
         flags: '-n 4',
         rows: [
-          { text: 'ᕕ( ᐛ )ᕗ', category: 'work', tags: ['퇴근 런', '해방', 'leaving work'] },
-          { text: '(´ー`)…', category: 'blank', tags: ['해탈', '현타', 'resigned'] },
-          { text: '┐(￣ヘ￣;)┌ 💀', category: 'tired', tags: ['좀비', '과로', 'burnt out'] },
-          { text: '（×﹏×）🙏', category: 'work', tags: ['야근', '멘붕', 'ded'] },
+          { text: 'ᕕ( ᐛ )ᕗ', category: 'work', tags: ['퇴근 런', '해방', '신나게 이탈'] },
+          { text: '(´ー`)…', category: 'blank', tags: ['해탈', '현타', '멍때림'] },
+          { text: '┐(￣ヘ￣;)┌ 💀', category: 'tired', tags: ['좀비', '과로', '영혼 가출'] },
+          { text: '（×﹏×）🙏', category: 'work', tags: ['야근', '멘붕', '장애'] },
         ],
         oneQuery: '笑顔だけど内心ブチギレ',
         one: '(◡‿◡)💢',
       },
       api: {
-        top: { text: '(=˘▽˘=)♡', category: 'grateful', tags: ['ㄱㅅ', '감사', 'tysm'] },
+        top: { text: '(=˘▽˘=)♡', category: 'grateful', tags: ['ㄱㅅ', '감사', '고마워', '감동'] },
         next: { text: '(=⁎ᵕᴗᵕ⁎=)🙏', score: 0.8523 },
       },
       ray: {
         query: '신난다',
         rows: [
-          { text: '(＾o＾)ﾉ🎇', category: 'playful', tags: ['손 들고 팡', '신난다', 'hand up boom', 'so excited'] },
-          { text: '＼(☆▽☆)／', category: 'happy', tags: ['눈 반짝 만세', '신난다', 'starry eyed cheer', 'so excited'] },
-          { text: '((ヾ(˘ᗜ˘*)🔌⚡', category: 'playful', tags: ['충전 완료', '신난다', 'fully charged', 'excited'] },
+          { text: '(＾o＾)ﾉ🎇', category: 'playful', tags: ['손 들고 팡', '신난다'] },
+          { text: '＼(☆▽☆)／', category: 'happy', tags: ['눈 반짝 만세', '신난다'] },
+          { text: '((ヾ(˘ᗜ˘*)🔌⚡', category: 'playful', tags: ['충전 완료', '신난다'] },
         ],
       },
     },
@@ -192,25 +198,24 @@ export const COPY: Record<Locale, LocaleCopy> = {
         query: 'so tired',
         flags: '-n 4 -l en',
         rows: [
-          { text: '(｡⊿°」∠)', category: 'tired', tags: ['collapsed flat', 'so tired', '털썩 뻗음'] },
-          { text: '( ´-ω-`)🪫', category: 'tired', tags: ['drained sigh', 'so tired', '방전 한숨'] },
-          { text: '(:3＿ )= (:3_::..::…', category: 'tired', tags: ['melting flop', 'so tired', '녹아내림'] },
-          { text: '＿(´･ω･｀)＿', category: 'tired', tags: ['lying flat limp', 'so tired', '축 늘어짐'] },
+          { text: '(｡⊿°」∠)', category: 'tired', tags: ['collapsed flat', 'so tired'] },
+          { text: '( ´-ω-`)🪫', category: 'tired', tags: ['drained sigh', 'so tired'] },
+          { text: '(:3＿ )= (:3_::..::…', category: 'tired', tags: ['melting flop', 'so tired'] },
+          { text: '＿(´･ω･｀)＿', category: 'tired', tags: ['lying flat limp', 'so tired'] },
         ],
         oneQuery: 'smiling politely while screaming inside',
         one: '(◡‿◡)💢',
       },
       api: {
-        lang: 'en',
-        top: { text: '(づ｡•́ᴗ•̀｡)づ♡', category: 'grateful', tags: ['warm hug', 'tysm', 'sending love'] },
+        top: { text: '(づ｡•́ᴗ•̀｡)づ♡', category: 'grateful', tags: ['warm hug', 'tysm', 'sending love', 'grateful'] },
         next: { text: '(づ´ᴗ`)づ♡', score: 0.7543 },
       },
       ray: {
         query: 'so hyped',
         rows: [
-          { text: 'ヮ━━ヽ(*´Д｀*)ﾉ━━ｨ!!!!', category: 'surprised', tags: ['excited shout', 'so hyped', '흥분해서 외침', '신난다'] },
-          { text: 'ू༼ ´⌓` ू༽', category: 'playful', tags: ['excited hand wave', 'so hyped', '손 흔들며 신남', '들떴어'] },
-          { text: '(((╰(*°ㅂ°*)╯)))', category: 'playful', tags: ['excited shaking', 'so hyped', '흥분해서 들썩', '신난다'] },
+          { text: 'ヮ━━ヽ(*´Д｀*)ﾉ━━ｨ!!!!', category: 'surprised', tags: ['excited shout', 'so hyped'] },
+          { text: 'ू༼ ´⌓` ू༽', category: 'playful', tags: ['excited hand wave', 'so hyped'] },
+          { text: '(((╰(*°ㅂ°*)╯)))', category: 'playful', tags: ['excited shaking', 'so hyped'] },
         ],
       },
     },
@@ -258,24 +263,23 @@ export const COPY: Record<Locale, LocaleCopy> = {
         flags: '-n 4 -l ja',
         rows: [
           { text: '(´・ω・`)', category: 'sad', tags: ['しょぼん', 'がっかり', '帰りたい'] },
-          { text: '(╥_╥)…🚪', category: 'sad', tags: ['泣いて退場', '帰ります', 'crying exit'] },
-          { text: '🚪💨(｡>﹏<)ゞ', category: 'sad', tags: ['泣いて退場', '帰る', 'tearful exit'] },
-          { text: '(´・ω・)っ ⌒⌒⌒ 🚪', category: 'tired', tags: ['そっと退室', '帰ります', 'quietly leaving'] },
+          { text: '(╥_╥)…🚪', category: 'sad', tags: ['泣いて退場', '帰ります'] },
+          { text: '🚪💨(｡>﹏<)ゞ', category: 'sad', tags: ['泣いて退場', '帰る'] },
+          { text: '(´・ω・)っ ⌒⌒⌒ 🚪', category: 'tired', tags: ['そっと退室', '帰ります'] },
         ],
         oneQuery: '笑顔だけど内心ブチギレ',
         one: '(◡‿◡)💢',
       },
       api: {
-        lang: 'ja',
-        top: { text: '(づ｡•́ᴗ•̀｡)づ🙏', category: 'grateful', tags: ['ありがとう', '感謝', 'あざす'] },
+        top: { text: '(づ｡•́ᴗ•̀｡)づ🙏', category: 'grateful', tags: ['ありがとう', '感謝', 'あざす', '尊い'] },
         next: { text: '(´•ᴗ•;ก) 💦', score: 0.7476 },
       },
       ray: {
         query: 'テンション上がる',
         rows: [
-          { text: '(｢`>ω<)｢', category: 'playful', tags: ['テンション上がる', 'わーい', 'excited arms up', 'so hyped'] },
-          { text: '(((╰(*°ㅂ°*)╯)))', category: 'playful', tags: ['興奮ぶるぶる', 'テンション上がる', 'excited shaking', 'so hyped'] },
-          { text: 'ヮ━━ヽ(*´Д｀*)ﾉ━━ｨ!!!!', category: 'surprised', tags: ['興奮して叫ぶ', 'テンション上がる', 'excited shout', 'so hyped'] },
+          { text: '(｢`>ω<)｢', category: 'playful', tags: ['テンション上がる', 'わーい'] },
+          { text: '(((╰(*°ㅂ°*)╯)))', category: 'playful', tags: ['興奮ぶるぶる', 'テンション上がる'] },
+          { text: 'ヮ━━ヽ(*´Д｀*)ﾉ━━ｨ!!!!', category: 'surprised', tags: ['興奮して叫ぶ', 'テンション上がる'] },
         ],
       },
     },
@@ -331,15 +335,14 @@ export const COPY: Record<Locale, LocaleCopy> = {
         one: '( ˆᴗˆ )💢',
       },
       api: {
-        lang: 'zh-hans',
-        top: { text: '( ｡•́ᴗ•̀｡ )♡', category: 'grateful', tags: ['感动', '谢谢你', '比心'] },
+        top: { text: '( ｡•́ᴗ•̀｡ )♡', category: 'grateful', tags: ['感动', '谢谢你', '比心', '暖心'] },
         next: { text: '( ⁎ᵕᴗᵕ⁎ )🙏', score: 0.7874 },
       },
       ray: {
         query: '好耶',
         rows: [
-          { text: 'ヾ(＾∇＾)ﾉ🧁🧁', category: 'happy', tags: ['纸杯蛋糕', '好耶', 'cupcake party', 'yay'] },
-          { text: '\\( ˙▿˙ )/🎈', category: 'happy', tags: ['拿气球欢呼', '好耶', 'balloon cheer', 'yay'] },
+          { text: 'ヾ(＾∇＾)ﾉ🧁🧁', category: 'happy', tags: ['纸杯蛋糕', '好耶'] },
+          { text: '\\( ˙▿˙ )/🎈', category: 'happy', tags: ['拿气球欢呼', '好耶'] },
           { text: 'ヽ(´▽`)/', category: 'happy', tags: ['好耶', '解放了', '准时下班', '终于结束了'] },
         ],
       },
@@ -396,15 +399,14 @@ export const COPY: Record<Locale, LocaleCopy> = {
         one: '( ◡‿◡ )#',
       },
       api: {
-        lang: 'zh-hant',
-        top: { text: '✧(˘ω˘)✧♡', category: 'grateful', tags: ['感謝', '謝啦', '被溫暖到'] },
+        top: { text: '✧(˘ω˘)✧♡', category: 'grateful', tags: ['感謝', '謝啦', '被溫暖到', '幸福'] },
         next: { text: '(づ´ᴗ`)づ♡', score: 0.7471 },
       },
       ray: {
         query: '好耶',
         rows: [
-          { text: 'ヾ(＾∇＾)ﾉ🧁🧁', category: 'happy', tags: ['紙杯蛋糕', '好耶', '杯子蛋糕', 'cupcake party'] },
-          { text: '\\( ˙▿˙ )/🎈', category: 'happy', tags: ['拿氣球歡呼', '好耶', 'balloon cheer', 'yay'] },
+          { text: 'ヾ(＾∇＾)ﾉ🧁🧁', category: 'happy', tags: ['紙杯蛋糕', '好耶', '杯子蛋糕'] },
+          { text: '\\( ˙▿˙ )/🎈', category: 'happy', tags: ['拿氣球歡呼', '好耶'] },
           { text: 'ヽ(´▽`)/', category: 'happy', tags: ['好耶', '解放了', '準時下班', '終於結束了'] },
         ],
       },
@@ -418,6 +420,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
 
 export const SEARCH: Record<Locale, SearchCopy> = {
   ko: {
+    auto: '자동', resultLang: '결과 언어', newMeme: '새 밈', showCaptions: '설명 보기',
     statusIdle: '이런 카모지는 어때요?',
     statusSearching: (q) => `‘${q}’ 느낌 찾는 중`,
     statusDone: (q, n) => `‘${q}’ 느낌 카모지 ${n}개`,
@@ -439,13 +442,11 @@ export const SEARCH: Record<Locale, SearchCopy> = {
     offlineHint: '잠시 뒤 다시 시도해 주세요',
     retryLabel: '다시 시도',
     srCopied: (text) => `${text} 복사했어요`,
-    categories: {
-      happy: '기쁨', playful: '장난', grateful: '감사', begging: '부탁', love: '사랑', shy: '머쓱', blank: '멍', surprised: '놀람',
-      work: '일', resolute: '다짐', ironic: '반어', angry: '화남', frustrated: '답답', tired: '피곤', sad: '슬픔', conflicted: '고민',
-    },
+    categories: CATEGORY_LABELS['ko'],
     footerData: (count, version) => `카모지 ${count}개 · 데이터 ${version}`,
   },
   en: {
+    auto: 'Auto', resultLang: 'Result language', newMeme: 'New meme', showCaptions: 'Show details',
     statusIdle: 'How about these?',
     statusSearching: (q) => `Finding “${q}” vibes`,
     statusDone: (q, n) => `${n} kaomoji for “${q}”`,
@@ -467,13 +468,11 @@ export const SEARCH: Record<Locale, SearchCopy> = {
     offlineHint: 'Please try again in a moment',
     retryLabel: 'Try again',
     srCopied: (text) => `Copied ${text}`,
-    categories: {
-      happy: 'happy', playful: 'playful', grateful: 'thanks', begging: 'please', love: 'love', shy: 'shy', blank: 'blank', surprised: 'surprised',
-      work: 'work', resolute: 'determined', ironic: 'ironic', angry: 'angry', frustrated: 'frustrated', tired: 'tired', sad: 'sad', conflicted: 'torn',
-    },
+    categories: CATEGORY_LABELS['en'],
     footerData: (count, version) => `${count} kaomoji · data ${version}`,
   },
   ja: {
+    auto: '自動', resultLang: '検索結果の言語', newMeme: '新着ミーム', showCaptions: '説明を表示',
     statusIdle: 'こんな顔文字はいかが？',
     statusSearching: (q) => `「${q}」っぽい顔を探し中`,
     statusDone: (q, n) => `「${q}」の顔文字 ${n}件`,
@@ -495,13 +494,11 @@ export const SEARCH: Record<Locale, SearchCopy> = {
     offlineHint: '少し待ってからもう一度お試しください',
     retryLabel: 'もう一度',
     srCopied: (text) => `${text} をコピーしました`,
-    categories: {
-      happy: 'うれしい', playful: 'おふざけ', grateful: '感謝', begging: 'お願い', love: '好き', shy: '照れ', blank: '無', surprised: '驚き',
-      work: '仕事', resolute: '決意', ironic: '皮肉', angry: '怒り', frustrated: 'もやもや', tired: '疲れ', sad: '悲しい', conflicted: '葛藤',
-    },
+    categories: CATEGORY_LABELS['ja'],
     footerData: (count, version) => `顔文字 ${count}件 · データ ${version}`,
   },
   'zh-hans': {
+    auto: '自动', resultLang: '结果语言', newMeme: '新梗', showCaptions: '显示说明',
     statusIdle: '这些颜文字怎么样？',
     statusSearching: (q) => `正在找“${q}”的感觉`,
     statusDone: (q, n) => `“${q}”的颜文字 ${n} 个`,
@@ -523,13 +520,11 @@ export const SEARCH: Record<Locale, SearchCopy> = {
     offlineHint: '请稍后再试',
     retryLabel: '重试',
     srCopied: (text) => `已复制 ${text}`,
-    categories: {
-      happy: '开心', playful: '调皮', grateful: '感谢', begging: '拜托', love: '喜欢', shy: '害羞', blank: '放空', surprised: '惊讶',
-      work: '上班', resolute: '决心', ironic: '反讽', angry: '生气', frustrated: '郁闷', tired: '疲惫', sad: '难过', conflicted: '纠结',
-    },
+    categories: CATEGORY_LABELS['zh-hans'],
     footerData: (count, version) => `颜文字 ${count} 个 · 数据 ${version}`,
   },
   'zh-hant': {
+    auto: '自動', resultLang: '結果語言', newMeme: '新梗', showCaptions: '顯示說明',
     statusIdle: '這些顏文字如何？',
     statusSearching: (q) => `正在找「${q}」的感覺`,
     statusDone: (q, n) => `「${q}」的顏文字 ${n} 個`,
@@ -551,10 +546,7 @@ export const SEARCH: Record<Locale, SearchCopy> = {
     offlineHint: '請稍後再試一次',
     retryLabel: '再試一次',
     srCopied: (text) => `已複製 ${text}`,
-    categories: {
-      happy: '開心', playful: '調皮', grateful: '感謝', begging: '拜託', love: '喜歡', shy: '害羞', blank: '放空', surprised: '驚訝',
-      work: '上班', resolute: '決心', ironic: '反諷', angry: '生氣', frustrated: '鬱悶', tired: '疲憊', sad: '難過', conflicted: '糾結',
-    },
+    categories: CATEGORY_LABELS['zh-hant'],
     footerData: (count, version) => `顏文字 ${count} 個 · 資料 ${version}`,
   },
 };

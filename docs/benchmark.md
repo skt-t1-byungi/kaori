@@ -2,9 +2,15 @@
 
 The first December 13 review produced a 4,821-face candidate. It found a clear match in the first five results on **114 of 125 new searches**, compared with **96 of 125** for the 500-face reference. A model judged the matches. Actual user preferences and copy rates remain unmeasured.
 
+## December 13 multilingual release
+
+The [4,867-face bundle](../data/published/manifest.json) adds 25 named memes to Wave 3. First-place and top-five counts on the 216 frozen queries stayed the same in both modes. Semantic MRR@10 moved from 0.8327 to 0.8326 and keyword MRR@10 from 0.7829 to 0.7827. All 24,335 face and locale pairs had a tag that retrieved the face in the keyword top five.
+
+The separate 125-query test returned a known strong match in the first five results for 114 semantic queries and 100 keyword queries. The existing judgments leave 18 semantic and four keyword results ungraded.
+
 ## Wave 3 release
 
-The [December 13 release](../data/published/manifest.json) adds 21 faces to the 4,821-face snapshot documented below. In the 216-question test, semantic search retained all 203 top-five hits. One exact answer moved from first to second for `+1 說得對` when a new three-person thumbs-up ranked first. Keyword search retained 152 first-place and 195 top-five hits. Each of the 4,842 faces has at least one tag in each locale that retrieves it among the first five keyword results.
+The December 13 release adds 21 faces to the 4,821-face snapshot documented below. In the 216-question test, semantic search retained all 203 top-five hits. One exact answer moved from first to second for `+1 說得對` when a new three-person thumbs-up ranked first. Keyword search retained 152 first-place and 195 top-five hits. Each of the 4,842 faces has at least one tag in each locale that retrieves it among the first five keyword results.
 
 | Search mode | First | Top five | MRR@10 | Category top five |
 | --- | ---: | ---: | ---: | ---: |

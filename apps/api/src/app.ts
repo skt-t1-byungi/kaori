@@ -26,6 +26,7 @@ import {
   parseSearchLang,
   pickDefaultResults,
   rankLexicalFallback,
+  resultLocale,
   present,
   semanticMatches,
   searchIndex,
@@ -164,17 +165,24 @@ export function createApp(
 
   const executeSearch = async (
     c: AppContext,
-    { rawQuery, limit, lang }: { rawQuery: string; limit: number; lang: SearchLang },
+    rawQuery: string,
+    limit: number,
   ): Promise<{ payload: SearchResponse; cacheHit: boolean; cacheable: boolean }> => {
     const startedAt = now();
     const q = normalizeQuery(rawQuery);
+    const requested = c.req.query('lang');
+    const localized = c.req.query('display') === 'localized'
+      ? resultLocale(bundle.catalog, q, requested, c.req.query('locale'))
+      : undefined;
+    const lang = localized ?? parseSearchLang(requested);
+    const display = localized ? { lang: localized, captions: bundle.captions } : lang;
+    const base = { query: q, bundle_version: bundleVersion, display_lang: localized };
     if (!q) {
       return {
         payload: {
-          query: '',
+          ...base,
           mode: 'default',
-          bundle_version: bundleVersion,
-          results: pickDefaultResults(bundle, limit, lang),
+          results: pickDefaultResults(bundle, limit, display, c.req.query('home') === '1'),
         },
         cacheHit: true,
         cacheable: true,
@@ -183,7 +191,8 @@ export function createApp(
 
     // Skip shared caching, telemetry and Workers AI when the input filter flags a query.
     const cacheable = scrubTelemetryQuery(rawQuery) !== null;
-    const edgeReq = cacheable ? buildEdgeCacheRequest(c.req.url, bundleVersion, lang, limit, q) : null;
+    const cacheLang = localized ? `localized:${localized}` : lang;
+    const edgeReq = cacheable ? buildEdgeCacheRequest(c.req.url, bundleVersion, cacheLang, limit, q) : null;
 
     let ranking = cacheable ? lru.get(q) : undefined;
     if (edgeReq && !ranking) {
@@ -204,10 +213,9 @@ export function createApp(
     if (ranking) {
       try {
         const payload: SearchResponse = {
-          query: q,
+          ...base,
           mode: 'semantic',
-          bundle_version: bundleVersion,
-          results: present(await within(ranking, opts.aiTimeoutMs ?? 5000), limit, lang),
+          results: present(await within(ranking, opts.aiTimeoutMs ?? 5000), limit, display),
         };
         if (edgeReq && !cacheHit) safeWaitUntil(c, putEdgeCache(edgeReq, payload, edgeCacheMaxAgeSec));
         logSearch(c, rawQuery, lang, payload, cacheHit, startedAt);
@@ -218,10 +226,9 @@ export function createApp(
     }
 
     const fallback: SearchResponse = {
-      query: q,
+      ...base,
       mode: 'lexical-fallback',
-      bundle_version: bundleVersion,
-      results: rankLexicalFallback(bundle, q, limit, lang),
+      results: rankLexicalFallback(bundle, q, limit, display),
     };
     logSearch(c, rawQuery, lang, fallback, false, startedAt);
     return { payload: fallback, cacheHit: false, cacheable: false };
@@ -245,11 +252,9 @@ export function createApp(
   }
 
   app.get('/v1/search', async (c) => {
-    const { payload, cacheHit, cacheable } = await executeSearch(c, {
-      rawQuery: c.req.query('q') ?? '',
-      limit: clampInt(c.req.query('limit'), 10, 1, MAX_RESULTS),
-      lang: parseSearchLang(c.req.query('lang')),
-    });
+    const { payload, cacheHit, cacheable } = await executeSearch(
+      c, c.req.query('q') ?? '', clampInt(c.req.query('limit'), 10, 1, MAX_RESULTS),
+    );
     c.header('X-Cache', cacheHit ? 'HIT' : 'MISS');
     c.header('X-Kaori-Mode', payload.mode);
     c.header('X-Kaori-Bundle', bundleVersion);

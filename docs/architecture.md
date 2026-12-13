@@ -17,9 +17,9 @@ The checked-in bundle can be a release candidate. To identify the bundle a parti
 
 The [request handler](../apps/api/src/app.ts) normalizes the query and follows these steps in order.
 
-1. An empty query returns curated suggestions, rotating through categories and drawing from `wave0a_keep` first. This path skips AI and search telemetry.
+1. An empty query returns curated suggestions, rotating through categories and drawing from `wave0a_keep` first. The localized web home prepends one representative per verified meme in the latest matching release and locale. It fills the remaining slots from the original suggestions. This path skips AI and search telemetry.
 2. For nonempty queries, the [input filter](../packages/contract/src/query.ts) checks the original input for excessive length, hidden characters and patterns such as email addresses or tokens. A flagged query goes straight to keyword search. The Worker skips shared caches, AI and search telemetry for it. The filter can miss sensitive information.
-3. A Worker isolate keeps up to 512 semantic rankings for 15 minutes. Requests for the same normalized query can share a pending calculation. Each request selects its own language and result count from the top 20 matches. On a local miss the Worker looks for a complete response in the edge cache, keyed by bundle version, normalized query, locale and limit.
+3. A Worker isolate keeps up to 512 semantic rankings for 15 minutes. Requests for the same normalized query can share a pending calculation. Each request selects its own language and result count from the top 20 matches. On a local miss the Worker looks for a complete response in the edge cache, keyed by bundle version, normalized query, legacy or localized display, resolved locale and limit.
 4. On a miss, a [sliding window](../apps/api/src/cache.ts) limits AI attempts to 60 per IP per minute **within one Worker isolate**. Each isolate keeps its own counters for up to 4,096 keys. When a request passes this check, the Worker embeds the query, ranks the catalog and caches the result.
 5. If AI is unavailable, throttled, gives an unusable vector or takes longer than five seconds, the Worker falls back to keyword search. It checks tags, captions, categories and shared prefixes after Unicode decomposition. This path returns HTTP 200 with `X-Kaori-Mode: lexical-fallback` and `Cache-Control: no-store`. An empty result list is possible.
 
@@ -36,6 +36,8 @@ These controls reduce model calls. They do not cap account spending or guarantee
 The web and Raycast clients share a lightweight [response parser](../packages/contract/src/search-client.ts). Both skip caching keyword results and responses marked `no-store`. The [shared contract](../packages/contract/src/) also supplies text normalization, validation and vector math. The client-side imports keep Zod out of the browser bundle.
 
 ### Web input and navigation
+
+The web, Raycast and CLI request [localized results](data-contract.md#http-api). The Worker selects labels, tags and captions independently of ranking. The user's selection takes precedence over the query, with a page or device language hint for ambiguous input. The web control changes only the results. On touch screens the details button shows captions before copying. No translation model runs on the search path.
 
 Korean is served at `/`, with `/en/`, `/ja/`, `/zh-hans/` and `/zh-hant/` for the other locales. When switching languages, the page can pass a query that clears the input filter through `sessionStorage` once. The destination page removes the stored value on read. Navigation still works if storage is unavailable.
 

@@ -138,7 +138,7 @@ test('independent probe reader sees glyphs only, malformed IDs fail closed', asy
   assert.equal((await probes([row], async () => ({ text: '[[2,"wrong"]]' })))[0].query, '');
 });
 
-test('pressure preserves the last top-five slot across successive blocks', () => {
+test('pressure preserves the last top-five slot and accounts for MRR lost in previous releases', () => {
   const hits = [1, 2, 3, 4].map((i) => ({ id: String(i), category: 'correct', score: 0.1 }));
   const old = { rankings: [hits] };
   const base = {
@@ -155,4 +155,13 @@ test('pressure preserves the last top-five slot across successive blocks', () =>
   const pressure = { 'semantic-id0': 1 };
   assert(protect(base, delta, pressure).has('5'));
   assert.deepEqual(pressure, { 'semantic-id0': 1 });
+
+  // One move from fourth to fifth costs 0.05 across ten questions.
+  for (let i = 1; i < 10; ++i) {
+    base.questions.push({ ...base.questions[0], gold_ids: [] });
+    base.packed.push(base.packed[0]);
+    old.rankings.push(hits);
+  }
+  assert(!protect(base, delta, {}).has('5'));
+  assert(protect(base, delta, { 'semantic-id': 0.08 }).has('5'));
 });
