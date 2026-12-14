@@ -26,47 +26,125 @@ You can find **`♪ฅ(=^ω^=)ฅ🎹♫`** by searching for `Keyboard Cat`. If 
 
 Click or tap a face to copy it. On the keyboard, press `/` to search, use the arrow keys to pick a face and press Return to copy.
 
-The catalog includes over 4,900 faces, from a simple wink to `宇宙猫` (Space Cat). The [biweekly update](docs/growth.md#hosted-biweekly-updates) checks that each new meme is searchable both by name and by a description of the scene.
+The catalog includes over 4,900 faces, from a simple wink to `宇宙猫` (Space Cat), with new regional memes added every two weeks.
 
 ## How it works
 
-Search for `겉으론 웃는데 속으론 빡침` ("smiling on the outside, furious on the inside") and you'll get the same `(◡‿◡)💢` from above. Its caption describes the closed eyes, gentle smile and throbbing vein, while tags like `forced smile` and `passive aggressive` capture the tone.
+Search for `겉으론 웃는데 속으론 빡침` ("smiling on the outside, furious on the inside") and you'll get the same `(◡‿◡)💢` from above. Each face is stored with a bilingual caption and multilingual tags so queries match by meaning across languages, while exact tag matches like `ㄱㅅ` (Korean for "thanks") get a small ranking boost.
 
-Kaori uses [Google's EmbeddingGemma 2 on Cloudflare Workers AI](https://developers.cloudflare.com/changelog/post/2026-11-12-embeddinggemma-2-workers-ai/) to match descriptions across languages. The [ranker](apps/api/src/search.ts) adds 0.05 to a face's score when the query matches a whole tag, which helps with shorthand like `ㄱㅅ` (Korean for "thanks"). If Workers AI is unavailable, Kaori searches the tags and captions directly.
-
-In a [benchmark with 500 faces and 168 queries](docs/wave0-summary.md#seed-500--unique-captions-and-the-exact-tag-bonus), EmbeddingGemma 2 reached a **72.6% top-five hit rate**, compared with **64.9%** for Qwen3 Embedding 0.6B. Both models used the same tag boost, and EmbeddingGemma's vectors took up 25% less space.
+Before deployment, Kaori turns each face's description into a compact list of numbers (a 768-byte `int8` vector) using [Google's EmbeddingGemma 2 on Cloudflare Workers AI](https://developers.cloudflare.com/changelog/post/2026-11-12-embeddinggemma-2-workers-ai/). At 768 bytes per face, the current catalog is about 3.8 MB, leaving room to grow to roughly 15,000 faces inside a single Cloudflare Worker with no external vector database. When a search isn't already cached, the Worker embeds just that query and uses a [122-byte WebAssembly SIMD module](apps/api/src/dot.wat) to compare several numbers per CPU instruction across the whole catalog.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
   <img alt="Kaori embeds the catalog before deployment and compares each new query with the stored vectors in a Cloudflare Worker." src="docs/architecture-light.svg" width="898">
 </picture>
 
-Kaori turns each caption and its tags into a 768-byte vector before deployment, so on a cache miss the Worker only needs to embed your query. A [122-byte WebAssembly module](apps/api/src/dot.wat) then uses SIMD to compare that vector with every face in memory.
+### Model and speed
 
-In a [local benchmark on 4,938 faces](docs/benchmark.md), the median time to rank results in memory was **0.29 ms**, excluding model inference and network time.
+Kaori runs on **EmbeddingGemma 2**, Google DeepMind's Gemma 4-based embedding model (270M text core, 768 dimensions) added to Cloudflare Workers AI in November 2026 to replace `embeddinggemma-300m`. On Kaori's own multilingual kaomoji queries, it outperformed `qwen3-embedding-0.6b` (**72.6%** vs **64.9%** top-5 hit rate) while keeping each vector 25% smaller ([model comparison](docs/wave0-summary.md#seed-500--unique-captions-and-the-exact-tag-bonus)).
+
+Once the query vector is ready, scoring all 4,938 packed vectors in memory takes less than a millisecond (local benchmark, excluding model inference and network time; [details](docs/benchmark.md)):
+
+| Path | Median | p95 |
+| --- | ---: | ---: |
+| **Semantic (122-byte Wasm SIMD)** | **0.29 ms** | **0.32 ms** |
+| Keyword search (fallback) | 0.73 ms | 2.55 ms |
+
+In a local Worker CPU trial (216 uncached requests), the Wasm SIMD scorer cut average request CPU time from **4.86 ms** (plain JS) to **1.99 ms**.
+
+### Biweekly meme pipeline
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/biweekly-dark.svg">
+  <img alt="Every two weeks under a $1 cap, GitHub Actions scans 14 days of five-locale meme feeds, uses an LLM to extract new memes, draft kaomoji, and write blind tags, verifies each candidate deterministically with headless Chrome width checks and the production ranker, then rebuilds vectors_int8.bin, deploys the Worker, and commits the updated catalog to main." src="docs/biweekly-light.svg" width="898">
+</picture>
+
+To keep the catalog current, a [GitHub Actions workflow](.github/workflows/biweekly.yml) runs every two weeks over the previous **14 days** of regional meme feeds (such as K-Meme, Hello Fellow Kids, Internet Zukan, Geng8, and DailyView). The pipeline separates open-ended LLM work from deterministic code:
+
+- **LLM steps (pink)**: extract new meme terms from fetched articles, draft candidate kaomoji, and write tags and captions blind without seeing the meme title, capped at **USD 1 per run**.
+- **Deterministic code (blue/green)**: date-filtered RSS and permalink collection, headless Chrome font and chat-width measurement, and top-5 search + regression checks using the production ranker and `EmbeddingGemma 2`.
+- **Feed and variance tolerance**: feeds have no per-language quotas, so a quiet or changed site never blocks other locales. If nothing clears the deterministic checks, the run exits as a clean no-op without deploying or committing. ([Pipeline details](docs/growth.md#hosted-biweekly-updates))
 
 ## CLI
 
-The first search prints just the face. The second lists three matches for Space Cat with English tags.
+Install once on Node.js 22+ to use either `kao` or `kaori`:
 
 ```sh
 npm install -g @byungi/kaori
-kao "happy tears" -1
-kao "宇宙猫" --lang en -n 3
 ```
 
-The package installs both `kao` and `kaori` on Node.js 22+. See the [CLI guide](docs/cli.md) for clipboard and scripting examples.
+```console
+$ kao "happy tears" -1
+ヽ(；▽；)ノ
+
+$ kao "宇宙猫" --lang en -n 1
+ 1. 🌌ฅ(◎ᆽ◎)ฅ🌌  [blank] galaxy cat stare · mind went blank
+
+$ echo "Thanks for the review $(kao 'tysm' -1)"
+Thanks for the review (づ｡•́ᴗ•̀｡)づ♡
+```
+
+Piped output prints one face per line, and `--json` returns the full API response. Run `kao --help` or see [docs/cli.md](docs/cli.md) for clipboard snippets and all flags.
 
 ## Raycast
 
-Open **Search Kaomoji** to browse newly added memes or type `ㄱㅅ` to find a way to say thanks. Press Return to paste the selected face into the active app or ⌘C to copy it.
+While writing a message, open **Search Kaomoji** and type `ㄱㅅ`. Press Return to paste the selected face into the active app, or ⌘C to copy it.
 
-[Run from source in Raycast 2 for macOS](apps/raycast/README.md#run-from-source) · [Store submission](https://github.com/raycast/extensions/pull/35049)
+Run it from source in Raycast 2 for macOS (Node.js 22+ and pnpm):
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @kaori/contract build
+pnpm --filter ./apps/raycast dev
+```
+
+More shortcuts and standalone build instructions are in [apps/raycast/README.md](apps/raycast/README.md).
 
 ## HTTP API
 
-Bots and shortcuts can use the [same API as the web app](docs/data-contract.md#http-api) without a key. [See the JSON response for `tysm`](https://kaori.byungi.dev/v1/search?q=tysm&display=localized&lang=en&limit=1).
+No API key is required. Send a query to `/v1/search`:
+
+```sh
+curl -sG 'https://kaori.byungi.dev/v1/search' \
+  --data-urlencode 'q=tysm' \
+  --data 'display=localized' \
+  --data 'lang=en' \
+  --data 'limit=1'
+```
+
+```json
+{
+  "query": "tysm",
+  "bundle_version": "2026.12.14.4938",
+  "display_lang": "en",
+  "mode": "semantic",
+  "results": [
+    {
+      "id": "kao_0055",
+      "text": "(づ｡•́ᴗ•̀｡)づ♡",
+      "category": "grateful",
+      "score": 0.7551,
+      "category_label": "thanks",
+      "tags": ["warm hug", "tysm", "sending love", "grateful"],
+      "caption": "Tender downturned smile stretching both arms out for a warm heart hug"
+    }
+  ]
+}
+```
+
+Use `limit` (1–20) to set the result count, `lang` (`auto`, `ko`, `en`, `ja`, `zh-hans`, `zh-hant`) to pick the display language, and `DNT: 1` to opt out of search telemetry. Full schema and `/v1/health` details are in [docs/data-contract.md](docs/data-contract.md#http-api).
+
+## Local development
+
+Requires Node.js 22+ and pnpm:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev:api
+```
+
+Open `http://127.0.0.1:8787` for local keyword search, or run `pnpm dev:web` in another terminal for the hot-reload UI at `http://127.0.0.1:5173`. Run `pnpm benchmark` to reproduce the offline search and timing numbers.
 
 ---
 
-[Architecture](docs/architecture.md) · [Catalog](docs/growth.md) · [Local development](docs/data-contract.md#local-development-and-self-hosting) · [Roadmap](docs/roadmap.md) · [Privacy](docs/data-contract.md#telemetry-and-privacy) · [MIT](LICENSE) · [Source notices](NOTICE)
+[Architecture](docs/architecture.md) · [Catalog](docs/growth.md) · [Roadmap](docs/roadmap.md) · [Privacy](docs/data-contract.md#telemetry-and-privacy) · [MIT](LICENSE) · [Source notices](NOTICE)
