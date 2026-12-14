@@ -29,15 +29,19 @@ const canonical = new URL(localePath(locale), Astro.site);
     {languages.map(({ code }) => (
       <link rel="alternate" hreflang={code} href={new URL(localePath(code), Astro.site)} />
     ))}
+    <link rel="alternate" hreflang="x-default" href={new URL(localePath('en'), Astro.site)} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={c.title} />
     <meta property="og:description" content={c.description} />
     <meta property="og:url" content={canonical} />
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23382829'/%3E%3Cpath d='M23 15v34M23 37l15-14M29 32l11 17' fill='none' stroke='%23fff9ed' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47.5' cy='17.5' r='6' fill='%23f86796'/%3E%3C/svg%3E"
-    />
+    <meta property="og:site_name" content="kaori" />
+    <meta property="og:image" content={new URL(`/og/${locale}.png`, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={c.headline} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'kaori', url: new URL('/', Astro.site) })} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Jua&family=M+PLUS+Rounded+1c:wght@800&display=block" />

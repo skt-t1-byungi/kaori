@@ -32,6 +32,8 @@ it('publishes each translation as a complete, discoverable document at the confi
   try {
     await build({ outDir, logLevel: 'silent' });
     expect(await read('robots.txt')).toContain(`Sitemap: ${origin}/sitemap-index.xml`);
+    expect(await read('robots.txt')).toContain('Disallow: /v1/');
+    expect(await read('favicon.svg')).toContain('<svg');
     expect(await read('sitemap-index.xml')).toContain(`<loc>${origin}/sitemap-0.xml</loc>`);
     expect(await read('notice.txt')).toBe(await readFile(join(process.cwd(), '../../NOTICE'), 'utf8'));
     const sitemap = await read('sitemap-0.xml');
@@ -49,6 +51,13 @@ it('publishes each translation as a complete, discoverable document at the confi
       expect(html).toContain(`property="og:url" content="${url}"`);
       expect(html).toContain(`property="og:title" content="${copy.title}"`);
       expect(html).toContain(`>${copy.headline}</h1>`);
+      expect(html).toContain(`rel="alternate" hreflang="x-default" href="${origin}/en/"`);
+      expect(html).toContain('rel="icon" type="image/svg+xml" href="/favicon.svg"');
+      expect(html).toContain(`property="og:image" content="${origin}/og/${lang}.png"`);
+      expect(html).toContain('name="twitter:card" content="summary_large_image"');
+      expect((await readFile(join(outDir, `og/${lang}.png`))).subarray(16, 24)).toEqual(Buffer.from([0, 0, 4, 176, 0, 0, 2, 118]));
+      const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]!);
+      expect(ld).toMatchObject({ '@type': 'WebSite', name: 'kaori', url: `${origin}/` });
       expect(html).toContain(`>${copy.anyTitle}</h2>`);
       expect(html).toContain(copy.channels.api.line);
       const request = `/v1/search?q=${copy.apiQuery}&amp;limit=2&amp;display=localized&amp;lang=${lang}`;
