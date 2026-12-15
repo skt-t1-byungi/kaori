@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'astro';
 import { expect, it, vi } from 'vitest';
-import { COPY } from '../src/i18n.js';
+import { COPY, SEARCH } from '../src/i18n.js';
 
 it('uses real faces, categories and tags from the bundled catalog in every demo', async () => {
   const path = join(process.cwd(), '../../data/published/catalog.json');
@@ -65,6 +65,8 @@ it('publishes each translation as a complete, discoverable document at the confi
       expect(html).toContain(`data-path="${request}"`);
       expect(html).toContain('github.com/skt-t1-byungi/kaori#cli');
       expect(html).toContain('github.com/skt-t1-byungi/kaori#raycast');
+      expect(html.match(/class="badge-soon"/g)).toHaveLength(2);
+      expect(html).not.toContain('class="store-link"');
       expect(html).not.toContain('id="copy-install"');
       for (const [code, target] of Object.entries(paths)) {
         expect(html).toContain(`rel="alternate" hreflang="${code}" href="${origin}${target}"`);
@@ -77,16 +79,26 @@ it('publishes each translation as a complete, discoverable document at the confi
       const html = await read(path + 'index.html');
       expect(html).toContain('data-command="npm i -g @byungi/kaori"');
       expect(html).toContain('github.com/skt-t1-byungi/kaori#raycast');
+      expect(html.match(/class="badge-soon"/g)).toHaveLength(1);
       expect(html).not.toContain('href="https://www.raycast.com/');
     }
     const store = 'https://www.raycast.com/test-author/kaori';
     vi.stubEnv('KAORI_RAYCAST_URL', store);
     await build({ outDir, logLevel: 'silent' });
-    for (const path of Object.values(paths)) {
+    for (const [lang, path] of Object.entries(paths)) {
       const html = await read(path + 'index.html');
+      const locale = lang as keyof typeof COPY;
       expect(html).toContain('data-command="npm i -g @byungi/kaori"');
       expect(html).toContain(`href="${store}"`);
+      const link = html.match(/<a class="store-link"[^>]*>(.*?)<\/a>/)?.[0];
+      expect(link).toContain(`href="${store}"`);
+      expect(link).toContain(`>${COPY[locale].channels.ray.action}`);
+      for (const id of ['copy-install', 'copy-command']) {
+        const button = html.match(new RegExp(`<button id="${id}".*?</button>`))?.[0];
+        expect(button).toContain(`<span>${SEARCH[locale].copyLabel}</span>`);
+      }
       expect(html).not.toContain('github.com/skt-t1-byungi/kaori#raycast');
+      expect(html).not.toContain('badge-live');
       expect(html).not.toContain('badge-soon');
     }
   } finally {

@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 
 interface Props { copy: LocaleCopy; locale: Locale }
 const { copy: c, locale } = Astro.props;
-const labels = SEARCH[locale].categories;
+const { categories: labels, copyLabel } = SEARCH[locale];
 const { cli, api, ray } = c.demo;
 const { top, next } = api;
 const query = `/v1/search?q=${c.apiQuery}&limit=2&display=localized&lang=${locale}`;
@@ -16,7 +16,7 @@ if (store && !/^https:\/\/(www\.)?raycast\.com\/[\w-]+\/[\w-]+\/?$/.test(store))
 const channels = [
   { id: 'cli', tone: 'mint', text: 'npm i -g @byungi/kaori', source: process.env.KAORI_NPM_LIVE === '1' ? null : 'cli' },
   { id: 'api', tone: 'sky', text: `curl …/search?q=${c.apiQuery}`, source: null },
-  { id: 'ray', tone: 'coral', text: c.rayChip, source: store ? null : 'raycast' },
+  { id: 'ray', tone: 'coral', text: 'Raycast Store › kaori', source: store ? null : 'raycast' },
 ] as const;
 ---
 <div class="stage" aria-hidden="true">
@@ -67,7 +67,7 @@ const channels = [
           </div>
         ))}
       </div>
-      <div class="launcher-foot"><kbd>↵</kbd><span class="sep">{c.rayPaste}</span><kbd>⌘</kbd><kbd>C</kbd><span>{c.rayCopy}</span></div>
+      <div class="launcher-foot"><kbd>↵</kbd><span class="sep">{c.rayPaste}</span><kbd>⌘</kbd><kbd>C</kbd><span>{copyLabel}</span></div>
     </div>
   </article>
 </div>
@@ -81,28 +81,28 @@ const channels = [
         <div class="any-col-head">
           <span class="any-icon"><Icon name={id} size={17} /></span>
           <span class="any-name">{ch.name}</span>
-          <span class="any-status">
-            {source ? <span class="badge-soon">{c.soon}</span> : <span class="badge-live">{c.live}</span>}
-          </span>
+          {source && <span class="badge-soon">{c.soon}</span>}
         </div>
         <p class="any-line">{ch.line}</p>
-        <div class="cmd" data-soon={String(!!source)}>
-          <code>{id !== 'ray' && <span class="shell">$ </span>}{text}</code>
-          {source ? (
-            <button class="cmd-btn" type="button" disabled aria-label={action} title={action}>
-              <Icon name={id === 'ray' ? 'link' : 'copy'} />
-            </button>
-          ) : id === 'ray' ? (
-            <a class="cmd-btn" href={store} target="_blank" rel="noopener noreferrer" aria-label={action} title={action}>
-              <Icon name="link" />
-            </a>
-          ) : (
-            <button id={id === 'api' ? 'copy-command' : 'copy-install'} data-path={id === 'api' ? query : undefined}
-              data-command={id === 'cli' ? text : undefined} class="cmd-btn" type="button" aria-label={action} title={action}>
-              <Icon name="copy" /><Icon name="check" />
-            </button>
-          )}
-        </div>
+        {id === 'ray' && store ? (
+          <a class="store-link" href={store} target="_blank" rel="noopener noreferrer">
+            {ch.action} <Icon name="link" size={20} />
+          </a>
+        ) : (
+          <div class="cmd" data-soon={String(!!source)}>
+            <code>{id !== 'ray' && <span class="shell">$ </span>}{text}</code>
+            {source ? (
+              <button class="cmd-btn" type="button" disabled aria-label={action} title={action}>
+                <Icon name={id === 'ray' ? 'link' : 'copy'} />
+              </button>
+            ) : (
+              <button id={id === 'api' ? 'copy-command' : 'copy-install'} data-path={id === 'api' ? query : undefined}
+                data-command={id === 'cli' ? text : undefined} class="cmd-btn" type="button" aria-label={action} title={action}>
+                <Icon name="copy" /><Icon name="check" /><span>{copyLabel}</span>
+              </button>
+            )}
+          </div>
+        )}
         {source && <a class="any-source" href={`https://github.com/skt-t1-byungi/kaori#${source}`} target="_blank" rel="noopener noreferrer">{c.installFromSource}</a>}
       </div>
     );

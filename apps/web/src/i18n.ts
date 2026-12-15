@@ -80,14 +80,11 @@ export interface LocaleCopy {
   resultsLabel: string;
   anyTitle: string;
   anySub: string;
-  live: string;
   soon: string;
   installFromSource: string;
   channels: Readonly<Record<ChannelId, { name: string; line: string; action: string }>>;
-  rayChip: string;
   apiQuery: string;
   rayPaste: string;
-  rayCopy: string;
   demo: LocaleDemo;
   footerStatus: string;
   credits: string;
@@ -117,7 +114,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     resultsLabel: '카모지 목록',
     anyTitle: '이렇게도 쓸 수 있어요',
     anySub: '터미널에서도 직접 만든 봇에서도 웹과 똑같이 검색해요. 가입이나 API 키는 필요 없어요.',
-    live: '바로 써요',
     soon: '곧 나와요',
     installFromSource: 'GitHub에서 직접 설치 ↗',
     channels: {
@@ -125,10 +121,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
       api: { name: 'HTTP API', line: '봇이나 앱, 단축어에서 주소 하나만 부르면 돼요.', action: 'curl 명령 복사' },
       ray: { name: 'Raycast', line: '어떤 앱을 쓰다가도 불러내서, ↵ 한 번이면 커서 자리에 들어가요.', action: 'Raycast Store 열기' },
     },
-    rayChip: 'Raycast Store › kaori',
     apiQuery: '고마워',
     rayPaste: '붙여넣기',
-    rayCopy: '복사',
     demo: {
       cli: {
         query: '퇴근하고 싶다',
@@ -181,7 +175,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     resultsLabel: 'Kaomoji results',
     anyTitle: 'Use it wherever you type',
     anySub: 'Use the same search in your terminal or your own bot. No sign-up or API key needed.',
-    live: 'Live',
     soon: 'Coming soon',
     installFromSource: 'Install from source on GitHub ↗',
     channels: {
@@ -189,10 +182,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
       api: { name: 'HTTP API', line: 'Call one URL from your bot, app, or shortcut.', action: 'Copy curl command' },
       ray: { name: 'Raycast', line: 'Summon it from any app and hit ↵ to paste at the cursor.', action: 'Open Raycast Store' },
     },
-    rayChip: 'Raycast Store › kaori',
     apiQuery: 'tysm',
     rayPaste: 'Paste',
-    rayCopy: 'Copy',
     demo: {
       cli: {
         query: 'so tired',
@@ -245,7 +236,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     resultsLabel: '顔文字の一覧',
     anyTitle: 'ほかの場所でも使えます',
     anySub: 'ターミナルや自作のボットでも、Webと同じように検索できます。登録もAPIキーも要りません。',
-    live: '利用できます',
     soon: 'まもなく公開',
     installFromSource: 'GitHubから手動インストール ↗',
     channels: {
@@ -253,10 +243,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
       api: { name: 'HTTP API', line: 'ボットやアプリ、ショートカットからURLをひとつ呼ぶだけ。', action: 'curlコマンドをコピー' },
       ray: { name: 'Raycast', line: 'どのアプリからでも呼び出して、↵ でカーソル位置に貼り付け。', action: 'Raycast Storeを開く' },
     },
-    rayChip: 'Raycast Store › kaori',
     apiQuery: 'あざす',
     rayPaste: '貼り付け',
-    rayCopy: 'コピー',
     demo: {
       cli: {
         query: '帰りたい',
@@ -309,7 +297,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     resultsLabel: '颜文字列表',
     anyTitle: '在别处也能用',
     anySub: '在终端或自建机器人里也能像在网页上一样搜索。无需注册，也不用 API 密钥。',
-    live: '现在可用',
     soon: '即将上线',
     installFromSource: '从 GitHub 手动安装 ↗',
     channels: {
@@ -317,10 +304,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
       api: { name: 'HTTP API', line: '机器人、应用或快捷指令里调用一个网址就行。', action: '复制 curl 命令' },
       ray: { name: 'Raycast', line: '在任何应用里呼出，按 ↵ 就贴到光标处。', action: '打开 Raycast Store' },
     },
-    rayChip: 'Raycast Store › kaori',
     apiQuery: '感恩',
     rayPaste: '粘贴',
-    rayCopy: '复制',
     demo: {
       cli: {
         query: '想下班',
@@ -373,7 +358,6 @@ export const COPY: Record<Locale, LocaleCopy> = {
     resultsLabel: '顏文字列表',
     anyTitle: '在其他地方也能用',
     anySub: '在終端機或自製的機器人裡也能像在網頁上一樣搜尋。不用註冊，也不需要 API 金鑰。',
-    live: '現在可用',
     soon: '即將推出',
     installFromSource: '從 GitHub 手動安裝 ↗',
     channels: {
@@ -381,10 +365,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
       api: { name: 'HTTP API', line: '機器人、App 或捷徑裡呼叫一個網址就好。', action: '複製 curl 指令' },
       ray: { name: 'Raycast', line: '在任何 App 裡叫出來，按 ↵ 就貼到游標位置。', action: '開啟 Raycast Store' },
     },
-    rayChip: 'Raycast Store › kaori',
     apiQuery: '謝啦',
     rayPaste: '貼上',
-    rayCopy: '複製',
     demo: {
       cli: {
         query: '想下班',

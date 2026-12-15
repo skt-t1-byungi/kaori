@@ -437,7 +437,10 @@ for (const chip of chips) {
 for (const button of document.querySelectorAll<HTMLButtonElement>('.cmd-btn[data-path], .cmd-btn[data-command]')) {
   button.addEventListener('click', async () => {
     const command = button.dataset.command ?? `curl -s "${new URL(button.dataset.path!, location.origin)}"`;
-    if (!(await writeClipboard(command))) return showToast(messages.copyFailed);
+    if (!(await writeClipboard(command))) {
+      clearCopied(button);
+      return showToast(messages.copyFailed);
+    }
     markCopied(button);
     showToast(messages.copiedToast);
   });
