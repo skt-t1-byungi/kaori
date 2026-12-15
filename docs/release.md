@@ -63,7 +63,7 @@ Prepare the [standalone Raycast source and local install file](../apps/raycast/S
 3. **Release the Worker and site together.** Build the tested revision with the intended public origin and installation flags. Run `pnpm --filter @kaori/api exec wrangler deploy --env=""` only for the approved publication. The default environment targets the custom domain. Verify the new bundle version, count, model and dimensions against the [manifest](../data/published/manifest.json).
 4. **Verify live behavior.** Check all five routes, the credits file, keyboard navigation, narrow screens and copy. A health response only confirms binding presence. Run a small authorized search sample with `DNT: 1`, inspect `X-Kaori-Mode` and `X-Kaori-Bundle`, and compare semantic results with the candidate. Monitor CPU, memory, model errors, fallback frequency and D1 failures. Keep sensitive data out of searches.
 5. **Release the CLI.** Confirm the npm identity, package scope, version availability and authentication requirements. Run `npm publish "$archive" --access public` with the verified archive from the temporary directory above. Check the registry checksum and test a fresh install of that version. Verify both commands before enabling the npm link.
-6. **Submit Raycast separately.** Follow the [submission instructions](../apps/raycast/STORE.md). Verify the public listing after review before enabling the Store link.
+6. **Publish Raycast updates separately.** Follow the [submission instructions](../apps/raycast/STORE.md). After review, open the [Store listing](https://www.raycast.com/byungi/kaori) and check search, paste and copy in the installed command.
 
 ### Site settings
 
@@ -74,9 +74,13 @@ Prepare the [standalone Raycast source and local install file](../apps/raycast/S
 | `KAORI_NPM_LIVE` | `1` enables copying the npm install command. |
 | `KAORI_RAYCAST_URL` | The actual HTTPS listing URL under `www.raycast.com/<author>/<extension>`. |
 
-After [the Raycast submission](https://github.com/raycast/extensions/pull/35049) merges, verify that the listing opens and installs Kaori. Set the repository variable `KAORI_RAYCAST_URL` to that URL and pass the same value to the first manual site build. The biweekly workflow reads the variable on subsequent builds. Leave it unset during review. A manual workflow run with publishing disabled only tests the build.
+The biweekly workflow reads the repository variable `KAORI_RAYCAST_URL`. For a manual production build, pass both live settings explicitly.
 
-Replace the submission link under [Raycast](../README.md#raycast) and the pending status in [the roadmap](roadmap.md) with the verified Store link. Keep the `#raycast` heading for older site links. Rebuild the site and check the install link and npm command on all five locales before releasing it.
+```sh
+KAORI_NPM_LIVE=1 KAORI_RAYCAST_URL=https://www.raycast.com/byungi/kaori pnpm --filter @kaori/web... run build
+```
+
+Check the Store link and npm command on all five locales before and after deploying. Keep the [Raycast heading](../README.md#raycast) for older site links. A manual workflow run with publishing disabled only tests the build.
 
 ## Rollback
 

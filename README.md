@@ -88,17 +88,11 @@ Piped output prints one face per line, and `--json` returns the full API respons
 
 ## Raycast
 
-While writing a message, open **Search Kaomoji** and type `ㄱㅅ`. Press Return to paste the selected face into the active app, or ⌘C to copy it.
+[Install Kaori from the Raycast Store](https://www.raycast.com/byungi/kaori) for Raycast 2 on macOS.
 
-Run it from source in Raycast 2 for macOS (Node.js 22+ and pnpm):
+While writing a message, open **Search Kaomoji** to browse recent memes or type `ㄱㅅ` to find a thank-you face. Press Return to paste the selected face into the active app, or ⌘C to copy it.
 
-```sh
-pnpm install --frozen-lockfile
-pnpm --filter @kaori/contract build
-pnpm --filter ./apps/raycast dev
-```
-
-More shortcuts and standalone build instructions are in [apps/raycast/README.md](apps/raycast/README.md).
+See [shortcuts, language settings and source installation](apps/raycast/README.md).
 
 ## HTTP API
 

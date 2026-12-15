@@ -1,6 +1,6 @@
 # Kaori – Semantic Kaomoji Search
 
-Open **Search Kaomoji** in Raycast 2 for macOS. Describe the moment in English, Korean, Japanese, or Chinese and press **Return** to paste a face into the active app. No Kaori account or API key is required.
+[Install Kaori from the Raycast Store](https://www.raycast.com/byungi/kaori) and open **Search Kaomoji** in Raycast 2 for macOS. Describe the moment in English, Korean, Japanese, or Chinese and press **Return** to paste a face into the active app. No Kaori account or API key is required.
 
 Before you type, **Recently Added Memes** shows up to three named reactions from Kaori's latest catalog update. If there are no new entries in your result language, the list opens on the usual picks.
 
@@ -27,7 +27,7 @@ Keep the development command running while you try **Search Kaomoji**. For a loc
 
 ## Preferences and privacy
 
-- **Result Language** controls the category, tags, and caption. Hover over a category to see its caption. In **Auto**, Kaori uses your query and your Mac’s locale to choose a language. Choose a specific language to keep it fixed across searches. You can search in any supported language.
+- **Result Language** controls recent meme picks, categories, tags, and captions. In **Auto**, the opening list uses your Mac’s locale and falls back to English for unsupported languages. As you type, Kaori also considers the language of your query. Choose a specific language to keep it fixed even when searching in another language. Hover over a category to see its caption.
 - **API Base URL** defaults to [Kaori](https://kaori.byungi.dev). Searches send your text, result language preference, device locale, and result limit to this server as you type, after a short pause. The server can use Cloudflare Workers AI to match the meaning of your search. Use a trusted server and avoid entering sensitive information. Requests include `DNT: 1`. Copying and pasting send no events.
 - Kaori caches the opening list locally for up to one hour and search results for up to 24 hours. It skips caching when it detects sensitive text, the server requests `no-store`, or results come from the keyword fallback.
 - **Local Inbox File** defaults to `~/.kaori/inbox.jsonl`. Set an absolute path or one starting with `~/` to change it. Each save appends a line of plain text JSON containing a timestamp, source, query, and any face or note you included. The extension keeps these entries on your Mac. You can edit or delete the file at any time.
