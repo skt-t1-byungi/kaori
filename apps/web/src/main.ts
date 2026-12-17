@@ -2,8 +2,9 @@ import type { DisplayItem } from '@kaori/contract/client';
 import { estimateDisplayCells, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
 import { SEARCH, languages, localePath, type Locale } from './i18n.js';
 import {
-  DEFAULT_LIMIT,
   KaoriSearchClient,
+  PREVIEW_COUNT,
+  RESULT_LIMIT,
   sendCopyTelemetry,
   type SearchViewState,
 } from './search-client.js';
@@ -46,6 +47,8 @@ const statusEl = byId<HTMLParagraphElement>('status');
 const statusReset = byId<HTMLButtonElement>('status-reset');
 const hintEl = byId<HTMLParagraphElement>('kbd-hint');
 const cardsGrid = byId<HTMLDivElement>('cards-grid');
+const moreBtn = byId<HTMLButtonElement>('show-more');
+const moreLabel = moreBtn.querySelector<HTMLSpanElement>('.candy-face')!;
 const emptyCard = byId<HTMLDivElement>('empty-card');
 const emptyTitle = byId<HTMLParagraphElement>('empty-title');
 const emptyHint = byId<HTMLParagraphElement>('empty-hint');
@@ -63,6 +66,7 @@ let state: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', 
 // Search input may change while the previous results are still on screen.
 let displayed = state;
 let shownIds = '';
+let expanded = false;
 let selectedIndex = 0;
 let keyboardActive = false;
 let pendingTimer: number | null = null;
@@ -74,7 +78,7 @@ let toastTimer: number | null = null;
 let fitRaf: number | null = null;
 const copiedTimers = new WeakMap<HTMLElement, number>();
 
-/* ---- Card pool: 12 stationary frames whose contents are swapped in place ---- */
+/* ---- Card pool: stationary frames whose contents are swapped in place; those past the preview wait for “show more” ---- */
 
 interface CardParts {
   btn: HTMLButtonElement;
@@ -87,7 +91,7 @@ interface CardParts {
   hintText: HTMLSpanElement;
 }
 
-const cards: CardParts[] = Array.from({ length: DEFAULT_LIMIT }, (_, i) => {
+const cards: CardParts[] = Array.from({ length: RESULT_LIMIT }, (_, i) => {
   const badge = el('span', 'kao-new', messages.newMeme);
   badge.hidden = true;
   const glyph = el('span', 'kao-glyph');
@@ -106,11 +110,13 @@ const cards: CardParts[] = Array.from({ length: DEFAULT_LIMIT }, (_, i) => {
   for (const deco of [pill, hint, confetti, rule, skel, shim]) deco.setAttribute('aria-hidden', 'true');
   const wrap = el('span', 'kao-glyph-wrap', glyph);
   const meta = el('span', 'kao-meta', cat, tags);
-  wrap.style.setProperty('--i', String(i));
-  meta.style.setProperty('--i', String(i));
+  wrap.style.setProperty('--i', String(i % PREVIEW_COUNT));
+  meta.style.setProperty('--i', String(i % PREVIEW_COUNT));
   const btn = el('button', 'kao-card', el('span', 'kao-surface', confetti, pill, tip, hint, badge, wrap, rule, meta, skel, shim));
   btn.type = 'button';
   btn.disabled = true;
+  btn.hidden = i >= PREVIEW_COUNT;
+  btn.classList.toggle('extra', btn.hidden);
   tip.hidden = true;
   btn.style.setProperty('--tilt', i % 2 ? '0.6deg' : '-0.6deg');
   // A response can replace this button's contents between press and release.
@@ -202,7 +208,20 @@ function playEnter(): void {
   animTimer = window.setTimeout(() => {
     delete cardsGrid.dataset.anim;
     animTimer = null;
-  }, RISE_MS + STAGGER_MS * DEFAULT_LIMIT + 60);
+  }, RISE_MS + STAGGER_MS * PREVIEW_COUNT + 60);
+}
+
+function fillCards(): void {
+  const { items } = displayed;
+  const count = expanded ? RESULT_LIMIT : PREVIEW_COUNT;
+  cards.forEach((parts, i) => {
+    const item = i < count ? items[i] : undefined;
+    if (item) fillCard(parts, item);
+    else parts.btn.hidden = true;
+  });
+  moreBtn.hidden = items.length <= count;
+  moreLabel.textContent = messages.showMore(items.length - count);
+  fitGlyphs();
 }
 
 function renderCards(): void {
@@ -214,6 +233,7 @@ function renderCards(): void {
       clearCopied(btn);
     }
     shownIds = '';
+    moreBtn.hidden = true;
     renderEmpty();
     emptyCard.hidden = false;
     hintEl.hidden = true;
@@ -223,13 +243,11 @@ function renderCards(): void {
   hintEl.hidden = false;
   const ids = state.items.map((it) => it.id).join(',');
   const changed = ids !== shownIds;
-  cards.forEach((parts, i) => {
-    const item = state.items[i];
-    if (changed) clearCopied(parts.btn);
-    if (item) fillCard(parts, item);
-    else parts.btn.hidden = true;
-  });
-  fitGlyphs();
+  if (changed) {
+    expanded = false;
+    for (const { btn } of cards) clearCopied(btn);
+  }
+  fillCards();
   if (changed) {
     shownIds = ids;
     selectedIndex = 0;
@@ -502,6 +520,12 @@ function resetHome(): void {
 }
 
 const client = new KaoriSearchClient(applyState, locale);
+moreBtn.addEventListener('click', () => {
+  expanded = true;
+  fillCards();
+  // The button is gone now, so continue from the first face it revealed.
+  cards[PREVIEW_COUNT]!.btn.focus({ preventScroll: true });
+});
 resultLang.addEventListener('change', () => client.setLang(resultLang.value));
 captions.addEventListener('click', () => {
   captions.setAttribute('aria-pressed', String(cardsGrid.classList.toggle('with-captions')));

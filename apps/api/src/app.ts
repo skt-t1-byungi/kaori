@@ -2,7 +2,10 @@ import {
   CopyEventSchema,
   HealthResponseSchema,
   normalizeQuery,
+  quantizeInt8,
   scrubTelemetryQuery,
+  type RaycastResponse,
+  type SearchMode,
   type SearchResponse,
 } from '@kaori/contract';
 import { Hono, type Context } from 'hono';
@@ -26,9 +29,8 @@ import {
   parseSearchLang,
   pickDefaultResults,
   rankLexicalFallback,
+  rankPacked,
   resultLocale,
-  present,
-  semanticMatches,
   searchIndex,
   type KaoriBundle,
   type SearchLang,
@@ -60,7 +62,12 @@ export interface CreateAppOptions {
 
 type AppContext = Context<{ Bindings: KaoriEnv }>;
 const MAX_COPY_BODY_BYTES = 4 * 1024;
-const MAX_RESULTS = 20;
+const MAX_RESULTS = 40;
+const RAYCAST_MEMES = 3;
+const RAYCAST_TITLES: Record<SearchMode, string> = {
+  default: 'Curated', semantic: 'Semantic', 'lexical-fallback': 'Lexical Fallback',
+};
+const RAYCAST_CURSOR = /^(default|semantic|lexical-fallback):(\d{1,5})$/;
 
 /** Stream-read a request body as UTF-8, returning `null` if byte length exceeds `maxBytes`. */
 async function readBodyLimit(request: Request, maxBytes: number): Promise<string | null> {
@@ -123,15 +130,16 @@ export function createApp(
   searchIndex(bundle.catalog);
   const catalogIds = new Set(bundle.catalog.map((item) => item.id));
 
-  // Share only the computed ranking in an isolate. Headers, locale, result
-  // count and telemetry are per request. No Response or stream is reused.
-  const lru = new LruCache<Promise<ReturnType<typeof semanticMatches>>>(
+  // Share only the query vector. Ranking it is cheap, so headers, locale, result
+  // count, page and telemetry stay per request. No Response or stream is reused.
+  const lru = new LruCache<Promise<Int8Array>>(
     opts.lruMaxEntries ?? DEFAULT_LRU_MAX_ENTRIES, lruTtlMs, now,
   );
-  const compute = async (ai: AiBinding, q: string) => {
-    const { model, input_field: field = 'text', query_instruction: inst } = bundle.manifest.embedding;
+  const { dims } = bundle.manifest.embedding;
+  const embed = async (ai: AiBinding, q: string) => {
+    const { model, input_field: field = 'text', query_instruction: inst, quantization } = bundle.manifest.embedding;
     const response = await ai.run(model, { [field]: [inst + q] });
-    return semanticMatches(bundle, extractEmbeddingVector(response), MAX_RESULTS, q);
+    return quantizeInt8(extractEmbeddingVector(response), dims, quantization.scale);
   };
   const missLimiter = new SlidingWindowRateLimiter(
     opts.missLimitPerMin ?? DEFAULT_MISS_LIMIT_PER_MIN,
@@ -167,11 +175,12 @@ export function createApp(
     c: AppContext,
     rawQuery: string,
     limit: number,
+    { localize, home, lexicalOnly = false }: { localize: boolean; home: boolean; lexicalOnly?: boolean },
   ): Promise<{ payload: SearchResponse; cacheHit: boolean; cacheable: boolean }> => {
     const startedAt = now();
     const q = normalizeQuery(rawQuery);
     const requested = c.req.query('lang');
-    const localized = c.req.query('display') === 'localized'
+    const localized = localize
       ? resultLocale(bundle.catalog, q, requested, c.req.query('locale'))
       : undefined;
     const lang = localized ?? parseSearchLang(requested);
@@ -182,7 +191,7 @@ export function createApp(
         payload: {
           ...base,
           mode: 'default',
-          results: pickDefaultResults(bundle, limit, display, c.req.query('home') === '1'),
+          results: pickDefaultResults(bundle, limit, display, home),
         },
         cacheHit: true,
         cacheable: true,
@@ -191,37 +200,37 @@ export function createApp(
 
     // Skip shared caching, telemetry and Workers AI when the input filter flags a query.
     const cacheable = scrubTelemetryQuery(rawQuery) !== null;
-    const cacheLang = localized ? `localized:${localized}` : lang;
-    const edgeReq = cacheable ? buildEdgeCacheRequest(c.req.url, bundleVersion, cacheLang, limit, q) : null;
+    const edgeReq = cacheable && !lexicalOnly ? buildEdgeCacheRequest(c.req.url, bundleVersion, q) : null;
 
-    let ranking = cacheable ? lru.get(q) : undefined;
-    if (edgeReq && !ranking) {
-      const hit = await matchEdgeCache(edgeReq);
-      if (hit) {
-        logSearch(c, rawQuery, lang, hit, true, startedAt);
-        return { payload: hit, cacheHit: true, cacheable: true };
-      }
+    let vector = edgeReq ? lru.get(q) : undefined;
+    if (edgeReq && !vector) {
+      const hit = await matchEdgeCache(edgeReq, dims);
       // Another request may have started the same calculation during the edge lookup.
-      ranking = lru.get(q);
+      vector = lru.get(q);
+      if (hit && !vector) {
+        vector = Promise.resolve(hit);
+        lru.set(q, vector);
+      }
     }
 
-    const cacheHit = !!ranking;
-    if (!ranking && cacheable && hasAiBinding(c.env) && missLimiter.consume(getClientIp(c.req.raw.headers))) {
-      ranking = compute(c.env.AI, q);
-      lru.set(q, ranking);
+    const cacheHit = !!vector;
+    if (!vector && edgeReq && hasAiBinding(c.env) && missLimiter.consume(getClientIp(c.req.raw.headers))) {
+      vector = embed(c.env.AI, q);
+      lru.set(q, vector);
     }
-    if (ranking) {
+    if (vector) {
       try {
+        const packed = await within(vector, opts.aiTimeoutMs ?? 5000);
         const payload: SearchResponse = {
           ...base,
           mode: 'semantic',
-          results: present(await within(ranking, opts.aiTimeoutMs ?? 5000), limit, display),
+          results: rankPacked(bundle, packed, limit, display, q),
         };
-        if (edgeReq && !cacheHit) safeWaitUntil(c, putEdgeCache(edgeReq, payload, edgeCacheMaxAgeSec));
+        if (edgeReq && !cacheHit) safeWaitUntil(c, putEdgeCache(edgeReq, packed, edgeCacheMaxAgeSec));
         logSearch(c, rawQuery, lang, payload, cacheHit, startedAt);
         return { payload, cacheHit, cacheable: true };
       } catch {
-        lru.deleteIfSame(q, ranking);
+        lru.deleteIfSame(q, vector);
       }
     }
 
@@ -251,15 +260,58 @@ export function createApp(
     app.use(path, publicCors);
   }
 
-  app.get('/v1/search', async (c) => {
-    const { payload, cacheHit, cacheable } = await executeSearch(
-      c, c.req.query('q') ?? '', clampInt(c.req.query('limit'), 10, 1, MAX_RESULTS),
-    );
+  const setSearchHeaders = (
+    c: AppContext, { payload, cacheHit, cacheable }: Awaited<ReturnType<typeof executeSearch>>,
+  ) => {
     c.header('X-Cache', cacheHit ? 'HIT' : 'MISS');
     c.header('X-Kaori-Mode', payload.mode);
     c.header('X-Kaori-Bundle', bundleVersion);
     c.header('Cache-Control', payload.mode === 'lexical-fallback' || !cacheable ? 'no-store' : 'public, max-age=300');
-    return c.json(payload, 200);
+  };
+
+  app.get('/v1/search', async (c) => {
+    const search = await executeSearch(
+      c, c.req.query('q') ?? '', clampInt(c.req.query('limit'), 10, 1, MAX_RESULTS),
+      { localize: c.req.query('display') === 'localized', home: c.req.query('home') === '1' },
+    );
+    setSearchHeaders(c, search);
+    return c.json(search.payload, 200);
+  });
+
+  // Extension updates wait for Store review, so page size, grouping, titles and the end of the list are decided here.
+  // The header is not a secret. Leaving it out of the CORS list keeps other sites' pages from using this route.
+  app.get('/v1/raycast', async (c) => {
+    c.header('Cache-Control', 'no-store');
+    if (c.req.header('X-Kaori-Client') !== 'raycast') {
+      return c.json({ error: 'Reserved for the Kaori Raycast extension. Use /v1/search instead.' }, 403);
+    }
+    const cursor = c.req.query('cursor');
+    const [, startedAs, start = '0'] = RAYCAST_CURSOR.exec(cursor ?? '') ?? [];
+    if (cursor && !startedAs) return c.json({ error: 'Invalid cursor' }, 400);
+
+    const offset = Number(start);
+    const end = offset + MAX_RESULTS;
+    const find = (limit: number, home: boolean) => executeSearch(c, c.req.query('q') ?? '', limit, {
+      localize: true, home, lexicalOnly: startedAs === 'lexical-fallback',
+    });
+    // One extra row shows whether another page follows. The memes are taken out of the picks below.
+    const search = await find(end + RAYCAST_MEMES + 1, false);
+    const { mode, results } = search.payload;
+    // Semantic and keyword results have different orders, so a list must finish the way it started.
+    if (startedAs && startedAs !== mode) return c.json({ error: 'Could not continue this list' }, 503);
+
+    const memes = mode === 'default'
+      ? (await find(RAYCAST_MEMES, true)).payload.results.filter((row) => row.meme)
+      : [];
+    const rows = results.filter((row) => !memes.some((meme) => meme.id === row.id));
+    const sections = [
+      { title: 'Recently Added Memes', items: offset ? [] : memes },
+      { title: RAYCAST_TITLES[mode], items: rows.slice(offset, end) },
+    ].filter(({ items }) => items.length);
+    setSearchHeaders(c, search);
+    return c.json({
+      mode, bundle_version: bundleVersion, sections, next: rows.length > end ? `${mode}:${end}` : undefined,
+    } satisfies RaycastResponse, 200);
   });
 
   app.get('/v1/health', (c) => {

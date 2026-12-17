@@ -59,7 +59,7 @@ The [evaluator](../tools/factory/eval-bundle.mjs) stores exact-item Hit@1, Hit@5
 
 ## HTTP API
 
-All three routes support cross-origin requests. API responses include `X-Content-Type-Options: nosniff`, including preflight responses. The [handler](../apps/api/src/app.ts) exposes `X-Cache`, `X-Kaori-Mode` and `X-Kaori-Bundle` to browser clients.
+All routes support cross-origin requests except `/v1/raycast`, which browsers on other sites cannot use. API responses include `X-Content-Type-Options: nosniff`, including preflight responses. The [handler](../apps/api/src/app.ts) exposes `X-Cache`, `X-Kaori-Mode` and `X-Kaori-Bundle` to browser clients.
 
 ### `GET /v1/search`
 
@@ -73,7 +73,7 @@ curl -sG 'http://127.0.0.1:8787/v1/search' \
 | Parameter | Behavior |
 | --- | --- |
 | `q` | Optional. Empty or missing input returns curated suggestions. The Worker normalizes to NFC, replaces ASCII controls with spaces, trims, collapses whitespace, lowercases, takes the first 64 Unicode code points and trims again. |
-| `limit` | Defaults to 10. The Worker parses a base-10 integer and clamps it to 1–20. |
+| `limit` | Defaults to 10. The Worker parses a base-10 integer and clamps it to 1–40. |
 | `lang` | Prefers a tag locale without restricting the search. Defaults to `auto`. Simple language codes of 2–8 ASCII letters are accepted. Chinese variants map to `zh-hant` for `zh-Hant`, `zh-TW`, `zh-HK` and `zh-MO` prefixes and otherwise to `zh-hans`. A hyphen or underscore works. |
 | `display=localized` | Return one language for tags, the category label and the caption. Leave this parameter out for the original v1 behavior. |
 | `locale` | Optional page or device language hint, e.g. `ja-JP` or `zh_TW`. Applies to localized results. |
@@ -93,7 +93,19 @@ For example, `/v1/search?q=ありがとう&display=localized&locale=ko` returns 
 
 All three modes return HTTP 200. Read `X-Kaori-Mode` or the body to distinguish them. `X-Cache` is `HIT` or `MISS`, and `X-Kaori-Bundle` identifies the serving version.
 
-A hit can reuse a pending or completed ranking in the same Worker isolate. Tag selection, captions, result count and telemetry opt-out are specific to each request. The [edge cache](architecture.md#how-the-worker-handles-a-search) stores complete responses. A timeout drops the pending entry and lets a later search retry. It cannot guarantee cancellation of work at the model provider.
+A hit can reuse a pending or completed query vector in the same Worker isolate or from the [edge cache](architecture.md#how-the-worker-handles-a-search). Ranking, tag selection, captions, result count and telemetry opt-out are specific to each request. A timeout drops the pending entry and lets a later search retry. It cannot guarantee cancellation of work at the model provider.
+
+### `GET /v1/raycast`
+
+Internal to the [Raycast extension](../apps/raycast/README.md). Extension updates wait for Store review, so the Worker decides the page size, how to group and title the faces, and where the list ends. Other clients should use `/v1/search`.
+
+The Worker returns 403 unless the request has `X-Kaori-Client: raycast`. The CORS policy does not allow this header, so browsers stop other sites from sending it. The header is not a secret, and scripts can still send it. AI limits, input filtering, modes and response headers match `/v1/search`.
+
+`q`, `lang` and `locale` work as they do for localized searches. There is no `limit`. The response contains `{ mode, bundle_version, sections, next? }`, and each section has a `title` and nonempty `items` in the localized result format. A page has up to 40 faces in ranking order. An empty query also puts up to three named memes above the first page of curated picks.
+
+To load the following page, repeat the request with `next` as `cursor`. The last page omits `next`. Treat the value as opaque. It keeps the list in the order it started, so a semantic list returns 503 if the query vector is gone and AI is unavailable, and a keyword list never switches to AI. An unknown cursor returns 400. A catalog update between pages can repeat or skip a face.
+
+Installed versions depend on these fields, so add fields without renaming or removing them.
 
 ### `GET /v1/health`
 

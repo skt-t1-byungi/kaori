@@ -106,14 +106,14 @@ it('keeps the page locale for home, and separates automatic and manual display l
   }));
   client.resetToDefault();
   await settle();
-  expect(params(0)).toMatchObject({ home: '1', lang: 'ko', locale: 'ko', display: 'localized' });
+  expect(params(0)).toMatchObject({ home: '1', limit: '40', lang: 'ko', locale: 'ko', display: 'localized' });
   expect(render.mock.lastCall?.[0].items[0]).toMatchObject({ category_label: '기쁨', meme: '이거지' });
   request.mockResolvedValueOnce(Response.json({
     display_lang: 'ja', results: [{ id: 'a', text: '👍', category_label: '感謝' }],
   }));
   client.searchImmediate('ありがとう');
   await settle();
-  expect(params(1)).toMatchObject({ lang: 'auto', locale: 'ko', display: 'localized' });
+  expect(params(1)).toMatchObject({ limit: '40', lang: 'auto', locale: 'ko', display: 'localized' });
   expect(params(1)).not.toHaveProperty('home');
   client.setLang('zh-hant');
   await settle();

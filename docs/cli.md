@@ -21,7 +21,7 @@ In a terminal, each row shows the result number, face, category and up to three 
 | Option | Effect |
 | --- | --- |
 | `-1`, `--first` | Request one result and print just the face. Overrides the result count. |
-| `-n`, `--limit <count>` | Request 1–20 results. The default is 8. |
+| `-n`, `--limit <count>` | Request 1–40 results. The default is 8. |
 | `-l`, `--lang <locale>` | Choose `auto` (default), `ko`, `en`, `ja`, `zh-hans` or `zh-hant`. You can search in any supported language. |
 | `-p`, `--plain` | Print just the faces, one per line, even in a terminal. |
 | `-j`, `--json` | Print the full API response. Takes precedence over plain text output, including with `-1`. |

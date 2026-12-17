@@ -1,5 +1,3 @@
-import type { SearchResponse } from '@kaori/contract';
-
 export const DEFAULT_LRU_MAX_ENTRIES = 512;
 export const DEFAULT_LRU_TTL_MS = 15 * 60 * 1000;
 export const DEFAULT_MISS_LIMIT_PER_MIN = 60;
@@ -74,16 +72,8 @@ export class SlidingWindowRateLimiter {
   }
 }
 
-export const buildEdgeCacheRequest = (
-  requestUrl: string,
-  bundleVersion: string,
-  lang: string,
-  limit: number,
-  q: string,
-): Request =>
-  new Request(
-    new URL(`/_cache/v1/search?${new URLSearchParams({ v: bundleVersion, lang, limit: String(limit), q })}`, requestUrl),
-  );
+export const buildEdgeCacheRequest = (requestUrl: string, bundleVersion: string, q: string): Request =>
+  new Request(new URL(`/_cache/v1/vector?${new URLSearchParams({ v: bundleVersion, q })}`, requestUrl));
 
 export const getClientIp = (headers: Headers): string =>
   headers.get('cf-connecting-ip')?.trim() ||
@@ -106,20 +96,14 @@ function getEdgeCache(): EdgeCacheLike | null {
 }
 
 /** Fail-open wrappers around Cloudflare `caches.default` (no-op in Vitest / `*.workers.dev`). */
-export async function matchEdgeCache(cacheReq: Request): Promise<SearchResponse | null> {
+export async function matchEdgeCache(cacheReq: Request, dims: number): Promise<Int8Array | null> {
   const cache = getEdgeCache();
   if (!cache) return null;
   try {
     const hit = await cache.match(cacheReq);
     if (!hit?.ok) return null;
-    const data = (await hit.json()) as Partial<SearchResponse> | null;
-    return data &&
-      typeof data.query === 'string' &&
-      typeof data.mode === 'string' &&
-      typeof data.bundle_version === 'string' &&
-      Array.isArray(data.results)
-      ? (data as SearchResponse)
-      : null;
+    const vector = new Int8Array(await hit.arrayBuffer());
+    return vector.length === dims ? vector : null;
   } catch {
     return null;
   }
@@ -127,7 +111,7 @@ export async function matchEdgeCache(cacheReq: Request): Promise<SearchResponse 
 
 export async function putEdgeCache(
   cacheReq: Request,
-  payload: SearchResponse,
+  vector: Int8Array,
   maxAgeSec: number,
 ): Promise<void> {
   const cache = getEdgeCache();
@@ -135,10 +119,10 @@ export async function putEdgeCache(
   try {
     await cache.put(
       cacheReq,
-      new Response(JSON.stringify(payload), {
+      new Response(new Int8Array(vector), {
         status: 200,
         headers: {
-          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Type': 'application/octet-stream',
           'Cache-Control': `public, max-age=${Math.max(1, Math.trunc(maxAgeSec))}`,
         },
       }),
