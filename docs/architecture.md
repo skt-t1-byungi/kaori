@@ -1,6 +1,6 @@
 # Architecture
 
-Kaori builds its catalog before deployment and serves it from a Cloudflare Worker. The web app, CLI and Raycast extension use the [same HTTP API](data-contract.md#http-api). Clients send a query and receive ranked faces. The model and catalog stay on the server side.
+Kaori builds its catalog before deployment and serves it from a Cloudflare Worker. The web app, CLI and Raycast extension use one [HTTP API](data-contract.md#http-api). Clients send a query and receive ranked faces. The model and catalog stay on the server side.
 
 ## From a catalog entry to a search result
 
@@ -31,7 +31,7 @@ These controls reduce model calls. They do not cap account spending or guarantee
 | --- | --- | --- |
 | [Web](../apps/web/src/search-client.ts) | Astro serves static pages in five locales. The browser waits 350 ms after typing stops, requests up to 40 results, shows the first 12 until you select the show-more button, and labels keyword fallback. | Keeps up to 120 eligible responses in a per-tab cache. Click a card to copy, or use the arrow keys and Enter. |
 | [CLI](cli.md) | `kaori` and `kao` run on Node.js 22 or later. `string-width` aligns terminal columns. | Piping, `-1` or `--plain` prints one face per line. `--json` takes precedence. Set `DO_NOT_TRACK=1` to send `DNT: 1`. |
-| [Raycast 2 for macOS](../apps/raycast/README.md) | Waits 250 ms for nonempty input and requests up to 16 results. Every search request sends `DNT: 1`. | Caches eligible results for up to 24 hours. Return pastes, ⌘C copies and ⌘I appends to a local inbox, by default `~/.kaori/inbox.jsonl`. Copy and paste send no events. |
+| [Raycast 2 for macOS](../apps/raycast/README.md) | Waits 250 ms for nonempty input, then shows the sections returned by [its own route](data-contract.md#get-v1raycast), loading the next page as you scroll. Every search request sends `DNT: 1`. | Caches eligible results for up to 24 hours. Return pastes, ⌘C copies and ⌘I appends to a local inbox, by default `~/.kaori/inbox.jsonl`. Copy and paste send no events. |
 
 The web and Raycast clients share a lightweight [response parser](../packages/contract/src/search-client.ts). Both skip caching keyword results and responses marked `no-store`. The [shared contract](../packages/contract/src/) also supplies text normalization, validation and vector math. The client-side imports keep Zod out of the browser bundle.
 

@@ -1,5 +1,5 @@
 import type { CopyEvent, SearchMode } from '@kaori/contract';
-import { copyEventBody, requestSearch, type DisplayItem } from '@kaori/contract/client';
+import { copyEventBody, isSearchMode, parseDisplayItems, type DisplayItem } from '@kaori/contract/client';
 import { boundedUncacheableQuery, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
 
 export const DEBOUNCE_MS = 350;
@@ -9,6 +9,24 @@ export const PREVIEW_COUNT = 12;
 export const RESULT_LIMIT = 40;
 
 const MAX_CACHE_ENTRIES = 120;
+
+async function requestSearch(
+  query: string, lang: string, limit: number,
+  { signal, locale, home }: { signal: AbortSignal; locale: string; home: boolean },
+) {
+  const params = new URLSearchParams({ q: query, limit: String(limit), lang, display: 'localized', locale });
+  if (home) params.set('home', '1');
+  const res = await fetch(`/v1/search?${params}`, { signal, redirect: 'error' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const { results, mode: bodyMode, display_lang } = await res.json() as {
+    results?: unknown; mode?: unknown; display_lang?: unknown;
+  };
+  const mode = res.headers.get('X-Kaori-Mode') ?? bodyMode ?? (query ? 'semantic' : 'default');
+  if (!isSearchMode(mode)) throw new Error('Invalid search mode');
+  const items = parseDisplayItems(results);
+  const cacheable = mode !== 'lexical-fallback' && !res.headers.get('Cache-Control')?.toLowerCase().includes('no-store');
+  return { mode, items, cacheable, displayLang: typeof display_lang === 'string' ? display_lang : undefined };
+}
 
 export interface SearchViewState {
   query: string;
