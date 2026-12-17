@@ -242,8 +242,8 @@ describe('@kaori/api', () => {
     return { bundle, ids: bundle.catalog.map((row) => row.id) };
   }
 
-  it('caps public results at 40 and pages Raycast through the whole list with one AI call', async () => {
-    const { bundle, ids } = manyFaces(100);
+  it('caps public results at 40 and Raycast searches at 200, and pages its opening list to the end', async () => {
+    const { bundle, ids } = manyFaces(250);
     const aiRun = vi.fn(async () => ({ data: [{ embedding: makeBasisVector(0, 8) }] }));
     const app = createApp(bundle);
     const env = { AI: { run: aiRun } };
@@ -263,14 +263,19 @@ describe('@kaori/api', () => {
         seen.push([sections[0]!.title, ...sections[0]!.items.map((row) => row.id)]);
         cursor = next;
       }
-      expect(seen.map(([title]) => title)).toEqual(Array(3).fill(seen[0]![0]));
-      expect(seen.map((page) => page.length - 1)).toEqual([40, 40, 20]);
-      return { title: seen[0]![0], ids: seen.flatMap((page) => page.slice(1)) };
+      const titles = new Set(seen.map(([title]) => title));
+      return { titles: [...titles], sizes: seen.map((page) => page.length - 1), ids: seen.flatMap((page) => page.slice(1)) };
     };
-    expect(await pages('warm', env)).toEqual({ title: 'Semantic', ids });
-    expect(await pages('', env)).toEqual({ title: 'Curated', ids });
+    const matches = { sizes: Array(5).fill(40), ids: ids.slice(0, 200) };
+    expect(await pages('warm', env)).toEqual({ titles: ['Semantic'], ...matches });
+    expect(await pages('', env)).toEqual({ titles: ['Curated'], sizes: [...Array(6).fill(40), 10], ids });
     expect(aiRun).toHaveBeenCalledTimes(1);
-    expect(await pages('thanks', {})).toEqual({ title: 'Lexical Fallback', ids });
+    expect(await pages('thanks', {})).toEqual({ titles: ['Lexical Fallback'], ...matches });
+
+    // Raycast may still hold a cached page that points past the end.
+    const past = RaycastResponseSchema.parse(await (await app.fetch(raycastRequest('q=warm&cursor=semantic:240'), env)).json());
+    expect(past).toMatchObject({ mode: 'semantic', sections: [] });
+    expect(past).not.toHaveProperty('next');
   });
 
   it('finishes a Raycast list in the order it started', async () => {

@@ -101,7 +101,7 @@ Internal to the [Raycast extension](../apps/raycast/README.md). Extension update
 
 The Worker returns 403 unless the request has `X-Kaori-Client: raycast`. The CORS policy does not allow this header, so browsers stop other sites from sending it. The header is not a secret, and scripts can still send it. AI limits, input filtering, modes and response headers match `/v1/search`.
 
-`q`, `lang` and `locale` work as they do for localized searches. There is no `limit`. The response contains `{ mode, bundle_version, sections, next? }`, and each section has a `title` and nonempty `items` in the localized result format. A page has up to 40 faces in ranking order. An empty query also puts up to three named memes above the first page of curated picks.
+`q`, `lang` and `locale` work as they do for localized searches. There is no `limit`. The response contains `{ mode, bundle_version, sections, next? }`, and each section has a `title` and nonempty `items` in the localized result format. A page has up to 40 faces in ranking order, and a search ends after 200 because later matches are mostly off topic. An empty query puts up to three named memes above the first page and continues through the rest of the catalog.
 
 To load the following page, repeat the request with `next` as `cursor`. The last page omits `next`. Treat the value as opaque. It keeps the list in the order it started, so a semantic list returns 503 if the query vector is gone and AI is unavailable, and a keyword list never switches to AI. An unknown cursor returns 400. A catalog update between pages can repeat or skip a face.
 
