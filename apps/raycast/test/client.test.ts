@@ -8,6 +8,7 @@ import {
   readCached,
   resolveInboxPath,
   fetchSearch,
+  joinPages,
   resolveApiUrl,
   type CacheLike,
 } from '../src/client.js';
@@ -25,6 +26,8 @@ function memoryCache(): CacheLike {
 
 const jsonRes = (body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', ...headers } });
+
+const semantic = (items: unknown[]) => ({ mode: 'semantic', sections: [{ title: 'Semantic', items }] });
 
 describe('@kaori/raycast client', () => {
   it('resolves the review inbox without relying on a checkout or working directory', () => {
@@ -65,17 +68,18 @@ describe('@kaori/raycast client', () => {
     const opts = { baseUrl: 'https://example.test', rawQuery: 'hmm', lang: 'en', cache };
     for (const bad of [
       { error: 'upstream' },
-      { results: 'oops' },
-      { results: [null] },
-      { results: [{ id: 'x', text: 'bad\nrow' }] },
-      { results: [], mode: 'error' },
+      { mode: 'semantic', sections: 'oops' },
+      { mode: 'semantic', sections: [{ items: [] }] },
+      semantic([null]),
+      semantic([{ id: 'x', text: 'bad\nrow' }]),
+      { sections: [], mode: 'error' },
     ]) {
       await expect(fetchSearch({ ...opts, fetchImpl: async () => jsonRes(bad) })).rejects.toThrow();
     }
     const valid = { id: 'x', text: '(｡•́︿•̀｡)' };
-    const fetchImpl = vi.fn(async () => jsonRes({ results: [valid] }));
+    const fetchImpl = vi.fn(async () => jsonRes(semantic([valid])));
     const first = await fetchSearch({ ...opts, fetchImpl });
-    expect(first.items[0]).toMatchObject({ ...valid, tags: [] });
+    expect(first.sections[0]?.items[0]).toMatchObject({ ...valid, tags: [] });
     expect((await fetchSearch({ ...opts, fetchImpl })).fromCache).toBe(true);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
@@ -84,8 +88,8 @@ describe('@kaori/raycast client', () => {
     const cache = memoryCache();
     for (const value of [
       '{',
-      JSON.stringify({ mode: 'wat', items: [], expiresAt: 9 }),
-      JSON.stringify({ mode: 'semantic', items: [null], expiresAt: 9 }),
+      JSON.stringify({ mode: 'wat', sections: [], expiresAt: 9 }),
+      JSON.stringify({ ...semantic([null]), expiresAt: 9 }),
     ]) {
       cache.set('bad', value);
       expect(readCached(cache, 'bad', 1)).toBeNull();
@@ -103,37 +107,29 @@ describe('@kaori/raycast client', () => {
       tags: ['了解'],
       caption: '任せて！',
     };
-    const fetchImpl = vi.fn<typeof fetch>(async () => jsonRes({ display_lang: 'ja', results: [item] }));
+    const body = { mode: 'default', sections: [{ title: 'Curated', items: [item] }] };
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonRes(body));
     const opts = { rawQuery: '', lang: 'auto', locale: 'ja-JP', cache, fetchImpl };
-    cache.set(
-      'kaori:v2:https://kaori.byungi.dev:auto:ja-JP:16:',
-      JSON.stringify({ mode: 'default', items: [], expiresAt: Date.now() + CACHE_TTL_MS }),
-    );
-    expect(await fetchSearch(opts)).toMatchObject({ fromCache: false, items: [item] });
-    expect(await fetchSearch(opts)).toMatchObject({ fromCache: true, items: [item] });
+    expect(await fetchSearch(opts)).toMatchObject({ ...body, fromCache: false });
+    expect(await fetchSearch(opts)).toMatchObject({ ...body, fromCache: true });
     await fetchSearch({ ...opts, locale: 'zh-TW' });
     await fetchSearch({ ...opts, lang: 'ko' });
     const requests = fetchImpl.mock.calls.map(([url]) => Object.fromEntries(new URL(String(url)).searchParams));
-    const home = (lang: string, locale: string) => {
-      const params = { q: '', display: 'localized', lang, locale };
-      return [
-        { ...params, limit: '16' },
-        { ...params, limit: '3', home: '1' },
-      ];
-    };
-    expect(requests).toEqual([...home('auto', 'ja-JP'), ...home('auto', 'zh-TW'), ...home('ko', 'ja-JP')]);
+    expect(requests).toEqual([
+      { q: '', lang: 'auto', locale: 'ja-JP' },
+      { q: '', lang: 'auto', locale: 'zh-TW' },
+      { q: '', lang: 'ko', locale: 'ja-JP' },
+    ]);
   });
 
-  it('previews up to three named memes in release order without repeating curated faces', async () => {
-    const faces = ['one', 'two', 'three', 'four'].map((meme, i) => ({ id: String(i), text: `(${i})`, meme }));
-    const picks = [
-      { id: '0', text: '(0)' },
-      { id: 'different', text: '(1)' },
-      { id: 'pick', text: ':)' },
+  it('keeps the sections, order and length chosen by the server, refreshing home after an hour', async () => {
+    const faces = (prefix: string, n: number) =>
+      Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i}`, text: `(${prefix}${i})` }));
+    const sections = [
+      { title: 'Any new title', items: faces('a', 5) },
+      { title: 'Curated', items: faces('b', 300) },
     ];
-    const fetchImpl = vi.fn<typeof fetch>(async (url) =>
-      jsonRes({ mode: 'default', results: new URL(String(url)).searchParams.has('home') ? faces : picks }),
-    );
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonRes({ mode: 'default', sections }));
     const opts = { rawQuery: ' ', lang: 'en', cache: memoryCache(), fetchImpl };
     for (const [seconds, fromCache] of [
       [0, false],
@@ -142,30 +138,38 @@ describe('@kaori/raycast client', () => {
     ] as const) {
       const result = await fetchSearch({ ...opts, now: () => seconds * 1000 });
       expect(result.fromCache).toBe(fromCache);
-      expect(result.items).toMatchObject([...faces.slice(0, 3), picks[2]]);
+      expect(result.sections).toMatchObject(sections);
     }
-    expect(fetchImpl).toHaveBeenCalledTimes(4);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps ordinary picks when the preview fails, retries, and ignores unnamed filler', async () => {
-    const pick = { id: '1', text: '(^_^)' };
-    const meme = { id: '2', text: 'ㄴ(°ᗝ°)ㄱ', meme: '상상도 못한 정체' };
-    const fetchImpl = vi
-      .fn<typeof fetch>()
-      .mockResolvedValueOnce(jsonRes({ results: [pick] }))
-      .mockRejectedValueOnce(new Error('Preview unavailable'))
-      .mockResolvedValueOnce(jsonRes({ results: [pick] }))
-      .mockResolvedValueOnce(jsonRes({ results: [meme, { id: '3', text: ':)' }] }));
-    const opts = { rawQuery: '', lang: 'ko', cache: memoryCache(), fetchImpl };
-    expect((await fetchSearch(opts)).items).toMatchObject([pick]);
-    expect((await fetchSearch(opts)).items).toMatchObject([meme, pick]);
+  it('follows the server cursor, caches each page and joins them without repeated faces', async () => {
+    const face = (id: string) => ({ id, text: `(${id})` });
+    const section = (title: string, ids: string[]) => ({ title, items: ids.map(face) });
+    const fetchImpl = vi.fn<typeof fetch>(async (url) =>
+      jsonRes(
+        new URL(String(url)).searchParams.get('cursor') === 'opaque: 1'
+          ? { mode: 'default', sections: [section('Curated', ['c', 'd'])] }
+          : { mode: 'default', sections: [section('Memes', ['a']), section('Curated', ['b', 'c'])], next: 'opaque: 1' },
+      ),
+    );
+    const opts = { rawQuery: '', lang: 'en', cache: memoryCache(), fetchImpl };
+    for (const fromCache of [false, true]) {
+      const first = await fetchSearch(opts);
+      expect(first).toMatchObject({ fromCache, next: 'opaque: 1' });
+      const last = await fetchSearch({ ...opts, cursor: first.next });
+      expect(last.fromCache).toBe(fromCache);
+      expect(last.next).toBeUndefined();
+      expect(joinPages([first, last])).toMatchObject([section('Memes', ['a']), section('Curated', ['b', 'c', 'd'])]);
+    }
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
-  it('does not cache a no-store preview or turn a cancelled home request into a successful result', async () => {
+  it('does not cache a no-store home or turn a cancelled request into a successful result', async () => {
     const cache = memoryCache();
     const opts = { rawQuery: '', lang: 'en', cache };
-    const fetchImpl = vi.fn<typeof fetch>(async (url) =>
-      jsonRes({ results: [] }, new URL(String(url)).searchParams.has('home') ? { 'Cache-Control': 'no-store' } : {}),
+    const fetchImpl = vi.fn<typeof fetch>(async () =>
+      jsonRes({ mode: 'default', sections: [] }, { 'Cache-Control': 'no-store' }),
     );
     await fetchSearch({ ...opts, fetchImpl });
     expect((await fetchSearch({ ...opts, fetchImpl })).fromCache).toBe(false);
@@ -179,10 +183,7 @@ describe('@kaori/raycast client', () => {
     let clock = 1_000;
     const cache = memoryCache();
     const fetchImpl = vi.fn(async () =>
-      jsonRes({
-        mode: 'semantic',
-        results: [{ id: 'kao_1', text: '(o^-^)b', category: 'work', tags: ['ㅇㅇ'], score: 0.8 }],
-      }),
+      jsonRes(semantic([{ id: 'kao_1', text: '(o^-^)b', category: 'work', tags: ['ㅇㅇ'], score: 0.8 }])),
     );
 
     const r1 = await fetchSearch({
@@ -194,7 +195,7 @@ describe('@kaori/raycast client', () => {
       now: () => clock,
     });
     expect(r1.fromCache).toBe(false);
-    expect(r1.items[0]?.text).toBe('(o^-^)b');
+    expect(r1.sections[0]?.items[0]?.text).toBe('(o^-^)b');
 
     const r2 = await fetchSearch({
       baseUrl: 'https://kaori.test',
@@ -225,7 +226,7 @@ describe('@kaori/raycast client', () => {
     const calls: string[] = [];
     const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
       calls.push(String(input));
-      return jsonRes({ mode: 'lexical-fallback', results: [] }, { 'Cache-Control': 'no-store' });
+      return jsonRes({ mode: 'lexical-fallback', sections: [] }, { 'Cache-Control': 'no-store' });
     });
 
     const rawSecret = 'sk-\u200b1234567890abcdef1234';
@@ -235,26 +236,22 @@ describe('@kaori/raycast client', () => {
     expect(decodeURIComponent(new URL(calls[0]!).searchParams.get('q') ?? '')).toBe(rawSecret);
 
     const noStoreFetch = vi.fn(async () =>
-      jsonRes(
-        { mode: 'semantic', results: [{ id: 'kao_1', text: 'hi', category: 'happy', tags: [] }] },
-        { 'Cache-Control': 'no-store' },
-      ),
+      jsonRes(semantic([{ id: 'kao_1', text: 'hi', category: 'happy', tags: [] }]), { 'Cache-Control': 'no-store' }),
     );
     await fetchSearch({ baseUrl: 'https://kaori.test', rawQuery: 'hello', lang: 'en', cache, fetchImpl: noStoreFetch });
     await fetchSearch({ baseUrl: 'https://kaori.test', rawQuery: 'hello', lang: 'en', cache, fetchImpl: noStoreFetch });
     expect(noStoreFetch).toHaveBeenCalledTimes(2);
   });
 
-  it('requests Do Not Track for every search, including default and uncached sensitive queries', async () => {
-    const fetchImpl = vi.fn<typeof fetch>(async () => jsonRes({ results: [] }));
+  it('identifies itself and requests Do Not Track for every search, including default and sensitive queries', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonRes({ mode: 'default', sections: [] }));
     for (const rawQuery of ['', 'tysm', 'alice@secret.example.com']) {
       await fetchSearch({ baseUrl: 'https://kaori.test', rawQuery, lang: 'auto', cache: memoryCache(), fetchImpl });
     }
-    expect(fetchImpl).toHaveBeenCalledTimes(4);
-    expect(fetchImpl.mock.calls.filter(([url]) => new URL(String(url)).searchParams.has('home'))).toHaveLength(1);
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
     for (const [url, init] of fetchImpl.mock.calls) {
-      expect(new URL(String(url)).pathname).toBe('/v1/search');
-      expect(new Headers(init?.headers).get('DNT')).toBe('1');
+      expect(new URL(String(url)).pathname).toBe('/v1/raycast');
+      expect(Object.fromEntries(new Headers(init?.headers))).toEqual({ dnt: '1', 'x-kaori-client': 'raycast' });
     }
   });
 
