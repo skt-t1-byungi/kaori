@@ -1,6 +1,6 @@
 {
   "name": "@byungi/kaori",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publishConfig": { "access": "public" },
   "description": "Find kaomoji by mood or situation in English, Korean, Japanese and Chinese from your terminal.",
   "keywords": ["kaomoji", "emoticons", "cli", "terminal", "semantic-search"],
