@@ -64,6 +64,8 @@ type AppContext = Context<{ Bindings: KaoriEnv }>;
 const MAX_COPY_BODY_BYTES = 4 * 1024;
 const MAX_RESULTS = 40;
 const RAYCAST_MEMES = 3;
+/** Matches past this point are mostly off topic. The opening list has no ranking to run out of, so it keeps going. */
+const RAYCAST_MATCHES = 200;
 const RAYCAST_TITLES: Record<SearchMode, string> = {
   default: 'Curated', semantic: 'Semantic', 'lexical-fallback': 'Lexical Fallback',
 };
@@ -303,7 +305,8 @@ export function createApp(
     const memes = mode === 'default'
       ? (await find(RAYCAST_MEMES, true)).payload.results.filter((row) => row.meme)
       : [];
-    const rows = results.filter((row) => !memes.some((meme) => meme.id === row.id));
+    const rows = results.filter((row) => !memes.some((meme) => meme.id === row.id))
+      .slice(0, mode === 'default' ? undefined : RAYCAST_MATCHES);
     const sections = [
       { title: 'Recently Added Memes', items: offset ? [] : memes },
       { title: RAYCAST_TITLES[mode], items: rows.slice(offset, end) },
