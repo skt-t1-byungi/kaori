@@ -126,7 +126,7 @@ curl -sG 'https://kaori.byungi.dev/v1/search' \
 }
 ```
 
-Use `limit` (1–20) to set the result count, `lang` (`auto`, `ko`, `en`, `ja`, `zh-hans`, `zh-hant`) to pick the display language, and `DNT: 1` to opt out of search telemetry. Full schema and `/v1/health` details are in [docs/data-contract.md](docs/data-contract.md#http-api).
+Use `limit` (1–40) to set the result count, `lang` (`auto`, `ko`, `en`, `ja`, `zh-hans`, `zh-hant`) to pick the display language, and `DNT: 1` to opt out of search telemetry. Full schema and `/v1/health` details are in [docs/data-contract.md](docs/data-contract.md#http-api).
 
 ## Local development
 

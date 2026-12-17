@@ -89,7 +89,7 @@ describe('@byungi/kaori', () => {
 
   it('encodes multiword queries, aliases and path prefixes, with flags taking priority over the environment', async () => {
     let requested = '';
-    const result = await run(['-u', 'https://example.test/proxy///', '-l', 'zh-TW', '-n', '20', '--', '-_-', '好&+ #?'], {
+    const result = await run(['-u', 'https://example.test/proxy///', '-l', 'zh-TW', '-n', '40', '--', '-_-', '好&+ #?'], {
       env: { KAORI_API_URL: 'https://unused.test', LANG: 'ja_JP.UTF-8' },
       fetchImpl: async (input) => { requested = String(input); return Response.json(payload); },
     });
@@ -97,7 +97,7 @@ describe('@byungi/kaori', () => {
     const url = new URL(requested);
     expect(url.origin + url.pathname).toBe('https://example.test/proxy/v1/search');
     expect(Object.fromEntries(url.searchParams)).toEqual({
-      q: '-_- 好&+ #?', limit: '20', display: 'localized', lang: 'zh-TW', locale: 'ja-JP',
+      q: '-_- 好&+ #?', limit: '40', display: 'localized', lang: 'zh-TW', locale: 'ja-JP',
     });
   });
 
@@ -142,7 +142,7 @@ describe('@byungi/kaori', () => {
     expect(JSON.parse((await run(['hi', '-j'], { fetchImpl })).out).results).toEqual([]);
   });
 
-  it.each(['--random', '-n0', '-n21', '-n1.5', '-n1e1', '--limit=', '--url=', '--url=file:///tmp',
+  it.each(['--random', '-n0', '-n41', '-n1.5', '-n1e1', '--limit=', '--url=', '--url=file:///tmp',
     '--url=https://user:secret@example.test', '--url=https://example.test/?key=secret', '--url=https://example.test/#x',
     '--url=http:/private.test', '--url=https://private.test/?', '--url=http:///private.test',
   ])('rejects %s before sending a query', async (flag) => {

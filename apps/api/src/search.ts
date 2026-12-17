@@ -206,33 +206,11 @@ export function present(
 }
 
 /** Scoring is independent of the language used to display tags and tooltips. */
-export function semanticMatches(
-  bundle: KaoriBundle,
-  queryFloatVec: ArrayLike<number>,
-  limit: number,
-  normalizedQuery: string,
-): Scored[] {
-  if (!bundle.catalog.length || limit <= 0) return [];
-  const { dims, quantization } = bundle.manifest.embedding;
-  return bestMatches(bundle, quantizeInt8(queryFloatVec, dims, quantization.scale), limit, normalizedQuery);
-}
-
-export function rankSemantic(
-  bundle: KaoriBundle,
-  queryFloatVec: ArrayLike<number>,
-  limit: number,
-  lang: SearchLang = 'auto',
-  normalizedQuery = '',
-): SearchResultItem[] {
-  return present(semanticMatches(bundle, queryFloatVec, limit, normalizedQuery), limit, lang);
-}
-
-/** Reuse the same scorer for already quantized evaluation queries. */
 export function rankPacked(
   bundle: KaoriBundle,
   query: Int8Array,
   limit: number,
-  lang: SearchLang,
+  lang: Presentation,
   normalizedQuery: string,
 ): SearchResultItem[] {
   return present(bestMatches(bundle, query, limit, normalizedQuery), limit, lang);

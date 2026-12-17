@@ -7,6 +7,7 @@ import {
   HealthResponseSchema,
   ManifestSchema,
   QUANTIZATION_SCALE,
+  RaycastResponseSchema,
   SearchResponseSchema,
   hasExactTag,
   quantizeInt8,
@@ -34,6 +35,9 @@ function makeBasisVector(activeIndex: number, dims = TEST_DIMS): number[] {
   vec[activeIndex] = 1;
   return vec;
 }
+
+const raycastRequest = (params: string) =>
+  new Request(`http://kaori.test/v1/raycast?${params}`, { headers: { 'X-Kaori-Client': 'raycast' } });
 
 function createTestBundle(opts: {
   model?: string;
@@ -229,9 +233,114 @@ describe('@kaori/api', () => {
     expect(clamped.results).toHaveLength(1);
   });
 
+  function manyFaces(count: number) {
+    const bundle = createTestBundle({ dims: 8 });
+    const item = bundle.catalog[0]!;
+    bundle.catalog = Array.from({ length: count }, (_, i) => ({ ...item, id: `kao_${1000 + i}`, text: `(${i})` }));
+    bundle.vectors = new Int8Array(count * 8);
+    bundle.catalog.forEach((_, i) => bundle.vectors.set(quantizeInt8(makeBasisVector(0, 8), 8), i * 8));
+    return { bundle, ids: bundle.catalog.map((row) => row.id) };
+  }
+
+  it('caps public results at 40 and pages Raycast through the whole list with one AI call', async () => {
+    const { bundle, ids } = manyFaces(100);
+    const aiRun = vi.fn(async () => ({ data: [{ embedding: makeBasisVector(0, 8) }] }));
+    const app = createApp(bundle);
+    const env = { AI: { run: aiRun } };
+    const search = async (params: string) =>
+      SearchResponseSchema.parse(await (await app.fetch(new Request(`http://kaori.test/v1/search?${params}`), env)).json())
+        .results.map((row) => row.id);
+    expect(await search('q=warm&limit=12')).toEqual(ids.slice(0, 12));
+    expect(await search('q=warm&limit=100')).toEqual(ids.slice(0, 40));
+    expect(await search('limit=100')).toHaveLength(40);
+
+    const pages = async (q: string, bindings: KaoriEnv) => {
+      const seen: string[][] = [];
+      for (let cursor: string | undefined = ''; cursor !== undefined;) {
+        const res: Response = await app.fetch(raycastRequest(`q=${q}&locale=en&cursor=${cursor}`), bindings);
+        const { sections, next } = RaycastResponseSchema.parse(await res.json());
+        expect(sections).toHaveLength(1);
+        seen.push([sections[0]!.title, ...sections[0]!.items.map((row) => row.id)]);
+        cursor = next;
+      }
+      expect(seen.map(([title]) => title)).toEqual(Array(3).fill(seen[0]![0]));
+      expect(seen.map((page) => page.length - 1)).toEqual([40, 40, 20]);
+      return { title: seen[0]![0], ids: seen.flatMap((page) => page.slice(1)) };
+    };
+    expect(await pages('warm', env)).toEqual({ title: 'Semantic', ids });
+    expect(await pages('', env)).toEqual({ title: 'Curated', ids });
+    expect(aiRun).toHaveBeenCalledTimes(1);
+    expect(await pages('thanks', {})).toEqual({ title: 'Lexical Fallback', ids });
+  });
+
+  it('finishes a Raycast list in the order it started', async () => {
+    const { bundle } = manyFaces(100);
+    const run = vi.fn(async () => ({ data: [{ embedding: makeBasisVector(0, 8) }] }));
+    const page = (cursor: string, env: KaoriEnv) =>
+      createApp(bundle).fetch(raycastRequest(`q=thanks&cursor=${cursor}`), env);
+    const interrupted = await page('semantic:40', {});
+    expect(interrupted.status).toBe(503);
+    expect(interrupted.headers.get('Cache-Control')).toBe('no-store');
+    const keyword = await page('lexical-fallback:40', { AI: { run } });
+    expect(RaycastResponseSchema.parse(await keyword.json())).toMatchObject({ mode: 'lexical-fallback', next: 'lexical-fallback:80' });
+    expect(run).not.toHaveBeenCalled();
+    for (const bad of ['40', 'semantic:-1', 'semantic:1e3', 'other:40']) expect((await page(bad, {})).status).toBe(400);
+  });
+
+  it('reuses one query vector from the edge cache across isolates, languages, counts and pages', async () => {
+    const { bundle, ids } = manyFaces(100);
+    const stored = new Map<string, Response>();
+    vi.stubGlobal('caches', { default: {
+      match: async (req: Request) => stored.get(req.url)?.clone(),
+      put: async (req: Request, res: Response) => void stored.set(req.url, res),
+    } });
+    try {
+      const run = vi.fn(async () => ({ data: [{ embedding: makeBasisVector(0, 8) }] }));
+      const { ctx, flush } = createMockCtx();
+      const isolate = (request: Request, env: KaoriEnv = {}) => createApp(bundle).fetch(request, env, ctx);
+      const first = await isolate(new Request('http://kaori.test/v1/search?q=warm&lang=ko&limit=3'), { AI: { run } });
+      expect(first.headers.get('X-Cache')).toBe('MISS');
+      await flush();
+      expect([...stored.keys()]).toEqual([
+        `http://kaori.test/_cache/v1/vector?v=${bundle.manifest.bundle_version}&q=warm`,
+      ]);
+      const other = await isolate(new Request('http://kaori.test/v1/search?q=warm&lang=en&limit=40'));
+      expect(other.headers.get('X-Cache')).toBe('HIT');
+      expect(SearchResponseSchema.parse(await other.json()).results.map((row) => row.id)).toEqual(ids.slice(0, 40));
+      const page = await isolate(raycastRequest('q=warm&cursor=semantic:80'));
+      expect(RaycastResponseSchema.parse(await page.json()).sections[0]!.items.map((row) => row.id)).toEqual(ids.slice(80));
+
+      const [key] = stored.keys();
+      stored.set(key!, new Response(new Uint8Array(3)));
+      const damaged = await isolate(new Request('http://kaori.test/v1/search?q=warm'));
+      expect(damaged.headers.get('X-Kaori-Mode')).toBe('lexical-fallback');
+      expect(run).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reserves the Raycast route for requests with its header, which other sites cannot send', async () => {
+    const app = createApp(createTestBundle());
+    const denied = await app.fetch(new Request('http://kaori.test/v1/raycast?q=thanks'), {});
+    expect(denied.status).toBe(403);
+    expect(denied.headers.get('Cache-Control')).toBe('no-store');
+    const preflight = await app.fetch(new Request('http://kaori.test/v1/raycast', {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://example.com', 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'x-kaori-client',
+      },
+    }), {});
+    expect(preflight.headers.get('Access-Control-Allow-Headers')?.toLowerCase()).not.toContain('x-kaori-client');
+
+    const missing = await app.fetch(raycastRequest('q=zzzzqqqq'), {});
+    expect(missing.headers.get('Cache-Control')).toBe('no-store');
+    expect(RaycastResponseSchema.parse(await missing.json()).sections).toEqual([]);
+  });
+
   it('uses the serving origin for edge keys without carrying over request parameters', () => {
-    const key = buildEdgeCacheRequest('https://my.host:9443/v1/search?extra=1', 'v2', 'en', 3, 'a & b');
-    expect(key.url).toBe('https://my.host:9443/_cache/v1/search?v=v2&lang=en&limit=3&q=a+%26+b');
+    const key = buildEdgeCacheRequest('https://my.host:9443/v1/search?extra=1', 'v2', 'a & b');
+    expect(key.url).toBe('https://my.host:9443/_cache/v1/vector?v=v2&q=a+%26+b');
   });
 
   it('runs pure-vector semantic search across both {input} and {text} models and caches HITs', async () => {
@@ -685,6 +794,14 @@ describe('localized display', () => {
     expect(hit.mode).toBe('lexical-fallback');
     expect(hit.results[0]).not.toHaveProperty('meme');
     expect(hit.results[0]!.tags).toEqual(['피곤', '지침', '퇴근']);
+    bundle.latestMemes.memes.push(
+      { locale: 'ko', term: '신남', ids: ['kao_0003'] }, { locale: 'ko', term: '승인', ids: ['kao_0004'] },
+    );
+    const raycast = RaycastResponseSchema.parse(await (await app.fetch(raycastRequest('lang=ko'), {})).json());
+    expect(raycast.sections.map(({ title, items }) => [title, ...items.map(r => r.id)])).toEqual([
+      ['Recently Added Memes', 'kao_0005', 'kao_0002', 'kao_0003'],
+      ['Curated', 'kao_0001', 'kao_0004', 'custom-cozy-6'],
+    ]);
     bundle.latestMemes.bundle_version = '2020.01.01';
     expect((await search('lang=ko&display=localized&home=1')).results[0]!.id).toBe('kao_0001');
   });

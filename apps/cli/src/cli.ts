@@ -7,6 +7,7 @@ import stringWidth from 'string-width';
 export const DEFAULT_API_URL = 'https://kaori.byungi.dev';
 export const CLI_VERSION: string = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 const REQUEST_TIMEOUT_MS = 15_000;
+const MAX_LIMIT = 40;
 
 export interface CliItem {
   id: string;
@@ -39,7 +40,7 @@ Examples:
 
 Options:
   -1, --first               Request one result and print its text
-  -n, --limit <1..20>       Number of results (default: 8)
+  -n, --limit <1..${MAX_LIMIT}>       Number of results (default: 8)
   -l, --lang <locale>       Result language: auto, ko, en, ja, zh-hans, zh-hant
   -p, --plain               Print one kaomoji per line (automatic when piped)
   -j, --json                Print the full JSON response, even with -1 or -p
@@ -121,8 +122,8 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
     }
     baseUrl = normalizeBaseUrl(values.url ?? io.env.KAORI_API_URL);
     limit = Number(values.limit);
-    if (!/^\d+$/.test(values.limit) || limit < 1 || limit > 20) {
-      throw new Error('--limit must be an integer between 1 and 20');
+    if (!/^\d+$/.test(values.limit) || limit < 1 || limit > MAX_LIMIT) {
+      throw new Error(`--limit must be an integer between 1 and ${MAX_LIMIT}`);
     }
     if (values.first) limit = 1;
   } catch (err) {

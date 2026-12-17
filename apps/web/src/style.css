@@ -277,7 +277,7 @@ html:is([lang^='zh'], [lang='ja']) * { word-break: normal; }
 .hint { flex-shrink: 0; margin: 0; white-space: nowrap; font-size: 14px; color: var(--ink-mute); }
 .hint kbd { padding: 1px 7px; border: 1.5px solid #e6d9cc; border-radius: 6px; background: var(--white); font: inherit; }
 
-/* Cards grid: 12 slots always, height reserved per breakpoint */
+/* Cards grid: 12 slots until “show more”, height reserved per breakpoint */
 .cards-grid {
   position: relative;
   display: grid;
@@ -405,6 +405,11 @@ html:is([lang^='zh'], [lang='ja']) * { word-break: normal; }
 .cards-grid[data-anim='enter'] .kao-glyph-wrap,
 .cards-grid[data-anim='enter'] .kao-meta { animation: rise 340ms var(--ease) both; animation-delay: calc(var(--i, 0) * 28ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+/* Extra cards start hidden, so this plays once each time they are revealed. */
+.kao-card.extra :is(.kao-glyph-wrap, .kao-meta) { animation: rise 340ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 28ms); }
+
+/* Show more (height reserved so nothing below moves when results arrive) */
+.more-row { display: flex; justify-content: center; min-height: 43px; margin-top: 26px; }
 
 /* Empty / offline (same box as the grid) */
 .empty-card {

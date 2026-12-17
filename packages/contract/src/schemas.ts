@@ -111,6 +111,16 @@ export const SearchResponseSchema = z.object({
 });
 export type SearchResponse = z.infer<typeof SearchResponseSchema>;
 
+/** Ready to render: the Worker decides the page size, grouping, titles and where the list ends. */
+export const RaycastResponseSchema = z.object({
+  mode: SearchModeSchema,
+  bundle_version: z.string(),
+  sections: z.array(z.object({ title: z.string(), items: z.array(SearchResultItemSchema).min(1) })),
+  /** Send back unchanged as `cursor` for the following page. Absent on the last page. */
+  next: z.string().optional(),
+});
+export type RaycastResponse = z.infer<typeof RaycastResponseSchema>;
+
 export const HealthResponseSchema = z.object({
   status: z.literal('ok'),
   bundle_version: z.string(),

@@ -39,6 +39,7 @@ interface SearchCopy {
   resultLang: string;
   newMeme: string;
   showCaptions: string;
+  showMore: (n: number) => string;
   statusIdle: string;
   statusSearching: (q: string) => string;
   statusDone: (q: string, n: number) => string;
@@ -403,6 +404,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
 export const SEARCH: Record<Locale, SearchCopy> = {
   ko: {
     auto: '자동', resultLang: '결과 언어', newMeme: '새 밈', showCaptions: '설명 보기',
+    showMore: (n) => `${n}개 더 보기`,
     statusIdle: '이런 카모지는 어때요?',
     statusSearching: (q) => `‘${q}’ 느낌 찾는 중`,
     statusDone: (q, n) => `‘${q}’ 느낌 카모지 ${n}개`,
@@ -429,6 +431,7 @@ export const SEARCH: Record<Locale, SearchCopy> = {
   },
   en: {
     auto: 'Auto', resultLang: 'Result language', newMeme: 'New meme', showCaptions: 'Show details',
+    showMore: (n) => `Show ${n} more`,
     statusIdle: 'How about these?',
     statusSearching: (q) => `Finding “${q}” vibes`,
     statusDone: (q, n) => `${n} kaomoji for “${q}”`,
@@ -455,6 +458,7 @@ export const SEARCH: Record<Locale, SearchCopy> = {
   },
   ja: {
     auto: '自動', resultLang: '検索結果の言語', newMeme: '新着ミーム', showCaptions: '説明を表示',
+    showMore: (n) => `あと${n}件を表示`,
     statusIdle: 'こんな顔文字はいかが？',
     statusSearching: (q) => `「${q}」っぽい顔を探し中`,
     statusDone: (q, n) => `「${q}」の顔文字 ${n}件`,
@@ -481,6 +485,7 @@ export const SEARCH: Record<Locale, SearchCopy> = {
   },
   'zh-hans': {
     auto: '自动', resultLang: '结果语言', newMeme: '新梗', showCaptions: '显示说明',
+    showMore: (n) => `再显示 ${n} 个`,
     statusIdle: '这些颜文字怎么样？',
     statusSearching: (q) => `正在找“${q}”的感觉`,
     statusDone: (q, n) => `“${q}”的颜文字 ${n} 个`,
@@ -507,6 +512,7 @@ export const SEARCH: Record<Locale, SearchCopy> = {
   },
   'zh-hant': {
     auto: '自動', resultLang: '結果語言', newMeme: '新梗', showCaptions: '顯示說明',
+    showMore: (n) => `再顯示 ${n} 個`,
     statusIdle: '這些顏文字如何？',
     statusSearching: (q) => `正在找「${q}」的感覺`,
     statusDone: (q, n) => `「${q}」的顏文字 ${n} 個`,

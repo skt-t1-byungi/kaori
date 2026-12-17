@@ -4,7 +4,9 @@ import { boundedUncacheableQuery, normalizeQuery, scrubTelemetryQuery } from '@k
 
 export const DEBOUNCE_MS = 350;
 // Default and search share one size so the 4×3 grid never grows or shrinks between states.
-export const DEFAULT_LIMIT = 12;
+export const PREVIEW_COUNT = 12;
+/** Fetched up front so showing the rest needs no second request. */
+export const RESULT_LIMIT = 40;
 
 const MAX_CACHE_ENTRIES = 120;
 
@@ -132,7 +134,7 @@ export class KaoriSearchClient {
     try {
       // Preserve the Worker's sensitive-query short circuit, including overlong input.
       const wire = key ? q : boundedUncacheableQuery(query);
-      const { items, mode, displayLang, cacheable } = await requestSearch(wire, q ? this.lang : this.locale, DEFAULT_LIMIT, {
+      const { items, mode, displayLang, cacheable } = await requestSearch(wire, q ? this.lang : this.locale, RESULT_LIMIT, {
         signal: controller.signal, locale: this.locale, home: !q,
       });
       if (controller.signal.aborted) return;
