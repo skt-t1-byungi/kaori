@@ -56,14 +56,14 @@ In a local Worker CPU trial (216 uncached requests), the Wasm SIMD scorer cut av
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/biweekly-dark.svg">
-  <img alt="Every two weeks under a $1 cap, GitHub Actions scans 14 days of five-locale meme feeds, uses an LLM to extract new memes, draft kaomoji, and write blind tags, verifies each candidate deterministically with headless Chrome width checks and the production ranker, then rebuilds vectors_int8.bin, deploys the Worker, and commits the updated catalog to main." src="docs/biweekly-light.svg" width="898">
+  <img alt="Every two weeks under a $1 cap, GitHub Actions scans 14 days of five-locale meme feeds and lead images, uses an LLM to extract new memes, draft kaomoji with reference images, write blind 4-language captions and 5-locale tags, and pick one reply per topic, verifies each candidate deterministically with single-browser headless Chrome width/.notdef checks and new-item Top-5 search plus a category drop guard, then deploys the Worker and commits the updated catalog to main." src="docs/biweekly-light.svg" width="898">
 </picture>
 
-To keep the catalog current, a [GitHub Actions workflow](.github/workflows/biweekly.yml) runs every two weeks over the previous **14 days** of regional meme feeds (such as K-Meme, Hello Fellow Kids, Internet Zukan, Geng8, and DailyView). The pipeline separates open-ended LLM work from deterministic code:
+To keep the catalog current, a [GitHub Actions workflow](.github/workflows/biweekly.yml) runs every two weeks over the previous **14 days** of regional meme feeds (such as K-Meme, Hello Fellow Kids, Internet Zukan, Geng8, and DailyView) via a single entry point ([biweekly.mjs](tools/factory/biweekly.mjs)). The 7-stage pipeline separates open-ended LLM work from deterministic code:
 
-- **LLM steps (pink)**: extract new meme terms from fetched articles, draft candidate kaomoji, and write tags and captions blind without seeing the meme title, capped at **USD 1 per run**.
-- **Deterministic code (blue/green)**: date-filtered RSS and permalink collection, headless Chrome font and chat-width measurement, and top-5 search + regression checks using the production ranker and `EmbeddingGemma 2`.
-- **Feed and variance tolerance**: feeds have no per-language quotas, so a quiet or changed site never blocks other locales. If nothing clears the deterministic checks, the run exits as a clean no-op without deploying or committing. ([Pipeline details](docs/growth.md#hosted-biweekly-updates))
+- **LLM steps (4 stages, capped at USD 1 per run)**: ① extract new meme leads from dated articles, ② draft candidate kaomoji while referencing each article's lead image when available, ③ write blind 4-language descriptions (`ko`, `en`, `ja`, `zh-hans`, with Taiwanese `zh-hant` via OpenCC) and 5-locale tags without seeing the meme title (using a 2-item reject canary on the first sheet), and ④ pick at most one reply per topic.
+- **Deterministic code**: date-filtered RSS/permalink and lead-image collection, single-browser headless Chrome width and `.notdef` pixel measurement, new-item Top-5 search checks + category drop guard using the production ranker and `EmbeddingGemma 2`, single-pass bundle verification, and automatic rollback if post-deploy live smoke checks fail.
+- **Feed and variance tolerance**: feeds have no per-language quotas, so a quiet or changed site never blocks other locales. If nothing clears the checks, the run exits as a clean no-op without deploying or committing. ([Pipeline details](docs/growth.md#hosted-biweekly-updates))
 
 ## CLI
 

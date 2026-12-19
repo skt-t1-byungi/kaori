@@ -1,0 +1,55 @@
+name: Biweekly LLM trial (PR)
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kaori-biweekly-trial-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  trial:
+    # Run only for same-repo PRs when the owner explicitly attaches the `llm-trial` label.
+    # Never mutates data/, never commits, never deploys.
+    if: >-
+      github.event.label.name == 'llm-trial' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install locked tools and Noto fonts
+        run: |
+          echo "RUN_DIR=$RUNNER_TEMP/kaori-trial" >> "$GITHUB_ENV"
+          npm install --global pnpm@11.17.0 --ignore-scripts
+          pnpm install --frozen-lockfile
+          pnpm --filter @kaori/contract build
+          ubuntu=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${ubuntu[@]}" update -qq
+          sudo apt-get "${ubuntu[@]}" install -y -qq fonts-noto-cjk fonts-noto-color-emoji
+      - name: Run non-destructive live LLM trial (S1–S6, USD 1 cap)
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo '::error::Refusing to repeat paid trial on a rerun. Remove and re-add the llm-trial label intentionally if needed.'
+            exit 1
+          fi
+          : "${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY in Actions secrets}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in Actions variables}"
+          : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in Actions secrets}"
+          node tools/factory/biweekly.mjs trial

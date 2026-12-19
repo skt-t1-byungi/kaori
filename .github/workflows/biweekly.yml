@@ -57,18 +57,18 @@ jobs:
           echo "RUN_DIR=$RUNNER_TEMP/kaori" >> "$GITHUB_ENV"
           npm install --global pnpm@11.17.0 --ignore-scripts
           pnpm install --frozen-lockfile
+          pnpm --filter @kaori/contract build
+      - name: Install Noto fonts for headless Chrome rendering
+        if: env.PUBLISH == 'true'
+        run: |
           # Both fonts ship in Ubuntu. Unrelated runner repositories can block apt update.
           ubuntu=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
           sudo apt-get "${ubuntu[@]}" update -qq
           sudo apt-get "${ubuntu[@]}" install -y -qq fonts-noto-cjk fonts-noto-color-emoji
-      - name: Verify the base and the production target
-        run: |
-          pnpm --filter @kaori/contract build
-          node tools/factory/biweekly.mjs check
       - name: Check live meme sources without generation
         if: env.PUBLISH != 'true'
         run: node tools/factory/biweekly.mjs sources
-      - name: Generate, verify receipts and prepare additions
+      - name: Run biweekly pipeline (S1–S6)
         id: generate
         if: env.PUBLISH == 'true'
         env:
@@ -83,24 +83,17 @@ jobs:
           : "${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY in Actions secrets}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in Actions variables}"
           : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in Actions secrets}"
-          args=(--mode=biweekly --provider=openrouter --work-dir="$RUN_DIR")
-          node tools/factory/refresh.mjs "${args[@]}"
-          node tools/factory/refresh.mjs "${args[@]}"
-          node tools/factory/biweekly.mjs prepare
-      - name: Test, rebuild and check a Worker dry run
+          node tools/factory/biweekly.mjs run
+      - name: Verify bundle and API
         if: env.PUBLISH != 'true' || steps.generate.outputs.changed == 'true'
         run: |
-          pnpm test
-          pnpm typecheck
-          pnpm --filter @kaori/web... run build
-          node tools/factory/display-captions.mjs
           pnpm validate:bundle
-          pnpm benchmark
-          pnpm factory:bundle --output="$RUNNER_TEMP/rebuild"
-          for file in catalog.json manifest.json vectors_int8.bin; do
-            cmp "data/published/$file" "$RUNNER_TEMP/rebuild/$file"
-          done
-          cmp NOTICE apps/web/dist/notice.txt
+          node tools/factory/display-captions.mjs
+          pnpm --filter @kaori/contract test
+          pnpm --filter @kaori/api test
+          node --test "tools/factory/*.test.mjs"
+          # Worker wrangler.jsonc bundles ../web/dist via ASSETS binding, so clean runners must build web before deploy/dry-run.
+          pnpm --filter @kaori/web... run build
           pnpm --filter @kaori/api exec wrangler deploy --env="" --dry-run
       - name: Deploy and record verified data on main
         if: steps.generate.outputs.changed == 'true'

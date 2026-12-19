@@ -10,7 +10,7 @@
 
 The December 14 release added older memes such as `ㄴㅇㄱ`, `Absolute Cinema` and `宇宙猫` to search. The homepage keeps the [recent meme list](../data/factory/latest-memes.json) in release order, newest first, filtered by page language. Adding a classic to the catalog leaves that order intact.
 
-[Biweekly updates](growth.md#hosted-biweekly-updates) scan [live sources in all five locales](growth.md#produce-a-local-update) over a rolling 14-day window. GitHub Actions can publish qualifying entries to the web and API. The [run history](https://github.com/skt-t1-byungi/kaori/actions/workflows/biweekly.yml) shows source coverage for every run that scans. Dry runs skip generation and deployment.
+[Biweekly updates](growth.md#hosted-biweekly-updates) scan [live sources in all five locales](growth.md#pipeline-architecture-s1s7) over a rolling 14-day window. GitHub Actions can publish qualifying entries to the web and API. The [run history](https://github.com/skt-t1-byungi/kaori/actions/workflows/biweekly.yml) shows source coverage for every run that scans. Dry runs skip generation and deployment.
 
 The goal is five to ten distinct new names per month across all locales. Each title qualifies independently. The two initial 14-day trials covered overlapping dates, so their counts cannot establish a monthly rate. Catalog growth can continue past 5,000 faces.
 

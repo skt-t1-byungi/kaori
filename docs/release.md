@@ -19,7 +19,7 @@ pnpm factory:eval --gate
 pnpm benchmark
 ```
 
-Check the [benchmark](benchmark.md) for regressions in both modes, original ID preservation, missing tags and ungraded results. The standalone evaluation gate compares with the scores in the local manifest. The benchmark also compares with the original 500. For later releases, [compare with the previous release](catalog-factory.md#regression-checks) before promoting a candidate.
+Check the [benchmark](benchmark.md) for SIMD parity, latency, and semantic/lexical scores on the 216 frozen golden queries. The standalone evaluation gate compares with the scores in the local manifest. For later releases, [compare with the previous release](catalog-factory.md#regression-checks) before promoting a candidate.
 
 Rebuild in a temporary directory. Compare the hashes or the files themselves. The test suite also recompiles the [WebAssembly source](../apps/api/src/dot.wat) and checks the committed binary. Run `pnpm --filter @kaori/api build:wasm` if you intentionally change that source.
 
@@ -37,7 +37,7 @@ pnpm --filter @kaori/api exec wrangler check startup --env="" --worker="$out/wor
 
 Inspect the bindings and the size of the output. Check [Worker limits](https://developers.cloudflare.com/workers/platform/limits/) for the target account. A local startup profile and warm ranking timings cannot establish production CPU usage. Exercise the five language routes and `/notice.txt` with `pnpm dev:api`. Local development uses keyword fallback without a live AI binding. See the [API contract](data-contract.md#http-api).
 
-Include the matching [display files](growth.md#apply-or-roll-back-a-local-refresh) in a release and its rollback. Check that localized queries return `display_lang`, the translated caption and category label with the same IDs and scores as the original API. Check the homepage against the latest verified list in each language. Use the public API origin for packaged clients and keep any loopback preview builds local.
+Include the matching display files (`data/factory/display-captions.json` and `data/factory/latest-memes.json`, see [hosted pipeline](growth.md)) in a release and its rollback. Check that localized queries return `display_lang`, the translated caption and category label with the same IDs and scores as the original API. Check the homepage against the latest verified list in each language. Use the public API origin for packaged clients and keep any loopback preview builds local.
 
 ## Prepare clients without publishing
 

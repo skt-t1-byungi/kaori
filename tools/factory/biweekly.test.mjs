@@ -1,14 +1,71 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { promote } from './biweekly.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { formatTrialSummary, promote, runBiweekly } from './biweekly.mjs';
+import { checkCaptions } from './display-captions.mjs';
+import { fetchArticleImage, hash, journal, Pause } from './biweekly/io.mjs';
+import { draftMemes, drawBiweekly, extractMemes, loadCurrentBundle, newTopics, qualifyBiweekly } from './biweekly/pipeline.mjs';
+import { collectArticles, extracts } from './biweekly/sources.mjs';
+import { buildDocText, quantizeInt8 } from '../../packages/contract/dist/index.js';
 
-test('the hosted release pushes only a verified deployment and compensates when verification or push fails', async () => {
+// Tiny 2-item in-memory bundle fixture for fast, deterministic offline pipeline tests.
+function makeBase({ prevCat = 1.0 } = {}) {
+  const embedding = {
+    model: '@cf/google/embeddinggemma-2', input_field: 'input',
+    doc_instruction: 'title: none | text: ', query_instruction: 'task: search result | query: ',
+    raw_dims: 768, dims: 768,
+    quantization: { dtype: 'int8', scale: 127, renormalize_after_truncate: true },
+    score_thresholds: { zero_hit: 0.64, low_score: 0.7 }, exact_tag_boost: 0.05,
+  };
+  const seed = [
+    {
+      id: 'kao_0001', text: '(・_・)', category: 'blank',
+      caption: '멍한 표정으로 바라봄. Staring blankly ahead.',
+      tags: { ko: ['멍때림', '무표정'], en: ['blank stare', 'staring'], ja: ['ぼーっと', '無表情'], 'zh-hans': ['发呆', '面无表情'], 'zh-hant': ['發呆', '面無表情'] },
+      source: 'curated', traits: { chat_width_px: 38, display_cells: 5, has_emoji: false, rich_unicode: true },
+    },
+    {
+      id: 'kao_0002', text: '(^▽^)', category: 'happy',
+      caption: '활짝 웃으며 반김. Beaming with a big smile.',
+      tags: { ko: ['활짝 웃음', '기쁨'], en: ['big smile', 'joyful'], ja: ['にっこり', '嬉しい'], 'zh-hans': ['大笑', '开心'], 'zh-hant': ['大笑', '開心'] },
+      source: 'curated', traits: { chat_width_px: 42, display_cells: 5, has_emoji: false, rich_unicode: true },
+    },
+  ];
+  const vec = axis => {
+    const raw = Array.from({ length: 768 }, (_, i) => Number(i === axis));
+    return Buffer.from(quantizeInt8(raw, 768, 127));
+  };
+  const v0 = vec(0), v1 = vec(1);
+  const rows = new Map([
+    [hash([embedding, buildDocText(seed[0])]), v0],
+    [hash([embedding, buildDocText(seed[1])]), v1],
+  ]);
+  const questions = [
+    { id: 'q1', lang: 'ko', bucket: 'short', query: '멍때림', gold_ids: ['kao_0001'], gold_categories: ['blank'] },
+    { id: 'q2', lang: 'en', bucket: 'short', query: 'big smile', gold_ids: ['kao_0002'], gold_categories: ['happy'] },
+    { id: 'q3', lang: 'ja', bucket: 'short', query: 'ぼーっと', gold_ids: ['kao_0001'], gold_categories: ['blank'] },
+    { id: 'q4', lang: 'zh-hans', bucket: 'short', query: '大笑', gold_ids: ['kao_0002'], gold_categories: ['happy'] },
+    { id: 'q5', lang: 'zh-hant', bucket: 'short', query: '發呆', gold_ids: ['kao_0001'], gold_categories: ['blank'] },
+  ];
+  const packed = [v0, v1, v0, v1, v0].map(v => new Int8Array(v));
+  const manifest = {
+    schema_version: '1.0.0', bundle_version: '2026.12.14.2', count: 2, embedding,
+    artifacts: { source_sha256: '0'.repeat(64), vectors_file: 'vectors_int8.bin', catalog_sha256: '0'.repeat(64), vectors_sha256: '0'.repeat(64), vectors_byte_length: 1536 },
+    eval_scores: {
+      scope: 'test', protocol_sha256: '0'.repeat(64), eval_set_size: 5, eval_set_sha256: '0'.repeat(64),
+      hit_at_1: 1, hit_at_5: 1, mrr_at_10: 1, ko_hit_at_5: 1, en_hit_at_5: 1, ja_hit_at_5: 1, zh_hans_hit_at_5: 1, zh_hant_hit_at_5: 1,
+      category_hit_at_5: prevCat, category_mrr_at_10: 1,
+    },
+  };
+  return { id: 'test-base', manifest, catalog: seed, seed, aliases: [], embedding, rows, questions, packed, vectors: new Int8Array(Buffer.concat([v0, v1])) };
+}
+
+test('promote pushes only a verified deployment and rolls back on deploy, verify, or push failure', async () => {
   for (const failure of ['deploy', 'verify', 'push', null]) {
     const calls = [];
-    const step = name => async () => {
-      calls.push(name);
-      if (name === failure) throw new Error(name);
-    };
+    const step = name => async () => { calls.push(name); if (name === failure) throw new Error(name); };
     const run = promote({ deploy: step('deploy'), verify: step('verify'), push: step('push'), rollback: step('rollback') });
     if (failure) await assert.rejects(run, { message: failure });
     else await run;
@@ -16,4 +73,318 @@ test('the hosted release pushes only a verified deployment and compensates when 
       failure === 'verify' ? ['deploy', 'verify', 'rollback'] :
       failure === 'push' ? ['deploy', 'verify', 'push', 'rollback'] : ['deploy', 'verify', 'push']);
   }
+});
+
+test('S1 enforces 14-day window, extracts safe HTTPS lead images, and rejects private/placeholder URLs', () => {
+  const now = Date.UTC(2026, 11, 13);
+  const url = 'https://zawatto.com/meme/escape/';
+  const page = (date, head, body = '<article><p>逃走 ミーム</p></article>') =>
+    '<script type="application/ld+json">' + JSON.stringify({ '@type': 'Article', mainEntityOfPage: { '@id': url }, datePublished: date }) + '</script>' + head + body;
+  assert.equal(extracts(url, page('2026-12-10', '<meta property="og:image" content="https://cdn.example/og.png">'), now)[0].image, 'https://cdn.example/og.png');
+  assert.equal(extracts(url, page('2026-11-20', '<meta property="og:image" content="https://cdn.example/old.png">'), now).length, 0); // >14d stale
+  assert.equal(extracts(url, page('2026-12-10', '<meta property="og:image" content="http://bad.example/a.jpg"><meta name="twitter:image" content="https://cdn.example/tw.jpg">'), now)[0].image, 'https://cdn.example/tw.jpg');
+  assert.equal(extracts(url, page('2026-12-10', '<header><img src="https://cdn.example/banner.jpg"></header>', '<article><p>逃走 ミーム</p><img src="   " data-src="https://cdn.example/real.jpg"></article>'), now)[0].image, 'https://cdn.example/real.jpg');
+  assert.equal(extracts(url, page('2026-12-10', '', '<article><p>逃走 ミーム</p><img src="#placeholder" data-src="https://cdn.example/hash.jpg"></article>'), now)[0].image, 'https://cdn.example/hash.jpg');
+  assert.equal(extracts(url, page('2026-12-10', '<header><a href="https://www.youtube.com/@ch">c</a></header>', '<article><p>逃走 ミーム</p><img src="/logo.svg"><a href="https://www.youtube.com/watch?feature=shared&v=dQw4w9WgXcQ">v</a></article>'), now)[0].image, 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
+  assert.equal(extracts(url, page('2026-12-10', '<meta property="og:image" content="https://cdn.example/style/noimg/6.jpg">'), now)[0].image, undefined);
+  assert.equal(extracts(url, page('2026-12-10', '<meta property="og:image" content="https://127.0.0.1/a.png"><meta name="twitter:image" content="https://cdn.example/iconic-pose.jpg">'), now)[0].image, 'https://cdn.example/iconic-pose.jpg');
+});
+
+test('S1 collectArticles fails on total outage and handles quiet fortnights cleanly', async t => {
+  const now = Date.UTC(2026, 11, 13);
+  const offline = t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline'); });
+  await assert.rejects(collectArticles(now, () => 5000), /All biweekly sources failed/);
+  offline.mock.restore();
+  t.mock.method(globalThis, 'fetch', async url => new Response(
+    url.pathname === '/robots.txt' ? 'User-agent: *\nAllow: /' : '<html><body></body></html>',
+    { status: 200, headers: { 'content-type': 'text/html' } },
+  ));
+  const quiet = await collectArticles(now, () => 5000);
+  assert(quiet.length > 0 && quiet.every(f => (f.pages?.length ?? 0) === 0));
+});
+
+test('fetchArticleImage blocks non-HTTPS, private/internal/single-label hosts, non-images, oversized files and network errors', async t => {
+  for (const bad of [
+    'http://example.com/a.jpg', 'https://localhost/a.jpg', 'https://127.0.0.1/a.jpg', 'https://10.0.0.1/a.jpg',
+    'https://user:pass@example.com/a.jpg', 'https://metadata.google.internal./a.png', 'https://printer.local./a.png', 'https://metadata/a.png',
+  ]) assert.equal(await fetchArticleImage(bad), null, 'should block ' + bad);
+  const fetchMock = t.mock.method(globalThis, 'fetch', async url => {
+    if (url.pathname === '/ok.png') return new Response(Buffer.from([1, 2, 3]), { headers: { 'content-type': 'image/png' } });
+    if (url.pathname === '/html') return new Response('<html></html>', { headers: { 'content-type': 'text/html' } });
+    if (url.pathname === '/big.png') return new Response(Buffer.alloc(3_100_000), { headers: { 'content-type': 'image/png' } });
+    throw new Error('offline');
+  });
+  const ok = await fetchArticleImage('https://cdn.example.com/ok.png');
+  assert.equal(ok.type, 'image/png');
+  assert.equal(ok.bytes.length, 3);
+  assert.equal(await fetchArticleImage('https://cdn.example.com/html'), null);
+  assert.equal(await fetchArticleImage('https://cdn.example.com/big.png'), null);
+  assert.equal(await fetchArticleImage('https://cdn.example.com/err'), null);
+  assert.equal(fetchMock.mock.callCount(), 4);
+});
+
+test('S2+S3 extracts leads, drafts with images, guards SSRF/roundups, memoizes fetches, and falls back cleanly', async t => {
+  const now = Date.UTC(2026, 11, 13);
+  const text = 'Touch grass is a teasing reply to someone who has been online too long.';
+  const feeds = [{ lang: 'en', pages: [{ url: 'https://example.org/a', text, date: now, image: 'https://cdn.example/a.png' }] }];
+  const extracted = await extractMemes(feeds, async () => ({ text: JSON.stringify([[0, 'Touch grass', text]]) }));
+  const leads = newTopics(extracted, []);
+  const drafted = await draftMemes(leads, async (prompt, png) => {
+    assert(Buffer.isBuffer(png) && prompt.includes('"T1"'));
+    return { text: JSON.stringify([[0, ['(*･ω･)つ🌱', '(｡･ω･)ﾉ🌱']]]) };
+  }, {
+    fetchImage: async () => ({ type: 'image/png', bytes: Buffer.from('img') }),
+    composeImages: async frames => { assert.equal(frames[0].label, 'T1'); return Buffer.from('sheet'); },
+  });
+  assert.equal(drafted[0].usedImage, true);
+  assert.deepEqual(drafted[0].faces, ['(*･ω･)つ🌱', '(｡･ω･)ﾉ🌱']);
+
+  // Fallback to text-only when image fetch returns null.
+  const textOnly = await draftMemes(leads, async (prompt, png) => {
+    assert.equal(png, undefined);
+    assert(!prompt.includes('"T1"'));
+    return { text: JSON.stringify([[0, ['(*･ω･)つ🌱']]]) };
+  }, { fetchImage: async () => null, composeImages: async () => assert.fail('should not compose empty sheet') });
+  assert.equal(textOnly[0].usedImage, false);
+
+  // Lazy resolver for RSS/digest leads without signal.image.
+  const noImgLead = newTopics([{ lang: 'ko', term: '치이카와 밈', usage: '치이카와 밈은 귀여운 반응 밈이다.', urls: ['https://example.org/ko'] }], []);
+  const lazyDrafted = await draftMemes(noImgLead, async (p, png) => {
+    assert(Buffer.isBuffer(png) && p.includes('"T1"'));
+    return { text: JSON.stringify([[0, ['(｡•ᴗ•｡)つ🌱']]]) };
+  }, {
+    resolveImage: async () => 'https://cdn.example/lazy-og.jpg',
+    fetchImage: async () => ({ type: 'image/jpeg', bytes: Buffer.from('jpg') }),
+    composeImages: async () => Buffer.from('sheet'),
+  });
+  assert.equal(lazyDrafted[0].usedImage, true);
+
+  // Blocks private/ported article URLs in default lazy reader with zero outbound fetches.
+  const fetchSpy = t.mock.method(globalThis, 'fetch', async () => assert.fail('must not fetch private/ported URL'));
+  const privateLead = newTopics([{ lang: 'en', term: 'Internal test', usage: 'private url test', urls: ['https://127.0.0.1:8443/internal-admin'] }], []);
+  const privateOut = await draftMemes(privateLead, async (_p, png) => {
+    assert.equal(png, undefined);
+    return { text: JSON.stringify([[0, ['(◕ᴗ◕)つ🌱']]]) };
+  }, { composeImages: async () => assert.fail('must not compose for blocked URL') });
+  assert.equal(fetchSpy.mock.callCount(), 0);
+  assert.equal(privateOut[0].usedImage, false);
+
+  // Skips shared banners on roundup pages and memoizes duplicate CDN image URLs across distinct articles.
+  const roundupLeads = newTopics([
+    { lang: 'ko', term: '첫째 밈', usage: '라운드업 첫째 밈 설명', urls: ['https://example.org/roundup'], image: 'https://cdn.example/banner.png' },
+    { lang: 'ko', term: '둘째 밈', usage: '라운드업 둘째 밈 설명', urls: ['https://example.org/roundup'], image: 'https://cdn.example/banner.png' },
+    { lang: 'en', term: 'Alpha meme', usage: 'single page one', urls: ['https://example.org/one'], image: 'https://cdn.example/shared.png' },
+    { lang: 'en', term: 'Beta meme', usage: 'single page two', urls: ['https://example.org/two'], image: 'https://cdn.example/shared.png' },
+  ], []);
+  let fetchedCount = 0;
+  const roundupOut = await draftMemes(roundupLeads, async () => ({
+    text: JSON.stringify([[0, ['(◕ᴗ◕)つ🌱']], [1, ['(｡•ᴗ•｡)つ🌿']], [2, ['(^ᴗ^)つ🍀']], [3, ['(•ᴗ•)ﾉ🪴']]]),
+  }), {
+    fetchImage: async () => (fetchedCount++, { type: 'image/png', bytes: Buffer.from('img') }),
+    composeImages: async frames => (assert.equal(frames.length, 2), Buffer.from('sheet')),
+  });
+  assert.equal(fetchedCount, 1);
+  assert.equal(roundupOut.filter(x => x.usedImage).length, 2);
+});
+
+test('S5 runs 2 reject canaries once on chunk 0, fails closed across all chunks on miss, and omits canaries after pass', async () => {
+  const base = makeBase();
+  const faces = ['(◕ᴗ◕)つ🌱', '(｡•ᴗ•｡)つ🌿', '(^ᴗ^)つ🍀', '(•ᴗ•)ﾉ🌱', '(◠ᴗ◠)つ🪴', '(≧ᴗ≦)つ🌱', '(´ᴗ`)つ🌿', '(✿ᴗ✿)つ🍀',
+    '(˶•ᴗ•˶)つ🌱', '(ˊᴗˋ)つ🌿', '(✧ᴗ✧)つ🍀', '(☆ᴗ☆)つ🌱', '(˘ᴗ˘)つ🌱', '(ˆᴗˆ)つ🌿', '(´ω`)つ🍀', '(•ω•)つ🌱'];
+  const topics = Array.from({ length: 8 }, (_, i) => ({
+    signal: { id: 's' + i, lang: 'en', term: 'Meme ' + i, usage: 'joke', lookup: ['Meme ' + i] },
+    faces: faces.slice(i * 2, i * 2 + 2),
+  }));
+  const makeDraw = () => {
+    const sheetSizes = [], byPng = new Map();
+    let seq = 0;
+    return {
+      sheetSizes, byPng,
+      draw: async rows => {
+        sheetSizes.push(rows.length);
+        const png = Buffer.from('png-' + ++seq);
+        byPng.set(png, rows);
+        return { measured: rows.map(r => ({ ...r, px: 80, ok: true })), png, digest: 'd' + seq };
+      },
+    };
+  };
+
+  // Case A: canary fails on chunk 0 -> fails closed across all 16 drafts with 0 calls on chunk 1.
+  const fh = makeDraw();
+  let failCalls = 0;
+  const failed = await drawBiweekly(topics, base, async (_p, png) => {
+    failCalls++;
+    return {
+      text: JSON.stringify(fh.byPng.get(png).map((r, i) => [r.id, 'ok', '풀 건네기 ' + failCalls + ' ' + i, 'Offer grass ' + failCalls + ' ' + i,
+        '草を差し出す顔', '递出青草的脸', 'playful',
+        ['풀 건네기 ' + i, '밖에 나가'], ['offer grass ' + i, 'go outside'],
+        ['草をどうぞ ' + i, '外に出よう'], ['递青草 ' + i, '出门透透气'], ['遞青草 ' + i, '出門透透氣']])),
+    };
+  }, fh.draw);
+  assert.equal(failCalls, 2);
+  assert.deepEqual(fh.sheetSizes, [16, 16]);
+  assert.equal(failed.candidates.length, 0);
+  assert.equal(failed.held.length, 16);
+  assert(failed.held.every(h => h.reason === 'canary-failed'));
+
+  // Case B: canary passes on chunk 0 -> chunk 1 runs with 0 canaries and direct 4-language captions.
+  const ph = makeDraw();
+  let passCalls = 0;
+  const passed = await drawBiweekly(topics, base, async (_p, png) => {
+    const n = ++passCalls;
+    return {
+      text: JSON.stringify(ph.byPng.get(png).map((r, i) => r.expected
+        ? [r.id, r.expected]
+        : [r.id, 'ok', '풀 건네기 ' + n + ' ' + i, 'Offer grass ' + n + ' ' + i,
+          '「草を差し出す顔。」', '“递出青草的脸。”', 'playful',
+          ['풀 건네기 ' + n + i, '밖에 나가'], ['offer grass ' + n + i, 'go outside'],
+          ['草をどうぞ ' + n + i, '外に出よう'], ['递青草 ' + n + i, '出门透透气'], ['遞青草 ' + n + i, '出門透透氣']])),
+    };
+  }, ph.draw);
+  assert.deepEqual(ph.sheetSizes, [16, 2]);
+  assert.equal(passed.candidates.length, 16);
+  assert.deepEqual(passed.candidates[0].displayCaption, { ja: '草を差し出す顔', 'zh-hans': '递出青草的脸', 'zh-hant': '遞出青草的臉' });
+
+  // Case C: cross-chunk whitespace-padded duplicate captions are deduplicated and invalid displayCaption is held.
+  const dh = makeDraw();
+  let dupCalls = 0;
+  const dedup = await drawBiweekly(topics, base, async (_p, png) => {
+    const c = ++dupCalls;
+    return {
+      text: JSON.stringify(dh.byPng.get(png).map((r, i) => r.expected
+        ? [r.id, r.expected]
+        : [r.id, 'ok', (c === 2 && i === 0 ? ' 풀 건네기 0' : '풀 건네기 ' + (c === 2 ? i : i)), (c === 2 && i === 0 ? ' Offer grass 0' : 'Offer grass ' + i),
+          c === 2 && i === 1 ? 'invalid latin ja' : '草を差し出す顔', '递出青草的脸', 'playful',
+          ['풀 건네기 ' + c + i, '밖에 나가'], ['offer grass ' + c + i, 'go outside'],
+          ['草をどうぞ ' + c + i, '外に出よう'], ['递青草 ' + c + i, '出门透透气'], ['遞青草 ' + c + i, '出門透透氣']])),
+    };
+  }, dh.draw);
+  assert.equal(dedup.candidates.length, 14);
+  assert(dedup.held.some(h => h.reason === 'duplicate'));
+  assert(dedup.held.some(h => h.reason === 'display-caption'));
+});
+
+test('S1–S6 end-to-end biweekly pipeline stages 6 valid files in 4 LLM calls and handles fallback and quiet runs', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-biweekly-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const base = makeBase();
+  const existingCaptions = Object.fromEntries(base.catalog.map(c => [c.id, { ja: '目を丸くしてびっくり', 'zh-hans': '吃惊地瞪圆眼睛', 'zh-hant': '吃驚地瞪圓眼睛' }]));
+  const sourceText = base.seed.map(item => JSON.stringify({ item })).join('\n') + '\n';
+  const now = Date.UTC(2026, 11, 20);
+  const article = 'Touch grass is a teasing reply telling a friend to step outside and take a break.';
+  const vec2 = Array.from({ length: 768 }, (_, i) => Number(i === 2));
+  const llmCalls = [];
+  let capturedSheet;
+
+  const outcome = await runBiweekly({
+    base, now, existingCaptions, sourceText, outDir: path.join(dir, 'proposal'),
+    checkHealth: async () => {}, checkCapacity: async () => {},
+    collect: async () => [{ lang: 'en', pages: [{ url: 'https://example.org/grass', date: now, text: article, image: 'https://cdn.example/grass.png' }] }],
+    fetchImage: async () => ({ type: 'image/png', bytes: Buffer.from('thumb') }),
+    browser: async fn => fn({
+      composeImages: async () => Buffer.from('thumb-sheet'),
+      draw: async rows => { capturedSheet = rows; return { measured: rows.map(r => ({ ...r, px: 82, ok: true })), png: Buffer.from('blind'), digest: 'dig' }; },
+    }),
+    ask: async (prompt, png) => {
+      llmCalls.push({ hasPng: Buffer.isBuffer(png) });
+      if (llmCalls.length === 1) return { text: JSON.stringify([[0, 'Touch grass', article]]) };
+      if (llmCalls.length === 2) return { text: JSON.stringify([[0, ['(◕ᴗ◕)つ🌱', '(｡•ᴗ•｡)つ🌿']]]) };
+      if (llmCalls.length === 3) {
+        assert.equal(capturedSheet.length, 4);
+        return {
+          text: JSON.stringify(capturedSheet.map(r => r.expected ? [r.id, r.expected] : [
+            r.id, 'ok', '웃으며 새싹을 건넴 ' + r.key, 'Smiling while offering a sprout ' + r.key,
+            '笑顔で芽を差し出す', '笑着递出嫩芽', 'playful',
+            ['새싹 건네기 ' + r.key, '산책 가자'], ['offer sprout ' + r.key, 'step outside'],
+            ['芽をどうぞ ' + r.key, '外出しよう'], ['递出嫩芽 ' + r.key, '出去走走'], ['遞出嫩芽 ' + r.key, '出去走走'],
+          ])),
+        };
+      }
+      return { text: JSON.stringify(['D1']) };
+    },
+    embed: async texts => texts.map(() => vec2),
+  });
+
+  assert.equal(outcome.changed, true);
+  assert.equal(llmCalls.length, 4);
+  assert.equal(llmCalls[1].hasPng, true);
+  assert.equal(llmCalls[2].hasPng, true);
+  assert.equal(outcome.summary.accepted, 1);
+  for (const name of ['catalog.jsonl', 'catalog.json', 'vectors_int8.bin', 'manifest.json', 'latest-memes.json', 'display-captions.json']) {
+    assert(fs.existsSync(path.join(outcome.outDir, name)), 'missing ' + name);
+  }
+  const stagedCatalog = JSON.parse(fs.readFileSync(path.join(outcome.outDir, 'catalog.json'), 'utf8'));
+  const stagedCaptions = JSON.parse(fs.readFileSync(path.join(outcome.outDir, 'display-captions.json'), 'utf8'));
+  checkCaptions(stagedCatalog, stagedCaptions);
+  assert.equal(stagedCaptions.kao_0003['zh-hant'], '笑著遞出嫩芽');
+  const md = formatTrialSummary(outcome, { usd: 0.1234, inputs: 4 });
+  assert.match(md, /Biweekly LLM Trial Report.*Touch grass.*\| Y \|.*笑著遞出嫩芽/s);
+
+  // When fetchImage fails, acceptedItems reports hasImage: false (Img = -) and summary shows '| - |'.
+  let fbCalls = 0, fbSheet;
+  const fallbackRun = await runBiweekly({
+    base: makeBase(), now, existingCaptions, sourceText, outDir: path.join(dir, 'proposal-fb'),
+    collect: async () => [{ lang: 'en', pages: [{ url: 'https://example.org/grass', date: now, text: article, image: 'https://cdn.example/missing.png' }] }],
+    fetchImage: async () => null,
+    browser: async fn => fn({
+      composeImages: async () => assert.fail('should not compose when fetch failed'),
+      draw: async rows => { fbSheet = rows; return { measured: rows.map(r => ({ ...r, px: 80, ok: true })), png: Buffer.from('b'), digest: 'd' }; },
+    }),
+    ask: async () => {
+      fbCalls++;
+      if (fbCalls === 1) return { text: JSON.stringify([[0, 'Touch grass', article]]) };
+      if (fbCalls === 2) return { text: JSON.stringify([[0, ['(◕ᴗ◕)つ🌱']]]) };
+      if (fbCalls === 3) {
+        return { text: JSON.stringify(fbSheet.map(r => r.expected ? [r.id, r.expected] : [r.id, 'ok', '웃으며 새싹을 건넴', 'Smiling with a sprout', '笑顔で芽を差し出す', '笑着递出嫩芽', 'playful', ['새싹 건네기', '산책 가자'], ['offer sprout', 'step outside'], ['芽をどうぞ', '外出しよう'], ['递出嫩芽', '出去走走'], ['遞出嫩芽', '出去走走']])) };
+      }
+      return { text: JSON.stringify(['D1']) };
+    },
+    embed: async texts => texts.map(() => vec2),
+  });
+  assert.equal(fallbackRun.acceptedItems[0].hasImage, false);
+  assert.equal(fallbackRun.summary.leadsWithImage, 0);
+  assert.match(formatTrialSummary(fallbackRun, { usd: 0.1, inputs: 2 }), /\| - \|/);
+
+  // Quiet fortnight exits cleanly with zero LLM/embed calls.
+  const quiet = await runBiweekly({
+    base: makeBase(), now, existingCaptions, sourceText, outDir: path.join(dir, 'empty'),
+    collect: async () => [{ lang: 'en', pages: [] }],
+    ask: () => assert.fail('unexpected LLM call'), embed: () => assert.fail('unexpected embed call'),
+  });
+  assert.equal(quiet.changed, false);
+  assert(!fs.existsSync(path.join(dir, 'empty')));
+});
+
+test('S6 category disaster guard blocks catastrophic category_hit_at_5 drops', async () => {
+  // Base has 5 golden questions; forcing prevCat=1.0 while question 0 misses its category drops category_hit_at_5 to 0.80 (>2%p drop).
+  const base = makeBase({ prevCat: 1.0 });
+  base.questions[0].gold_categories = ['angry'];
+  const topics = newTopics([{ lang: 'en', term: 'Touch grass', usage: 'go outside', urls: ['https://example.org/a'] }], []);
+  const item = {
+    ...base.seed[0], text: '(◕ᴗ◕)つ🌱', category: 'playful', caption: '웃으며 새싹을 건넴. Smiling with a sprout.',
+    tags: { ko: ['새싹 건네기', '산책'], en: ['offer sprout', 'outside'], ja: ['芽をどうぞ', '外出'], 'zh-hans': ['递出嫩芽', '出门'], 'zh-hant': ['遞出嫩芽', '出門'] },
+  };
+  const vec2 = Array.from({ length: 768 }, (_, i) => Number(i === 2));
+  await assert.rejects(
+    qualifyBiweekly(base, topics, { candidates: [{ signal: topics[0].signal.id, key: 'D1', item }], held: [] },
+      async texts => texts.map(() => vec2), async () => ({ text: '["D1"]' })),
+    /Catastrophic category_hit_at_5 drop/,
+  );
+});
+
+test('loadCurrentBundle verifies the checked-in published bundle without re-scoring 216 golden queries', () => {
+  const loaded = loadCurrentBundle();
+  assert.equal(loaded.catalog.length, loaded.manifest.count);
+  assert.equal(loaded.vectors.length, loaded.manifest.count * loaded.embedding.dims);
+});
+
+test('journal enforces budget caps and locks out replays after an uncertain request failure', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-journal-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const book = journal(dir, { id: 'r1', freeInputs: 4, maxUsd: 0.5, deadline: Date.now() + 60000 });
+  const r1 = await book.request(['k1'], { maximum: 0.3 }, async () => ({ result: 'ok', usd: 0.25 }));
+  assert.equal(r1, 'ok');
+  await assert.rejects(book.request(['k2'], { maximum: 0.3 }, async () => ({ result: 'x', usd: 0.1 })), err => err instanceof Pause && err.message === 'BUDGET');
+  await assert.rejects(book.request(['k3'], { maximum: 0.1 }, async () => { throw new Error('boom'); }), err => err instanceof Pause && err.message === 'UNKNOWN');
+  await assert.rejects(book.request(['k3'], { maximum: 0.1 }, async () => ({ result: 'never', usd: 0 })), err => err instanceof Pause && err.message === 'UNKNOWN');
 });
