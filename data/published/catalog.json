@@ -181366,40 +181366,41 @@
   },
   {
     "id": "kao_5158",
-    "text": "ε=┌(つДＴ)┘",
+    "text": "ε=┌(ＴДＴ)┘",
     "category": "sad",
     "tags": {
       "ko": [
-        "울면서 달리기",
-        "서러워서 도망",
+        "통곡하며 달리기",
+        "너무 슬플 때",
         "하루하루 챌린지",
-        "엉엉",
+        "오열 중",
         "하루하루챌린지"
       ],
       "en": [
-        "wipe tears",
-        "running away crying",
-        "bawling"
+        "sprinting in tears",
+        "heartbroken",
+        "ugly crying"
       ],
       "ja": [
-        "泣きながら走る",
-        "悲しくて逃げる",
-        "うわーん"
+        "泣き叫んで走る",
+        "悲しすぎる",
+        "大号泣"
       ],
       "zh-hans": [
-        "哭着跑走",
-        "伤心落泪",
-        "呜呜呜"
+        "边哭边跑",
+        "伤心透了",
+        "爆哭"
       ],
       "zh-hant": [
-        "哭著跑走",
-        "傷心落淚",
-        "嗚嗚嗚",
-        "擦淚跑走",
-        "難過想哭"
+        "邊哭邊跑",
+        "傷心透了",
+        "爆哭",
+        "大哭跑走",
+        "超級難過",
+        "哭慘了"
       ]
     },
-    "caption": "눈물을 닦으며 입을 벌리고 헐레벌떡 달려감. Running off open-mouthed and wiping away tears.",
+    "caption": "두 눈에서 눈물을 쏟으며 입을 크게 벌리고 달림. Running and wailing with tears streaming from both eyes.",
     "source": "zeroshot",
     "traits": {
       "chat_width_px": 85,
