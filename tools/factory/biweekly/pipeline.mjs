@@ -222,10 +222,12 @@ function expandLabelRows(rows) {
     const [id, status] = entry;
     if (status !== 'ok') return { id, status, seen: entry[2] ?? '' };
     const [, , ko, en, jaCap, zhCap, category, ...tags] = entry;
-    assert(ko && en && typeof jaCap === 'string' && typeof zhCap === 'string' && tags.length === langs.length, 'Incomplete label');
+    const cleanKo = typeof ko === 'string' ? ko.trim() : '';
+    const cleanEn = typeof en === 'string' ? en.trim() : '';
+    assert(cleanKo && cleanEn && typeof jaCap === 'string' && typeof zhCap === 'string' && tags.length === langs.length, 'Incomplete label');
     return {
-      id, status, seen: ko, category,
-      caption: ko.replace(/\.$/, '') + '. ' + en.replace(/\.$/, '') + '.',
+      id, status, seen: cleanKo, category,
+      caption: cleanKo.replace(/\.$/, '') + '. ' + cleanEn.replace(/\.$/, '') + '.',
       tags: Object.fromEntries(langs.map((lang, i) => [lang, tags[i]])),
       displayCaption: toDisplayCaption(jaCap.trim(), zhCap.trim()),
     };
@@ -342,7 +344,7 @@ export async function drawBiweekly(topics, base, ask, draw) {
   for (const sheet of sheets) {
     for (const row of sheet.held) held.push(row);
     for (const c of sheet.candidates) {
-      const cap = c.item.caption.toLowerCase();
+      const cap = c.item.caption.trim().toLowerCase();
       if (captions.has(cap)) held.push({ key: c.key, text: c.item.text, reason: 'duplicate' });
       else candidates.push({ ...c, signal: ready.find(x => x.key === c.key).signal });
       captions.add(cap);

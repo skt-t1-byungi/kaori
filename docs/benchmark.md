@@ -42,7 +42,7 @@ pnpm install --frozen-lockfile
 pnpm benchmark
 ```
 
-The [runner](../tools/factory/benchmark.mjs) works offline after installation. It compares the archived seed with this checkout, checks every original ID, replays both evaluation sets and checks lexical reachability across all five locales. It uses the serving ranker and verifies each accelerated vector score against the portable implementation. On another computer the timings will vary.
+The [runner](../tools/factory/benchmark.mjs) works offline after installation. It loads the checked-in published bundle, verifies each SIMD-accelerated vector score against the portable implementation, and benchmarks both semantic and lexical ranking latency and quality across the 216 frozen golden queries. On another computer the timings will vary.
 
 ## December 13 multilingual release
 
@@ -61,13 +61,13 @@ The December 13 release adds 21 faces to the 4,821-face snapshot documented belo
 
 The update used ten Korean topics. Both faces tagged `이거지` took the first two positions for that query in each search mode. Of the 21 additions, 18 appeared in the semantic top five for the query from a reader who saw only the face. Three qualified on a separately prepared situation query. The situation checks measure retrieval. The workflow also checks scene match and dialogue use before attaching a trend name.
 
-The separate 125-query test still returned at least one strong match for 114 queries in semantic mode and 100 in keyword mode. We pooled and [graded 13 new query–face pairs](../tools/factory/growth/fixtures/situations-wave3.jsonl) across eight queries using the same blind rubric and a control. Ten clapping results scored 2 and three sleepy reading results scored 1. All earlier grades remain frozen. In total, 369 of 625 semantic results and 338 of 523 keyword results scored 2. No results were left ungraded.
+The separate 125-query test still returned at least one strong match for 114 queries in semantic mode and 100 in keyword mode. We pooled and graded 13 new query–face pairs across eight queries using the same blind rubric and a control. Ten clapping results scored 2 and three sleepy reading results scored 1. All earlier grades remain frozen. In total, 369 of 625 semantic results and 338 of 523 keyword results scored 2. No results were left ungraded.
 
 In the Wave 3 run, median and p95 ranking times were 0.300 and 0.352 ms for semantic search, and 0.767 and 2.705 ms for keyword search. These are single-run local measurements. The earlier timing table below covers the original comparison.
 
 ## Original comparison at 4,821 faces
 
-The [initial collection](growth.md#initial-expansion) started from two source snapshots and 33,134 eligible originals before width checks. Model selection, recombination and new designs produced a 5,000-entry trial including the seed.
+The historical initial collection (see [pipeline architecture](growth.md)) started from two source snapshots and 33,134 eligible originals before width checks. Model selection, recombination and new designs produced a 5,000-entry trial including the seed.
 
 - Review set aside 183 additions. These included 110 that depended on reading words, 30 width-only variants, 16 repeated props, 21 unclear expressions or props, four problematic symbols and two duplicates. The review kept differences in gaze, intensity and gesture that could change how someone uses a face.
 - Four new faces covered frantic typing, posing for a photo, jolting awake and failing to suppress a laugh. The 4,321 additions include 3,057 source picks, 709 recombinations and 555 original designs. The 4,821-face candidate contained 2,095 faces with pictographic emoji. See [source credits](../NOTICE).
@@ -86,7 +86,7 @@ For each query, we pooled the unique faces returned in the first five places acr
 | Keyword · 500 | 60/125 | 73/125 | 217/380 |
 | Keyword · 4,821 | 77/125 | 100/125 | 330/516 |
 
-Keyword search may return fewer than five results. The [saved judgments](../tools/factory/growth/fixtures/situations.jsonl) and [query vectors](../tools/factory/growth/fixtures/situations.int8) let the runner reproduce the results. If future additions produce `ungraded` results, the hit counts are lower bounds until those faces are rated. Use fresh questions to evaluate future tuning.
+Keyword search may return fewer than five results. Those historical 125-query judgments and vectors were archived after the initial expansion; routine regression checks now run against the frozen [216 golden queries](../data/factory/eval_golden.jsonl).
 
 | Semantic top five | Korean | English | Japanese | Simplified Chinese | Traditional Chinese |
 | --- | ---: | ---: | ---: | ---: | ---: |

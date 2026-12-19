@@ -275,6 +275,7 @@ export function safePublicHttpsUrl(address, base) {
 }
 
 async function readBounded(res, maxBytes = 3_000_000) {
+  if (!res.body) return Buffer.alloc(0);
   const parts = [];
   let size = 0;
   for await (const chunk of res.body) {

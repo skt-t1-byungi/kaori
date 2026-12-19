@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { formatTrialSummary, promote, runBiweekly } from './biweekly.mjs';
 import { checkCaptions } from './display-captions.mjs';
-import { fetchArticleImage, hash } from './biweekly/io.mjs';
+import { fetchArticleImage, hash, journal, Pause } from './biweekly/io.mjs';
 import { draftMemes, drawBiweekly, extractMemes, loadCurrentBundle, newTopics, qualifyBiweekly } from './biweekly/pipeline.mjs';
 import { collectArticles, extracts } from './biweekly/sources.mjs';
 import { buildDocText, quantizeInt8 } from '../../packages/contract/dist/index.js';
@@ -92,8 +92,15 @@ test('S1 enforces 14-day window, extracts safe HTTPS lead images, and rejects pr
 
 test('S1 collectArticles fails on total outage and handles quiet fortnights cleanly', async t => {
   const now = Date.UTC(2026, 11, 13);
-  t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline'); });
+  const offline = t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline'); });
   await assert.rejects(collectArticles(now, () => 5000), /All biweekly sources failed/);
+  offline.mock.restore();
+  t.mock.method(globalThis, 'fetch', async url => new Response(
+    url.pathname === '/robots.txt' ? 'User-agent: *\nAllow: /' : '<html><body></body></html>',
+    { status: 200, headers: { 'content-type': 'text/html' } },
+  ));
+  const quiet = await collectArticles(now, () => 5000);
+  assert(quiet.length > 0 && quiet.every(f => (f.pages?.length ?? 0) === 0));
 });
 
 test('fetchArticleImage blocks non-HTTPS, private/internal/single-label hosts, non-images, oversized files and network errors', async t => {
@@ -237,6 +244,24 @@ test('S5 runs 2 reject canaries once on chunk 0, fails closed across all chunks 
   assert.deepEqual(ph.sheetSizes, [16, 2]);
   assert.equal(passed.candidates.length, 16);
   assert.deepEqual(passed.candidates[0].displayCaption, { ja: '草を差し出す顔', 'zh-hans': '递出青草的脸', 'zh-hant': '遞出青草的臉' });
+
+  // Case C: cross-chunk whitespace-padded duplicate captions are deduplicated and invalid displayCaption is held.
+  const dh = makeDraw();
+  let dupCalls = 0;
+  const dedup = await drawBiweekly(topics, base, async (_p, png) => {
+    const c = ++dupCalls;
+    return {
+      text: JSON.stringify(dh.byPng.get(png).map((r, i) => r.expected
+        ? [r.id, r.expected]
+        : [r.id, 'ok', (c === 2 && i === 0 ? ' 풀 건네기 0' : '풀 건네기 ' + (c === 2 ? i : i)), (c === 2 && i === 0 ? ' Offer grass 0' : 'Offer grass ' + i),
+          c === 2 && i === 1 ? 'invalid latin ja' : '草を差し出す顔', '递出青草的脸', 'playful',
+          ['풀 건네기 ' + c + i, '밖에 나가'], ['offer grass ' + c + i, 'go outside'],
+          ['草をどうぞ ' + c + i, '外に出よう'], ['递青草 ' + c + i, '出门透透气'], ['遞青草 ' + c + i, '出門透透氣']])),
+    };
+  }, dh.draw);
+  assert.equal(dedup.candidates.length, 14);
+  assert(dedup.held.some(h => h.reason === 'duplicate'));
+  assert(dedup.held.some(h => h.reason === 'display-caption'));
 });
 
 test('S1–S6 end-to-end biweekly pipeline stages 6 valid files in 4 LLM calls and handles fallback and quiet runs', async t => {
@@ -295,6 +320,31 @@ test('S1–S6 end-to-end biweekly pipeline stages 6 valid files in 4 LLM calls a
   const md = formatTrialSummary(outcome, { usd: 0.1234, inputs: 4 });
   assert.match(md, /Biweekly LLM Trial Report.*Touch grass.*\| Y \|.*笑著遞出嫩芽/s);
 
+  // When fetchImage fails, acceptedItems reports hasImage: false (Img = -) and summary shows '| - |'.
+  let fbCalls = 0, fbSheet;
+  const fallbackRun = await runBiweekly({
+    base: makeBase(), now, existingCaptions, sourceText, outDir: path.join(dir, 'proposal-fb'),
+    collect: async () => [{ lang: 'en', pages: [{ url: 'https://example.org/grass', date: now, text: article, image: 'https://cdn.example/missing.png' }] }],
+    fetchImage: async () => null,
+    browser: async fn => fn({
+      composeImages: async () => assert.fail('should not compose when fetch failed'),
+      draw: async rows => { fbSheet = rows; return { measured: rows.map(r => ({ ...r, px: 80, ok: true })), png: Buffer.from('b'), digest: 'd' }; },
+    }),
+    ask: async () => {
+      fbCalls++;
+      if (fbCalls === 1) return { text: JSON.stringify([[0, 'Touch grass', article]]) };
+      if (fbCalls === 2) return { text: JSON.stringify([[0, ['(◕ᴗ◕)つ🌱']]]) };
+      if (fbCalls === 3) {
+        return { text: JSON.stringify(fbSheet.map(r => r.expected ? [r.id, r.expected] : [r.id, 'ok', '웃으며 새싹을 건넴', 'Smiling with a sprout', '笑顔で芽を差し出す', '笑着递出嫩芽', 'playful', ['새싹 건네기', '산책 가자'], ['offer sprout', 'step outside'], ['芽をどうぞ', '外出しよう'], ['递出嫩芽', '出去走走'], ['遞出嫩芽', '出去走走']])) };
+      }
+      return { text: JSON.stringify(['D1']) };
+    },
+    embed: async texts => texts.map(() => vec2),
+  });
+  assert.equal(fallbackRun.acceptedItems[0].hasImage, false);
+  assert.equal(fallbackRun.summary.leadsWithImage, 0);
+  assert.match(formatTrialSummary(fallbackRun, { usd: 0.1, inputs: 2 }), /\| - \|/);
+
   // Quiet fortnight exits cleanly with zero LLM/embed calls.
   const quiet = await runBiweekly({
     base: makeBase(), now, existingCaptions, sourceText, outDir: path.join(dir, 'empty'),
@@ -306,7 +356,7 @@ test('S1–S6 end-to-end biweekly pipeline stages 6 valid files in 4 LLM calls a
 });
 
 test('S6 category disaster guard blocks catastrophic category_hit_at_5 drops', async () => {
-  // Base has 2 golden questions; forcing prevCat=1.0 while question 0 misses its category drops category_hit_at_5 to 0.50 (>2%p drop).
+  // Base has 5 golden questions; forcing prevCat=1.0 while question 0 misses its category drops category_hit_at_5 to 0.80 (>2%p drop).
   const base = makeBase({ prevCat: 1.0 });
   base.questions[0].gold_categories = ['angry'];
   const topics = newTopics([{ lang: 'en', term: 'Touch grass', usage: 'go outside', urls: ['https://example.org/a'] }], []);
@@ -326,4 +376,15 @@ test('loadCurrentBundle verifies the checked-in published bundle without re-scor
   const loaded = loadCurrentBundle();
   assert.equal(loaded.catalog.length, loaded.manifest.count);
   assert.equal(loaded.vectors.length, loaded.manifest.count * loaded.embedding.dims);
+});
+
+test('journal enforces budget caps and locks out replays after an uncertain request failure', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-journal-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const book = journal(dir, { id: 'r1', freeInputs: 4, maxUsd: 0.5, deadline: Date.now() + 60000 });
+  const r1 = await book.request(['k1'], { maximum: 0.3 }, async () => ({ result: 'ok', usd: 0.25 }));
+  assert.equal(r1, 'ok');
+  await assert.rejects(book.request(['k2'], { maximum: 0.3 }, async () => ({ result: 'x', usd: 0.1 })), err => err instanceof Pause && err.message === 'BUDGET');
+  await assert.rejects(book.request(['k3'], { maximum: 0.1 }, async () => { throw new Error('boom'); }), err => err instanceof Pause && err.message === 'UNKNOWN');
+  await assert.rejects(book.request(['k3'], { maximum: 0.1 }, async () => ({ result: 'never', usd: 0 })), err => err instanceof Pause && err.message === 'UNKNOWN');
 });
