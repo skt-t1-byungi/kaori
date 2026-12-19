@@ -14,9 +14,6 @@ importers:
       cheerio:
         specifier: 1.1.2
         version: 1.1.2
-      open:
-        specifier: 11.0.4
-        version: 11.0.4
       opencc-js:
         specifier: 1.4.2
         version: 1.4.2

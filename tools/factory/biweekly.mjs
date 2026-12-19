@@ -10,12 +10,16 @@ import { ManifestSchema } from '../../packages/contract/dist/index.js';
 import { SOURCE, readSource, writeBundle } from './build-bundle.mjs';
 import { checkCaptions } from './display-captions.mjs';
 import { discoverAuth } from './embeddings.mjs';
-import { checkAppend, inspectCatalog, loadCurrentBundle, mapping } from './growth/baseline.mjs';
-import { collectArticles, draftMemes, drawBiweekly, extractMemes, newTopics, qualifyBiweekly } from './growth/monthly.mjs';
-import { cloudflare, defaultRouterModel, freeCapacity, openRouter, routerRunLimitUsd } from './growth/providers.mjs';
-import { latestMemes } from './growth/refresh.mjs';
-import { withBrowser } from './growth/render.mjs';
-import { child, directory, hash, journal, json, langs, locked, root, saveRecord, write } from './growth/state.mjs';
+import {
+  child, cloudflare, defaultRouterModel, directory, freeCapacity, hash,
+  journal, json, langs, locked, openRouter, root, routerRunLimitUsd, saveRecord, write,
+} from './biweekly/io.mjs';
+import {
+  checkAppend, draftMemes, drawBiweekly, extractMemes, inspectCatalog,
+  latestMemes, loadCurrentBundle, mapping, newTopics, qualifyBiweekly,
+} from './biweekly/pipeline.mjs';
+import { withBrowser } from './biweekly/render.mjs';
+import { collectArticles } from './biweekly/sources.mjs';
 
 const files = ['factory/catalog.jsonl', 'factory/display-captions.json', 'factory/latest-memes.json',
   'published/manifest.json', 'published/catalog.json', 'published/vectors_int8.bin'].map(f => 'data/' + f);
@@ -82,7 +86,7 @@ export async function runBiweekly({
 
   // S2: extract meme leads from text before fetching any article images.
   const extracted = await extractMemes(feeds, ask, recent);
-  const leads = newTopics(extracted, base.catalog, { requireFaces: false });
+  const leads = newTopics(extracted, base.catalog);
   if (!leads.length) return { changed: false, acceptedItems: [], heldByReason: {}, summary: { articles: articleCount, leadImages, topics: 0, leadsWithImage: 0, accepted: 0 } };
 
   // S3 + S4 + S5: one shared Chrome browser for lead-image composition and blind rendering.
@@ -214,7 +218,7 @@ async function runHosted({ trial = false } = {}) {
       outDir,
       checkHealth: trial ? undefined : manifest => health(manifest),
       checkCapacity: () => freeCapacity(auth, book.remaining),
-      collect: (ts, rem) => collectArticles('biweekly', ts, [], rem),
+      collect: (ts, rem) => collectArticles(ts, rem),
       ask, embed,
       remaining: book.remaining,
     });
@@ -297,7 +301,7 @@ async function publish(next) {
 }
 
 async function main(command) {
-  if (command === 'sources') return collectArticles('biweekly', Date.now(), [], () => 12000);
+  if (command === 'sources') return collectArticles(Date.now(), () => 12000);
   if (command === 'trial') return runHosted({ trial: true });
   assert(process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_REF === 'refs/heads/main' &&
     process.env.PUBLISH === 'true', 'Only a main-branch publish run can apply proposals');

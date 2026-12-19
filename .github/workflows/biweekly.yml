@@ -91,7 +91,7 @@ jobs:
           node tools/factory/display-captions.mjs
           pnpm --filter @kaori/contract test
           pnpm --filter @kaori/api test
-          node --test tools/factory/biweekly.test.mjs tools/factory/refresh.test.mjs tools/factory/display-captions.test.mjs
+          node --test "tools/factory/*.test.mjs"
           # Worker wrangler.jsonc bundles ../web/dist via ASSETS binding, so clean runners must build web before deploy/dry-run.
           pnpm --filter @kaori/web... run build
           pnpm --filter @kaori/api exec wrangler deploy --env="" --dry-run

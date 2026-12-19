@@ -1,14 +1,13 @@
+// Single-Chrome headless renderer for S3 lead-image thumbnail sheets and S4 blind glyph verification.
 import { chromium } from 'playwright-core';
 import { MAX_CHAT_WIDTH_PX } from '../../../packages/contract/dist/index.js';
-import { sha } from './state.mjs';
+import { sha } from './io.mjs';
 
 async function renderWith(browser, sheet) {
   const page = await browser.newPage({ offline: true, viewport: { width: 720, height: Math.max(60, sheet.length * 60) }, deviceScaleFactor: 1 });
   try {
     await page.setContent('<style>body{margin:0}div{display:grid;grid-template-columns:70px 245px 1fr;height:60px;align-items:center;text-align:center;white-space:pre;overflow:hidden}div:nth-child(odd){background:#f4f6f5}b{font:16px monospace}span{font:14px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif}i{font:20px Arial,sans-serif}</style>');
     const sizes = await page.evaluate(rows => {
-      // Compare the whole rendered string with a missing-codepoint substitution
-      // using raw RGBA pixel buffers instead of repeated PNG data-URL encoding.
       const canvas = document.createElement('canvas');
       canvas.width = 480;
       canvas.height = 48;
@@ -31,7 +30,6 @@ async function renderWith(browser, sheet) {
           const copy = [...chars];
           copy[i] = '\u0378';
           if (same(original, raster(copy.join('')))) return true;
-          // Halfwidth voiced marks can be shaped with the preceding glyph.
           return /[ﾞﾟ]/u.test(ch) && i > 0 && same(raster(chars[i - 1] + ch), raster(chars[i - 1] + '\u0378'));
         });
       }
@@ -92,7 +90,6 @@ async function composeImagesWith(browser, frames) {
   }
 }
 
-// Reuse a single headless Chrome instance across multiple sheets and thumbnail compositions.
 export async function withBrowser(fn) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--disable-background-networking'] });
   try {
@@ -104,8 +101,3 @@ export async function withBrowser(fn) {
     await browser.close();
   }
 }
-
-export function render(sheet) {
-  return withBrowser(({ draw }) => draw(sheet));
-}
-

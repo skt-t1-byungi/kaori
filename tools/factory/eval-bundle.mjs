@@ -43,7 +43,7 @@ const digest = (input) => crypto.createHash('sha256').update(input).digest('hex'
 // Match both the exact ordered questions and the embedding contract. The
 // checked-in int8 queries make release checks independent of credentials.
 export function frozenQuestions(queries, embedding) {
-  const dir = path.join(import.meta.dirname, 'growth/fixtures');
+  const dir = path.join(import.meta.dirname, 'fixtures');
   const ref = JSON.parse(fs.readFileSync(path.join(dir, 'seed-manifest.json')));
   if (digest(JSON.stringify(queries)) !== ref.eval_scores.eval_set_sha256 ||
       ['model', 'input_field', 'query_instruction', 'dims', 'raw_dims'].some(k => embedding[k] !== ref.embedding[k]) ||
