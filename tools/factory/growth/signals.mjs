@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { load } from 'cheerio/slim';
-import { feeds, parseFeed, publicReader } from './sources.mjs';
+import { feeds, parseFeed, publicReader, safePublicHttpsUrl } from './sources.mjs';
 import { hash, langs } from './state.mjs';
 import { askArray } from './local.mjs';
 import { mapSheets } from './production.mjs';
@@ -82,11 +82,12 @@ export const leadImage = ($, baseUrl) => {
   const baseHref = new URL(baseUrl).href.split('#')[0];
   const resolve = raw => {
     const s = raw?.trim();
-    if (!s || s.startsWith('#') || !URL.canParse(s, baseUrl)) return;
-    const u = new URL(s, baseUrl);
+    if (!s || s.startsWith('#')) return;
+    const u = safePublicHttpsUrl(s, baseUrl);
+    if (!u) return;
     u.hash = '';
-    if (u.protocol !== 'https:' || u.port || u.username || u.password || u.href === baseHref) return;
-    if (/\.(?:svg|ico)(?:$|\?)/i.test(u.pathname) || /(?:logo|avatar|icon|favicon|badge|profile|noimg|placeholder|default-og)/i.test(u.pathname)) return;
+    if (u.href === baseHref) return;
+    if (/\.(?:svg|ico)(?:$|\?)/i.test(u.pathname) || /(?:^|[/_.-])(?:logo|avatar|icon|favicon|badge|profile|noimg|placeholder|default-og)(?:[/_.-]|$)/i.test(u.pathname)) return;
     return u.href;
   };
   for (const sel of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {

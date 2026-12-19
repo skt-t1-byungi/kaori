@@ -8,7 +8,7 @@ import { assemble, display, lastId, lexical, missingTags, queryRanker, script } 
 import { withIds } from './batch.mjs';
 import { label } from './label.mjs';
 import { unnamed, readDrafts } from './reactions.mjs';
-import { fetchArticleImage, publicReader } from './sources.mjs';
+import { fetchArticleImage, publicReader, safePublicHttpsUrl } from './sources.mjs';
 import { safeQuery } from './verify.mjs';
 import { termHit, termTestsFor, testsFor, verifySearch } from './trial.mjs';
 import { leadImage, scan } from './signals.mjs';
@@ -91,26 +91,43 @@ export async function extractMemes(feeds, ask, recent = []) {
 }
 
 // S3 (biweekly): draft 1–3 kaomoji per extracted meme, showing each article's lead image when available.
-// For RSS/digest leads that lacked an image in S1, lazily fetch only the extracted article page (robots-compliant).
+// For single-topic RSS/digest leads that lacked an image in S1, lazily fetch only the extracted article page (robots-compliant).
 export async function draftMemes(topics, ask, { fetchImage = fetchArticleImage, resolveImage, composeImages, remaining = () => 10000 } = {}) {
   if (!topics.length) return [];
   let loaded = topics.map(topic => ({ topic, img: null }));
   if (composeImages) {
-    const origins = [...new Set(topics.flatMap(({ signal }) => signal.urls ?? []).map(u => new URL(u).origin))];
-    const readPage = resolveImage ? null : (fetchImage === fetchArticleImage && origins.length ? publicReader(remaining, origins) : null);
+    // Skip shared banners on roundup/monthly pages where multiple distinct topics share one URL.
+    const urlCounts = new Map();
+    for (const { signal } of topics) {
+      const u = signal.urls?.[0];
+      if (u) urlCounts.set(u, (urlCounts.get(u) ?? 0) + 1);
+    }
+    const isRoundup = signal => {
+      const u = signal.urls?.[0];
+      return signal.period === 'month' || (u && ((urlCounts.get(u) ?? 0) > 1 || /\/month\/\d{4}-\d{2}\/?$/i.test(u)));
+    };
+    const safeOrigins = [...new Set(topics.flatMap(({ signal }) => signal.urls ?? [])
+      .map(u => safePublicHttpsUrl(u)?.origin).filter(Boolean))];
+    const readPage = resolveImage ? null : (fetchImage === fetchArticleImage && safeOrigins.length ? publicReader(remaining, safeOrigins) : null);
+    const pageCache = new Map();
+    const imageCache = new Map();
     const findImage = resolveImage ?? (readPage ? async signal => {
+      if (isRoundup(signal)) return undefined;
       if (signal.image) return signal.image;
-      const articleUrl = signal.urls?.[0];
-      if (!articleUrl) return undefined;
-      try {
-        return leadImage(load(await readPage(articleUrl)), articleUrl);
-      } catch {
-        return undefined;
+      const safe = safePublicHttpsUrl(signal.urls?.[0]);
+      if (!safe) return undefined;
+      if (!pageCache.has(safe.href)) {
+        pageCache.set(safe.href, readPage(safe.href).then(html => leadImage(load(html), safe.href)).catch(() => undefined));
       }
-    } : async signal => signal.image);
+      return pageCache.get(safe.href);
+    } : async signal => (isRoundup(signal) ? undefined : signal.image));
+    const fetchOnce = url => {
+      if (!imageCache.has(url)) imageCache.set(url, fetchImage(url, remaining));
+      return imageCache.get(url);
+    };
     loaded = await mapSheets(topics, 3, async topic => {
       const imageUrl = await findImage(topic.signal);
-      return { topic, img: imageUrl ? await fetchImage(imageUrl, remaining) : null };
+      return { topic, img: imageUrl ? await fetchOnce(imageUrl) : null };
     });
     // Pack image-bearing topics together so text-only batches avoid paying for vision contact sheets.
     loaded.sort((a, b) => Number(Boolean(b.img)) - Number(Boolean(a.img)));
@@ -256,12 +273,13 @@ export async function qualifyBiweekly(base, topics, draw, embed, ask) {
     const { lang, lookup } = terms.get(c.signal);
     c.item = { ...c.item, tags: { ...c.item.tags, [lang]: [...new Set([...c.item.tags[lang], ...lookup])] } };
   }
-  const rank = await queryRanker(base, embed, scenes.flatMap(s => [...s.questions, ...s.signal.lookup]));
+  const activeScenes = scenes.filter(s => candidates.some(c => c.signal === s.signal.id));
+  const rank = await queryRanker(base, embed, activeScenes.flatMap(s => [...s.questions, ...s.signal.lookup]));
   while (candidates.length) {
     const seed = [...base.seed, ...candidates.map(c => c.item)];
     const bundle = await assemble(base, seed, [], embed);
-    const tests = testsFor(scenes, candidates, rank, bundle);
-    const termTests = termTestsFor(scenes, rank, bundle);
+    const tests = testsFor(activeScenes, candidates, rank, bundle);
+    const termTests = termTestsFor(activeScenes, rank, bundle);
     const hits = new Set(tests.flatMap(t => t.hits));
     const passed = candidates.filter(c => {
       if (!hits.has(c.item.id)) return keep(c, 'scene-search');

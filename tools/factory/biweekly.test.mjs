@@ -48,9 +48,11 @@ test('S1 extracts safe HTTPS lead image URLs from og:image, article img, or YouT
   assert.equal(withYt[0].image, 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
   const httpOnly = extracts('ja', url, ld + '<meta property="og:image" content="http://insecure.example/a.jpg"><article><p>逃走 ミーム</p></article>', now, 14);
   assert.equal(httpOnly[0].image, undefined);
-  // Skips generic noimg/placeholder graphics.
+  // Skips generic noimg/placeholder graphics and private-host og:image (falling back to twitter:image), while preserving /iconic-pose.jpg.
   const noImg = extracts('ja', url, ld + '<meta property="og:image" content="https://cdn.example/style/noimg/6.jpg"><article><p>逃走 ミーム</p></article>', now, 14);
   assert.equal(noImg[0].image, undefined);
+  const privateFallback = extracts('ja', url, ld + '<meta property="og:image" content="https://127.0.0.1/a.png"><meta name="twitter:image" content="https://cdn.example/iconic-pose.jpg"><article><p>逃走 ミーム</p></article>', now, 14);
+  assert.equal(privateFallback[0].image, 'https://cdn.example/iconic-pose.jpg');
 });
 
 test('fetchArticleImage blocks non-HTTPS, private/internal/single-label hosts, non-images, oversized files and network errors', async t => {
@@ -75,7 +77,7 @@ test('fetchArticleImage blocks non-HTTPS, private/internal/single-label hosts, n
   assert.equal(fetchMock.mock.callCount(), 4);
 });
 
-test('S2+S3 extracts leads before drafting with lead images and falls back cleanly when images fail', async () => {
+test('S2+S3 extracts leads before drafting with lead images and falls back cleanly when images fail', async t => {
   const now = Date.UTC(2026, 11, 13);
   const text = 'Touch grass is a teasing reply to someone who has been online too long.';
   const feeds = [{ lang: 'en', pages: [{ url: 'https://example.org/a', text, date: now, image: 'https://cdn.example/a.png' }] }];
@@ -119,6 +121,33 @@ test('S2+S3 extracts leads before drafting with lead images and falls back clean
   });
   assert.equal(resolvedUrl, 'https://example.org/ko');
   assert.equal(lazyDrafted[0].usedImage, true);
+
+  // Blocks private/ported article URLs in default lazy reader with zero outbound fetches.
+  const fetchSpy = t.mock.method(globalThis, 'fetch', async () => assert.fail('must not fetch private/ported URL'));
+  const privateLead = newTopics([{ lang: 'en', term: 'Internal test', usage: 'private url test', urls: ['https://127.0.0.1:8443/internal-admin'] }], [], { requireFaces: false });
+  const privateOut = await draftMemes(privateLead, async (_p, png) => {
+    assert.equal(png, undefined);
+    return { text: JSON.stringify([[0, ['(◕ᴗ◕)つ🌱']]]) };
+  }, { composeImages: async () => assert.fail('must not compose for blocked URL') });
+  assert.equal(fetchSpy.mock.callCount(), 0);
+  assert.equal(privateOut[0].usedImage, false);
+
+  // Skips shared banners on roundup/monthly pages and memoizes duplicate CDN image URLs across distinct articles.
+  const roundupLeads = newTopics([
+    { lang: 'ko', term: '첫째 밈', usage: '라운드업 첫째 밈 설명', urls: ['https://example.org/roundup'], image: 'https://cdn.example/banner.png' },
+    { lang: 'ko', term: '둘째 밈', usage: '라운드업 둘째 밈 설명', urls: ['https://example.org/roundup'], image: 'https://cdn.example/banner.png' },
+    { lang: 'en', term: 'Alpha meme', usage: 'single page one', urls: ['https://example.org/one'], image: 'https://cdn.example/shared.png' },
+    { lang: 'en', term: 'Beta meme', usage: 'single page two', urls: ['https://example.org/two'], image: 'https://cdn.example/shared.png' },
+  ], [], { requireFaces: false });
+  let fetchedCount = 0;
+  const roundupOut = await draftMemes(roundupLeads, async () => ({
+    text: JSON.stringify([[0, ['(◕ᴗ◕)つ🌱']], [1, ['(｡•ᴗ•｡)つ🌿']], [2, ['(^ᴗ^)つ🍀']], [3, ['(•ᴗ•)ﾉ🪴']]]),
+  }), {
+    fetchImage: async () => (fetchedCount++, { type: 'image/png', bytes: Buffer.from('img') }),
+    composeImages: async frames => (assert.equal(frames.length, 2), Buffer.from('sheet')),
+  });
+  assert.equal(fetchedCount, 1); // shared.png fetched once; roundup banner skipped completely!
+  assert.equal(roundupOut.filter(x => x.usedImage).length, 2);
 
   // Tolerates empty face arrays and truncates excess faces to 3 without aborting the batch.
   const trimmed = await draftMemes(leads, async () => ({ text: JSON.stringify([[0, ['(◕ᴗ◕)つ🌱', '(｡•ᴗ•｡)つ🌿', '(^ᴗ^)つ🍀', '(•ᴗ•)ﾉ🪴']]]) }));

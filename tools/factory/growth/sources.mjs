@@ -127,11 +127,17 @@ const privateHost = host => {
     /^\d+(?:\.\d+){3}$/.test(h);
 };
 
+export const safePublicHttpsUrl = (address, base) => {
+  if (!address || !URL.canParse(address, base)) return null;
+  const u = new URL(address, base);
+  if (u.protocol !== 'https:' || u.port || u.username || u.password || privateHost(u.hostname)) return null;
+  return u;
+};
+
 // Best-effort safe image fetch for biweekly article lead thumbnails. Never throws.
 export async function fetchArticleImage(address, remaining = () => 10000) {
-  if (!address || !URL.canParse(address)) return null;
-  const url = new URL(address);
-  if (url.protocol !== 'https:' || url.port || url.username || url.password || privateHost(url.hostname)) return null;
+  const url = safePublicHttpsUrl(address);
+  if (!url) return null;
   try {
     const res = await fetch(url, {
       redirect: 'error', signal: AbortSignal.timeout(Math.min(10000, remaining())), headers: { 'User-Agent': bot },
