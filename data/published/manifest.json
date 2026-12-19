@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "bundle_version": "2026.12.14.4938",
-  "count": 4938,
+  "bundle_version": "2026.12.19.4947",
+  "count": 4947,
   "embedding": {
     "model": "@cf/google/embeddinggemma-2",
     "input_field": "input",
@@ -21,25 +21,25 @@
     "exact_tag_boost": 0.05
   },
   "artifacts": {
-    "source_sha256": "48fcfd0db20615b97cc3c49a0a5f97698c6c5a18bbff0c53462d7f9e84fdbe04",
+    "source_sha256": "f00dd24b4dbcb3b10ba94d32ba63efed5026ccce82ca4d0fa83821bedaa034e8",
     "vectors_file": "vectors_int8.bin",
-    "catalog_sha256": "7ddc339d0aa4390772d025efcdb4fc7dbf2143bdd3ee940655ba6e78cc4bfe75",
-    "vectors_sha256": "2c7b11ab3a9c2545c0c7d54f1ba08cfeef2db94c8aa7d8bc69c9f9a75a948b5b",
-    "vectors_byte_length": 3792384
+    "catalog_sha256": "363a45df619d90a7eba19467eaa739a52cf6e371dda2876c4003cb1df3aa3cfa",
+    "vectors_sha256": "000862a414a5c9d1ae5cad576d579fed57c958f2c51219095e4e5b6f9b13c18a",
+    "vectors_byte_length": 3799296
   },
   "eval_scores": {
-    "scope": "catalog-4938-multilingual-exact-gold",
+    "scope": "catalog-4947-multilingual-exact-gold",
     "protocol_sha256": "bfee4d270c1d1f704bd93d63151245de845739ff4cd872e17984a8ad3e583cb4",
     "eval_set_size": 216,
     "eval_set_sha256": "e99040a773222937629b3c6dfb409a92c53013dc0b4811e19c618653e0b1ea99",
     "hit_at_1": 0.7731,
-    "hit_at_5": 0.9398,
-    "mrr_at_10": 0.8326,
+    "hit_at_5": 0.9259,
+    "mrr_at_10": 0.8317,
     "ko_hit_at_5": 0.95,
-    "en_hit_at_5": 0.9583,
+    "en_hit_at_5": 0.9167,
     "ja_hit_at_5": 0.9167,
-    "zh_hans_hit_at_5": 0.9167,
-    "zh_hant_hit_at_5": 0.9167,
+    "zh_hans_hit_at_5": 0.875,
+    "zh_hant_hit_at_5": 0.875,
     "category_hit_at_5": 0.9907,
     "category_mrr_at_10": 0.8961
   }
