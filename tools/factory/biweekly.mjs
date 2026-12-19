@@ -227,6 +227,7 @@ async function runHosted({ trial = false } = {}) {
     });
     const reportMd = formatTrialSummary(outcome, usage, { trial });
     console.log({ ...outcome.summary, openRouterUsd: Number(usage.usd.toFixed(4)), heldByReason: outcome.heldByReason });
+    if (trial) console.log('\n' + reportMd);
     if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, reportMd);
     if (!outcome.changed) return console.log('No qualifying additions.');
 

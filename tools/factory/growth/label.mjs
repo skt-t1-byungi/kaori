@@ -58,13 +58,17 @@ export async function label(drafts, catalog, ask, draw = render, { controls = Ob
         const valid = [];
         for (const c of result.candidates) {
           if (c.displayCaption && isValidDisplayCaption(c.displayCaption)) valid.push(c);
-          else result.held.push({ key: c.key, text: c.item.text, id: c.blind, reason: 'display-caption' });
+          else {
+            console.warn('Display caption rejected:', c.item.text, JSON.stringify(c.displayCaption));
+            result.held.push({ key: c.key, text: c.item.text, id: c.blind, reason: 'display-caption' });
+          }
         }
         result.candidates = valid;
       }
       return { ...result, ms: reply.ms, digest, rows, measured, png };
     } catch (error) {
       if (attempt) {
+        console.warn('Label sheet failed:', error?.message);
         const canaryFailed = error?.message === 'Blind control failed';
         return {
           candidates: [],
