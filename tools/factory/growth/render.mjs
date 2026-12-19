@@ -72,9 +72,9 @@ async function renderWith(browser, sheet) {
 
 async function composeImagesWith(browser, frames) {
   if (!frames.length) return undefined;
-  const page = await browser.newPage({ offline: true, viewport: { width: 960, height: 340 * Math.ceil(frames.length / 2) } });
+  const page = await browser.newPage({ offline: true, viewport: { width: 640, height: 240 * Math.ceil(frames.length / 2) } });
   try {
-    await page.setContent('<style>body{margin:0;display:grid;grid-template-columns:480px 480px}section{text-align:center;font:bold 20px/28px monospace;background:#eee}img{display:block;width:480px;height:312px;object-fit:contain}</style>');
+    await page.setContent('<style>body{margin:0;display:grid;grid-template-columns:320px 320px}section{text-align:center;font:bold 16px/24px monospace;background:#eee}img{display:block;width:320px;height:216px;object-fit:contain}</style>');
     await page.evaluate(async rows => {
       for (const { label, src } of rows) {
         const tile = document.createElement('section');

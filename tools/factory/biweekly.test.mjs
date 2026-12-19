@@ -48,6 +48,9 @@ test('S1 extracts safe HTTPS lead image URLs from og:image, article img, or YouT
   assert.equal(withYt[0].image, 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
   const httpOnly = extracts('ja', url, ld + '<meta property="og:image" content="http://insecure.example/a.jpg"><article><p>逃走 ミーム</p></article>', now, 14);
   assert.equal(httpOnly[0].image, undefined);
+  // Skips generic noimg/placeholder graphics.
+  const noImg = extracts('ja', url, ld + '<meta property="og:image" content="https://cdn.example/style/noimg/6.jpg"><article><p>逃走 ミーム</p></article>', now, 14);
+  assert.equal(noImg[0].image, undefined);
 });
 
 test('fetchArticleImage blocks non-HTTPS, private/internal/single-label hosts, non-images, oversized files and network errors', async t => {
@@ -103,6 +106,20 @@ test('S2+S3 extracts leads before drafting with lead images and falls back clean
   assert.equal(fallbackPng, undefined);
   assert.equal(textOnly[0].faces.length, 1);
   assert.equal(textOnly[0].usedImage, false);
+  // Lazily resolves lead image for RSS/digest topics without signal.image.
+  const noImgLead = newTopics([{ lang: 'ko', term: '치이카와 밈', usage: '치이카와 밈은 귀여운 반응 밈이다.', urls: ['https://example.org/ko'] }], [], { requireFaces: false });
+  let resolvedUrl;
+  const lazyDrafted = await draftMemes(noImgLead, async (prompt, png) => {
+    assert(Buffer.isBuffer(png) && prompt.includes('"T1"'));
+    return { text: JSON.stringify([[0, ['(｡•ᴗ•｡)つ🌱']]]) };
+  }, {
+    resolveImage: async signal => (resolvedUrl = signal.urls[0], 'https://cdn.example/lazy-og.jpg'),
+    fetchImage: async u => (assert.equal(u, 'https://cdn.example/lazy-og.jpg'), { type: 'image/jpeg', bytes: Buffer.from('jpg') }),
+    composeImages: async frames => (assert.equal(frames.length, 1), Buffer.from('sheet')),
+  });
+  assert.equal(resolvedUrl, 'https://example.org/ko');
+  assert.equal(lazyDrafted[0].usedImage, true);
+
   // Tolerates empty face arrays and truncates excess faces to 3 without aborting the batch.
   const trimmed = await draftMemes(leads, async () => ({ text: JSON.stringify([[0, ['(◕ᴗ◕)つ🌱', '(｡•ᴗ•｡)つ🌿', '(^ᴗ^)つ🍀', '(•ᴗ•)ﾉ🪴']]]) }));
   assert.equal(trimmed[0].faces.length, 3);
@@ -113,8 +130,9 @@ test('S2+S3 extracts leads before drafting with lead images and falls back clean
 test('S5 runs 2 reject-only canaries once on chunk 0, fails closed across all chunks on canary miss, and omits canaries after pass', async () => {
   const base = baseline();
   const cleanFaces = ['(◕ᴗ◕)つ🌱', '(｡•ᴗ•｡)つ🌿', '(^ᴗ^)つ🍀', '(•ᴗ•)ﾉ🌱', '(◠ᴗ◠)つ🪴',
-    '(≧ᴗ≦)つ🌱', '(´ᴗ`)つ🌿', '(✿ᴗ✿)つ🍀', '(˶•ᴗ•˶)つ🌱', '(ˊᴗˋ)つ🌿', '(✧ᴗ✧)つ🍀', '(☆ᴗ☆)つ🌱'];
-  const multiTopics = Array.from({ length: 6 }, (_, i) => ({
+    '(≧ᴗ≦)つ🌱', '(´ᴗ`)つ🌿', '(✿ᴗ✿)つ🍀', '(˶•ᴗ•˶)つ🌱', '(ˊᴗˋ)つ🌿', '(✧ᴗ✧)つ🍀', '(☆ᴗ☆)つ🌱',
+    '(˘ᴗ˘)つ🌱', '(ˆᴗˆ)つ🌿', '(´ω`)つ🍀', '(•ω•)つ🌱'];
+  const multiTopics = Array.from({ length: 8 }, (_, i) => ({
     signal: { id: 's' + i, lang: 'en', term: 'Meme ' + i, usage: 'joke', lookup: ['Meme ' + i] },
     faces: cleanFaces.slice(i * 2, i * 2 + 2),
   }));
@@ -148,9 +166,9 @@ test('S5 runs 2 reject-only canaries once on chunk 0, fails closed across all ch
     };
   }, failHarness.draw);
   assert.equal(failCalls, 2); // Only chunk 0 attempt 1 + attempt 2, never split or called chunk 1!
-  assert.deepEqual(failHarness.sheetSizes, [12, 12]);
+  assert.deepEqual(failHarness.sheetSizes, [16, 16]);
   assert.equal(failed.candidates.length, 0);
-  assert.equal(failed.held.length, 12);
+  assert.equal(failed.held.length, 16);
   assert(failed.held.every(h => h.reason === 'canary-failed'));
 
   // Case B: canary passes on chunk 0 -> chunk 1 runs with 0 canaries and direct 4-language captions (stripping trailing periods).
@@ -168,8 +186,8 @@ test('S5 runs 2 reject-only canaries once on chunk 0, fails closed across all ch
           ['草をどうぞ ' + callNo + i, '外に出よう ' + callNo + i], ['递青草 ' + callNo + i, '出门透透气 ' + callNo + i], ['遞青草 ' + callNo + i, '出門透透氣 ' + callNo + i]])),
     };
   }, passHarness.draw);
-  assert.deepEqual(passHarness.sheetSizes, [12, 2]);
-  assert.equal(passed.candidates.length, 12);
+  assert.deepEqual(passHarness.sheetSizes, [16, 2]);
+  assert.equal(passed.candidates.length, 16);
   assert.equal(passed.candidates[0].displayCaption.ja, '草を差し出す顔');
   assert.equal(passed.candidates[0].displayCaption['zh-hans'], '递出青草的脸');
   assert.equal(passed.candidates[0].displayCaption['zh-hant'], '遞出青草的臉');

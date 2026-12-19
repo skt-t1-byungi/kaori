@@ -171,7 +171,7 @@ export async function create(scenes, base, ask, { previous, exclude = [], review
   return readDrafts(drafts, base, ask, { previous, exclude, errors });
 }
 
-export async function readDrafts(drafts, base, ask, { previous, exclude = [], errors = [], read = (group, catalog, ask) => label(group, catalog, ask), canaryFirst = false } = {}) {
+export async function readDrafts(drafts, base, ask, { previous, exclude = [], errors = [], read = (group, catalog, ask) => label(group, catalog, ask), canaryFirst = false, chunkSize = 10 } = {}) {
   const earlier = previous?.drafts ?? [];
   const seen = new Set([...exclude.map(exact), ...base.catalog.map(x => exact(x.text)), ...earlier.map(x => exact(x.glyph))]);
   const held = [], ready = [];
@@ -184,7 +184,7 @@ export async function readDrafts(drafts, base, ask, { previous, exclude = [], er
     seen.add(exact(text));
   }
   const chunks = [];
-  for (let i = 0; i < ready.length; i += 10) chunks.push(ready.slice(i, i + 10));
+  for (let i = 0; i < ready.length; i += chunkSize) chunks.push(ready.slice(i, i + chunkSize));
   let canaryVerified = !canaryFirst;
   let canaryAborted = false;
   async function readSheet(group) {

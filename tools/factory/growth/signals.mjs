@@ -78,7 +78,7 @@ export function sourcesFor(now, extra = [], focus = 'ko-first', term = '') {
     : focus === 'global' || lang === 'ko' || lang === comparison);
 }
 
-const leadImage = ($, baseUrl) => {
+export const leadImage = ($, baseUrl) => {
   const baseHref = new URL(baseUrl).href.split('#')[0];
   const resolve = raw => {
     const s = raw?.trim();
@@ -86,7 +86,7 @@ const leadImage = ($, baseUrl) => {
     const u = new URL(s, baseUrl);
     u.hash = '';
     if (u.protocol !== 'https:' || u.port || u.username || u.password || u.href === baseHref) return;
-    if (/\.(?:svg|ico)(?:$|\?)/i.test(u.pathname) || /(?:logo|avatar|icon|favicon|badge|profile)/i.test(u.pathname)) return;
+    if (/\.(?:svg|ico)(?:$|\?)/i.test(u.pathname) || /(?:logo|avatar|icon|favicon|badge|profile|noimg|placeholder|default-og)/i.test(u.pathname)) return;
     return u.href;
   };
   for (const sel of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
