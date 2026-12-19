@@ -28,6 +28,7 @@ const lastId = catalog => catalog.reduce((max, { id }) => Math.max(max, Number(/
 const maxCategoryDrop = 0.02;
 export const MAX_LEADS_PER_LOCALE = 12;
 export const MAX_ACCEPTED_PER_LOCALE = 10;
+export const MAX_LATEST_PER_LOCALE = 12;
 
 export const script = {
   ko: /[가-힣ㄱ-ㅎㅏ-ㅣ]/u, en: /[a-z]/iu, ja: /[ぁ-ヿ一-鿿]/u,
@@ -134,14 +135,38 @@ export function mapping(base, seed, vectors) {
   return rows;
 }
 
-export function latestMemes(bundle_version, topics, candidates) {
+export function latestMemes(bundle_version, topics, candidates, previous = [], catalog = [], maxPerLocale = MAX_LATEST_PER_LOCALE) {
   const groups = new Map();
+  const perLocale = new Map();
+  const seenIds = new Map();
+  const byId = new Map(catalog.map(item => [item.id, item]));
   for (const { signal, item } of candidates.toReversed()) {
     const { lang: locale, term } = topics.find(t => t.signal.id === signal).signal;
     assert(item.tags[locale].includes(term), 'Missing verified meme tag');
-    const key = locale + '/' + term;
-    if (!groups.has(key)) groups.set(key, { locale, term, ids: [] });
+    const key = locale + '/' + canonicalName(term);
+    if (!groups.has(key)) {
+      if ((perLocale.get(locale) ?? 0) >= maxPerLocale) continue;
+      groups.set(key, { locale, term, ids: [] });
+      perLocale.set(locale, (perLocale.get(locale) ?? 0) + 1);
+    }
     groups.get(key).ids.unshift(item.id);
+    if (!seenIds.has(locale)) seenIds.set(locale, new Set());
+    seenIds.get(locale).add(item.id);
+  }
+  for (const entry of previous) {
+    const { locale, term, ids } = entry ?? {};
+    if (!langs.includes(locale) || typeof term !== 'string' || !Array.isArray(ids) || !ids.length) continue;
+    if ((perLocale.get(locale) ?? 0) >= maxPerLocale) continue;
+    const validIds = catalog.length
+      ? ids.filter(id => [...new Set(byId.get(id)?.tags[locale] ?? [])].slice(0, 4).includes(term))
+      : ids;
+    if (!validIds.length || seenIds.get(locale)?.has(validIds[0])) continue;
+    const key = locale + '/' + canonicalName(term);
+    if (groups.has(key)) continue;
+    groups.set(key, { locale, term, ids: validIds });
+    perLocale.set(locale, (perLocale.get(locale) ?? 0) + 1);
+    if (!seenIds.has(locale)) seenIds.set(locale, new Set());
+    seenIds.get(locale).add(validIds[0]);
   }
   return { bundle_version, memes: [...groups.values()] };
 }
@@ -442,7 +467,7 @@ function missingTags(catalog, entries) {
   return missing;
 }
 
-export async function qualifyBiweekly(base, topics, draw, embed, ask) {
+export async function qualifyBiweekly(base, topics, draw, embed, ask, maxPerLocale = MAX_ACCEPTED_PER_LOCALE) {
   const groups = Map.groupBy(draw.candidates, c => c.signal);
   const ready = topics.filter(t => groups.has(t.signal.id));
   const batches = Array.from({ length: Math.ceil(ready.length / 8) }, (_, i) => ready.slice(i * 8, i * 8 + 8));
@@ -491,7 +516,7 @@ export async function qualifyBiweekly(base, topics, draw, embed, ask) {
   let candidates = rows.filter(c => {
     if (missing.has(c.item.id)) return keep(c, 'tags');
     const count = localeCounts.get(c.lang) ?? 0;
-    if (count >= MAX_ACCEPTED_PER_LOCALE) return keep(c, 'locale-cap');
+    if (count >= maxPerLocale) return keep(c, 'locale-cap');
     localeCounts.set(c.lang, count + 1);
     return true;
   });

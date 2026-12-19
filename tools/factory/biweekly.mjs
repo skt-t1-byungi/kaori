@@ -74,7 +74,7 @@ export async function promote({ deploy, verify, push, rollback }) {
 
 // S1–S6 core pipeline, dependency-injectable for offline testing.
 export async function runBiweekly({
-  base, now = Date.now(), recent = [], existingCaptions, sourceText, outDir,
+  base, now = Date.now(), recent = [], previousMemes = [], existingCaptions, sourceText, outDir,
   checkHealth, checkCapacity, collect, ask, embed, browser = withBrowser, fetchImage, remaining = () => 20 * 60000,
 }) {
   if (checkHealth) await checkHealth(base.manifest);
@@ -144,7 +144,7 @@ export async function runBiweekly({
   ManifestSchema.parse(manifest);
   assert.equal(manifest.eval_scores.eval_set_size, base.questions.length);
 
-  write(path.join(outDir, 'latest-memes.json'), latestMemes(bundleVersion, topics, candidates));
+  write(path.join(outDir, 'latest-memes.json'), latestMemes(bundleVersion, topics, candidates, previousMemes, bundle.catalog));
   write(path.join(outDir, 'display-captions.json'), captions);
 
   const byLocale = Object.fromEntries(Object.entries(Object.groupBy(candidates, c => c.lang)).map(([l, rows]) => [l, rows.length]));
@@ -203,7 +203,8 @@ async function runHosted({ trial = false } = {}) {
     const base = loadCurrentBundle();
     const now = Date.now();
     const latest = json(path.join(root, 'data/factory/latest-memes.json'));
-    const recent = latest.bundle_version === base.manifest.bundle_version ? latest.memes.map(m => m.term) : [];
+    const previousMemes = latest.bundle_version === base.manifest.bundle_version ? latest.memes : [];
+    const recent = previousMemes.map(m => m.term);
     const config = hash(['biweekly-v2', trial ? 'trial' : 'run', base.id, defaultRouterModel, recent]);
     const book = journal(dir, { id: config, freeInputs: 256, maxUsd: routerRunLimitUsd, deadline: now + 20 * 60000 });
     const auth = await discoverAuth();
@@ -212,7 +213,7 @@ async function runHosted({ trial = false } = {}) {
     const outDir = child(dir, 'proposal-' + randomUUID());
 
     const outcome = await runBiweekly({
-      base, now, recent,
+      base, now, recent, previousMemes,
       existingCaptions: json(path.join(root, 'data/factory/display-captions.json')),
       sourceText: fs.readFileSync(SOURCE, 'utf8'),
       outDir,

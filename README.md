@@ -63,7 +63,7 @@ To keep the catalog current, a [GitHub Actions workflow](.github/workflows/biwee
 
 - **LLM steps (4 stages, capped at USD 2 per run)**: ① extract new meme leads from dated articles, ② draft candidate kaomoji while referencing each article's lead image when available, ③ write blind 4-language descriptions (`ko`, `en`, `ja`, `zh-hans`, with Taiwanese `zh-hant` via OpenCC) and 5-locale tags without seeing the meme title (using a 2-item reject canary on the first sheet), and ④ pick at most one reply per topic.
 - **Deterministic code**: date-filtered RSS/permalink and lead-image collection, single-browser headless Chrome width and `.notdef` pixel measurement, new-item Top-5 search checks + category drop guard using the production ranker and `EmbeddingGemma 2`, single-pass bundle verification, and automatic rollback if post-deploy live smoke checks fail.
-- **Feed and variance tolerance**: feeds have no minimum per-language floor (balanced round-robin up to 24 articles, 12 leads, and 10 accepted replies per locale), so a quiet or changed site never blocks other locales. If nothing clears the checks, the run exits as a clean no-op without deploying or committing. ([Pipeline details](docs/growth.md#hosted-biweekly-updates))
+- **Feed and variance tolerance**: feeds have no minimum per-language floor (balanced round-robin up to 24 articles, 12 leads, and 10 accepted replies per locale, while `latest-memes.json` keeps a rolling window of up to 12 recent memes per locale), so a quiet or changed site never blocks other locales. If nothing clears the checks, the run exits as a clean no-op without deploying or committing. ([Pipeline details](docs/growth.md#hosted-biweekly-updates))
 
 ## CLI
 

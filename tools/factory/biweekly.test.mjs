@@ -6,7 +6,7 @@ import path from 'node:path';
 import { formatTrialSummary, promote, runBiweekly } from './biweekly.mjs';
 import { checkCaptions } from './display-captions.mjs';
 import { fetchArticleImage, hash, journal, Pause } from './biweekly/io.mjs';
-import { draftMemes, drawBiweekly, extractMemes, isSearchableTerm, loadCurrentBundle, MAX_ACCEPTED_PER_LOCALE, newTopics, qualifyBiweekly } from './biweekly/pipeline.mjs';
+import { draftMemes, drawBiweekly, extractMemes, isSearchableTerm, latestMemes, loadCurrentBundle, MAX_ACCEPTED_PER_LOCALE, MAX_LATEST_PER_LOCALE, newTopics, qualifyBiweekly } from './biweekly/pipeline.mjs';
 import { balanceByLocale, collectArticles, extracts } from './biweekly/sources.mjs';
 import { buildDocText, quantizeInt8 } from '../../packages/contract/dist/index.js';
 
@@ -556,6 +556,35 @@ test('S6 category disaster guard blocks catastrophic category_hit_at_5 drops', a
       async texts => texts.map(() => vec2), async () => ({ text: '["D1"]' })),
     /Catastrophic category_hit_at_5 drop/,
   );
+});
+
+test('latestMemes retains rolling previous entries up to MAX_LATEST_PER_LOCALE per locale and filters invalid/duplicate carryover', () => {
+  const mkItem = (id, lang, term) => ({ id, tags: { ko: ['기본'], en: ['base'], ja: ['基本'], 'zh-hans': ['基础'], 'zh-hant': ['基礎'], [lang]: [term] } });
+  const catalog = [
+    mkItem('kao_0001', 'ko', '기존 밈 1'),
+    mkItem('kao_0002', 'ko', '기존 밈 2'),
+    mkItem('kao_0003', 'en', 'Old English'),
+    mkItem('kao_0004', 'ko', '새 밈 1'),
+    mkItem('kao_0005', 'ko', '기존 밈 1'),
+  ];
+  const topics = [{ signal: { id: 's1', lang: 'ko', term: '새 밈 1' } }];
+  const candidates = [{ signal: 's1', item: catalog[3] }];
+  const previous = [
+    { locale: 'ko', term: '새 밈 1', ids: ['kao_0004'] },        // duplicate term -> skipped
+    { locale: 'ko', term: '기존 밈 1', ids: ['kao_0001'] },      // valid carryover
+    { locale: 'ko', term: '삭제된 밈', ids: ['kao_9999'] },      // missing in catalog -> dropped
+    { locale: 'ko', term: '태그 불일치', ids: ['kao_0002'] },    // tag mismatch -> dropped
+    { locale: 'ko', term: '기존 밈 2', ids: ['kao_0002'] },      // exceeds cap=2 for ko -> dropped
+    { locale: 'en', term: 'Old English', ids: ['kao_0003'] },    // quiet locale carryover kept
+  ];
+  const out = latestMemes('2026.12.20.5', topics, candidates, previous, catalog, 2);
+  assert.equal(out.bundle_version, '2026.12.20.5');
+  assert.deepEqual(out.memes, [
+    { locale: 'ko', term: '새 밈 1', ids: ['kao_0004'] },
+    { locale: 'ko', term: '기존 밈 1', ids: ['kao_0001'] },
+    { locale: 'en', term: 'Old English', ids: ['kao_0003'] },
+  ]);
+  assert.equal(MAX_LATEST_PER_LOCALE, 12);
 });
 
 test('loadCurrentBundle verifies the checked-in published bundle without re-scoring 216 golden queries', () => {
