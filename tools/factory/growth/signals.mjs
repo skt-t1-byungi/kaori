@@ -78,6 +78,37 @@ export function sourcesFor(now, extra = [], focus = 'ko-first', term = '') {
     : focus === 'global' || lang === 'ko' || lang === comparison);
 }
 
+const leadImage = ($, baseUrl) => {
+  const baseHref = new URL(baseUrl).href.split('#')[0];
+  const resolve = raw => {
+    const s = raw?.trim();
+    if (!s || s.startsWith('#') || !URL.canParse(s, baseUrl)) return;
+    const u = new URL(s, baseUrl);
+    u.hash = '';
+    if (u.protocol !== 'https:' || u.port || u.username || u.password || u.href === baseHref) return;
+    if (/\.(?:svg|ico)(?:$|\?)/i.test(u.pathname) || /(?:logo|avatar|icon|favicon|badge|profile)/i.test(u.pathname)) return;
+    return u.href;
+  };
+  for (const sel of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+    for (const el of $(sel).toArray()) {
+      const meta = resolve($(el).attr('content'));
+      if (meta) return meta;
+    }
+  }
+  for (const selector of ['article img', 'main img', 'img']) {
+    for (const el of $(selector).toArray()) {
+      const src = resolve($(el).attr('src')) ?? resolve($(el).attr('data-src'));
+      if (src) return src;
+    }
+  }
+  for (const el of $('a[href*="youtube.com/"],iframe[src*="youtube.com/"],a[href*="youtu.be/"]').toArray()) {
+    const href = $(el).attr('href') ?? $(el).attr('src') ?? '';
+    const id = href.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)?.[1];
+    if (id) return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  }
+  return undefined;
+};
+
 // Keep each issue's own date and permalink. Never apply the index date to all stories.
 function datedIndex(url, body, now, days) {
   const rss = rssFeeds.get(url);
@@ -89,12 +120,13 @@ function datedIndex(url, body, now, days) {
     if (!href || !URL.canParse(href, url)) return;
     const link = new URL(href, url);
     if (link.origin !== new URL(url).origin || link.username || link.password) return;
-    let date, text, head;
+    let date, text, head, image;
     if (rss) {
       if (!rss.path.test(link.pathname) || (rss.category && !rss.category.test(node.find('category').text()))) return;
       date = Date.parse(node.find('pubDate').text());
       if (!fresh(date, now, days)) return;
       const html = load(node.find('description').text());
+      image = leadImage(html, link.href);
       html('script,style,iframe,noscript').remove();
       if (url.includes('creatrend')) head = plain(node.find('title').text().split(/ 뜻|&/)[0]);
       text = plain(html.root().text());
@@ -116,7 +148,7 @@ function datedIndex(url, body, now, days) {
     }
     if (fresh(date, now, days) && text) {
       const origin = link.origin + link.pathname;
-      items.set(origin, { url: origin, date, head, text: text.slice(0, rss?.maxChars ?? 400) });
+      items.set(origin, { url: origin, date, head, text: text.slice(0, rss?.maxChars ?? 400), ...image && { image } });
     }
   });
   const pages = [...items.values()];
@@ -148,7 +180,8 @@ export function extracts(lang, url, body, now, days = 28) {
       const article = rows.find(x => x.origin === $(el).find('link').text());
       if (!article || !fresh(article.date, now, days)) return [];
       const html = load($(el).find('content\\:encoded').text());
-      return [{ url: article.origin, date: article.date, text: plain(html('h2,p').text()).slice(0, 5000) }];
+      const image = leadImage(html, article.origin);
+      return [{ url: article.origin, date: article.date, text: plain(html('h2,p').text()).slice(0, 5000), ...image && { image } }];
     });
   }
   const $ = load(body);
@@ -175,6 +208,7 @@ export function extracts(lang, url, body, now, days = 28) {
     }).slice(0, 12);
   }
   const { hostname, pathname } = new URL(url);
+  const image = leadImage($, url);
   if (['zawatto.com', 'vocus.cc', 'dailyview.tw'].includes(hostname)) {
     const date = articleDate($, url);
     if (!fresh(date, now, days)) return [];
@@ -183,7 +217,7 @@ export function extracts(lang, url, body, now, days = 28) {
     const summary = hostname === 'zawatto.com' && $('meta[name="description"]').attr('content');
     const text = plain(summary || article.find('h2,p').map((_, el) => $(el).text()).get().join(' '));
     const roundup = hostname === 'vocus.cc' && article.find('h2').length > 1;
-    return text ? [{ url, date, text: text.slice(0, roundup ? 2000 : 400) }] : [];
+    return text ? [{ url, date, text: text.slice(0, roundup ? 2000 : 400), ...image && { image } }] : [];
   }
   const published = $('meta[property="article:published_time"]').attr('content') ??
     body.match(/"datePublished"\s*:\s*"([^"]+)"/)?.[1];
@@ -219,7 +253,7 @@ export function extracts(lang, url, body, now, days = 28) {
   if (hostname === 'www.geng8.com' && pathname.startsWith('/word/')) {
     const description = $('meta[name="description"]').attr('content');
     const date = Date.parse(published);
-    return fresh(date, now, days) && description ? [{ url, date, text: plain(description).slice(0, 600) }] : [];
+    return fresh(date, now, days) && description ? [{ url, date, text: plain(description).slice(0, 600), ...image && { image } }] : [];
   }
   if (hostname === 'www.kmeme.co.kr' || hostname === 'www.geng8.com') {
     const match = $('title').text().match(/(\d{4})\s*[년年]\s*(\d{1,2})\s*[월月]/);
@@ -227,7 +261,7 @@ export function extracts(lang, url, body, now, days = 28) {
     if (hostname === 'www.geng8.com') text = $('.rk-word').map((_, e) => $(e).text()).get().join(' · ');
     return fresh(date, now, days) && text ? [{ url, date, period: 'month', text: plain(text).slice(0, 4000) }] : [];
   }
-  return fresh(date, now, days) && text ? [{ url, date, text: plain(text).slice(0, 7000) }] : [];
+  return fresh(date, now, days) && text ? [{ url, date, text: plain(text).slice(0, 7000), ...image && { image } }] : [];
 }
 
 // A short-form dictionary and a recent story can name different offshoots

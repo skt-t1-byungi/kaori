@@ -93,6 +93,36 @@ export function currentBaseline() {
   return loadBaseline(published, SOURCE, currentFingerprint());
 }
 
+// Fast loader for biweekly runs: verifies artifact hashes, schemas, and vector row
+// alignment without re-scoring 216 golden queries on the already-published bundle.
+export function loadCurrentBundle(dir = published, file = SOURCE, opts = {}) {
+  const files = names.map(name => bytes(path.join(dir, name)));
+  const hashes = files.map(sha);
+  const { seed, aliases, sourceHash } = readSource(file);
+  const id = catalogFingerprint(hashes, sourceHash);
+  if ('expectedId' in opts) assert.equal(id, opts.expectedId, 'STALE: baseline fingerprint mismatch');
+  const [catalogBytes, vectors, manifestBytes] = files;
+  const manifest = JSON.parse(manifestBytes);
+  ManifestSchema.parse(manifest);
+  const { embedding, artifacts } = manifest;
+  assert.equal(artifacts.source_sha256, sourceHash, 'Stale source');
+  assert.equal(artifacts.vectors_file, names[1]);
+  assert.equal(artifacts.vectors_byte_length, vectors.length);
+  assert.equal(hashes[1], artifacts.vectors_sha256);
+  assert.equal(vectors.length, seed.length * embedding.dims);
+  assert.equal(seed.length, manifest.count);
+  const catalog = display(seed, aliases);
+  assert.equal(hashes[0], artifacts.catalog_sha256);
+  assert.deepEqual(catalog, JSON.parse(catalogBytes));
+  inspectCatalog(catalog);
+  const rows = new Map(seed.map((item, i) => [docKey(item, embedding),
+    vectors.subarray(i * embedding.dims, (i + 1) * embedding.dims)]));
+  const questions = bytes(golden).toString().trim().split(/\r?\n/).map(s => JSON.parse(s));
+  const packed = frozenQuestions(questions, embedding);
+  assert(packed, 'Missing frozen golden query vectors');
+  return { id, manifest, catalog, seed, embedding, rows, aliases, questions, packed, vectors: new Int8Array(vectors) };
+}
+
 // Compare against the exact inputs recorded by an earlier run. Never create the
 // archive or make it the target of currentFingerprint()'s staging check.
 export function snapshotBaseline(dir, expectedId) {
@@ -107,44 +137,23 @@ export function snapshotBaseline(dir, expectedId) {
 }
 
 function loadBaseline(dir, file, expectedId) {
-  const files = names.map(name => bytes(path.join(dir, name)));
-  const hashes = files.map(sha);
-  const { seed, aliases, sourceHash } = readSource(file);
-  const id = catalogFingerprint(hashes, sourceHash);
-  assert.equal(id, expectedId, 'STALE: baseline fingerprint mismatch');
-  const [catalogBytes, vectors, manifestBytes] = files;
-  const manifest = JSON.parse(manifestBytes);
-  ManifestSchema.parse(manifest);
+  const loaded = loadCurrentBundle(dir, file, { expectedId });
   const base = baseline();
-  const { embedding, artifacts } = manifest;
-  assert.equal(artifacts.source_sha256, sourceHash, 'Stale source');
-  assert.deepEqual(embedding, base.embedding, 'Rebuild the frozen question vectors before changing models');
-  assert.equal(artifacts.vectors_file, names[1]);
-  assert.equal(artifacts.vectors_byte_length, vectors.length);
-  assert.equal(hashes[1], artifacts.vectors_sha256);
-  assert.equal(vectors.length, seed.length * embedding.dims);
-  assert.equal(seed.length, manifest.count);
-  const catalog = display(seed, aliases);
-  assert.equal(hashes[0], artifacts.catalog_sha256);
-  assert.deepEqual(catalog, JSON.parse(catalogBytes));
-  inspectCatalog(catalog);
-  const rows = new Map(seed.map((item, i) => [docKey(item, embedding),
-    vectors.subarray(i * embedding.dims, (i + 1) * embedding.dims)]));
-  const bundle = { manifest, catalog, vectors: new Int8Array(vectors) };
-  const { questions, packed } = base;
-  const semantic = evaluate(bundle, questions, packed);
-  const literal = evaluate(bundle, questions, null, 'lexical');
-  assert.deepEqual(semantic.evalScores, manifest.eval_scores, 'Stale evaluation');
+  assert.deepEqual(loaded.embedding, base.embedding, 'Rebuild the frozen question vectors before changing models');
+  const bundle = { manifest: loaded.manifest, catalog: loaded.catalog, vectors: loaded.vectors };
+  const semantic = evaluate(bundle, loaded.questions, loaded.packed);
+  const literal = evaluate(bundle, loaded.questions, null, 'lexical');
+  assert.deepEqual(semantic.evalScores, loaded.manifest.eval_scores, 'Stale evaluation');
   // The benchmark compares against the frozen seed even after multiple
   // releases. Charge earlier MRR losses against the same one-point budget.
   const pressure = {};
   for (const [mode, result] of Object.entries({ semantic, literal })) {
     for (const [field, metric] of [['id', 'mrr_at_10'], ['category', 'category_mrr_at_10']]) {
       const drop = base[mode].evalScores[metric] - result.evalScores[metric];
-      pressure[mode + '-' + field] = Math.max(0, drop) * questions.length;
+      pressure[mode + '-' + field] = Math.max(0, drop) * loaded.questions.length;
     }
   }
-  return { id, manifest, catalog, seed, embedding, rows, aliases, questions, packed, semantic, literal, vectors, pressure };
+  return { ...loaded, semantic, literal, pressure };
 }
 
 export async function assemble(base, seed, aliases, embed) {

@@ -171,7 +171,7 @@ export async function create(scenes, base, ask, { previous, exclude = [], review
   return readDrafts(drafts, base, ask, { previous, exclude, errors });
 }
 
-export async function readDrafts(drafts, base, ask, { previous, exclude = [], errors = [], read = label } = {}) {
+export async function readDrafts(drafts, base, ask, { previous, exclude = [], errors = [], read = (group, catalog, ask) => label(group, catalog, ask), canaryFirst = false } = {}) {
   const earlier = previous?.drafts ?? [];
   const seen = new Set([...exclude.map(exact), ...base.catalog.map(x => exact(x.text)), ...earlier.map(x => exact(x.glyph))]);
   const held = [], ready = [];
@@ -185,16 +185,45 @@ export async function readDrafts(drafts, base, ask, { previous, exclude = [], er
   }
   const chunks = [];
   for (let i = 0; i < ready.length; i += 10) chunks.push(ready.slice(i, i + 10));
+  let canaryVerified = !canaryFirst;
+  let canaryAborted = false;
   async function readSheet(group) {
-    const { png, ...sheet } = await read(group, base.catalog, ask);
-    if (!sheet.error) return [sheet];
+    if (canaryAborted) {
+      return [{ candidates: [], held: group.map(d => ({ key: d.key, text: d.glyph, reason: 'canary-failed' })) }];
+    }
+    const useCanary = !canaryVerified;
+    const { png, ...sheet } = await read(group, base.catalog, ask, useCanary);
+    if (sheet.canaryFailed) {
+      canaryAborted = true;
+      return [sheet];
+    }
+    if (!sheet.error) {
+      if (useCanary) canaryVerified = true;
+      return [sheet];
+    }
     const topics = Map.groupBy(group, d => d.signal);
     if (topics.size === 1) return [sheet];
     const parts = [];
     for (const rows of topics.values()) parts.push(...await readSheet(rows));
     return parts;
   }
-  const sheets = (await mapSheets(chunks, 2, readSheet)).flat();
+  let sheets = [];
+  if (canaryFirst && chunks.length) {
+    // Verify the vision canary sequentially before parallelizing the remaining chunks.
+    let i = 0;
+    while (i < chunks.length && !canaryVerified && !canaryAborted) {
+      sheets.push(...await readSheet(chunks[i++]));
+    }
+    if (canaryAborted) {
+      for (const rest of chunks.slice(i)) {
+        sheets.push({ candidates: [], held: rest.map(d => ({ key: d.key, text: d.glyph, reason: 'canary-failed' })) });
+      }
+    } else if (i < chunks.length) {
+      sheets.push(...(await mapSheets(chunks.slice(i), 2, readSheet)).flat());
+    }
+  } else {
+    sheets = (await mapSheets(chunks, 2, readSheet)).flat();
+  }
   const candidates = [];
   const captions = new Set(previous?.candidates.map(c => c.item.caption.toLowerCase()));
   for (const sheet of sheets) {

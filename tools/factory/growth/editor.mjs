@@ -12,6 +12,7 @@ const proposal = z.strictObject({ draft: string, lead: string, term: string });
 const row = z.strictObject({
   id: string, seen: string, status: z.enum(['ok', 'words', 'unclear', 'weak']),
   category: string.optional(), caption: string.optional(), tags: tags.optional(),
+  displayCaption: z.strictObject({ ja: string, 'zh-hans': string, 'zh-hant': string }).optional(),
 });
 export const schemas = {
   compose: z.strictObject({ items: z.array(idea), aliases: z.array(proposal) }),
@@ -46,9 +47,9 @@ export function resolveIdeas(items, source) {
   });
 }
 
-export function blindSheet(drafts, salt) {
-  const controls = Object.entries(initial.controls).map(([key, expected]) => ({
-    key, expected, glyph: initial.source.find(x => x.id === key).glyph,
+export function blindSheet(drafts, salt, controlKeys = Object.keys(initial.controls)) {
+  const controls = controlKeys.map(key => ({
+    key, expected: initial.controls[key], glyph: initial.source.find(x => x.id === key).glyph,
   }));
   return [...drafts, ...controls].sort((a, b) => hash([salt, a.key]).localeCompare(hash([salt, b.key])))
     .map((x, i) => ({ ...x, id: 'B' + String(i + 1).padStart(2, '0') }));
@@ -60,11 +61,12 @@ function validTags(list) {
     new Set(list.map(normalizeQuery)).size === list.length;
 }
 
-export function judge(sheet, responses, catalog, replay = false) {
+export function judge(sheet, responses, catalog, replay = false, controlKeys = Object.keys(initial.controls)) {
   const { rows } = schemas.finish.parse({ rows: responses });
   matchIds(rows, sheet.map(x => x.id));
   const byId = new Map(rows.map(x => [x.id, x]));
-  for (const [key, expected] of Object.entries(initial.controls)) {
+  for (const key of controlKeys) {
+    const expected = initial.controls[key];
     const glyph = initial.source.find(x => x.id === key).glyph;
     const control = sheet.find(x => replay ? x.glyph === glyph : x.key === key);
     assert(control && control.glyph === glyph && byId.get(control.id).status === expected, 'Blind control failed');
@@ -97,9 +99,9 @@ export function judge(sheet, responses, catalog, replay = false) {
     }
     used.add(exact(text));
     captions.add(r.caption.trim().toLowerCase());
-    candidates.push({ key, blind: id, seen: r.seen, kind, refs, item });
+    candidates.push({ key, blind: id, seen: r.seen, kind, refs, item, ...r.displayCaption && { displayCaption: r.displayCaption } });
   }
-  return { candidates, held, controls: Object.keys(initial.controls).length };
+  return { candidates, held, controls: controlKeys.length };
 }
 
 export function repairRows(rows, requested, reply) {

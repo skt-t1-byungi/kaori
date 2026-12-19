@@ -120,6 +120,38 @@ export function publicReader(remaining, additionalOrigins = []) {
   };
 }
 
+const privateHost = host => {
+  const h = host.toLowerCase().replace(/\.+$/, '');
+  return !h.includes('.') ||
+    /^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|\[|0\.)|\.(?:local|internal|localhost)$/i.test(h) ||
+    /^\d+(?:\.\d+){3}$/.test(h);
+};
+
+// Best-effort safe image fetch for biweekly article lead thumbnails. Never throws.
+export async function fetchArticleImage(address, remaining = () => 10000) {
+  if (!address || !URL.canParse(address)) return null;
+  const url = new URL(address);
+  if (url.protocol !== 'https:' || url.port || url.username || url.password || privateHost(url.hostname)) return null;
+  try {
+    const res = await fetch(url, {
+      redirect: 'error', signal: AbortSignal.timeout(Math.min(10000, remaining())), headers: { 'User-Agent': bot },
+    });
+    if (!res.ok) return null;
+    const type = res.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) return null;
+    const parts = [];
+    let size = 0;
+    for await (const chunk of res.body) {
+      size += chunk.length;
+      if (size > 3_000_000) return null;
+      parts.push(chunk);
+    }
+    return size ? { type, bytes: Buffer.concat(parts) } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function parseFeed(lang, body, address = feeds[lang], selector = selectors[lang]) {
   const url = new URL(address);
   const xml = !selector;

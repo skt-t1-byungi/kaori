@@ -34,6 +34,17 @@ const localTerms = OpenCC.CustomConverter([
   ['眯', '瞇'], ['攥緊', '握緊'], ['攥拳', '握拳'], ['胳膊', '手臂'],
   ['耷拉著', '垂著'], ['耷拉', '下垂'], ['犯困', '打瞌睡'],
 ]);
+const stripQuoteEnd = s => s.trim().replace(/[。．.！!？?]+$/u, '').replace(/^[「『"'“‘]+|[」』"'”’]+$/gu, '').trim().replace(/[。．.！!？?]+$/u, '');
+export function toDisplayCaption(ja, zhHans, zhHant = taiwan(zhHans)) {
+  const cleanJa = stripQuoteEnd(ja).replaceAll(',', '、').replace(/\s+/gu, '');
+  const cleanCn = stripQuoteEnd(zhHans).replaceAll(',', '，').replace(/\s+/gu, '');
+  const cleanTw = stripQuoteEnd(zhHant).replaceAll(',', '，').replace(/\s+/gu, '');
+  return {
+    ja: cleanJa,
+    'zh-hans': cleanCn,
+    'zh-hant': localTerms(cleanTw),
+  };
+}
 const reviewBrief = `Independently proofread every row of kaomoji sticker descriptions for native Japanese, Simplified Chinese and Taiwanese Traditional Chinese readers. Input [number,face,original Korean and English description,ja,zh-Hans,zh-Hant]. Preserve visible details, action and emotion. Fix real errors only: missing or invented key details, unnatural or ungrammatical wording, wrong scripts, mistranslated traditional characters or mainland terms that sound odd in Taiwan. Ignore minor style preferences. Keep natural concise descriptions, not dialogue, tags or usage suggestions. Include kana in Japanese. Only local scripts and commas, no Latin letters, emoji, markup or final punctuation. Return just a JSON array of corrections: [number,ja,zh-Hans,zh-Hant] with complete corrected captions in all 3 languages for each row that needs a fix. Omit good rows. Return [] if already good.\n`;
 
 async function review(batch, drafts, ask) {
@@ -56,6 +67,13 @@ const caption = z.strictObject({
   'zh-hant': chinese,
 });
 
+export function isValidDisplayCaption(entry) {
+  if (!caption.safeParse(entry).success) return false;
+  const { 'zh-hans': cn, 'zh-hant': tw } = entry;
+  return (simplified(cn) === cn || (cn !== tw && simplified(tw) !== tw)) &&
+    (traditional(tw) === tw || (cn !== tw && traditional(cn) !== cn));
+}
+
 export function checkCaptions(items, captions) {
   assert.deepEqual(Object.keys(captions).sort(), items.map(x => x.id).sort(), 'Caption IDs differ from catalog');
   for (const { id } of items) {
@@ -72,11 +90,7 @@ export async function generate(items, existing, ask, jobs = 4) {
   const batches = Array.from({ length: Math.ceil(missing.length / 32) }, (_, i) => missing.slice(i * 32, i * 32 + 32));
   const additions = await mapSheets(batches, jobs, async batch => {
     const rows = await review(batch, await translate(batch, ask), ask);
-    return rows.map(([, ja, cn, tw], i) => [batch[i].id, {
-      ja: ja.replaceAll(',', '、'),
-      'zh-hans': cn.replaceAll(',', '，'),
-      'zh-hant': localTerms(tw.replaceAll(',', '，')),
-    }]);
+    return rows.map(([, ja, cn, tw], i) => [batch[i].id, toDisplayCaption(ja, cn, tw)]);
   });
   const all = { ...existing, ...Object.fromEntries(additions.flat()) };
   const captions = Object.fromEntries(items.map(({ id }) => [id, all[id]]));
