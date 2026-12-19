@@ -39,7 +39,7 @@ jobs:
           ubuntu=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
           sudo apt-get "${ubuntu[@]}" update -qq
           sudo apt-get "${ubuntu[@]}" install -y -qq fonts-noto-cjk fonts-noto-color-emoji
-      - name: Run non-destructive live LLM trial (S1–S6, USD 1 cap)
+      - name: Run non-destructive live LLM trial (S1–S6, USD 2 cap)
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

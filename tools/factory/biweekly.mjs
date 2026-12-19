@@ -75,7 +75,7 @@ export async function promote({ deploy, verify, push, rollback }) {
 // S1–S6 core pipeline, dependency-injectable for offline testing.
 export async function runBiweekly({
   base, now = Date.now(), recent = [], existingCaptions, sourceText, outDir,
-  checkHealth, checkCapacity, collect, ask, embed, browser = withBrowser, fetchImage, remaining = () => 15 * 60000,
+  checkHealth, checkCapacity, collect, ask, embed, browser = withBrowser, fetchImage, remaining = () => 20 * 60000,
 }) {
   if (checkHealth) await checkHealth(base.manifest);
   if (checkCapacity) await checkCapacity();
@@ -205,7 +205,7 @@ async function runHosted({ trial = false } = {}) {
     const latest = json(path.join(root, 'data/factory/latest-memes.json'));
     const recent = latest.bundle_version === base.manifest.bundle_version ? latest.memes.map(m => m.term) : [];
     const config = hash(['biweekly-v2', trial ? 'trial' : 'run', base.id, defaultRouterModel, recent]);
-    const book = journal(dir, { id: config, freeInputs: 256, maxUsd: routerRunLimitUsd, deadline: now + 15 * 60000 });
+    const book = journal(dir, { id: config, freeInputs: 256, maxUsd: routerRunLimitUsd, deadline: now + 20 * 60000 });
     const auth = await discoverAuth();
     const ask = openRouter(process.env.OPENROUTER_API_KEY, defaultRouterModel, book);
     const embed = cloudflare(auth, base.embedding, book);

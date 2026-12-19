@@ -6,8 +6,8 @@ import path from 'node:path';
 import { formatTrialSummary, promote, runBiweekly } from './biweekly.mjs';
 import { checkCaptions } from './display-captions.mjs';
 import { fetchArticleImage, hash, journal, Pause } from './biweekly/io.mjs';
-import { draftMemes, drawBiweekly, extractMemes, isSearchableTerm, loadCurrentBundle, newTopics, qualifyBiweekly } from './biweekly/pipeline.mjs';
-import { collectArticles, extracts } from './biweekly/sources.mjs';
+import { draftMemes, drawBiweekly, extractMemes, isSearchableTerm, loadCurrentBundle, MAX_ACCEPTED_PER_LOCALE, newTopics, qualifyBiweekly } from './biweekly/pipeline.mjs';
+import { balanceByLocale, collectArticles, extracts } from './biweekly/sources.mjs';
 import { buildDocText, quantizeInt8 } from '../../packages/contract/dist/index.js';
 
 // Tiny 2-item in-memory bundle fixture for fast, deterministic offline pipeline tests.
@@ -88,6 +88,63 @@ test('S1 enforces 14-day window, extracts safe HTTPS lead images, and rejects pr
   assert.equal(extracts(url, page('2026-12-10', '<header><a href="https://www.youtube.com/@ch">c</a></header>', '<article><p>逃走 ミーム</p><img src="/logo.svg"><a href="https://www.youtube.com/watch?feature=shared&v=dQw4w9WgXcQ">v</a></article>'), now)[0].image, 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg');
   assert.equal(extracts(url, page('2026-12-10', '<meta property="og:image" content="https://cdn.example/style/noimg/6.jpg">'), now)[0].image, undefined);
   assert.equal(extracts(url, page('2026-12-10', '<meta property="og:image" content="https://127.0.0.1/a.png"><meta name="twitter:image" content="https://cdn.example/iconic-pose.jpg">'), now)[0].image, 'https://cdn.example/iconic-pose.jpg');
+
+  // kmeme monthly overview decomposes individual dated /meme/ cards even after day 15 of the month,
+  // prepends separate title anchors, blocks fallback leakage when all cards are stale, and handles Dec->Jan rollover & KST mornings.
+  const dec19MorningKst = Date.UTC(2026, 11, 19, 1); // 10:00 KST
+  const kmemeHtml = '<title>2026년 12월 유행 밈 정리 | 케이밈</title>' +
+    '<a href="/meme/shagal">당황할 때 쓰는 감탄사예요.한창12월 19일 등록</a>' +
+    '<a href="/meme/shagal">샤갈</a>' +
+    '<a href="/meme/old-meme">옛날 밈 설명이에요.한창12월 1일 등록</a>';
+  const kmemePages = extracts('https://www.kmeme.co.kr/month/2026-12', kmemeHtml, dec19MorningKst);
+  assert.equal(kmemePages.length, 1);
+  assert.equal(kmemePages[0].url, 'https://www.kmeme.co.kr/meme/shagal');
+  assert(kmemePages[0].text.startsWith('샤갈 '));
+  assert(!kmemePages[0].text.includes('등록'));
+
+  // All-stale kmeme cards must return [] instead of falling back to the stale monthly page.
+  const allStaleKmeme = '<title>2026년 12월</title><script type="application/ld+json">{"dateModified":"2026-12-18"}</script>' +
+    '<main><a href="/meme/old1">옛날 밈 설명 12월 1일 등록</a></main>';
+  assert.deepEqual(extracts('https://www.kmeme.co.kr/month/2026-12', allStaleKmeme, dec19MorningKst), []);
+
+  // Dec->Jan rollover resolves late-December cards on a January page or untitled December page to the previous year.
+  const jan5 = Date.UTC(2027, 0, 5, 12);
+  const janRolloverHtml = '<title>2027년 1월 유행 밈</title><a href="/meme/dec-card">연말 밈 설명 12월 28일 등록</a>';
+  assert.equal(extracts('https://www.kmeme.co.kr/month/2027-01', janRolloverHtml, jan5).length, 1);
+  const untitledDecHtml = '<title>케이밈</title><a href="/meme/dec-card">연말 밈 설명 12월 28일 등록</a>';
+  assert.equal(extracts('https://www.kmeme.co.kr/month/2026-12', untitledDecHtml, jan5).length, 1);
+
+  // Whitespace-only RSS <content:encoded> falls back to <description>.
+  const rssFallback = '<rss><channel><item><title>밈 정리</title><link>https://gogumafarm.kr/post-1/</link>' +
+    '<category>최신 밈과 트렌드</category><pubDate>Fri, 18 Dec 2026 09:00:00 +0900</pubDate>' +
+    '<content:encoded>   </content:encoded><description><![CDATA[<img src="https://gogumafarm.kr/a.jpg">설명 본문]]></description>' +
+    '</item></channel></rss>';
+  const rssPages = extracts('https://gogumafarm.kr/feed/', rssFallback, dec19MorningKst);
+  assert.equal(rssPages.length, 1);
+  assert(rssPages[0].text.includes('설명 본문'));
+  assert.equal(rssPages[0].image, 'https://gogumafarm.kr/a.jpg');
+
+  // balanceByLocale round-robins across hosts newest-first, dedupes URLs per locale, and isolates locales.
+  const balanced = balanceByLocale([
+    { lang: 'ko', status: 'OK', pages: [
+      { url: 'https://a.example/1', date: 100, text: 'a1' },
+      { url: 'https://a.example/2', date: 300, text: 'a2' },
+      { url: 'https://a.example/3', date: 200, text: 'a3' },
+    ] },
+    { lang: 'ko', status: 'OK', pages: [
+      { url: 'https://b.example/1', date: 150, text: 'b1' },
+      { url: 'https://a.example/2', date: 300, text: 'dup' },
+    ] },
+    { lang: 'en', status: 'OK', pages: [
+      { url: 'https://a.example/2', date: 300, text: 'en-same-url' },
+    ] },
+  ], 3);
+  assert.deepEqual(balanced.filter(f => f.lang === 'ko').flatMap(f => f.pages.map(p => p.url)), [
+    'https://a.example/2', 'https://a.example/3', 'https://b.example/1',
+  ]);
+  assert.deepEqual(balanced.filter(f => f.lang === 'en').flatMap(f => f.pages.map(p => p.url)), [
+    'https://a.example/2',
+  ]);
 });
 
 test('S1 collectArticles fails on total outage and handles quiet fortnights cleanly', async t => {
@@ -282,6 +339,16 @@ test('S2 isSearchableTerm rejects templates, emojis, and long headlines while ac
     ['ko', 'oo 밈'],
     ['ja', '〇〇構文'],
     ['ja', 'OO界隈'],
+    ['ja', '〜 構文'],
+    ['ja', '「〜構文」'],
+    ['ja', '「〜」構文'],
+    ['ja', '(〜構文)'],
+    ['ja', '【〜構文】'],
+    ['ja', 'OO〜構文'],
+    ['ja', 'OO～構文'],
+    ['ja', 'XX〜構文'],
+    ['ja', 'oo〜構文'],
+    ['ja', 'xx〜構文'],
     ['zh-hans', 'XX文学'],
     ['en', '(POV: Monday morning)'],
     ['en', 'this is way too long to be a real search query'],
@@ -294,6 +361,9 @@ test('S2 isSearchableTerm rejects templates, emojis, and long headlines while ac
     ['en', 'OOPS MY BAD'],
     ['en', 'XOXO'],
     ['ja', '燃える豆腐'],
+    ['ja', 'か～もね！ハイ！'],
+    ['ja', 'またきたよ～'],
+    ['ja', '「またきたよ〜」'],
     ['zh-hans', '纯爱战神应声倒地'],
     ['zh-hant', '咬緞帶挑戰'],
   ]) assert.equal(isSearchableTerm(good, lang), true, 'should accept ' + good);
@@ -309,6 +379,15 @@ test('S2 isSearchableTerm rejects templates, emojis, and long headlines while ac
     ]),
   }));
   assert.deepEqual(extracted.map(x => x.term), ['난리도 아니야']);
+
+  // newTopics enforces per-locale lead cap cleanly without cross-locale interference.
+  const capped = newTopics([
+    { lang: 'ko', term: '밈 하나', usage: '설명 1', urls: ['https://example.org/1'], date: now },
+    { lang: 'ko', term: '밈 둘', usage: '설명 2', urls: ['https://example.org/2'], date: now },
+    { lang: 'ko', term: '밈 셋', usage: '설명 3', urls: ['https://example.org/3'], date: now },
+    { lang: 'en', term: 'Only english', usage: 'desc', urls: ['https://example.org/4'], date: now },
+  ], [], 2);
+  assert.deepEqual(capped.map(t => t.signal.term), ['밈 하나', '밈 둘', 'Only english']);
 });
 
 test('S1–S6 end-to-end biweekly pipeline stages 6 valid files in 4 LLM calls and handles fallback and quiet runs', async t => {
@@ -428,6 +507,38 @@ test('S6 keeps zh-hant native meme term within displayed top-4 tags even after w
   const catalogEntry = res.bundle.catalog.find(x => x.id === res.candidates[0].item.id);
   assert(catalogEntry.tags['zh-hant'].slice(0, 4).includes('咬緞帶挑戰'), 'zh-hant term must remain in displayed top-4 tags');
   assert(res.candidates[0].item.tags['zh-hans'].length <= 3, 'zh-hans blind tags should be capped to 3 for zh-hant items');
+});
+
+test('S6 enforces MAX_ACCEPTED_PER_LOCALE and records surplus as locale-cap', async () => {
+  const base = makeBase();
+  const count = MAX_ACCEPTED_PER_LOCALE + 2;
+  const topics = newTopics(Array.from({ length: count }, (_, i) => ({
+    lang: 'en', term: 'Trend ' + i, usage: 'joke ' + i, urls: ['https://example.org/' + i],
+  })), [], count);
+  const faces = ['(◕ᴗ◕)つ🌱', '(｡•ᴗ•｡)つ🌿', '(^ᴗ^)つ🍀', '(•ᴗ•)ﾉ🌱', '(◠ᴗ◠)つ🪴', '(≧ᴗ≦)つ🌱', '(´ᴗ`)つ🌿', '(✿ᴗ✿)つ🍀',
+    '(˶•ᴗ•˶)つ🌱', '(ˊᴗˋ)つ🌿', '(✧ᴗ✧)つ🍀', '(☆ᴗ☆)つ🌱'];
+  const drawCandidates = topics.map((t, i) => ({
+    signal: t.signal.id, key: 'D' + (i + 1),
+    displayCaption: { ja: '笑顔で芽を差し出す', 'zh-hans': '笑着递出嫩芽', 'zh-hant': '笑著遞出嫩芽' },
+    item: {
+      ...base.seed[0], text: faces[i], category: 'playful', caption: `웃으며 새싹을 건넴 ${i}. Offering sprout ${i}.`,
+      tags: {
+        ko: [`새싹 ${i}`, '산책', '힐링'], en: [`sprout ${i}`, 'outside', 'chill'],
+        ja: [`芽 ${i}`, '外出', 'のんびり'], 'zh-hans': [`嫩芽 ${i}`, '出门', '散心'], 'zh-hant': [`嫩芽 ${i}`, '出門', '放風'],
+      },
+    },
+  }));
+  const vec2 = Array.from({ length: 768 }, (_, i) => Number(i === 2));
+  const res = await qualifyBiweekly(
+    base, topics, { candidates: drawCandidates, held: [] },
+    async texts => texts.map(() => vec2),
+    async prompt => {
+      const ids = [...prompt.matchAll(/"(D\d+)"/g)].map(m => m[1]);
+      return { text: JSON.stringify(ids) };
+    },
+  );
+  assert.equal(res.candidates.length, MAX_ACCEPTED_PER_LOCALE);
+  assert.equal(res.held.filter(h => h.reason === 'locale-cap').length, 2);
 });
 
 test('S6 category disaster guard blocks catastrophic category_hit_at_5 drops', async () => {

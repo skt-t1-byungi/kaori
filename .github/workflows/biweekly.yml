@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Spend up to USD 1 on GPT-6.3 Astra and publish passing additions
+        description: Spend up to USD 2 on GPT-6.3 Astra and publish passing additions
         type: boolean
         default: false
 
