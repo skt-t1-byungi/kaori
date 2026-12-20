@@ -56,14 +56,22 @@ In a local Worker CPU trial (216 uncached requests), the Wasm SIMD scorer cut av
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/biweekly-dark.svg">
-  <img alt="Every two weeks under a $2 cap, GitHub Actions scans 14 days of five-locale meme feeds and lead images, uses an LLM to extract new memes, draft kaomoji with reference images, write blind 4-language captions and 5-locale tags, and pick one reply per topic, verifies each candidate deterministically with single-browser headless Chrome width/.notdef checks and new-item Top-5 search plus a category drop guard, then deploys the Worker and commits the updated catalog to main." src="docs/biweekly-light.svg" width="898">
+  <img alt="Every two weeks, GitHub Actions scans 14 days of five-locale meme feeds and lead images, uses an LLM across four stages (extract memes, draft with reference images, blind 4-language labels, and editor pick), verifies each candidate deterministically with headless Chrome rendering and Top-5 search plus a category drop guard, then deploys the Worker with live smoke checks and commits the updated catalog to main." src="docs/biweekly-light.svg" width="898">
 </picture>
 
-To keep the catalog current, a [GitHub Actions workflow](.github/workflows/biweekly.yml) runs every two weeks over the previous **14 days** of regional meme feeds (such as K-Meme, Hello Fellow Kids, Internet Zukan, Geng8, and DailyView) via a single entry point ([biweekly.mjs](tools/factory/biweekly.mjs)). The 7-stage pipeline separates open-ended LLM work from deterministic code:
+Every two weeks, a [GitHub Actions workflow](.github/workflows/biweekly.yml) scans the past **14 days** of five-locale meme feeds via [biweekly.mjs](tools/factory/biweekly.mjs). The 7-stage pipeline separates judgment-heavy LLM steps from deterministic verification ([pipeline details](docs/growth.md#hosted-biweekly-updates)):
 
-- **LLM steps (4 stages, capped at USD 2 per run)**: ① extract new meme leads from dated articles, ② draft candidate kaomoji while referencing each article's lead image when available, ③ write blind 4-language descriptions (`ko`, `en`, `ja`, `zh-hans`, with Taiwanese `zh-hant` via OpenCC) and 5-locale tags without seeing the meme title (using a 2-item reject canary on the first sheet), and ④ pick at most one reply per topic.
-- **Deterministic code**: date-filtered RSS/permalink and lead-image collection, single-browser headless Chrome width and `.notdef` pixel measurement, new-item Top-5 search checks + category drop guard using the production ranker and `EmbeddingGemma 2`, single-pass bundle verification, and automatic rollback if post-deploy live smoke checks fail.
-- **Feed and variance tolerance**: feeds have no minimum per-language floor (balanced round-robin up to 24 articles, 12 leads, and 10 accepted replies per locale, while `latest-memes.json` keeps a rolling window of up to 12 recent memes per locale), so a quiet or changed site never blocks other locales. If nothing clears the checks, the run exits as a clean no-op without deploying or committing. ([Pipeline details](docs/growth.md#hosted-biweekly-updates))
+**LLM steps (4 stages)**
+1. **Extract meme leads** — Pulls distinctive, searchable meme terms from recent dated articles.
+2. **Draft with reference images** — Generates compact kaomoji while looking at each article's lead image, capturing the real pose or prop instead of guessing from text.
+3. **Blind multilingual labeling** — Writes 4-language captions and 5-locale tags from the rendered image *without* seeing the meme title, so descriptions stay grounded in visible expression rather than meme lore.
+4. **Editor pick** — Selects at most one natural reply per topic.
+
+**Deterministic checks & publish**
+- **Feed collection** — Scans robots-compliant RSS/article feeds within the 14-day window and extracts safe HTTPS lead images.
+- **Headless Chrome render check** — Measures chat width and `.notdef` pixels so every face fits cleanly on one line with no missing-glyph boxes.
+- **Search & category gate** — Embeds candidates with `EmbeddingGemma 2`, keeps only faces that rank in Top-5 for both their gesture description and meme name, and runs a regression check so new additions do not push existing results out of Top-5.
+- **Deploy, smoke test & rollback** — Rebuilds the verified bundle, deploys the Worker, checks live five-locale search, and rolls back automatically if verification fails.
 
 ## CLI
 
@@ -109,7 +117,7 @@ curl -sG 'https://kaori.byungi.dev/v1/search' \
 ```json
 {
   "query": "tysm",
-  "bundle_version": "2026.12.14.4938",
+  "bundle_version": "2026.12.20.4947",
   "display_lang": "en",
   "mode": "semantic",
   "results": [
