@@ -1,13 +1,19 @@
 import { z } from 'zod';
+import { BROWSE_PAGE_SIZE, CATEGORY_LABELS, STYLE_LABELS, TAXONOMY_VERSION, TOPIC_LABELS } from './display.js';
 import { SEARCH_MODES } from './search-client.js';
 import { QUANTIZATION_SCALE } from './quantization.js';
 
 export const CONTRACT_SCHEMA_VERSION = '1.0.0' as const;
 export const MAX_CHAT_WIDTH_PX = 220 as const;
 
-// Loose, data-driven identifiers — taxonomy and ID format live in catalog data, not rigid enums.
+// Existing v1 search results and unannotated bundles allow custom category IDs.
 export const CategorySchema = z.string().trim().min(1).max(32);
 export type Category = z.infer<typeof CategorySchema>;
+const keys = <T extends object>(labels: T) => z.enum(Object.keys(labels) as Array<keyof T & string>);
+const BrowseCategorySchema = keys(CATEGORY_LABELS.ko);
+const BrowseTopicSchema = keys(TOPIC_LABELS.ko);
+const BrowseStyleSchema = keys(STYLE_LABELS.ko);
+const unique = (values: string[]) => values.length === new Set(values).size;
 
 export const ItemIdSchema = z.string().trim().min(1).max(64);
 export const TagsMapSchema = z
@@ -22,6 +28,8 @@ export const CatalogItemSchema = z.object({
   id: ItemIdSchema,
   text: z.string().min(1).max(64),
   category: CategorySchema,
+  topics: z.array(BrowseTopicSchema).refine(unique, 'Duplicate topic').optional(),
+  styles: z.array(BrowseStyleSchema.extract(['multi', 'decorated'])).refine(unique, 'Duplicate style').optional(),
   tags: TagsMapSchema,
   caption: z.string().min(8).max(320),
   traits: z.object({
@@ -31,13 +39,18 @@ export const CatalogItemSchema = z.object({
     chat_width_px: z.number().int().min(1).max(MAX_CHAT_WIDTH_PX),
   }),
   source: z.string().trim().min(1).max(32),
-});
+}).refine(item => (item.topics === undefined) === (item.styles === undefined), 'Provide both topics and styles')
+  .refine(item => !item.topics || Object.hasOwn(CATEGORY_LABELS.ko, item.category), 'Unknown browse category');
 export type CatalogItem = z.infer<typeof CatalogItemSchema>;
 
-export const CatalogSchema = z.array(CatalogItemSchema).min(1);
+export const CatalogSchema = z.array(CatalogItemSchema).min(1).refine(
+  rows => rows.every(row => !!row.topics === !!rows[0]?.topics),
+  'Mixed annotated and legacy catalog items',
+);
 
 export const ManifestSchema = z.object({
   schema_version: z.literal(CONTRACT_SCHEMA_VERSION),
+  taxonomy_version: z.literal(TAXONOMY_VERSION).optional(),
   bundle_version: z.string().regex(/^\d{4}\.\d{2}\.\d{2}(\.\d+)?$/),
   count: z.number().int().positive(),
   embedding: z.object({
@@ -111,6 +124,38 @@ export const SearchResponseSchema = z.object({
 });
 export type SearchResponse = z.infer<typeof SearchResponseSchema>;
 
+export type BrowseOption<Key extends string = string> = {
+  key: Key; label: string; description: string; example?: string; count: number;
+};
+const count = z.number().int().nonnegative();
+const distinctKeys = (rows: BrowseOption[]) => unique(rows.map(row => row.key));
+const options = <Key extends z.ZodType<string>>(key: Key) => z.array(z.object({
+  key, label: z.string().min(1), description: z.string().min(1), example: z.string().min(1).optional(), count,
+}));
+export const CategoriesResponseSchema = z.object({
+  bundle_version: z.string(),
+  taxonomy_version: z.literal(TAXONOMY_VERSION),
+  display_lang: keys(CATEGORY_LABELS),
+  total: count,
+  category_total: count,
+  topic_total: count,
+  style_total: count,
+  categories: options(BrowseCategorySchema).length(BrowseCategorySchema.options.length).refine(distinctKeys),
+  topics: options(BrowseTopicSchema).length(BrowseTopicSchema.options.length).refine(distinctKeys),
+  styles: options(BrowseStyleSchema).length(BrowseStyleSchema.options.length).refine(distinctKeys),
+});
+export type CategoriesResponse = z.infer<typeof CategoriesResponseSchema>;
+
+export const BrowseResponseSchema = CategoriesResponseSchema.extend({
+  mode: SearchModeSchema,
+  page: z.number().int().positive(),
+  page_size: z.literal(BROWSE_PAGE_SIZE),
+  prev: z.string().min(1).optional(),
+  next: z.string().min(1).optional(),
+  results: z.array(SearchResultItemSchema).max(BROWSE_PAGE_SIZE),
+});
+export type BrowseResponse = z.infer<typeof BrowseResponseSchema>;
+
 /** Ready to render: the Worker decides the page size, grouping, titles and where the list ends. */
 export const RaycastResponseSchema = z.object({
   mode: SearchModeSchema,
@@ -138,3 +183,12 @@ export const CopyEventSchema = z.object({
   mode: SearchModeSchema.optional().default('semantic'),
 });
 export type CopyEvent = z.infer<typeof CopyEventSchema>;
+
+export const BrowseCopyEventSchema = z.strictObject({
+  surface: z.literal('browse'),
+  id: ItemIdSchema,
+  mode: SearchModeSchema,
+  page: z.number().int().positive(),
+  position: z.number().int().min(1).max(BROWSE_PAGE_SIZE),
+});
+export type BrowseCopyEvent = z.infer<typeof BrowseCopyEventSchema>;

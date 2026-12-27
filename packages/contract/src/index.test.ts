@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { copyEventBody } from './client.js';
 import {
+  BrowseCopyEventSchema,
+  CATEGORY_DESCRIPTIONS,
+  CATEGORY_LABELS,
   CatalogItemSchema,
+  CatalogSchema,
   ManifestSchema,
+  STYLE_DESCRIPTIONS,
+  STYLE_LABELS,
+  TOPIC_DESCRIPTIONS,
+  TOPIC_LABELS,
   boundedUncacheableQuery,
   buildDocText,
   checkKaomojiHygiene,
@@ -32,6 +41,53 @@ const sampleItem: CatalogItem = {
   traits: { has_emoji: false, rich_unicode: false, display_cells: 9, chat_width_px: 90 },
   source: 'wave0a_keep',
 };
+
+describe('browse contract', () => {
+  it('defines the same 41 options with distinct names and explanations in five languages', () => {
+    for (const [labels, descriptions, count] of [
+      [CATEGORY_LABELS, CATEGORY_DESCRIPTIONS, 24],
+      [TOPIC_LABELS, TOPIC_DESCRIPTIONS, 12],
+      [STYLE_LABELS, STYLE_DESCRIPTIONS, 5],
+    ] as const) {
+      for (const lang of ['ko', 'en', 'ja', 'zh-hans', 'zh-hant'] as const) {
+        expect(Object.keys(labels[lang])).toEqual(Object.keys(labels.ko));
+        expect(Object.keys(descriptions[lang])).toEqual(Object.keys(labels.ko));
+        for (const map of [labels, descriptions]) {
+          const texts = Object.values(map[lang]).map(text => text.trim());
+          expect(new Set(texts).size).toBe(count);
+          expect(texts).not.toContain('');
+        }
+      }
+    }
+    expect(CATEGORY_LABELS.en.embarrassed).toBe('flustered');
+  });
+
+  it('distinguishes an empty decision from missing annotations and rejects invalid keys or duplicates', () => {
+    const annotated = { ...sampleItem, topics: [], styles: [] };
+    expect(CatalogItemSchema.parse(annotated)).toEqual(annotated);
+    expect(CatalogSchema.safeParse([sampleItem, annotated]).success).toBe(false);
+    for (const patch of [
+      { topics: undefined }, { styles: undefined }, { category: '__proto__' }, { category: 'cozy' },
+      { topics: ['animal', 'animal'] }, { topics: ['other'] }, { styles: ['plain'] },
+      { styles: ['short'] }, { styles: ['emoji'] }, { styles: ['multi', 'multi'] },
+    ]) expect(CatalogItemSchema.safeParse({ ...annotated, ...patch }).success).toBe(false);
+    const rich = { ...sampleItem, category: 'comfort', topics: ['animal', 'interaction'], styles: ['multi', 'decorated'] };
+    expect(CatalogItemSchema.parse(rich)).toEqual(rich);
+    expect(buildDocText(rich)).toBe(buildDocText(sampleItem));
+  });
+
+  it('keeps page and position separate and never serializes free text for browse copies', () => {
+    const copy = { surface: 'browse', id: sampleItem.id, page: 80, position: 12, mode: 'lexical-fallback' } as const;
+    const extra = { ...copy, query: 'private words', rank: 960 };
+    expect(JSON.parse(copyEventBody(extra))).toEqual(copy);
+    expect(BrowseCopyEventSchema.safeParse(extra).success).toBe(false);
+    for (const patch of [{ page: 0 }, { position: 13 }, { position: 0 }, { page: 1.5 }]) {
+      expect(BrowseCopyEventSchema.safeParse({ ...copy, ...patch }).success).toBe(false);
+    }
+    const legacy = { query: 'THanks', id: sampleItem.id, rank: 960, mode: 'semantic' } as const;
+    expect(JSON.parse(copyEventBody(legacy))).toEqual({ ...legacy, rank: 50, query: 'thanks' });
+  });
+});
 
 describe('quantization contract', () => {
   it('L2-normalizes and quantizes to int8 with near-1.0 self-similarity', () => {

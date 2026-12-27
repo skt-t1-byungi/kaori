@@ -619,6 +619,28 @@ test('loadCurrentBundle verifies the checked-in published bundle without re-scor
   assert.equal(loaded.vectors.length, loaded.manifest.count * loaded.embedding.dims);
 });
 
+test('a missing or incompatible baseline cannot silently disable the next category check', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-baseline-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const published = path.resolve(import.meta.dirname, '../../data/published');
+  for (const name of ['catalog.json', 'vectors_int8.bin']) {
+    fs.copyFileSync(path.join(published, name), path.join(dir, name));
+  }
+  const manifest = JSON.parse(fs.readFileSync(path.join(published, 'manifest.json')));
+  for (const [change, message] of [
+    [{ category_hit_at_5: undefined }, /Missing category scores/],
+    [{ category_mrr_at_10: undefined }, /Missing category scores/],
+    [{ scope: 'unscored' }, /Wrong evaluation scope/],
+    [{ protocol_sha256: '0'.repeat(64) }, /Wrong evaluation protocol/],
+    [{ eval_set_size: 0 }, /Wrong evaluation set size/],
+    [{ eval_set_sha256: '0'.repeat(64) }, /matching category rubric/],
+  ]) {
+    const copy = { ...manifest, eval_scores: { ...manifest.eval_scores, ...change } };
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(copy));
+    assert.throws(() => loadCurrentBundle(dir), message);
+  }
+});
+
 test('journal enforces budget caps and locks out replays after an uncertain request failure', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kaori-journal-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -628,4 +650,35 @@ test('journal enforces budget caps and locks out replays after an uncertain requ
   await assert.rejects(book.request(['k2'], { maximum: 0.3 }, async () => ({ result: 'x', usd: 0.1 })), err => err instanceof Pause && err.message === 'BUDGET');
   await assert.rejects(book.request(['k3'], { maximum: 0.1 }, async () => { throw new Error('boom'); }), err => err instanceof Pause && err.message === 'UNKNOWN');
   await assert.rejects(book.request(['k3'], { maximum: 0.1 }, async () => ({ result: 'never', usd: 0 })), err => err instanceof Pause && err.message === 'UNKNOWN');
+});
+
+test('browse bundles require a valid blind topic and style decision before adding the verified meme topic', async () => {
+  const base = makeBase();
+  base.manifest.taxonomy_version = '1';
+  for (const row of base.catalog) Object.assign(row, { topics: [], styles: [] });
+  const topics = [{ signal: { id: 'test' }, faces: ['(◕ᴗ◕)つ🍰'] }];
+  for (const [extra, accept] of [
+    [[['food'], ['decorated']], true], [[[], []], true], [[], false], [[['food']], false],
+    [[['meme'], []], false], [[['invented'], []], false], [[[], ['plain']], false],
+    [[['food', 'food'], []], false], [[[], ['multi', 'multi']], false],
+  ]) {
+    let sheet;
+    const { candidates, held } = await drawBiweekly(topics, base, async prompt => {
+      assert.match(prompt, /\[topics\],\[styles\]/);
+      return { text: JSON.stringify(sheet.map(row => row.expected ? [row.id, row.expected] : [
+        row.id, 'ok', '케이크를 건네며 축하함', 'Offering cake to celebrate', 'ケーキでお祝いする', '送上蛋糕祝贺', 'celebration',
+        ['케이크 선물', '생일 축하'], ['cake for you', 'happy birthday'], ['お誕生日', 'お祝い'],
+        ['生日蛋糕', '恭喜'], ['生日蛋糕', '祝賀'], ...extra,
+      ])) };
+    }, async rows => {
+      sheet = rows;
+      return { measured: rows.map(r => ({ ...r, px: 80, ok: true })), png: Buffer.from('sheet') };
+    });
+    assert.equal(candidates.length, Number(accept));
+    assert.equal(held.length, Number(!accept));
+    if (accept) {
+      assert.deepEqual(candidates[0].item.topics, [...extra[0], 'meme']);
+      assert.deepEqual(candidates[0].item.styles, extra[1]);
+    }
+  }
 });

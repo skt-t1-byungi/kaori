@@ -12,6 +12,8 @@
  */
 
 import crypto from 'node:crypto';
+import categoryIntents from './fixtures/category-intents-v1.json' with { type: 'json' };
+import reference from './fixtures/seed-manifest.json' with { type: 'json' };
 import { checkRegression } from './eval-gate.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,10 +46,9 @@ const digest = (input) => crypto.createHash('sha256').update(input).digest('hex'
 // checked-in int8 queries make release checks independent of credentials.
 export function frozenQuestions(queries, embedding) {
   const dir = path.join(import.meta.dirname, 'fixtures');
-  const ref = JSON.parse(fs.readFileSync(path.join(dir, 'seed-manifest.json')));
-  if (digest(JSON.stringify(queries)) !== ref.eval_scores.eval_set_sha256 ||
-      ['model', 'input_field', 'query_instruction', 'dims', 'raw_dims'].some(k => embedding[k] !== ref.embedding[k]) ||
-      JSON.stringify(embedding.quantization) !== JSON.stringify(ref.embedding.quantization)) return null;
+  if (digest(JSON.stringify(queries)) !== reference.eval_scores.eval_set_sha256 ||
+      ['model', 'input_field', 'query_instruction', 'dims', 'raw_dims'].some(k => embedding[k] !== reference.embedding[k]) ||
+      JSON.stringify(embedding.quantization) !== JSON.stringify(reference.embedding.quantization)) return null;
   const raw = fs.readFileSync(path.join(dir, 'questions.int8'));
   if (digest(raw) !== '627c3d400f3d2e6ccd74c3a7c8bde7d0dab2dd308d89283a19f1f4351fca9425' ||
       raw.length !== queries.length * embedding.dims) throw new Error('Invalid frozen query vectors');
@@ -58,8 +59,19 @@ export function protocol(embedding, mode) {
   return digest(JSON.stringify({ version: 1, mode, embedding }));
 }
 
+// Keep frozen texts, ID answers, order and query vectors intact. Only the
+// category rubric changes. Hash the effective rubric so the gate cannot
+// compare scores across category systems or override a custom question set.
+export function scoringQuestions(queries, taxonomy) {
+  if (taxonomy !== '1' || digest(JSON.stringify(queries)) !== reference.eval_scores.eval_set_sha256) return queries;
+  return queries.map(q => Object.hasOwn(categoryIntents, q.id)
+    ? { ...q, gold_categories: categoryIntents[q.id] }
+    : q);
+}
+
 export function evaluate(bundle, queries, packed, mode = 'semantic') {
   const { catalog, manifest: { embedding } } = bundle;
+  queries = scoringQuestions(queries, bundle.manifest.taxonomy_version);
   const rankings = queries.map(({ query, lang }, i) => {
     const q = normalizeQuery(query);
     return mode === 'semantic' ? rankPacked(bundle, packed[i], 10, lang, q) : rankLexicalFallback(bundle, q, 10, lang);

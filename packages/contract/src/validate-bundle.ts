@@ -64,6 +64,7 @@ const seenNorm = new Set<string>();
 const seenCaptions = new Set<string>();
 
 for (const item of catalog) {
+  check(!!manifest.taxonomy_version === !!item.topics, `${item.id}: taxonomy_version and browse annotations must be present together`);
   check(!seenIds.has(item.id), `Duplicate id: ${item.id}`);
   seenIds.add(item.id);
   check(!seenExact.has(item.text), `Duplicate exact text (${item.id}): ${item.text}`);

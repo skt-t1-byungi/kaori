@@ -21,6 +21,7 @@ import path from 'node:path';
 import { discoverAuth, embedBatch } from './embeddings.mjs';
 import * as OpenCC from 'opencc-js/cn2t';
 import { QUANTIZATION_SCALE, buildDocText, quantizeInt8 } from '../../packages/contract/dist/quantization.js';
+import { TAXONOMY_VERSION } from '../../packages/contract/dist/display.js';
 
 const PRESETS = {
   'embeddinggemma-2': {
@@ -175,6 +176,7 @@ export async function buildBundle({ input = arg('seed') ?? SOURCE, output = arg(
 
   const metadata = {
     schema_version: '1.0.0',
+    ...(catalog[0]?.topics && { taxonomy_version: TAXONOMY_VERSION }),
     bundle_version: bundleVersion,
     count: catalog.length,
     embedding: {
