@@ -1,4 +1,7 @@
-import { scrubTelemetryQuery, type SearchMode } from '@kaori/contract';
+import {
+  scrubTelemetryQuery, type BrowseCategory, type BrowseCopyEvent, type BrowseStyle, type BrowseTopic,
+  type DisplayLocale, type SearchMode,
+} from '@kaori/contract';
 
 export type StatusBucket = 'zero_hit' | 'low_score' | 'ok';
 
@@ -44,6 +47,17 @@ export interface CopyTelemetryInput {
   query: string;
   mode: SearchMode;
   bundleVersion: string;
+}
+
+interface BrowseView {
+  lang: DisplayLocale;
+  category?: BrowseCategory;
+  topic?: BrowseTopic;
+  styles: BrowseStyle[];
+  mode: SearchMode;
+  page: number;
+  total: number;
+  entry: boolean;
 }
 
 export const classifyStatusBucket = (
@@ -121,5 +135,30 @@ export async function recordCopyEvent(
     `INSERT INTO copy_events (kaomoji_id, rank, query, mode, bundle_version, created_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6)`,
     [input.id, input.rank, scrubbed, input.mode, input.bundleVersion, new Date().toISOString()],
+  );
+}
+
+/** Browse has no free-text field. Each copy goes to this stream or the original one, never both. */
+export async function recordBrowseEvent(
+  env: TelemetryEnv | undefined,
+  input: (BrowseView | BrowseCopyEvent) & { bundleVersion: string },
+): Promise<void> {
+  if (!env?.TELEMETRY && !env?.TELEMETRY_DB) return;
+  const { bundleVersion, mode, page } = input;
+  const copy = 'surface' in input ? input : undefined;
+  const view = 'lang' in input ? input : undefined;
+  const kind = copy ? 'copy' : view?.entry ? 'entry' : 'view';
+  const fields = [view?.lang, view?.category, view?.topic, view?.styles.join(','), copy?.id].map(v => v ?? null);
+  await emit(
+    env,
+    {
+      blobs: ['browse', kind, bundleVersion, mode, ...fields],
+      doubles: [page, view?.total ?? 0, copy?.position ?? 0],
+      indexes: ['browse_' + kind],
+    },
+    `INSERT INTO browse_events
+      (kind, bundle_version, mode, lang, category, topic, styles, kaomoji_id, page, total, position, created_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`,
+    [kind, bundleVersion, mode, ...fields, page, view?.total ?? null, copy?.position ?? null, new Date().toISOString()],
   );
 }

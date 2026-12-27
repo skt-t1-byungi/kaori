@@ -1,6 +1,9 @@
 import {
+  BROWSE_PAGE_SIZE,
+  BrowseCopyEventSchema,
   CopyEventSchema,
   HealthResponseSchema,
+  TAXONOMY_VERSION,
   normalizeQuery,
   quantizeInt8,
   scrubTelemetryQuery,
@@ -10,6 +13,7 @@ import {
 } from '@kaori/contract';
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
+import { createBrowse } from './browse.js';
 import {
   DEFAULT_LRU_MAX_ENTRIES,
   DEFAULT_LRU_TTL_MS,
@@ -35,7 +39,7 @@ import {
   type KaoriBundle,
   type SearchLang,
 } from './search.js';
-import { recordCopyEvent, recordSearchEvent, type TelemetryEnv } from './telemetry.js';
+import { recordBrowseEvent, recordCopyEvent, recordSearchEvent, type TelemetryEnv } from './telemetry.js';
 
 export interface AiBinding {
   run(model: string, input: Record<string, unknown>): Promise<unknown>;
@@ -107,6 +111,7 @@ const hasAiBinding = (env: KaoriEnv | undefined): env is KaoriEnv & { AI: AiBind
   typeof env?.AI?.run === 'function';
 
 const allowsTelemetry = (c: AppContext) =>
+  !c.req.queries('dnt')?.includes('1') &&
   !['DNT', 'Sec-GPC'].some(name => c.req.header(name)?.split(',').some(value => value.trim() === '1'));
 
 async function within<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -130,6 +135,7 @@ export function createApp(
   const edgeCacheMaxAgeSec = Math.max(1, Math.floor(lruTtlMs / 1000));
   const bundleVersion = bundle.manifest.bundle_version;
   searchIndex(bundle.catalog);
+  const browse = bundle.manifest.taxonomy_version === TAXONOMY_VERSION ? createBrowse(bundle) : undefined;
   const catalogIds = new Set(bundle.catalog.map((item) => item.id));
 
   // Share only the query vector. Ranking it is cheap, so headers, locale, result
@@ -173,6 +179,38 @@ export function createApp(
       }),
     );
 
+  const withVector = async <T>(c: AppContext, rawQuery: string, q: string, rank: (packed: Int8Array) => T) => {
+    if (!q || scrubTelemetryQuery(rawQuery) === null) return;
+    const edgeReq = buildEdgeCacheRequest(c.req.url, bundleVersion, q);
+
+    let vector = lru.get(q);
+    if (!vector) {
+      const hit = await matchEdgeCache(edgeReq, dims);
+      // Another request may have started the same calculation during the edge lookup.
+      vector = lru.get(q);
+      if (hit && !vector) {
+        vector = Promise.resolve(hit);
+        lru.set(q, vector);
+      }
+    }
+
+    const cacheHit = !!vector;
+    if (!vector && hasAiBinding(c.env) && missLimiter.consume(getClientIp(c.req.raw.headers))) {
+      vector = embed(c.env.AI, q);
+      lru.set(q, vector);
+    }
+    if (vector) {
+      try {
+        const packed = await within(vector, opts.aiTimeoutMs ?? 5000);
+        const value = rank(packed);
+        if (!cacheHit) safeWaitUntil(c, putEdgeCache(edgeReq, packed, edgeCacheMaxAgeSec));
+        return { value, cacheHit };
+      } catch {
+        lru.deleteIfSame(q, vector);
+      }
+    }
+  };
+
   const executeSearch = async (
     c: AppContext,
     rawQuery: string,
@@ -200,40 +238,12 @@ export function createApp(
       };
     }
 
-    // Skip shared caching, telemetry and Workers AI when the input filter flags a query.
-    const cacheable = scrubTelemetryQuery(rawQuery) !== null;
-    const edgeReq = cacheable && !lexicalOnly ? buildEdgeCacheRequest(c.req.url, bundleVersion, q) : null;
-
-    let vector = edgeReq ? lru.get(q) : undefined;
-    if (edgeReq && !vector) {
-      const hit = await matchEdgeCache(edgeReq, dims);
-      // Another request may have started the same calculation during the edge lookup.
-      vector = lru.get(q);
-      if (hit && !vector) {
-        vector = Promise.resolve(hit);
-        lru.set(q, vector);
-      }
-    }
-
-    const cacheHit = !!vector;
-    if (!vector && edgeReq && hasAiBinding(c.env) && missLimiter.consume(getClientIp(c.req.raw.headers))) {
-      vector = embed(c.env.AI, q);
-      lru.set(q, vector);
-    }
-    if (vector) {
-      try {
-        const packed = await within(vector, opts.aiTimeoutMs ?? 5000);
-        const payload: SearchResponse = {
-          ...base,
-          mode: 'semantic',
-          results: rankPacked(bundle, packed, limit, display, q),
-        };
-        if (edgeReq && !cacheHit) safeWaitUntil(c, putEdgeCache(edgeReq, packed, edgeCacheMaxAgeSec));
-        logSearch(c, rawQuery, lang, payload, cacheHit, startedAt);
-        return { payload, cacheHit, cacheable: true };
-      } catch {
-        lru.deleteIfSame(q, vector);
-      }
+    const ranked = lexicalOnly ? undefined : await withVector(c, rawQuery, q, packed => rankPacked(bundle, packed, limit, display, q));
+    if (ranked) {
+      const { value: results, cacheHit } = ranked;
+      const payload: SearchResponse = { ...base, mode: 'semantic', results };
+      logSearch(c, rawQuery, lang, payload, cacheHit, startedAt);
+      return { payload, cacheHit, cacheable: true };
     }
 
     const fallback: SearchResponse = {
@@ -279,6 +289,24 @@ export function createApp(
     setSearchHeaders(c, search);
     return c.json(search.payload, 200);
   });
+
+  for (const path of ['/v1/categories', '/v1/browse']) {
+    app.get(path, async c => {
+      // Only the vector is shared. A response carries language, filters and version-specific cursors.
+      c.header('Cache-Control', 'no-store');
+      c.header('X-Kaori-Bundle', bundleVersion);
+      if (!browse) return c.json({ error: 'Catalog does not support browsing' }, 503);
+      const params = new URL(c.req.url).searchParams;
+      const result = await browse(params, path === '/v1/categories', (raw, q, rank) => withVector(c, raw, q, rank));
+      if (result.status !== 200) return c.json({ error: result.error }, result.status);
+      c.header('X-Cache', result.cacheHit ? 'HIT' : 'MISS');
+      c.header('X-Kaori-Mode', result.mode);
+      if (c.req.method === 'GET' && 'event' in result && result.event && allowsTelemetry(c)) {
+        safeWaitUntil(c, recordBrowseEvent(c.env, result.event));
+      }
+      return c.json(result.payload, 200);
+    });
+  }
 
   // Extension updates wait for Store review, so page size, grouping, titles and the end of the list are decided here.
   // The header is not a secret. Leaving it out of the CORS list keeps other sites' pages from using this route.
@@ -343,7 +371,9 @@ export function createApp(
       return c.json({ error: 'Invalid JSON body' }, 400);
     }
 
-    const parsed = CopyEventSchema.safeParse(rawBody);
+    const schema = rawBody && typeof rawBody === 'object' && 'surface' in rawBody
+      ? BrowseCopyEventSchema : CopyEventSchema;
+    const parsed = schema.safeParse(rawBody);
     if (!parsed.success) {
       return c.json({ error: 'Invalid copy event payload', issues: parsed.error.issues }, 400);
     }
@@ -351,7 +381,16 @@ export function createApp(
       return c.json({ error: `Unknown kaomoji id "${parsed.data.id}"` }, 400);
     }
 
-    if (allowsTelemetry(c)) safeWaitUntil(c, recordCopyEvent(c.env, { ...parsed.data, bundleVersion }));
+    if ('surface' in parsed.data) {
+      if (!browse) return c.json({ error: 'Catalog does not support browsing' }, 503);
+      const { page, position } = parsed.data;
+      if ((page - 1) * BROWSE_PAGE_SIZE + position > bundle.catalog.length) {
+        return c.json({ error: 'Invalid browse position' }, 400);
+      }
+      if (allowsTelemetry(c)) safeWaitUntil(c, recordBrowseEvent(c.env, { ...parsed.data, bundleVersion }));
+    } else if (allowsTelemetry(c)) {
+      safeWaitUntil(c, recordCopyEvent(c.env, { ...parsed.data, bundleVersion }));
+    }
     c.header('X-Kaori-Bundle', bundleVersion);
     return c.body(null, 204);
   });
