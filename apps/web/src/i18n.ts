@@ -129,10 +129,10 @@ export const COPY: Record<Locale, LocaleCopy> = {
         query: '퇴근하고 싶다',
         flags: '-n 4',
         rows: [
-          { text: 'ᕕ( ᐛ )ᕗ', category: 'work', tags: ['퇴근 런', '해방', '신나게 이탈'] },
+          { text: 'ᕕ( ᐛ )ᕗ', category: 'happy', tags: ['퇴근 런', '해방', '신나게 이탈'] },
           { text: '(´ー`)…', category: 'blank', tags: ['해탈', '현타', '멍때림'] },
           { text: '┐(￣ヘ￣;)┌ 💀', category: 'tired', tags: ['좀비', '과로', '영혼 가출'] },
-          { text: '（×﹏×）🙏', category: 'work', tags: ['야근', '멘붕', '장애'] },
+          { text: '（×﹏×）🙏', category: 'begging', tags: ['야근', '멘붕', '장애'] },
         ],
         oneQuery: '笑顔だけど内心ブチギレ',
         one: '(◡‿◡)💢',
@@ -153,7 +153,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     footerStatus: '서비스 상태 ↗',
     credits: '데이터 출처',
     privacy: '검색어와 개인정보',
-    dataUse: '검색어는 Kaori 서버로 전송되며 의미 검색에 Cloudflare Workers AI를 사용합니다. 검색 품질을 확인하기 위해 검색어와 복사한 항목의 ID를 기록할 수 있습니다. 브라우저에서 DNT 또는 GPC를 켜면 이 통계에서 제외됩니다. 개인정보와 비밀번호는 입력하지 마세요.',
+    dataUse: '검색어는 Kaori 서버로 전송되며 의미 검색에 Cloudflare Workers AI를 사용합니다. 검색 품질을 확인하기 위해 일반 검색어와 복사한 항목의 ID를 기록할 수 있습니다. 둘러보기 통계에는 검색어를 저장하지 않습니다. 브라우저에서 DNT 또는 GPC를 켜면 이 통계에서 제외됩니다. 개인정보와 비밀번호는 입력하지 마세요.',
   },
   en: {
     title: 'kaori — type the mood, get the kaomoji',
@@ -205,16 +205,16 @@ export const COPY: Record<Locale, LocaleCopy> = {
       ray: {
         query: 'so hyped',
         rows: [
-          { text: 'ヮ━━ヽ(*´Д｀*)ﾉ━━ｨ!!!!', category: 'surprised', tags: ['excited shout', 'so hyped'] },
+          { text: 'ヮ━━ヽ(*´Д｀*)ﾉ━━ｨ!!!!', category: 'happy', tags: ['excited shout', 'so hyped'] },
           { text: 'ू༼ ´⌓` ू༽', category: 'playful', tags: ['excited hand wave', 'so hyped'] },
-          { text: '(((╰(*°ㅂ°*)╯)))', category: 'playful', tags: ['excited shaking', 'so hyped'] },
+          { text: '(((╰(*°ㅂ°*)╯)))', category: 'happy', tags: ['excited shaking', 'so hyped'] },
         ],
       },
     },
     footerStatus: 'Service status ↗',
     credits: 'Credits',
     privacy: 'Search and privacy',
-    dataUse: 'Kaori sends your query to its server and uses Cloudflare Workers AI for semantic search. To assess search quality, Kaori may record search terms and the IDs of copied items. DNT and GPC signals disable this analytics logging. Keep personal details and passwords out of your searches.',
+    dataUse: 'Kaori sends your query to its server and uses Cloudflare Workers AI for semantic search. To assess search quality, Kaori may record regular searches and the IDs of copied items. Browse analytics exclude search terms. DNT and GPC signals disable this analytics logging. Keep personal details and passwords out of your searches.',
   },
   ja: {
     title: 'kaori — 気分を書けば、顔文字がやってくる',
@@ -252,9 +252,9 @@ export const COPY: Record<Locale, LocaleCopy> = {
         flags: '-n 4 -l ja',
         rows: [
           { text: '(´・ω・`)', category: 'sad', tags: ['しょぼん', 'がっかり', '帰りたい'] },
-          { text: '(╥_╥)…🚪', category: 'sad', tags: ['泣いて退場', '帰ります'] },
-          { text: '🚪💨(｡>﹏<)ゞ', category: 'sad', tags: ['泣いて退場', '帰る'] },
-          { text: '(´・ω・)っ ⌒⌒⌒ 🚪', category: 'tired', tags: ['そっと退室', '帰ります'] },
+          { text: '(╥_╥)…🚪', category: 'greeting', tags: ['泣いて退場', '帰ります'] },
+          { text: '🚪💨(｡>﹏<)ゞ', category: 'greeting', tags: ['泣いて退場', '帰る'] },
+          { text: '(´・ω・)っ ⌒⌒⌒ 🚪', category: 'greeting', tags: ['そっと退室', '帰ります'] },
         ],
         oneQuery: '笑顔だけど内心ブチギレ',
         one: '(◡‿◡)💢',
@@ -266,16 +266,16 @@ export const COPY: Record<Locale, LocaleCopy> = {
       ray: {
         query: 'テンション上がる',
         rows: [
-          { text: '(｢`>ω<)｢', category: 'playful', tags: ['テンション上がる', 'わーい'] },
-          { text: '(((╰(*°ㅂ°*)╯)))', category: 'playful', tags: ['興奮ぶるぶる', 'テンション上がる'] },
-          { text: 'ヮ━━ヽ(*´Д｀*)ﾉ━━ｨ!!!!', category: 'surprised', tags: ['興奮して叫ぶ', 'テンション上がる'] },
+          { text: '(｢`>ω<)｢', category: 'happy', tags: ['テンション上がる', 'わーい'] },
+          { text: '(((╰(*°ㅂ°*)╯)))', category: 'happy', tags: ['興奮ぶるぶる', 'テンション上がる'] },
+          { text: 'ヮ━━ヽ(*´Д｀*)ﾉ━━ｨ!!!!', category: 'happy', tags: ['興奮して叫ぶ', 'テンション上がる'] },
         ],
       },
     },
     footerStatus: 'サービス状況 ↗',
     credits: 'データ出典',
     privacy: '検索とプライバシー',
-    dataUse: '検索語はKaoriのサーバーに送信され、意味検索にはCloudflare Workers AIを使用します。検索品質の確認のため、検索語やコピーした項目のIDを記録する場合があります。ブラウザからDNTまたはGPCの信号が送られると、この統計には記録されません。個人情報やパスワードは入力しないでください。',
+    dataUse: '検索語はKaoriのサーバーに送信され、意味検索にはCloudflare Workers AIを使用します。検索品質の確認のため、通常の検索語やコピーした項目のIDを記録する場合があります。絞り込みの統計には検索語を保存しません。ブラウザからDNTまたはGPCの信号が送られると、この統計には記録されません。個人情報やパスワードは入力しないでください。',
   },
   'zh-hans': {
     title: 'kaori — 写下心情，颜文字就来找你',
@@ -312,7 +312,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
         query: '想下班',
         flags: '-n 4 -l zh-hans',
         rows: [
-          { text: 'ᕕ( ᐛ )ᕗ', category: 'work', tags: ['下班', '下班啦', '准时下班'] },
+          { text: 'ᕕ( ᐛ )ᕗ', category: 'happy', tags: ['下班', '下班啦', '准时下班'] },
           { text: '（ ˊ࿁ˋ ）…', category: 'tired', tags: ['累瘫了', '没力气', '不想说话'] },
           { text: '(´ー`)…', category: 'blank', tags: ['看开了', '算了', '随便吧'] },
           { text: '_(._.)_💦', category: 'tired', tags: ['累瘫了', '加班', '精疲力尽'] },
@@ -327,8 +327,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
       ray: {
         query: '好耶',
         rows: [
-          { text: 'ヾ(＾∇＾)ﾉ🧁🧁', category: 'happy', tags: ['纸杯蛋糕', '好耶'] },
-          { text: '\\( ˙▿˙ )/🎈', category: 'happy', tags: ['拿气球欢呼', '好耶'] },
+          { text: 'ヾ(＾∇＾)ﾉ🧁🧁', category: 'celebration', tags: ['纸杯蛋糕', '好耶'] },
+          { text: '\\( ˙▿˙ )/🎈', category: 'celebration', tags: ['拿气球欢呼', '好耶'] },
           { text: 'ヽ(´▽`)/', category: 'happy', tags: ['好耶', '解放了', '准时下班', '终于结束了'] },
         ],
       },
@@ -336,7 +336,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     footerStatus: '服务状态 ↗',
     credits: '数据来源',
     privacy: '搜索与隐私',
-    dataUse: '搜索词会发送到 Kaori 服务器，语义搜索使用 Cloudflare Workers AI。为了评估搜索质量，Kaori 可能会记录搜索词和已复制的条目 ID。浏览器发送 DNT 或 GPC 信号时，这些数据不会计入统计。请勿输入个人信息或密码。',
+    dataUse: '搜索词会发送到 Kaori 服务器，语义搜索使用 Cloudflare Workers AI。为了评估搜索质量，Kaori 可能会记录普通搜索词和已复制的条目 ID。浏览统计不保存搜索词。浏览器发送 DNT 或 GPC 信号时，这些数据不会计入统计。请勿输入个人信息或密码。',
   },
   'zh-hant': {
     title: 'kaori — 寫下心情，顏文字就來找你',
@@ -373,7 +373,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
         query: '想下班',
         flags: '-n 4 -l zh-hant',
         rows: [
-          { text: 'ᕕ( ᐛ )ᕗ', category: 'work', tags: ['下班', '下班啦', '準時下班'] },
+          { text: 'ᕕ( ᐛ )ᕗ', category: 'happy', tags: ['下班', '下班啦', '準時下班'] },
           { text: '（ ˊ࿁ˋ ）…', category: 'tired', tags: ['累癱了', '沒力氣', '不想說話'] },
           { text: '(´ー`)…', category: 'blank', tags: ['看開了', '算了', '隨便吧'] },
           { text: '_(._.)_💦', category: 'tired', tags: ['累癱了', '加班', '精疲力盡'] },
@@ -388,8 +388,8 @@ export const COPY: Record<Locale, LocaleCopy> = {
       ray: {
         query: '好耶',
         rows: [
-          { text: 'ヾ(＾∇＾)ﾉ🧁🧁', category: 'happy', tags: ['紙杯蛋糕', '好耶', '杯子蛋糕'] },
-          { text: '\\( ˙▿˙ )/🎈', category: 'happy', tags: ['拿氣球歡呼', '好耶'] },
+          { text: 'ヾ(＾∇＾)ﾉ🧁🧁', category: 'celebration', tags: ['紙杯蛋糕', '好耶', '杯子蛋糕'] },
+          { text: '\\( ˙▿˙ )/🎈', category: 'celebration', tags: ['拿氣球歡呼', '好耶'] },
           { text: 'ヽ(´▽`)/', category: 'happy', tags: ['好耶', '解放了', '準時下班', '終於結束了'] },
         ],
       },
@@ -397,7 +397,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     footerStatus: '服務狀態 ↗',
     credits: '資料來源',
     privacy: '搜尋與隱私',
-    dataUse: '搜尋詞會傳送到 Kaori 伺服器，語意搜尋使用 Cloudflare Workers AI。為了評估搜尋品質，Kaori 可能會記錄搜尋詞和已複製的項目 ID。瀏覽器傳送 DNT 或 GPC 訊號時，這些資料不會納入統計。請勿輸入個人資料或密碼。',
+    dataUse: '搜尋詞會傳送到 Kaori 伺服器，語意搜尋使用 Cloudflare Workers AI。為了評估搜尋品質，Kaori 可能會記錄一般搜尋詞和已複製的項目 ID。瀏覽統計不會儲存搜尋詞。瀏覽器傳送 DNT 或 GPC 訊號時，這些資料不會納入統計。請勿輸入個人資料或密碼。',
   },
 };
 
@@ -536,5 +536,85 @@ export const SEARCH: Record<Locale, SearchCopy> = {
     srCopied: (text) => `已複製 ${text}`,
     categories: CATEGORY_LABELS['zh-hant'],
     footerData: (count, version) => `顏文字 ${count} 個 · 資料 ${version}`,
+  },
+};
+
+interface BrowseCopy {
+  title: string;
+  quick: string;
+  category: string;
+  topic: string;
+  style: string;
+  all: string;
+  one: string;
+  many: string;
+  close: string;
+  reset: string;
+  clear: string;
+  loading: string;
+  apply: (n: string) => string;
+  applyAll: (n: string) => string;
+  within: string;
+  remove: (label: string) => string;
+  count: (n: string) => string;
+  ranked: (query: string, n: string) => string;
+  pages: string;
+  prev: string;
+  next: string;
+  empty: string;
+  hint: string;
+  restarted: string;
+}
+
+export const BROWSE: Record<Locale, BrowseCopy> = {
+  ko: {
+    title: '둘러보기', quick: '빠른 선택', category: '대표', topic: '주제', style: '스타일', all: '전체',
+    one: '하나만 골라 주세요', many: '여러 개를 함께 고를 수 있어요', close: '닫기',
+    reset: '초기화', clear: '필터 해제', loading: '개수 확인 중…', apply: n => `${n}개 보기`, applyAll: n => `전체 ${n}개 보기`,
+    within: '선택한 조건 안에서 검색', remove: label => `${label} 해제`, count: n => `카모지 ${n}개`,
+    ranked: (q, n) => `${n}개 중 ‘${q}’에 가까운 순`,
+    pages: '페이지 이동', prev: '이전', next: '다음',
+    empty: '조건에 맞는 카모지가 없어요', hint: '조건을 하나 빼거나 처음부터 다시 골라 보세요.',
+    restarted: '목록이 바뀌어 첫 페이지로 돌아왔어요',
+  },
+  en: {
+    title: 'Browse', quick: 'Quick picks', category: 'Mood', topic: 'Topic', style: 'Style', all: 'All',
+    one: 'Pick one', many: 'Mix and match styles', close: 'Close',
+    reset: 'Reset', clear: 'Clear filters', loading: 'Counting…', apply: n => `Show ${n}`, applyAll: n => `See all ${n}`,
+    within: 'Search these kaomoji', remove: label => `Remove ${label}`, count: n => `${n} kaomoji`,
+    ranked: (q, n) => `${n} kaomoji sorted by relevance to “${q}”`,
+    pages: 'Browse pages', prev: 'Previous', next: 'Next',
+    empty: 'No kaomoji match these filters', hint: 'Remove a filter or start over.',
+    restarted: 'The list changed, so you’re back on the first page',
+  },
+  ja: {
+    title: '絞り込み', quick: 'おすすめ', category: '気分', topic: 'テーマ', style: 'スタイル', all: 'すべて',
+    one: 'ひとつ選べます', many: '複数のスタイルを組み合わせられます', close: '閉じる',
+    reset: 'リセット', clear: '絞り込みを解除', loading: '集計中…', apply: n => `${n}件を見る`, applyAll: n => `全${n}件を見る`,
+    within: 'この条件で検索', remove: label => `「${label}」を解除`, count: n => `顔文字 ${n}件`,
+    ranked: (q, n) => `${n}件を「${q}」に近い順に表示`,
+    pages: 'ページ移動', prev: '前へ', next: '次へ',
+    empty: '条件に合う顔文字がありません', hint: '条件をひとつ外すか、最初から選び直してください。',
+    restarted: '一覧が変わったため、最初のページに戻りました',
+  },
+  'zh-hans': {
+    title: '浏览', quick: '快速选择', category: '心情', topic: '主题', style: '风格', all: '全部',
+    one: '单选', many: '可同时选择多种风格', close: '关闭',
+    reset: '重置', clear: '清除筛选', loading: '统计中…', apply: n => `查看 ${n} 个`, applyAll: n => `查看全部 ${n} 个`,
+    within: '在筛选结果中搜索', remove: label => `移除“${label}”`, count: n => `${n} 个颜文字`,
+    ranked: (q, n) => `${n} 个颜文字按与“${q}”的相关性排序`,
+    pages: '翻页', prev: '上一页', next: '下一页',
+    empty: '没有符合条件的颜文字', hint: '移除一个条件或重新选择。',
+    restarted: '列表已更新，已返回第一页',
+  },
+  'zh-hant': {
+    title: '瀏覽', quick: '快速選擇', category: '心情', topic: '主題', style: '風格', all: '全部',
+    one: '單選', many: '可同時選擇多種風格', close: '關閉',
+    reset: '重設', clear: '清除篩選', loading: '統計中…', apply: n => `查看 ${n} 個`, applyAll: n => `查看全部 ${n} 個`,
+    within: '在篩選結果中搜尋', remove: label => `移除「${label}」`, count: n => `${n} 個顏文字`,
+    ranked: (q, n) => `${n} 個顏文字依「${q}」的相關程度排序`,
+    pages: '翻頁', prev: '上一頁', next: '下一頁',
+    empty: '沒有符合條件的顏文字', hint: '移除一個條件或重新選擇。',
+    restarted: '清單已更新，已回到第一頁',
   },
 };

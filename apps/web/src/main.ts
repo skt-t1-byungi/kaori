@@ -1,6 +1,9 @@
+import { byId, moveIndex } from './dom.js';
+import { browsePath, groups, groupOf, readBrowse, toggleFilter, type BrowseRoute, type Filter } from './browse.js';
+import { setupBrowsePanel } from './browse-panel.js';
 import type { DisplayItem } from '@kaori/contract/client';
 import { estimateDisplayCells, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
-import { SEARCH, languages, localePath, type Locale } from './i18n.js';
+import { BROWSE, SEARCH, languages, localePath, type Locale } from './i18n.js';
 import {
   KaoriSearchClient,
   PREVIEW_COUNT,
@@ -19,12 +22,7 @@ const FACES = ['(=´ω`*=)♥', '(ﾉ´ з `)ノ♡', '(✿◠‿◠)', '✧(´�
 const CATEGORY_TONE: Record<string, string> = {
   happy: 'y', playful: 'y', grateful: 'm', begging: 'm', love: 'p', shy: 's', blank: 's', surprised: 'o',
   work: 'o', resolute: 'o', ironic: 'c', angry: 'c', frustrated: 'c', tired: 'l', sad: 'l', conflicted: 'l',
-};
-
-const byId = <T extends HTMLElement>(id: string): T => {
-  const node = document.getElementById(id);
-  if (!node) throw new Error(`Missing #${id}`);
-  return node as T;
+  celebration: 'y', encouragement: 'm', comfort: 'p', greeting: 's', apology: 'l', fear: 'l', proud: 'o', embarrassed: 'c',
 };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, ...children: Array<Node | string>): HTMLElementTagNameMap[K] {
@@ -41,8 +39,17 @@ const captions = byId<HTMLButtonElement>('show-captions');
 const searchForm = byId<HTMLFormElement>('search-form');
 const searchSticker = byId<HTMLButtonElement>('search-sticker');
 const searchInput = byId<HTMLInputElement>('search-input');
+const defaultPlaceholder = searchInput.placeholder;
+const searchLabel = searchInput.getAttribute('aria-label')!;
 const clearBtn = byId<HTMLButtonElement>('clear-btn');
 const searchSubmit = byId<HTMLButtonElement>('search-submit');
+const browseOpen = byId<HTMLButtonElement>('browse-open');
+const activeFilters = byId('active-filters');
+const clearFilters = byId<HTMLButtonElement>('clear-filters');
+const pages = byId('browse-pages');
+const prevPage = byId<HTMLButtonElement>('browse-prev');
+const nextPage = byId<HTMLButtonElement>('browse-next');
+const pageNumber = byId('page-number');
 const statusEl = byId<HTMLParagraphElement>('status');
 const statusReset = byId<HTMLButtonElement>('status-reset');
 const hintEl = byId<HTMLParagraphElement>('kbd-hint');
@@ -59,7 +66,10 @@ const toastEl = byId<HTMLDivElement>('toast');
 
 const locale = document.documentElement.lang as Locale;
 const messages = SEARCH[locale];
-const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chips-row button'));
+const browse = BROWSE[locale];
+const labels = { ...groups.category[locale], ...groups.topic[locale], ...groups.style[locale] };
+const numbers = new Intl.NumberFormat(locale);
+const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.mood-chip'));
 const copyIcon = byId<HTMLTemplateElement>('copy-icon');
 let faceIndex = 0;
 let state: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, inFlight: false, offline: false };
@@ -113,6 +123,7 @@ const cards: CardParts[] = Array.from({ length: RESULT_LIMIT }, (_, i) => {
   wrap.style.setProperty('--i', String(i % PREVIEW_COUNT));
   meta.style.setProperty('--i', String(i % PREVIEW_COUNT));
   const btn = el('button', 'kao-card', el('span', 'kao-surface', confetti, pill, tip, hint, badge, wrap, rule, meta, skel, shim));
+  btn.id = `card-${i}`;
   btn.type = 'button';
   btn.disabled = true;
   btn.hidden = i >= PREVIEW_COUNT;
@@ -225,7 +236,7 @@ function fillCards(): void {
 }
 
 function renderCards(): void {
-  if (state.isPending || (state.offline && shownIds)) return;
+  if (state.isPending || (state.offline && state.items.length && shownIds)) return;
   displayed = state;
   if (state.items.length === 0) {
     for (const { btn } of cards) {
@@ -259,9 +270,21 @@ function renderCards(): void {
 function renderEmpty(): void {
   const offline = state.offline;
   const fallback = !offline && state.mode === 'lexical-fallback';
+  const retry = () => client.searchImmediate(state.query);
+  if (state.route) {
+    const last = state.route.filters.at(-1);
+    emptyTitle.textContent = offline ? messages.emptyOffline : browse.empty;
+    emptyHint.textContent = offline ? messages.offlineHint : fallback ? messages.fallbackHint : browse.hint;
+    emptyActions.replaceChildren(
+      ...(offline || fallback ? [candyChip(messages.retryLabel, retry)] : []),
+      ...(last ? [candyChip(browse.remove(labels[last]), () => removeFilter(last), 'candy-chip tone-mint')] : []),
+      ...(state.query ? [candyChip(clearBtn.getAttribute('aria-label')!, clearSearch)] : []),
+      candyChip(messages.resetLabel, resetHome),
+    );
+    return;
+  }
   emptyTitle.textContent = offline ? messages.emptyOffline : messages.emptyTitle(state.query.trim());
   emptyHint.textContent = offline ? messages.offlineHint : fallback ? messages.fallbackHint : messages.emptyHint;
-  const retry = () => (state.query.trim() ? client.searchImmediate(state.query) : client.resetToDefault());
   emptyActions.replaceChildren(
     ...(offline ? [] : chips.slice(0, 2).map((chip) => candyChip(chip.textContent, () => runChip(chip.textContent), chip.className))),
     ...(fallback ? [candyChip(messages.retryLabel, retry)] : []),
@@ -287,13 +310,14 @@ function renderStatus(): void {
     statusEl.textContent = state.items.length ? messages.statusOffline : messages.emptyOffline;
     return;
   }
-  if (showPending && q) {
+  if (showPending && (q || state.route)) {
     statusReset.hidden = true;
     statusEl.dataset.fallback = 'false';
     statusEl.title = '';
     const dots = el('span', 'status-dots', el('i', undefined, '.'), el('i', undefined, '.'), el('i', undefined, '.'));
     dots.setAttribute('aria-hidden', 'true');
-    statusEl.replaceChildren(el('span', 'status-face kao', '( ˘ω˘ )'), messages.statusSearching(q), dots);
+    if (q) statusEl.replaceChildren(el('span', 'status-face kao', '( ˘ω˘ )'), messages.statusSearching(q), dots);
+    else statusEl.textContent = browse.loading;
     return;
   }
   if (state.isPending) {
@@ -306,16 +330,21 @@ function renderStatus(): void {
     }
     return;
   }
+  const total = state.browse?.total ?? state.items.length;
   const text = state.normalizedQuery
     ? state.items.length
       ? fallback
-        ? messages.statusFallbackDone(q, state.items.length)
-        : messages.statusDone(q, state.items.length)
+        ? messages.statusFallbackDone(q, total)
+        : state.browse ? browse.ranked(q, numbers.format(total)) : messages.statusDone(q, total)
       : fallback
         ? messages.statusFallbackNone(q)
         : messages.statusNone(q)
-    : messages.statusIdle;
-  settled = { text, reset: Boolean(state.normalizedQuery) && state.items.length > 0, fallback };
+    : state.browse ? browse.count(numbers.format(total)) : messages.statusIdle;
+  settled = {
+    text: pages.hidden ? text : `${text} · ${pageNumber.textContent}`,
+    reset: Boolean(state.normalizedQuery) && state.items.length > 0,
+    fallback,
+  };
   statusEl.textContent = settled.text;
   statusEl.dataset.fallback = String(fallback);
   statusEl.title = fallback ? messages.fallbackHint : '';
@@ -324,7 +353,7 @@ function renderStatus(): void {
 
 function syncPending(): void {
   cardsGrid.setAttribute('aria-busy', String(state.isPending));
-  if (state.isPending && state.inFlight && state.normalizedQuery && !state.offline) {
+  if (state.isPending && state.inFlight && (state.normalizedQuery || state.route) && !state.offline) {
     if (showPending || pendingTimer !== null) return; // already scheduled or shown
     pendingTimer = window.setTimeout(() => {
       pendingTimer = null;
@@ -343,8 +372,20 @@ function syncPending(): void {
 }
 
 function applyState(next: SearchViewState): void {
+  const previous = state.route;
   state = next;
+  if (previous !== state.route) updateBrowse();
+  cardsGrid.inert = state.isPending && Boolean(state.route || displayed.browse);
+  moreBtn.disabled = cardsGrid.inert;
+  prevPage.disabled = state.isPending || !state.browse?.prev;
+  nextPage.disabled = state.isPending || !state.browse?.next;
   if (!state.isPending) {
+    cardsGrid.classList.toggle('is-browse', !!state.route);
+    pages.hidden = !state.browse?.prev && !state.browse?.next;
+    if (state.browse) {
+      const { page, total, page_size } = state.browse;
+      pageNumber.textContent = `${page} / ${Math.ceil(total / page_size)}`;
+    }
     resultLang.hidden = !state.normalizedQuery;
     const detected = resultLang.value === 'auto' && languages.find(l => l.code === state.displayLang);
     resultLang.options[0]!.text = detected ? `${messages.auto} · ${detected.label}` : messages.auto;
@@ -355,6 +396,7 @@ function applyState(next: SearchViewState): void {
   }
   renderCards();
   renderStatus();
+  if (!state.isPending) restoreView();
 }
 
 /* ---- Copy ---- */
@@ -423,7 +465,9 @@ async function copyCard(index: number, origin = displayed): Promise<void> {
     if (displayed.items[index]?.id === item.id) markCopied(parts.btn);
     else showToast(messages.srCopied(item.text));
     announce(messages.srCopied(item.text));
-    sendCopyTelemetry({ query: origin.query, id: item.id, rank: index + 1, mode: origin.mode });
+    sendCopyTelemetry(origin.browse
+      ? { surface: 'browse', id: item.id, mode: origin.mode, page: origin.browse.page, position: index + 1 }
+      : { query: origin.query, id: item.id, rank: index + 1, mode: origin.mode });
   } else {
     showToast(messages.copyFailed);
   }
@@ -466,7 +510,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('.cmd-btn[data
 
 /* ---- Keyboard ---- */
 
-const visibleCards = () => cards.filter((card) => !card.btn.hidden && !card.btn.disabled).map((card) => card.btn);
+const visibleCards = () => cardsGrid.inert ? [] : cards.filter((card) => !card.btn.hidden && !card.btn.disabled).map((card) => card.btn);
 
 function clearSelection(): void {
   if (!keyboardActive) return;
@@ -490,21 +534,130 @@ function focusSearch(select: boolean): void {
   if (select) searchInput.select();
 }
 
-function moveIndex(from: number, key: string, list: HTMLButtonElement[]): number | 'up' {
-  if (key === 'ArrowRight') return Math.min(list.length - 1, from + 1);
-  if (key === 'ArrowLeft') return Math.max(0, from - 1);
-  const step = key === 'ArrowDown' ? 1 : -1;
-  const current = list[from]!;
-  let next = from + step;
-  while (list[next]?.offsetTop === current.offsetTop) next += step;
-  if (!list[next]) return step < 0 ? 'up' : from;
-  const row = list[next]!.offsetTop;
-  while (list[next + step]?.offsetTop === row &&
-    Math.abs(list[next + step]!.offsetLeft - current.offsetLeft) < Math.abs(list[next]!.offsetLeft - current.offsetLeft)) {
-    next += step;
-  }
-  return next;
+/* ---- Browse and history ---- */
+
+const client = new KaoriSearchClient(applyState, locale);
+const panel = setupBrowsePanel(locale, route => navigate(route));
+const currentRoute = () => browseOpen.hidden ? undefined : readBrowse(location.search);
+const footerLanguages = document.querySelectorAll<HTMLAnchorElement>('.footer-meta a[hreflang]');
+
+function updateBrowse(): void {
+  const route = state.route;
+  const path = browsePath(location.pathname, route);
+  if (path !== location.pathname + location.search) history.replaceState(history.state, '', path);
+  for (const link of footerLanguages) link.href = browsePath(localePath(link.hreflang as Locale), route);
+  for (const chip of chips) chip.hidden = !!route;
+  searchInput.placeholder = route?.filters.length ? browse.within : defaultPlaceholder;
+  searchInput.setAttribute('aria-label', route?.filters.length ? browse.within : searchLabel);
+  activeFilters.hidden = !route;
+  clearFilters.hidden = !route || route.filters.length < 2;
+  if (!route) return;
+  const tones = { category: 'yellow', topic: 'mint', style: 'lilac' };
+  const picks = route.filters.length ? route.filters : [undefined];
+  activeFilters.replaceChildren(...picks.map(key => {
+    const label = key ? labels[key] : browse.all;
+    const tone = key ? tones[groupOf(key)] : 'sky';
+    const button = candyChip(`${label} ×`, () => removeFilter(key), `candy-chip tone-${tone}`);
+    button.setAttribute('aria-label', browse.remove(label));
+    button.id = `remove-${key ?? 'all'}`;
+    return button;
+  }));
 }
+
+function removeFilter(key?: Filter): void {
+  const filters = key && state.route ? toggleFilter(state.route.filters, key) : [];
+  navigate(filters.length ? { filters, page: 1 } : undefined);
+  browseOpen.focus({ preventScroll: true });
+}
+
+// The browser's session history gets an opaque visit number. Never store flagged input.
+function snapshot() {
+  return {
+    query: scrubTelemetryQuery(searchInput.value) ? searchInput.value : '',
+    lang: resultLang.value,
+    scroll: scrollY,
+    focus: document.activeElement?.id,
+    selection: keyboardActive ? selectedIndex : undefined,
+    expanded,
+  };
+}
+type Snapshot = ReturnType<typeof snapshot>;
+const visits = new Map<number, Snapshot>();
+let visitId = Date.now();
+let currentVisit: number = history.state?.visit ?? visitId;
+let restore: Snapshot | 'page' | undefined;
+history.replaceState({ visit: currentVisit }, '');
+history.scrollRestoration = 'manual';
+
+function navigate(route?: BrowseRoute, cursor?: string, clear = false): void {
+  const path = browsePath(location.pathname, route);
+  if (path !== location.pathname + location.search) {
+    visits.set(currentVisit, snapshot());
+    currentVisit = ++visitId;
+    history.pushState({ visit: currentVisit }, '', path);
+  }
+  clearSelection();
+  if (clear) {
+    searchInput.value = '';
+    updateClearBtn();
+  }
+  restore = cursor ? 'page' : undefined;
+  client.navigate(route, searchInput.value, cursor);
+}
+
+function restoreView(): void {
+  const pending = restore;
+  restore = undefined;
+  if (state.restarted) showToast(browse.restarted);
+  if (pending === 'page' || state.restarted) {
+    byId('results').scrollIntoView({ block: 'start', behavior: 'instant' });
+    (visibleCards()[0] ?? emptyActions.querySelector('button'))?.focus({ preventScroll: true });
+  } else if (pending) {
+    if (pending.expanded && !moreBtn.hidden) {
+      expanded = true;
+      fillCards();
+    }
+    if (pending.selection !== undefined && visibleCards()[pending.selection]) {
+      keyboardActive = true;
+      selectedIndex = pending.selection;
+      syncKeyboard(false);
+    }
+    if (pending.focus) document.getElementById(pending.focus)?.focus({ preventScroll: true });
+    scrollTo({ top: pending.scroll, behavior: 'instant' });
+  }
+}
+
+addEventListener('popstate', event => {
+  if (event.state?.visit === currentVisit) return;
+  if (panel.dialog.open) panel.dialog.close();
+  visits.set(currentVisit, snapshot());
+  currentVisit = event.state?.visit ?? ++visitId;
+  if (!event.state?.visit) {
+    // Native fragment links create entries without a visit. Give them their own
+    // position so returning from a later filter or page restores the right cards.
+    history.replaceState({ visit: currentVisit }, '');
+    if (location.pathname + location.search === browsePath(location.pathname, state.route)) return;
+  }
+  restore = visits.get(currentVisit);
+  clearSelection();
+  searchInput.value = restore?.query ?? '';
+  resultLang.value = restore?.lang ?? 'auto';
+  updateClearBtn();
+  client.navigate(currentRoute(), searchInput.value, undefined, resultLang.value);
+});
+
+browseOpen.addEventListener('click', () => {
+  // WebKit leaves a clicked button unfocused. Give the dialog a return target for Escape.
+  browseOpen.focus({ preventScroll: true });
+  panel.open(state, searchInput.value, resultLang.value);
+});
+clearFilters.addEventListener('click', () => removeFilter());
+prevPage.addEventListener('click', () => {
+  if (state.browse?.prev && state.route) navigate({ ...state.route, page: state.route.page - 1 }, state.browse.prev);
+});
+nextPage.addEventListener('click', () => {
+  if (state.browse?.next && state.route) navigate({ ...state.route, page: state.route.page + 1 }, state.browse.next);
+});
 
 /* ---- Wiring ---- */
 
@@ -512,14 +665,19 @@ function updateClearBtn(): void {
   clearBtn.hidden = searchInput.value.length === 0;
 }
 
-function resetHome(): void {
+function clearSearch(): void {
+  restore = undefined;
   clearSelection();
   searchInput.value = '';
   updateClearBtn();
   client.resetToDefault();
 }
 
-const client = new KaoriSearchClient(applyState, locale);
+function resetHome(): void {
+  if (state.route) navigate(undefined, undefined, true);
+  else clearSearch();
+}
+
 moreBtn.addEventListener('click', () => {
   expanded = true;
   fillCards();
@@ -531,18 +689,35 @@ captions.addEventListener('click', () => {
   captions.setAttribute('aria-pressed', String(cardsGrid.classList.toggle('with-captions')));
 });
 
-// Carry a non-sensitive search across language navigation without putting it in the URL.
+// A locale switch loads a new document. Keep the positions for the current search
+// briefly in this tab in case the browser discards the original document.
 const transferKey = 'kaori:locale-query';
-langSelect.addEventListener('change', () => {
-  const next = languages.find(({ code }) => code === langSelect.value);
-  if (!next) return;
+const returnKey = 'kaori:locale-return';
+const returnWindow = 5 * 60_000;
+function transferSearch(path: string) {
   try {
-    if (scrubTelemetryQuery(searchInput.value)) sessionStorage.setItem(transferKey, searchInput.value);
+    const view = snapshot();
+    sessionStorage.removeItem(returnKey);
+    sessionStorage.setItem(transferKey, JSON.stringify({ path, query: view.query, lang: view.lang }));
+    if (state.route) {
+      const positions = [...visits].filter(([, prev]) => prev.query === view.query)
+        .map(([id, { query, ...position }]) => [id, position]);
+      sessionStorage.setItem(returnKey, JSON.stringify({ visit: currentVisit, view, positions, expires: Date.now() + returnWindow }));
+    }
   } catch {
     // Navigation still works when storage is blocked.
   }
+}
+langSelect.addEventListener('change', () => {
+  const next = languages.find(({ code }) => code === langSelect.value);
+  if (!next) return;
+  const path = browsePath(localePath(next.code), state.route);
+  transferSearch(path);
   langSelect.value = locale;
-  location.assign(localePath(next.code));
+  location.assign(path);
+});
+for (const link of footerLanguages) link.addEventListener('click', event => {
+  if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) transferSearch(link.pathname + link.search);
 });
 langSelect.disabled = false;
 
@@ -561,7 +736,7 @@ searchSticker.addEventListener('click', () => {
   searchInput.focus({ preventScroll: true });
 });
 clearBtn.addEventListener('click', () => {
-  resetHome();
+  clearSearch();
   searchInput.focus({ preventScroll: true });
 });
 statusReset.addEventListener('click', () => resetHome());
@@ -570,7 +745,7 @@ searchForm.addEventListener('submit', (e) => {
   e.preventDefault();
   if (client.composing) return;
   clearSelection();
-  if (!searchInput.value.trim()) return resetHome();
+  if (!searchInput.value.trim()) return clearSearch();
   client.searchImmediate(searchInput.value);
 });
 searchInput.addEventListener('compositionstart', () => client.setComposing(true));
@@ -581,6 +756,7 @@ searchInput.addEventListener('compositionend', () => {
   client.onCompositionEnd(searchInput.value);
 });
 searchInput.addEventListener('input', () => {
+  restore = undefined;
   clearSelection();
   updateClearBtn();
   client.onInput(searchInput.value);
@@ -603,7 +779,7 @@ cardsGrid.addEventListener('focusin', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.isComposing || client.composing || e.keyCode === 229) return;
+  if (panel.dialog.open || e.isComposing || client.composing || e.keyCode === 229) return;
   if (e.target instanceof HTMLSelectElement) return;
   const mod = e.metaKey || e.ctrlKey;
   const editable = e.target instanceof HTMLElement && (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable);
@@ -615,7 +791,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (searchInput.value) {
       e.preventDefault();
-      resetHome();
+      clearSearch();
     } else if (keyboardActive) {
       keyboardActive = false;
       syncKeyboard(false);
@@ -623,7 +799,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const list = visibleCards();
-  if (mod || e.altKey || e.shiftKey || list.length === 0) return;
+  if (mod || e.altKey || e.shiftKey || cardsGrid.inert || list.length === 0) return;
   const active = document.activeElement;
 
   // Real focus on a card: arrows move focus itself; Enter/Space stay native button clicks.
@@ -647,6 +823,11 @@ document.addEventListener('keydown', (e) => {
   const inSearch = active === searchInput;
   if (inSearch && !keyboardActive && e.key !== 'ArrowDown') return; // let the caret move
   e.preventDefault();
+  // After applying a filter the trigger still has focus. Enter must act on the highlighted card.
+  if (!inSearch && active !== document.body) {
+    list[0]!.focus();
+    return;
+  }
   if (!keyboardActive) {
     keyboardActive = true;
     selectedIndex = 0;
@@ -674,13 +855,33 @@ async function loadHealth(): Promise<void> {
   }
 }
 
-try {
-  const query = sessionStorage.getItem(transferKey);
-  sessionStorage.removeItem(transferKey);
-  if (query && scrubTelemetryQuery(query)) searchInput.value = query;
-} catch {
-  // Storage is optional.
+function resumeLocale() {
+  try {
+    const raw = sessionStorage.getItem(transferKey);
+    sessionStorage.removeItem(transferKey);
+    const incoming = raw && JSON.parse(raw);
+    const saved = sessionStorage.getItem(returnKey);
+    const prior = saved && JSON.parse(saved);
+    if (prior && !incoming) sessionStorage.removeItem(returnKey);
+    if (incoming && saved) {
+      window.setTimeout(() => {
+        if (sessionStorage.getItem(returnKey) === saved) sessionStorage.removeItem(returnKey);
+      }, returnWindow);
+    }
+    if (prior?.visit === currentVisit && prior.expires > Date.now()) {
+      const previous: Snapshot = prior.view;
+      const query = scrubTelemetryQuery(previous.query) ? previous.query : '';
+      for (const [id, position] of prior.positions) visits.set(id, { ...position, query });
+      restore = { ...previous, query };
+    }
+    const view = restore ?? (incoming?.path === location.pathname + location.search ? incoming : undefined);
+    if (typeof view?.query === 'string' && scrubTelemetryQuery(view.query)) searchInput.value = view.query;
+    if (languages.some(l => l.code === view?.lang)) resultLang.value = view.lang;
+  } catch {
+    // Storage is optional.
+  }
 }
+resumeLocale();
 updateClearBtn();
-client.searchImmediate(searchInput.value);
+client.navigate(currentRoute(), searchInput.value, undefined, resultLang.value);
 void loadHealth();

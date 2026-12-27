@@ -1,0 +1,219 @@
+---
+import { CATEGORY_DESCRIPTIONS, TOPIC_DESCRIPTIONS, STYLE_DESCRIPTIONS } from '@kaori/contract/client';
+import { groups, type Group } from '../browse';
+import { BROWSE, SEARCH, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = BROWSE[locale];
+const labels = { ...groups.category[locale], ...groups.topic[locale], ...groups.style[locale] };
+const descriptions: Record<string, string> = { ...CATEGORY_DESCRIPTIONS[locale], ...TOPIC_DESCRIPTIONS[locale], ...STYLE_DESCRIPTIONS[locale] };
+const sections = Object.keys(groups) as Group[];
+const shortcuts = ['grateful', 'animal', 'short'] as const;
+---
+<dialog id="browse" aria-labelledby="browse-title">
+  <div class="sheet">
+    <header>
+      <h2 id="browse-title" class="display"><Icon name="browse" size={23} />{t.title}</h2>
+      <button type="button" id="browse-close" aria-label={t.close}><Icon name="close" size={18} /></button>
+    </header>
+    <div class="shortcuts" role="group" aria-label={t.quick}>
+      <span>{t.quick}</span>
+      {shortcuts.map(key => (
+        <button type="button" data-filter={key} aria-pressed="false">
+          {labels[key]} <span class="count"></span>
+        </button>
+      ))}
+    </div>
+    <div role="tablist" aria-label={t.title}>
+      {sections.map(group => (
+        <button type="button" role="tab" id={`tab-${group}`} data-group={group} aria-controls={`panel-${group}`} aria-selected={group === 'category' ? 'true' : 'false'} tabindex={group === 'category' ? 0 : -1}>
+          {t[group]} <span class="chosen" hidden></span>
+        </button>
+      ))}
+    </div>
+    <div class="info">
+      <p id="browse-description"></p>
+      <p id="browse-error" role="alert" hidden>{SEARCH[locale].emptyOffline}</p>
+    </div>
+    <div class="scroll">
+      {sections.map(group => (
+        <div role="tabpanel" id={`panel-${group}`} aria-labelledby={`tab-${group}`} data-group={group} hidden={group !== 'category'}>
+          {[['', t.all], ...Object.entries(groups[group][locale])].map(([key, label]) => (
+            <button type="button" class="option" data-filter={key} aria-pressed="false" aria-labelledby={`label-${key || group}`} aria-describedby={key ? `about-${key}` : undefined}>
+              <span class="example" aria-hidden="true">{key ? <span class="kao"></span> : <Icon name="browse" size={21} />}</span>
+              <span class="option-label" id={`label-${key || group}`}><span>{label}</span> <span class="count"></span></span>
+              <span class="check" aria-hidden="true"><Icon name="check" size={13} /></span>
+              {key && <span class="about" hidden={group !== 'style'} id={`about-${key}`}>{descriptions[key]}</span>}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+    <footer>
+      <button type="button" id="browse-reset">{t.reset}</button>
+      <button type="button" id="browse-apply" aria-controls="cards-grid" disabled>
+        <span id="browse-count" role="status" aria-atomic="true">{t.loading}</span>
+      </button>
+    </footer>
+  </div>
+</dialog>
+
+<style>
+  :global(html:has(#browse[open])) { overflow: hidden; }
+  dialog {
+    --edge: 24px;
+    width: min(780px, calc(100% - 32px));
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid var(--ink);
+    border-radius: 24px;
+    color: var(--ink);
+    background: var(--cream);
+    box-shadow: 6px 6px 0 var(--pink-shadow);
+  }
+  dialog::backdrop { background: rgb(56 40 41 / 40%); }
+  .sheet { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
+  header, h2, .shortcuts, footer, button { display: flex; align-items: center; }
+  button {
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.25;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  header { justify-content: space-between; padding: 16px var(--edge) 8px; }
+  h2 { gap: 10px; margin: 0; font-size: 28px; line-height: 1.2; }
+  #browse-close { width: 40px; height: 40px; margin-right: -6px; border-radius: 50%; }
+  .shortcuts { flex-wrap: wrap; gap: 6px; padding: 0 var(--edge) 16px; color: var(--ink-soft); font-size: 13px; font-weight: 650; }
+  .shortcuts > span { margin-right: 4px; }
+  .shortcuts button {
+    gap: 5px;
+    min-height: 32px;
+    padding: 3px 12px;
+    border: 1.5px solid #dfd1c1;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 14px;
+  }
+  .shortcuts button[aria-pressed='true'] { background: var(--pink-blush); border-color: var(--ink); }
+  .shortcuts button[aria-pressed='true']::before { content: '✓'; }
+  .count { font-size: 12px; font-weight: 550; font-variant-numeric: tabular-nums; color: var(--ink-mute); }
+  [data-pending='true'] .count { visibility: hidden; }
+  [role='tablist'] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-inline: var(--edge);
+    padding: 4px;
+    background: #f2e6d6;
+    border-radius: 15px;
+  }
+  [data-group='category'] { --tone: #ffde8d; --tint: #fff1ce; }
+  [data-group='topic'] { --tone: var(--mint); --tint: #d9f9ef; }
+  [data-group='style'] { --tone: #e6cbf8; --tint: #f2e7fd; }
+  [role='tab'] { gap: 6px; min-height: 38px; border: 2px solid transparent; border-radius: 12px; color: var(--ink-soft); }
+  [role='tab'][aria-selected='true'] { color: var(--ink); border-color: var(--ink); background: var(--tone); box-shadow: 0 2px 0 #d7c5b0; }
+  .chosen { min-width: 18px; padding: 2px 4px; font-size: 12px; line-height: 14px; color: var(--white); background: var(--ink); border-radius: 50px; }
+  .info { padding: 12px var(--edge); font-size: 14px; color: var(--ink-soft); }
+  .info p { margin: 0; line-height: 1.4; text-wrap: pretty; }
+  #browse-error { color: #a42651; }
+  .scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 6px var(--edge) 16px; }
+  [role='tabpanel'] {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: minmax(72px, auto);
+    min-height: 392px;
+  }
+  #panel-topic { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 52px; }
+  #panel-topic button:first-child { grid-column: 1 / -1; flex-direction: row; gap: 8px; }
+  #panel-topic button:first-child .example { width: auto; }
+  #panel-style { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(100px, auto); }
+  .option {
+    position: relative;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border: 1.5px solid #dfd1c1;
+    border-radius: 14px;
+    background: var(--white);
+  }
+  .option[aria-pressed='true'] { background: var(--tint); border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink), 0 2px 0 var(--tone); }
+  .check {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--tone);
+  }
+  .option[aria-pressed='true'] .check { display: flex; }
+  .option-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 5px; font-size: 14px; }
+  .option-label > span:first-child { hyphens: auto; overflow-wrap: anywhere; text-wrap: balance; }
+  .about { color: var(--ink-soft); font-weight: 500; font-size: 13px; text-wrap: balance; line-height: 1.4; }
+  .example { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 26px; overflow: hidden; }
+  .example .kao { font-size: 19px; font-weight: 500; white-space: pre; }
+  :is(#panel-topic, #panel-style) .example .kao { font-size: 23px; }
+  [data-pending='false'] .example:has(.kao:empty) { display: none; }
+  footer { gap: 8px; padding: 16px var(--edge) 20px; border-top: 1.5px solid var(--cream-line); }
+  footer button { min-height: 46px; padding: 8px 20px; border-radius: 999px; }
+  #browse-apply { flex: 1; background: var(--pink); border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--pink-shadow); font-size: 16px; }
+  #browse-apply:disabled { cursor: progress; background: var(--pink-blush); }
+  #browse-reset:disabled { color: var(--ink-mute); cursor: default; }
+  @media (hover: hover) {
+    #browse-close:hover, #browse-reset:enabled:hover { background: var(--pink-blush); }
+    .shortcuts button:hover, .option:hover { border-color: var(--ink); }
+    .option:hover { background: var(--tint); }
+    #browse-apply:enabled:hover { background: var(--pink-hover); }
+  }
+  @media (min-width: 721px) and (max-height: 760px) {
+    header { padding-block: 8px 4px; }
+    .shortcuts { padding-bottom: 10px; }
+    .info { padding-block: 8px; }
+    footer { padding-block: 10px 14px; }
+  }
+  @media (max-width: 720px) {
+    dialog { --edge: 16px; margin: auto 0 0; width: 100%; border-bottom: 0; border-radius: 24px 24px 0 0; box-shadow: none; }
+    .sheet { height: min(790px, 92dvh); max-height: 92dvh; }
+    header { padding-block: 10px 8px; }
+    h2 { font-size: 24px; }
+    .shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-bottom: 12px; }
+    .shortcuts button { position: relative; padding-inline: 4px; min-height: 40px; font-size: 13px; }
+    .shortcuts > span { display: none; }
+    [role='tab'] { min-height: 40px; font-size: 14px; }
+    .info { padding-block: 10px 6px; font-size: 13px; }
+    [role='tabpanel'], #panel-topic { grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 100%; }
+    .option { padding-inline: 6px; }
+    .option-label { font-size: 13px; }
+    .about { font-size: 12px; }
+    .example .kao, #panel-topic .example .kao { font-size: 17px; }
+    footer { padding-block: 12px max(16px, env(safe-area-inset-bottom)); }
+    footer button { padding-inline: 12px; }
+  }
+  @media (max-width: 430px) {
+    .shortcuts button { flex-direction: column; gap: 0; min-height: 44px; }
+    .shortcuts .count { min-height: 1.25em; }
+    .shortcuts button[aria-pressed='true']::before { position: absolute; left: 8px; bottom: 5px; }
+  }
+  @media (max-width: 380px) {
+    :global(html[lang='en']) :is(#panel-category, #panel-topic) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-height: 520px) {
+    .sheet { max-height: 98dvh; }
+    header { padding-block: 2px; }
+    .shortcuts { display: none; }
+    .info, footer { padding-block: 6px; }
+  }
+</style>

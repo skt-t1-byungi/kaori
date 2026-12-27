@@ -1,6 +1,6 @@
 ---
 interface Props {
-  name: 'cli' | 'api' | 'ray' | 'copy' | 'check' | 'link';
+  name: 'cli' | 'api' | 'ray' | 'copy' | 'check' | 'link' | 'browse' | 'close' | 'prev' | 'next';
   size?: number;
 }
 const { name, size = 16 } = Astro.props;
@@ -11,5 +11,9 @@ const { name, size = 16 } = Astro.props;
   {name === 'ray' && <><path d="M7.5 7.5V5.2a2.2 2.2 0 1 0-2.2 2.3H14.7a2.2 2.2 0 1 0-2.2-2.3v9.6a2.2 2.2 0 1 0 2.2-2.3H5.3a2.2 2.2 0 1 0 2.2 2.3V7.5Z" /></>}
   {name === 'copy' && <><rect x="6.5" y="6.5" width="10" height="10" rx="2.5"/><path d="M13.5 6.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v7A1.5 1.5 0 0 0 5 13.5h1.5"/></>}
   {name === 'check' && <><path d="m4.5 10.5 3.5 3.5 7.5-8"/></>}
+  {name === 'browse' && <><rect x="2" y="2" width="6" height="6" rx="2" fill="#ffde8d" /><circle cx="15" cy="5" r="3" fill="#98e8cb" /><rect x="12" y="12" width="6" height="6" rx="2" fill="#e6cbf8" /><circle cx="5" cy="15" r="3" fill="#ffb7ca" /></>}
+  {name === 'close' && <path d="M4 4l12 12M4 16 16 4" />}
+  {name === 'prev' && <path d="M13 4l-6 6 6 6" />}
+  {name === 'next' && <path d="M7 4l6 6-6 6" />}
   {name === 'link' && <><path d="M7 13 13.5 6.5M8 6.5h5.5V12"/></>}
 </svg>
