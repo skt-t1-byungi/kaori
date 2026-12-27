@@ -181937,44 +181937,45 @@
   },
   {
     "id": "kao_5173",
-    "text": "(つ😭⊂)→(￣▽￣)",
-    "category": "happy",
+    "text": "(¬‿¬)ノ⌒🎭",
+    "category": "playful",
     "tags": {
       "ko": [
-        "울다가 웃기",
-        "기분이 풀림",
-        "울다 웃다"
+        "가면 벗어 던지기",
+        "연기 끝",
+        "다 연기였지"
       ],
       "en": [
-        "turn tears into a smile",
-        "feeling better",
-        "that was quick"
+        "tossing a mask",
+        "drama queen",
+        "end scene"
       ],
       "ja": [
-        "泣き顔から笑顔へ",
-        "機嫌が直る",
-        "もうけろり"
+        "仮面を投げ捨てる",
+        "演技終了",
+        "お芝居でした"
       ],
       "zh-hans": [
-        "破涕为笑",
-        "心情好转",
+        "甩掉面具",
+        "演戏",
         "戏精",
-        "秒变脸"
+        "不装了"
       ],
       "zh-hant": [
-        "破涕為笑",
-        "心情好轉",
+        "甩掉面具",
+        "演戲",
         "戲精",
-        "秒變臉",
-        "哭完又笑",
-        "心情變好了"
+        "不裝了",
+        "丟開面具",
+        "演很大",
+        "不演了啦"
       ]
     },
-    "caption": "두 손을 모으고 펑펑 울다가 눈을 감고 웃음. Going from sobbing with hands drawn in to a closed-eyed smile.",
+    "caption": "한쪽 입꼬리를 올리며 연극 가면을 휙 던짐. Tossing away a theater mask with a sly smirk.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 115,
-      "display_cells": 13,
+      "chat_width_px": 78,
+      "display_cells": 10,
       "has_emoji": true,
       "rich_unicode": true
     }
@@ -182026,44 +182027,44 @@
   },
   {
     "id": "kao_5175",
-    "text": "🔵☜(¬‿¬)☞🔴",
+    "text": "( •̀_•́)つ🔵⊕🔴⇒🟣",
     "category": "playful",
     "tags": {
       "ko": [
-        "양쪽 가리키기",
-        "둘 중 고르기",
-        "뭐 고를래"
+        "구슬 합치기",
+        "허식 자",
+        "필살기 발동"
       ],
       "en": [
-        "point both ways",
-        "pick a color",
+        "fuse two orbs",
+        "red and blue fusion",
         "Hollow Purple",
-        "which one"
+        "ultimate move"
       ],
       "ja": [
-        "左右を指す",
-        "二択で迷う",
-        "どっちにする"
+        "二つの玉を合体",
+        "虚式茈",
+        "必殺技発動"
       ],
       "zh-hans": [
-        "两手指球",
-        "二选一",
-        "选哪个呀"
+        "融合双球",
+        "红蓝合成紫色",
+        "放大招"
       ],
       "zh-hant": [
-        "兩手指球",
-        "二選一",
-        "選哪個呀",
-        "手指兩邊",
-        "兩個選一個",
-        "你選哪顆"
+        "融合雙球",
+        "紅藍合成紫色",
+        "放大招",
+        "兩顆球合體",
+        "紅藍融合",
+        "開大絕"
       ]
     },
-    "caption": "씨익 웃으며 양손으로 파란 공과 빨간 공을 가리킴. Smirking and pointing at the blue and red balls.",
+    "caption": "손을 뻗어 파란 구슬과 빨간 구슬을 보라색으로 합침. Fusing blue and red orbs into a purple one with an outstretched hand.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 97,
-      "display_cells": 11,
+      "chat_width_px": 126,
+      "display_cells": 16,
       "has_emoji": true,
       "rich_unicode": true
     }
@@ -182114,45 +182115,45 @@
   },
   {
     "id": "kao_5177",
-    "text": "(￣▽￣)っ💳))",
-    "category": "happy",
+    "text": "(￣▽￣)っ💳→(꒪⌓꒪)💸",
+    "category": "surprised",
     "tags": {
       "ko": [
-        "카드 내밀기",
-        "결제할 때",
+        "카드 긁기",
+        "과소비",
         "돈 다 어디 갔어?",
-        "내가 쏜다",
+        "탕진",
         "돈다어디갔어?"
       ],
       "en": [
-        "offer a card",
-        "ready to pay",
-        "my treat"
+        "swipe a card",
+        "overspending",
+        "where did my money go"
       ],
       "ja": [
-        "カードを出す",
-        "お会計",
-        "おごるよ"
+        "カードを切る",
+        "散財",
+        "お金どこ行った"
       ],
       "zh-hans": [
-        "递卡付款",
-        "买单结账",
-        "我请客"
+        "刷卡花钱",
+        "花钱如流水",
+        "钱呢"
       ],
       "zh-hant": [
-        "遞卡付款",
-        "買單結賬",
-        "我請客",
-        "掏卡結帳",
-        "刷卡付款",
-        "我來買單"
+        "刷卡花錢",
+        "花錢如流水",
+        "錢呢",
+        "刷卡買單",
+        "亂花錢",
+        "錢去哪了"
       ]
     },
-    "caption": "활짝 웃으며 카드를 쓱 내밈. Grinning broadly and sliding a card forward.",
+    "caption": "웃으며 카드를 긁었다가 돈이 날아가자 얼어붙음. Grinning as the card comes out, then freezing as the cash flies away.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 93,
-      "display_cells": 11,
+      "chat_width_px": 141,
+      "display_cells": 19,
       "has_emoji": true,
       "rich_unicode": true
     }
@@ -182336,44 +182337,43 @@
   },
   {
     "id": "kao_5182",
-    "text": "(눈_눈)っ👉🌊",
-    "category": "blank",
+    "text": "⛵(눈_눈)ﾉ⌒(°ロ°;)ﾉ🌊",
+    "category": "ironic",
     "tags": {
       "ko": [
-        "파도 가리키기",
-        "시큰둥함",
-        "저기 봐"
+        "배에서 내쫓기",
+        "강제 하차",
+        "넌 나가"
       ],
       "en": [
-        "point at a wave",
-        "not impressed",
-        "look over there"
+        "throw someone overboard",
+        "kicked off the crew",
+        "get off the ship"
       ],
       "ja": [
-        "波を指で示す",
-        "無関心",
+        "船から放り出す",
+        "仲間外れ",
         "お前もう船降りろ",
-        "あっち見て"
+        "出ていけ"
       ],
       "zh-hans": [
-        "抬手指海浪",
-        "不为所动",
-        "看那边"
+        "扔下船",
+        "赶出队伍",
+        "你下船吧"
       ],
       "zh-hant": [
-        "抬手指海浪",
-        "不為所動",
-        "看那邊",
-        "伸手指浪花",
-        "沒什麼反應",
-        "看那邊啦"
+        "扔下船",
+        "趕出隊伍",
+        "你下船吧",
+        "丟下船",
+        "踢出團隊"
       ]
     },
-    "caption": "시큰둥한 눈으로 손을 뻗어 파도를 가리킴. Pointing at a wave with an unimpressed stare.",
+    "caption": "무표정하게 한 사람을 배에서 바다로 내던짐. Tossing a startled passenger overboard with a deadpan stare.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 92,
-      "display_cells": 13,
+      "chat_width_px": 144,
+      "display_cells": 20,
       "has_emoji": true,
       "rich_unicode": true
     }
@@ -182468,44 +182468,44 @@
   },
   {
     "id": "kao_5185",
-    "text": "✊(￣ー￣)ゞ",
-    "category": "resolute",
+    "text": "✊(⌐▣‿▣)",
+    "category": "ironic",
     "tags": {
       "ko": [
-        "주먹 들기",
-        "굳은 결심",
-        "가보자고"
+        "안경 쓰고 주먹 들기",
+        "의기양양",
+        "이겼다"
       ],
       "en": [
-        "fist up",
-        "staying determined",
+        "raise one fist",
+        "smug grin",
         "AI Saberspark Raised Fist",
-        "let's go"
+        "nailed it"
       ],
       "ja": [
-        "拳を上げる",
-        "気合いを入れる",
-        "やるぞ"
+        "片手でガッツポーズ",
+        "眼鏡でドヤ顔",
+        "やったぜ"
       ],
       "zh-hans": [
-        "握拳高举",
-        "下定决心",
-        "冲鸭"
+        "戴眼镜举拳",
+        "得意洋洋",
+        "拿下了"
       ],
       "zh-hant": [
-        "握拳高舉",
-        "下定決心",
-        "衝鴨",
-        "舉起拳頭",
-        "打起精神",
-        "衝啦"
+        "戴眼鏡舉拳",
+        "得意洋洋",
+        "拿下了",
+        "戴眼鏡握拳",
+        "得意的笑",
+        "搞定啦"
       ]
     },
-    "caption": "눈을 가늘게 감고 주먹을 번쩍 듦. Raising a fist with eyes shut and a straight mouth.",
+    "caption": "네모난 안경을 쓰고 한쪽 주먹을 들며 득의양양하게 웃음. Grinning smugly behind square glasses with one fist raised.",
     "source": "zeroshot",
     "traits": {
-      "chat_width_px": 83,
-      "display_cells": 9,
+      "chat_width_px": 70,
+      "display_cells": 7,
       "has_emoji": true,
       "rich_unicode": true
     }
