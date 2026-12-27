@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "bundle_version": "2026.12.27.4965",
+  "bundle_version": "2026.12.28.4965",
   "count": 4965,
   "embedding": {
     "model": "@cf/google/embeddinggemma-2",
@@ -21,10 +21,10 @@
     "exact_tag_boost": 0.05
   },
   "artifacts": {
-    "source_sha256": "0188625e76c4c3af749f1b15f40be037b6f4c174c22bf83765ba6620f18e4ca9",
+    "source_sha256": "458aa086ccdd97a9421433d8edc74cfcd4840ece0ccbe60e5717e6b010611689",
     "vectors_file": "vectors_int8.bin",
-    "catalog_sha256": "735b33ab85a156cf7537f243d7017c83420d09508599f7302923d053ee8f3f4e",
-    "vectors_sha256": "da3e27aad4e60c7c94f9601b0c9ec01d8ed5f2bbe2ff9b02bfb2937afebda70f",
+    "catalog_sha256": "efd1e9bc90aff28f84c46fdc2b4182a34400c4a6cabc0ceff9ec5d72a9ff918f",
+    "vectors_sha256": "1ea45fffa3d334a026c3969d91c79b9cfcdf86d14aa278655c4443ab3cd96110",
     "vectors_byte_length": 3813120
   },
   "eval_scores": {
@@ -32,15 +32,15 @@
     "protocol_sha256": "bfee4d270c1d1f704bd93d63151245de845739ff4cd872e17984a8ad3e583cb4",
     "eval_set_size": 216,
     "eval_set_sha256": "e99040a773222937629b3c6dfb409a92c53013dc0b4811e19c618653e0b1ea99",
-    "hit_at_1": 0.7593,
+    "hit_at_1": 0.7731,
     "hit_at_5": 0.9352,
-    "mrr_at_10": 0.8247,
+    "mrr_at_10": 0.8316,
     "ko_hit_at_5": 0.95,
     "en_hit_at_5": 0.9167,
     "ja_hit_at_5": 0.9167,
     "zh_hans_hit_at_5": 0.9167,
     "zh_hant_hit_at_5": 0.9167,
     "category_hit_at_5": 0.9861,
-    "category_mrr_at_10": 0.889
+    "category_mrr_at_10": 0.896
   }
 }

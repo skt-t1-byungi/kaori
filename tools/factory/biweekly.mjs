@@ -165,6 +165,7 @@ export async function runBiweekly({
     acceptedItems,
     summary: {
       base: base.catalog.length, articles: articleCount, leadImages, topics: topics.length, leadsWithImage: usedImages,
+      search: result.search,
       drafts: draw.drafts.length, accepted: candidates.length, total: seed.length, byLocale, held: held.length, bundleVersion,
     },
   };
@@ -181,7 +182,14 @@ export function formatTrialSummary(outcome, usage, { trial = true } = {}) {
   const reasons = Object.entries(outcome.heldByReason ?? {});
   if (reasons.length) lines.push('- **Held reasons**: ' + reasons.map(([k, n]) => `\`${k}\`=${n}`).join(', '));
   if (outcome.evalScores) {
-    lines.push(`- **Eval (info)**: category_hit_at_5=${(outcome.evalScores.category_hit_at_5 * 100).toFixed(2)}%, mrr_at_10=${outcome.evalScores.mrr_at_10.toFixed(4)}`);
+    lines.push(`- **Eval (info)**: category_hit_at_5=${(outcome.evalScores.category_hit_at_5 * 100).toFixed(2)}%`);
+  }
+  if (s.search) {
+    const { questions, before, after, displacedBy } = s.search;
+    lines.push(`- **Semantic search** (${questions} golden queries, info only): Top 1: ${before.top1} → ${after.top1} · Top 5: ${before.top5} → ${after.top5} · MRR@10: ${before.mrr.toFixed(4)} → ${after.mrr.toFixed(4)}`);
+    for (const [id, queries] of Object.entries(displacedBy)) {
+      lines.push(`  - \`${id}\` displaced a correct Top 1 result (${queries.length}): ${queries.join(', ')}`);
+    }
   }
   if (outcome.acceptedItems?.length) {
     lines.push('', '| Locale | Term | Img | Kaomoji | KO/EN Caption | JA | ZH-Hans | ZH-Hant |', '| --- | --- | :---: | --- | --- | --- | --- | --- |');
