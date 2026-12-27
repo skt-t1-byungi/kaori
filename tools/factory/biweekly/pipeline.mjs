@@ -467,6 +467,23 @@ function missingTags(catalog, entries) {
   return missing;
 }
 
+// Informational only: a new face can be relevant even if it is absent from the frozen gold set.
+function compareSearch(base, current, candidates) {
+  const previous = evaluate(base, base.questions, base.packed, 'semantic');
+  const added = new Set(candidates.map(c => c.item.id));
+  const displacedBy = {};
+  base.questions.forEach(({ id, gold_ids }, i) => {
+    const first = current.rankings[i][0]?.id;
+    if (added.has(first) && !gold_ids.includes(first) && gold_ids.includes(previous.rankings[i][0]?.id)) {
+      (displacedBy[first] ??= []).push(id);
+    }
+  });
+  const scores = ({ idStat, evalScores }) => ({
+    top1: idStat.groups.all.h1, top5: idStat.groups.all.h5, mrr: evalScores.mrr_at_10,
+  });
+  return { questions: current.idStat.groups.all.n, before: scores(previous), after: scores(current), displacedBy };
+}
+
 export async function qualifyBiweekly(base, topics, draw, embed, ask, maxPerLocale = MAX_ACCEPTED_PER_LOCALE) {
   const groups = Map.groupBy(draw.candidates, c => c.signal);
   const ready = topics.filter(t => groups.has(t.signal.id));
@@ -479,7 +496,8 @@ export async function qualifyBiweekly(base, topics, draw, embed, ask, maxPerLoca
       'Reject a candidate if: (1) it only parks a literal noun emoji beside a generic face or shares only a vague mood without the meme\'s signature pose, contrast, or tone; ' +
       '(2) the blind caption, localized displayCaption (ja/zh-hans/zh-hant), or multilingual tags misread the drawing, miss its signature prop/contrast, or read unnaturally, or a single face has 3+ redundant arms/hands or broken framing; ' +
       '(3) the meme term is a fill-in-the-blank template, truncated sentence, emoji-decorated headline, or duplicate of another topic. ' +
-      'Keep balance: excerpt is a short article snippet, so a viewer who already knows the term only needs the defining expression, posture, or integrated prop to come alive cleanly on one line—do not demand video-level detail or expect the blind caption to name the meme. ' +
+      'Compare the blind reading with the use described in the excerpt. Reject a visible action, emotional transition, or social intent that contradicts the core joke, even if the props match. ' +
+      'Allow simplification when the intended reaction remains recognizable. The blind caption need not name the meme. Prefer a useful chat reply over a forced literal reconstruction. ' +
       'Prefer expressive, natural kaomoji—whether clean emoji-free or with a well-integrated prop—over generic emoji-tacked clichés. Return ONLY a JSON array of passing IDs (empty array is fine).\n';
     return askArray(ask, prompt + JSON.stringify(input), ids => {
       const pools = batch.map(t => groups.get(t.signal.id));
@@ -544,7 +562,8 @@ export async function qualifyBiweekly(base, topics, draw, embed, ask, maxPerLoca
       return keep(c, ok ? null : 'term-search');
     });
     if (passed.length < candidates.length) { candidates = passed; continue; }
-    const { evalScores } = evaluate(bundle, base.questions, base.packed, 'semantic');
+    const current = evaluate(bundle, base.questions, base.packed, 'semantic');
+    const { evalScores } = current;
     const prevCat = base.manifest.eval_scores?.category_hit_at_5;
     if (Number.isFinite(prevCat)) {
       assert(prevCat - evalScores.category_hit_at_5 <= maxCategoryDrop + 1e-9,
@@ -555,7 +574,7 @@ export async function qualifyBiweekly(base, topics, draw, embed, ask, maxPerLoca
       console.log('Golden eval (info):', 'category_hit_at_5', (evalScores.category_hit_at_5 * 100).toFixed(2) + '%',
         'mrr_at_10', evalScores.mrr_at_10.toFixed(4), '(delta ' + ((evalScores.mrr_at_10 - prevMrr) * 100).toFixed(2) + '%p)');
     }
-    return { held, candidates, seed, bundle, evalScores };
+    return { held, candidates, seed, bundle, evalScores, search: compareSearch(base, current, candidates) };
   }
   return { held, candidates };
 }

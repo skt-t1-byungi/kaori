@@ -427,6 +427,7 @@ test('S1–S6 end-to-end biweekly pipeline stages 6 valid files in 4 LLM calls a
         };
       }
       assert(prompt.includes('笑顔で芽を差し出す') && prompt.includes('笑著遞出嫩芽'), 'S6 editor must receive localized displayCaption');
+      assert.match(prompt, /emotional transition.*social intent.*props/);
       return { text: JSON.stringify(['D1']) };
     },
     embed: async texts => texts.map(() => vec2),
@@ -447,6 +448,8 @@ test('S1–S6 end-to-end biweekly pipeline stages 6 valid files in 4 LLM calls a
   assert(stagedCatalog[2].tags.en.slice(0, 4).includes('Touch grass'), 'native meme term must stay within first 4 displayed tags');
   const md = formatTrialSummary(outcome, { usd: 0.1234, inputs: 4 });
   assert.match(md, /Biweekly LLM Trial Report.*Touch grass.*\| Y \|.*笑著遞出嫩芽/s);
+  assert.match(md, /Top 1: 5 → 5.*Top 5: 5 → 5.*MRR@10: 1\.0000 → 1\.0000/);
+  assert.doesNotMatch(md, /displaced/i);
 
   // When fetchImage fails, acceptedItems reports hasImage: false (Img = -) and summary shows '| - |'.
   let fbCalls = 0, fbSheet;
@@ -480,7 +483,30 @@ test('S1–S6 end-to-end biweekly pipeline stages 6 valid files in 4 LLM calls a
     ask: () => assert.fail('unexpected LLM call'), embed: () => assert.fail('unexpected embed call'),
   });
   assert.equal(quiet.changed, false);
+  assert.doesNotMatch(formatTrialSummary(quiet, { usd: 0, inputs: 0 }), /Top 1/);
   assert(!fs.existsSync(path.join(dir, 'empty')));
+});
+
+test('S6 reports only previously correct Top 1 losses, grouped by new ID, without blocking publication', async () => {
+  const base = makeBase();
+  // The new face ranks first for q1–q4. q2 already missed and q4 accepts both answers.
+  const vec = Array.from({ length: 768 }, (_, i) => Number(i === 2));
+  base.packed.fill(quantizeInt8(vec), 0, 4);
+  base.questions[1].gold_ids = ['kao_0001'];
+  base.questions[3].gold_ids.push('kao_0003');
+  const topics = newTopics([{ lang: 'en', term: 'Touch grass', usage: 'go outside', urls: ['https://example.org/a'] }], []);
+  const item = {
+    ...base.seed[0], text: '(◕ᴗ◕)つ🌱', caption: '새싹을 내밂. Offering a sprout.',
+    tags: { ko: ['새싹'], en: ['sprout'], ja: ['若芽'], 'zh-hans': ['嫩芽'], 'zh-hant': ['嫩芽'] },
+  };
+  const result = await qualifyBiweekly(base, topics,
+    { candidates: [{ signal: topics[0].signal.id, key: 'D1', item }], held: [] },
+    async texts => texts.map(() => vec), async () => ({ text: '["D1"]' }));
+  assert.equal(result.candidates.length, 1);
+  assert.deepEqual(result.search.displacedBy, { kao_0003: ['q1', 'q3'] });
+  const md = formatTrialSummary({ summary: { search: result.search } }, { usd: 0, inputs: 0 }, { trial: false });
+  assert.match(md, /Top 1: 4 → 2.*Top 5: 5 → 5.*MRR@10: 0\.9000 → 0\.6667/);
+  assert.match(md, /kao_0003.*2.*q1, q3/);
 });
 
 test('S6 keeps zh-hant native meme term within displayed top-4 tags even after withTraditionalTags prepends zh-hans tags', async () => {
