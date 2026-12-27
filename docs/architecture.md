@@ -13,6 +13,12 @@ The Worker uses [WebAssembly SIMD](https://developers.cloudflare.com/workers/run
 
 The checked-in bundle can be a release candidate. To identify the bundle a particular server is using, check its `GET /v1/health` response.
 
+## Browsing the full catalog
+
+The [browse index](../apps/api/src/browse.ts) is built once on first use in each Worker isolate. It stores the catalog position, one category, zero or more topics and a bit mask for the five styles. A rotation over category, first topic and style groups gives the no-query list a stable order. Each position appears once. The same pass that filters this list also computes [option counts](data-contract.md#get-v1categories-and-get-v1browse) as the user changes a selection.
+
+For a query, the Worker reuses the search vector and limits ranking to the filter intersection before choosing the page. Keyword fallback intersects the lexical hits with the same filters. Cursors bind the page to the catalog, taxonomy, filters, effective display language, query, mode and, for semantic results, the packed vector. Browse responses are never cached.
+
 ## How the Worker handles a search
 
 The [request handler](../apps/api/src/app.ts) normalizes the query and follows these steps in order.
@@ -39,7 +45,9 @@ The web and Raycast clients share a lightweight [response parser](../packages/co
 
 The web, Raycast and CLI request [localized results](data-contract.md#http-api). The Worker selects labels, tags and captions independently of ranking. The user's selection takes precedence over the query, with a page or device language hint for ambiguous input. The web control changes only the results. On touch screens the details button shows captions before copying. No translation model runs on the search path.
 
-Korean is served at `/`, with `/en/`, `/ja/`, `/zh-hans/` and `/zh-hant/` for the other locales. When switching languages, the page can pass a query that clears the input filter through `sessionStorage` once. The destination page removes the stored value on read. Navigation still works if storage is unavailable.
+Korean is served at `/`, with `/en/`, `/ja/`, `/zh-hans/` and `/zh-hant/` for the other locales. On a language switch, the page passes the selected result language and a query that clears the input filter through `sessionStorage`. The destination consumes the handoff on read. During browse, one return record for that same search and its page positions lets Back restore a discarded document for up to five minutes. A later language switch replaces that record. With storage disabled, filter keys and page numbers still travel in the URL.
+
+The [browse panel](../apps/web/src/browse-panel.ts) edits a draft and previews counts without replacing the current page. Applying a selection switches to 12 results per page. Links preserve filter keys and page numbers across locales. Free text and opaque cursors stay out of the page URL. Closing the panel with Escape discards the draft. Browser history restores the previous selection, scroll position and focus.
 
 Korean input methods can leave the last syllable in composition until the next keystroke. The client searches visible Hangul and kana after the usual pause. On Chinese pages, it waits for pinyin or Zhuyin composition to finish before sending a search. It reuses matching pending requests and cancels superseded ones.
 
