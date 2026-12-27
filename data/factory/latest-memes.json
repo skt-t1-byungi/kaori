@@ -1,6 +1,132 @@
 {
-  "bundle_version": "2026.12.20.4947",
+  "bundle_version": "2026.12.27.4965",
   "memes": [
+    {
+      "locale": "en",
+      "term": "Cortisol Spike",
+      "ids": [
+        "kao_5187"
+      ]
+    },
+    {
+      "locale": "ko",
+      "term": "딸깍",
+      "ids": [
+        "kao_5186"
+      ]
+    },
+    {
+      "locale": "en",
+      "term": "AI Saberspark Raised Fist",
+      "ids": [
+        "kao_5185"
+      ]
+    },
+    {
+      "locale": "en",
+      "term": "New Cartoon Crush Unlocked!",
+      "ids": [
+        "kao_5184"
+      ]
+    },
+    {
+      "locale": "ja",
+      "term": "ジェバンニが一晩でやってくれました",
+      "ids": [
+        "kao_5183"
+      ]
+    },
+    {
+      "locale": "ja",
+      "term": "お前もう船降りろ",
+      "ids": [
+        "kao_5182"
+      ]
+    },
+    {
+      "locale": "ja",
+      "term": "エターナルフォースブリザード",
+      "ids": [
+        "kao_5181"
+      ]
+    },
+    {
+      "locale": "zh-hans",
+      "term": "废物点心",
+      "ids": [
+        "kao_5180"
+      ]
+    },
+    {
+      "locale": "zh-hans",
+      "term": "下头",
+      "ids": [
+        "kao_5179"
+      ]
+    },
+    {
+      "locale": "ja",
+      "term": "焼き土下座",
+      "ids": [
+        "kao_5178"
+      ]
+    },
+    {
+      "locale": "ko",
+      "term": "돈 다 어디 갔어?",
+      "ids": [
+        "kao_5177"
+      ]
+    },
+    {
+      "locale": "en",
+      "term": "Boom Clap",
+      "ids": [
+        "kao_5176"
+      ]
+    },
+    {
+      "locale": "en",
+      "term": "Hollow Purple",
+      "ids": [
+        "kao_5175"
+      ]
+    },
+    {
+      "locale": "ko",
+      "term": "하루에 하루만 더",
+      "ids": [
+        "kao_5174"
+      ]
+    },
+    {
+      "locale": "zh-hans",
+      "term": "戏精",
+      "ids": [
+        "kao_5173"
+      ]
+    },
+    {
+      "locale": "zh-hans",
+      "term": "偶买噶",
+      "ids": [
+        "kao_5171"
+      ]
+    },
+    {
+      "locale": "zh-hans",
+      "term": "鸡汤来喽",
+      "ids": [
+        "kao_5170"
+      ]
+    },
+    {
+      "locale": "ja",
+      "term": "きたねえ花火だ",
+      "ids": [
+        "kao_5169"
+      ]
+    },
     {
       "locale": "ja",
       "term": "またきたよ～",
@@ -195,27 +321,6 @@
       "term": "고능하다",
       "ids": [
         "kao_5139"
-      ]
-    },
-    {
-      "locale": "ko",
-      "term": "이 부분 진짜 감동",
-      "ids": [
-        "kao_5138"
-      ]
-    },
-    {
-      "locale": "ko",
-      "term": "맘마먹음이",
-      "ids": [
-        "kao_5137"
-      ]
-    },
-    {
-      "locale": "ko",
-      "term": "치카치카 밈",
-      "ids": [
-        "kao_5136"
       ]
     }
   ]
