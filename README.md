@@ -28,7 +28,7 @@ Click or tap a face to copy it. On the keyboard, press `/` to search, use the ar
 
 The catalog includes 7,000 faces, from a simple wink to `宇宙猫` (Space Cat), with new regional memes added every two weeks.
 
-Open **Browse** to explore 24 moods, 12 topics and five styles. To thank someone with an animal face, choose **thanks** and **animals**. Add **text only** to leave out emoji. You can page through every match or type a search to rank just the faces in your selection.
+Open **Browse** above the results to explore 24 moods, 12 topics and five styles. Matching faces peek over the button as you pick, and **Surprise me** picks for you. To thank someone with an animal face, choose **thanks** and **animals**. Add **text only** to leave out emoji. You can page through every match or type a search to rank just the faces in your selection.
 
 ## How it works
 

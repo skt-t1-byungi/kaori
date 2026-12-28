@@ -153,23 +153,23 @@ export const TOPIC_DESCRIPTIONS = {
 
 export const STYLE_DESCRIPTIONS = {
   ko: {
-    plain: '그림 이모지 없이 문자로만 만들었어요', emoji: '그림 이모지가 들어 있어요', short: '고정폭 글꼴 기준으로 12칸 이내예요',
+    plain: '그림 이모지 없이 문자로만 만들었어요', emoji: '그림 이모지가 들어 있어요', short: '12칸 안에 쏙 들어오는 짧은 얼굴이에요',
     multi: '구분되는 얼굴이 두 개 이상이에요', decorated: '반복 장식이나 테두리가 돋보여요',
   },
   en: {
-    plain: 'Characters without pictographic emoji', emoji: 'Includes pictographic emoji', short: 'Up to 12 columns in a monospace font',
+    plain: 'Plain characters, no emoji', emoji: 'Characters mixed with emoji', short: 'Short faces, up to 12 characters wide',
     multi: 'Two or more distinct faces', decorated: 'Prominent borders or repeated ornaments',
   },
   ja: {
-    plain: '絵文字を使わず文字だけで表現', emoji: '絵文字を含む顔文字', short: '等幅フォントで半角12文字分以内',
+    plain: '絵文字を使わず文字だけで表現', emoji: '絵文字を含む顔文字', short: '半角12文字分に収まる短い顔文字',
     multi: '見分けられる顔が二つ以上', decorated: '繰り返し模様や縁飾りが目立つ顔文字',
   },
   'zh-hans': {
-    plain: '仅含文字和符号，不带图形表情', emoji: '含有图形表情', short: '等宽字体下不超过12个半角字符的宽度',
+    plain: '仅含文字和符号，不带图形表情', emoji: '含有图形表情', short: '短小的颜文字，不超过12个半角字符宽',
     multi: '有两张或更多可辨认的脸', decorated: '有醒目的边框或重复装饰',
   },
   'zh-hant': {
-    plain: '只有文字和符號，不含圖像表情', emoji: '含有圖像表情', short: '等寬字型下不超過12個半形字元的寬度',
+    plain: '只有文字和符號，不含圖像表情', emoji: '含有圖像表情', short: '短小的顏文字，不超過12個半形字元寬',
     multi: '有兩張以上可辨識的臉', decorated: '有醒目的邊框或重複裝飾',
   },
 } satisfies Record<DisplayLocale, Record<BrowseStyle, string>>;

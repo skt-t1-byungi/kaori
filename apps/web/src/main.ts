@@ -1,5 +1,5 @@
-import { byId, moveIndex } from './dom.js';
-import { browsePath, groups, groupOf, readBrowse, toggleFilter, type BrowseRoute, type Filter } from './browse.js';
+import { byId, justMoved, markMoved, moveIndex } from './dom.js';
+import { CATEGORY_TONE, browsePath, groups, readBrowse, toggleFilter, toneOf, type BrowseRoute, type Filter } from './browse.js';
 import { setupBrowsePanel } from './browse-panel.js';
 import type { DisplayItem } from '@kaori/contract/client';
 import { estimateDisplayCells, normalizeQuery, scrubTelemetryQuery } from '@kaori/contract/text';
@@ -17,13 +17,6 @@ const PENDING_DELAY_MS = 140;
 const STAGGER_MS = 28;
 const RISE_MS = 340;
 const FACES = ['(=´ω`*=)♥', '(ﾉ´ з `)ノ♡', '(✿◠‿◠)', '✧(´∀`*)✧', '|•ω•`)っ'] as const;
-
-/** Category → card tone: the shadow and label dot say the mood family at a glance. */
-const CATEGORY_TONE: Record<string, string> = {
-  happy: 'y', playful: 'y', grateful: 'm', begging: 'm', love: 'p', shy: 's', blank: 's', surprised: 'o',
-  work: 'o', resolute: 'o', ironic: 'c', angry: 'c', frustrated: 'c', tired: 'l', sad: 'l', conflicted: 'l',
-  celebration: 'y', encouragement: 'm', comfort: 'p', greeting: 's', apology: 'l', fear: 'l', proud: 'o', embarrassed: 'c',
-};
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, ...children: Array<Node | string>): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -45,7 +38,6 @@ const clearBtn = byId<HTMLButtonElement>('clear-btn');
 const searchSubmit = byId<HTMLButtonElement>('search-submit');
 const browseOpen = byId<HTMLButtonElement>('browse-open');
 const activeFilters = byId('active-filters');
-const clearFilters = byId<HTMLButtonElement>('clear-filters');
 const pages = byId('browse-pages');
 const prevPage = byId<HTMLButtonElement>('browse-prev');
 const nextPage = byId<HTMLButtonElement>('browse-next');
@@ -69,7 +61,7 @@ const messages = SEARCH[locale];
 const browse = BROWSE[locale];
 const labels = { ...groups.category[locale], ...groups.topic[locale], ...groups.style[locale] };
 const numbers = new Intl.NumberFormat(locale);
-const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.mood-chip'));
+const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.chips-row button'));
 const copyIcon = byId<HTMLTemplateElement>('copy-icon');
 let faceIndex = 0;
 let state: SearchViewState = { query: '', normalizedQuery: '', mode: 'default', items: [], isPending: true, inFlight: false, offline: false };
@@ -303,6 +295,7 @@ function setPendingVisual(on: boolean): void {
 function renderStatus(): void {
   const q = state.query.trim();
   const fallback = !state.offline && !showPending && !state.isPending && Boolean(state.normalizedQuery) && state.mode === 'lexical-fallback';
+  statusEl.dataset.offline = String(state.offline);
   if (state.offline) {
     statusReset.hidden = true;
     statusEl.dataset.fallback = 'false';
@@ -491,7 +484,8 @@ function runChip(label: string): void {
 
 for (const chip of chips) {
   chip.addEventListener('click', () => {
-    if (chip.getAttribute('aria-pressed') === 'true') resetHome();
+    // Undo only the suggested search. Filters have their own buttons above the results.
+    if (chip.getAttribute('aria-pressed') === 'true') clearSearch();
     else runChip(chip.textContent);
   });
 }
@@ -537,7 +531,10 @@ function focusSearch(select: boolean): void {
 /* ---- Browse and history ---- */
 
 const client = new KaoriSearchClient(applyState, locale);
-const panel = setupBrowsePanel(locale, route => navigate(route));
+const panel = setupBrowsePanel(locale, route => {
+  navigate(route);
+  byId('results').scrollIntoView({ block: 'start' });
+});
 const currentRoute = () => browseOpen.hidden ? undefined : readBrowse(location.search);
 const footerLanguages = document.querySelectorAll<HTMLAnchorElement>('.footer-meta a[hreflang]');
 
@@ -546,22 +543,24 @@ function updateBrowse(): void {
   const path = browsePath(location.pathname, route);
   if (path !== location.pathname + location.search) history.replaceState(history.state, '', path);
   for (const link of footerLanguages) link.href = browsePath(localePath(link.hreflang as Locale), route);
-  for (const chip of chips) chip.hidden = !!route;
   searchInput.placeholder = route?.filters.length ? browse.within : defaultPlaceholder;
   searchInput.setAttribute('aria-label', route?.filters.length ? browse.within : searchLabel);
   activeFilters.hidden = !route;
-  clearFilters.hidden = !route || route.filters.length < 2;
   if (!route) return;
-  const tones = { category: 'yellow', topic: 'mint', style: 'lilac' };
   const picks = route.filters.length ? route.filters : [undefined];
   activeFilters.replaceChildren(...picks.map(key => {
     const label = key ? labels[key] : browse.all;
-    const tone = key ? tones[groupOf(key)] : 'sky';
-    const button = candyChip(`${label} ×`, () => removeFilter(key), `candy-chip tone-${tone}`);
+    const button = candyChip(`${label} ×`, () => removeFilter(key), `candy-chip tone-${key ? toneOf(key) : 's'}`);
     button.setAttribute('aria-label', browse.remove(label));
     button.id = `remove-${key ?? 'all'}`;
     return button;
   }));
+  if (picks.length < 2) return;
+  const clear = el('button', undefined, browse.clear);
+  clear.type = 'button';
+  clear.id = 'clear-filters';
+  clear.addEventListener('click', () => removeFilter());
+  activeFilters.append(clear);
 }
 
 function removeFilter(key?: Filter): void {
@@ -590,6 +589,7 @@ history.replaceState({ visit: currentVisit }, '');
 history.scrollRestoration = 'manual';
 
 function navigate(route?: BrowseRoute, cursor?: string, clear = false): void {
+  markMoved();
   const path = browsePath(location.pathname, route);
   if (path !== location.pathname + location.search) {
     visits.set(currentVisit, snapshot());
@@ -610,6 +610,7 @@ function restoreView(): void {
   restore = undefined;
   if (state.restarted) showToast(browse.restarted);
   if (pending === 'page' || state.restarted) {
+    markMoved();
     byId('results').scrollIntoView({ block: 'start', behavior: 'instant' });
     (visibleCards()[0] ?? emptyActions.querySelector('button'))?.focus({ preventScroll: true });
   } else if (pending) {
@@ -646,12 +647,11 @@ addEventListener('popstate', event => {
   client.navigate(currentRoute(), searchInput.value, undefined, resultLang.value);
 });
 
-browseOpen.addEventListener('click', () => {
+browseOpen.addEventListener('click', event => {
   // WebKit leaves a clicked button unfocused. Give the dialog a return target for Escape.
   browseOpen.focus({ preventScroll: true });
-  panel.open(state, searchInput.value, resultLang.value);
+  panel.open(state, searchInput.value, resultLang.value, !event.detail);
 });
-clearFilters.addEventListener('click', () => removeFilter());
 prevPage.addEventListener('click', () => {
   if (state.browse?.prev && state.route) navigate({ ...state.route, page: state.route.page - 1 }, state.browse.prev);
 });
@@ -771,6 +771,12 @@ addEventListener('resize', () => {
 }, { passive: true });
 
 addEventListener('pointerdown', clearSelection);
+// Double presses must not copy a card, turn a page or drop a filter that has just taken the first target's place.
+addEventListener('click', event => {
+  if (!justMoved()) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
 
 // A card focused with Tab owns the highlight; drop the virtual (search-box) selection.
 cardsGrid.addEventListener('focusin', (e) => {

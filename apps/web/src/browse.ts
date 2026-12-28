@@ -4,6 +4,12 @@ import {
 } from '@kaori/contract/client';
 
 export const groups = { category: CATEGORY_LABELS, topic: TOPIC_LABELS, style: STYLE_LABELS };
+/** Category → card tone: the shadow and label dot say the mood family at a glance. */
+export const CATEGORY_TONE: Record<string, string> = {
+  happy: 'y', playful: 'y', grateful: 'm', begging: 'm', love: 'p', shy: 's', blank: 's', surprised: 'o',
+  work: 'o', resolute: 'o', ironic: 'c', angry: 'c', frustrated: 'c', tired: 'l', sad: 'l', conflicted: 'l',
+  celebration: 'y', encouragement: 'm', comfort: 'p', greeting: 's', apology: 'l', fear: 'l', proud: 'o', embarrassed: 'c',
+};
 export type Group = keyof typeof groups;
 export type Filter = BrowseCategory | BrowseTopic | BrowseStyle;
 export interface BrowseRoute {
@@ -17,6 +23,8 @@ export function groupOf(key: Filter): Group {
   if (Object.hasOwn(TOPIC_LABELS.ko, key)) return 'topic';
   return 'style';
 }
+
+export const toneOf = (key: Filter) => CATEGORY_TONE[key] ?? (groupOf(key) === 'topic' ? 'm' : 'l');
 
 export function toggleFilter(filters: Filter[], key: Filter): Filter[] {
   if (filters.includes(key)) return filters.filter(k => k !== key);
@@ -62,14 +70,16 @@ export interface BrowseRequest {
   locale: string;
   query: string;
   signal: AbortSignal;
+  /** Peeking from the picker is not a page view, so keep it out of the browse statistics. */
+  preview?: boolean;
 }
 
-function requestParams(filters: Filter[], { lang, locale, query }: BrowseRequest) {
+function requestParams(filters: Filter[], { lang, locale, query, preview }: BrowseRequest) {
   const params = filterParams(filters);
   params.set('lang', lang);
   params.set('locale', locale);
   if (query) params.set('q', query);
-  if (optedOut()) params.set('dnt', '1');
+  if (preview || optedOut()) params.set('dnt', '1');
   return params;
 }
 
@@ -87,14 +97,6 @@ function checkCounts(data: CategoriesResponse) {
       !valid(data.categories, CATEGORY_LABELS.ko) || !valid(data.topics, TOPIC_LABELS.ko) || !valid(data.styles, STYLE_LABELS.ko)) {
     throw new Error('Invalid browse counts');
   }
-  return data;
-}
-
-export async function requestCounts(filters: Filter[], request: BrowseRequest) {
-  const params = requestParams(filters, request);
-  const res = await fetch(`/v1/categories?${params}`, { signal: request.signal, redirect: 'error' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return checkCounts(await res.json());
 }
 
 export async function requestBrowse(route: BrowseRoute, request: BrowseRequest, cursor?: string, entry = false) {

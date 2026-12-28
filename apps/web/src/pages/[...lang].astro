@@ -141,16 +141,11 @@ const canonical = new URL(localePath(locale), Astro.site);
             </form>
 
             <div class="chips-row">
-              <button type="button" class="candy-chip tone-plain" id="browse-open" aria-haspopup="dialog" aria-controls="browse" hidden={!canBrowse}>
-                <span class="candy-face"><Icon name="browse" size={18} />{browse.title}</span>
-              </button>
               {c.chips.map(({ label, tone }) => (
-                <button type="button" class={`candy-chip mood-chip tone-${tone}`} aria-pressed="false">
+                <button type="button" class={`candy-chip tone-${tone}`} aria-pressed="false">
                   <span class="candy-face">{label}</span>
                 </button>
               ))}
-              <div id="active-filters" hidden></div>
-              <button type="button" id="clear-filters" hidden>{browse.clear}</button>
             </div>
           </section>
 
@@ -160,13 +155,17 @@ const canonical = new URL(localePath(locale), Astro.site);
                 <p class="status" id="status" role="status" aria-live="polite">{search.statusIdle}</p>
                 <button type="button" class="status-reset" id="status-reset" hidden>{search.resetLabel}</button>
               </div>
-              <p class="hint" id="kbd-hint">{intro}<kbd>{arrows}</kbd>{select}<kbd>{enter}</kbd></p>
+              <p class="hint" id="kbd-hint"><span>{intro}<kbd>{arrows}</kbd>{select}<kbd>{enter}</kbd></span></p>
               <button type="button" id="show-captions" aria-pressed="false" aria-controls="cards-grid">{search.showCaptions}</button>
               <select id="result-lang" aria-label={search.resultLang} title={search.resultLang} autocomplete="off" hidden>
                 <option value="auto">{search.auto}</option>
                 {languages.map(({ code, label }) => <option value={code} lang={code}>{label}</option>)}
               </select>
+              <button type="button" class="candy-chip tone-plain" id="browse-open" aria-haspopup="dialog" aria-controls="browse" hidden={!canBrowse}>
+                <span class="candy-face"><span class="peek kao" aria-hidden="true">|•ω•`)</span>{browse.open}</span>
+              </button>
             </div>
+            <div id="active-filters" hidden></div>
             <div class="cards-grid" id="cards-grid">
               <div class="empty-card" id="empty-card" hidden>
                 <p class="empty-face" aria-hidden="true">( ´•ᴗ•;ก)</p>

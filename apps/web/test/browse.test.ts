@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { browsePath, groups, readBrowse, requestCounts, toggleFilter, type Filter } from '../src/browse.js';
+import { browsePath, groups, readBrowse, requestBrowse, toggleFilter, type Filter } from '../src/browse.js';
 import { DEBOUNCE_MS, KaoriSearchClient, sendCopyTelemetry, type SearchViewState } from '../src/search-client.js';
 
 it('round trips only the applied keys and page, with the most recent filter last', () => {
@@ -89,12 +89,20 @@ it.each([400, 409])('recovers from a stale page or cursor (%i) once with the sam
 });
 
 it('rejects repeated options and unsupported taxonomies in count previews', async () => {
-  const preview = { lang: 'en', locale: 'en', query: '', signal: new AbortController().signal };
+  const preview = { lang: 'en', locale: 'en', query: '', signal: new AbortController().signal, preview: true };
   const data = response();
   for (const bad of [{ ...data, styles: [...data.styles, data.styles[0]] }, { ...data, taxonomy_version: '2' }]) {
     request.mockResolvedValueOnce(Response.json(bad));
-    await expect(requestCounts([], preview)).rejects.toThrow('Invalid browse counts');
+    await expect(requestBrowse({ filters: [], page: 1 }, preview)).rejects.toThrow('Invalid browse counts');
   }
+});
+
+it('keeps faces previewed in the picker out of the browse statistics', async () => {
+  const options = { lang: 'en', locale: 'en', query: '', signal: new AbortController().signal };
+  await requestBrowse({ filters: ['grateful'], page: 1 }, { ...options, preview: true });
+  await requestBrowse({ filters: ['grateful'], page: 1 }, options, undefined, true);
+  expect([params(0).get('dnt'), params(0).get('entry')]).toEqual(['1', null]);
+  expect([params(1).get('dnt'), params(1).get('entry')]).toEqual([null, '1']);
 });
 
 it('shows a recoverable failure for missing filters and retries a failed semantic page with the original cursor', async () => {
@@ -133,7 +141,7 @@ it.each([{ doNotTrack: '1' }, { globalPrivacyControl: true }])('opts out of brow
   const client = new KaoriSearchClient(render);
   client.navigate(filtered, '');
   await settle();
-  await requestCounts([], { lang: 'en', locale: 'en', query: '', signal: new AbortController().signal });
+  await requestBrowse({ filters: [], page: 1 }, { lang: 'en', locale: 'en', query: '', signal: new AbortController().signal });
   client.navigate(undefined, 'thanks');
   await settle();
   sendCopyTelemetry({ surface: 'browse', id: 'kao_0001', mode: 'default', page: 1, position: 1 });

@@ -1,170 +1,212 @@
-import type { CategoriesResponse } from '@kaori/contract/client';
-import { boundedUncacheableQuery, scrubTelemetryQuery } from '@kaori/contract/text';
-import { groupOf, requestCounts, toggleFilter, type BrowseRoute, type Group, type Filter } from './browse.js';
-import { byId, moveIndex } from './dom.js';
+import type { BrowseResponse, DisplayItem } from '@kaori/contract/client';
+import { boundedUncacheableQuery, estimateDisplayCells, scrubTelemetryQuery } from '@kaori/contract/text';
+import { requestBrowse, toggleFilter, type BrowseRoute, type Filter } from './browse.js';
+import { byId, markMoved, moveIndex, REPEAT_MS } from './dom.js';
 import { BROWSE, SEARCH, type Locale } from './i18n.js';
 import type { SearchViewState } from './search-client.js';
+
+/** Wider faces would leave a phone with a single one to look at. */
+const PEEK_CELLS = 16;
 
 /** The sheet owns a draft. Closing it must not change the search, URL or current page. */
 export function setupBrowsePanel(locale: Locale, apply: (route: BrowseRoute) => void) {
   const t = BROWSE[locale];
   const dialog = byId<HTMLDialogElement>('browse');
+  const guide = byId('browse-guide');
+  const error = byId('browse-error');
   const reset = byId<HTMLButtonElement>('browse-reset');
+  const shuffle = byId<HTMLButtonElement>('browse-shuffle');
   const commit = byId<HTMLButtonElement>('browse-apply');
   const count = byId('browse-count');
-  const error = byId('browse-error');
-  const description = byId('browse-description');
-  const scroll = dialog.querySelector<HTMLElement>('.scroll')!;
-  const tabs = [...dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-  const options = [...dialog.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const live = byId('browse-live');
+  const peeks = byId('browse-peeks');
+  const options = [...dialog.querySelectorAll<HTMLButtonElement>('.option')];
+  const keyOf = (button: HTMLButtonElement) => button.dataset.filter as Filter;
   const number = new Intl.NumberFormat(locale);
   let draft: Filter[] = [];
-  let selected: Group = 'category';
   let current: SearchViewState;
   let query = '';
   let lang = '';
   let active: AbortController | undefined;
+  let counts: BrowseResponse | undefined;
+  /** Surprise pressed before the counts arrived. */
+  let queued = false;
+  /** Counting again after undo or retry, which must not run on into apply. */
+  let recovering = false;
+  let pressedAt = 0;
 
-  function describe(key?: string) {
-    description.textContent = key && selected !== 'style' ? byId(`about-${key}`).textContent : selected === 'style' ? t.many : t.one;
+  function describe(key?: Filter) {
+    const pick = key ?? draft.at(-1);
+    guide.textContent = !key && counts?.total === 0 ? t.empty : pick ? byId(`about-${pick}`).textContent : t.guide;
   }
 
   function fitExamples() {
     if (!dialog.open) return;
-    const examples = scroll.querySelectorAll<HTMLElement>('[role="tabpanel"]:not([hidden]) .kao');
-    for (const glyph of examples) {
+    for (const glyph of dialog.querySelectorAll<HTMLElement>('.example .kao')) {
       const width = glyph.parentElement!.clientWidth;
       glyph.style.transform = glyph.scrollWidth > width ? `scale(${width / glyph.scrollWidth})` : '';
     }
   }
-  new ResizeObserver(fitExamples).observe(scroll);
+  new ResizeObserver(fitExamples).observe(dialog);
 
-  function switchTab(group: Group) {
-    selected = group;
-    for (const tab of tabs) {
-      const on = tab.dataset.group === group;
-      tab.setAttribute('aria-selected', String(on));
-      tab.tabIndex = on ? 0 : -1;
-      byId(tab.getAttribute('aria-controls')!).hidden = !on;
-    }
-    scroll.scrollTop = 0;
-    describe();
-    fitExamples();
-  }
-
-  function showCounts(data: CategoriesResponse) {
+  function show(data: BrowseResponse, items: DisplayItem[]) {
+    counts = data;
     const entries = [...data.categories, ...data.topics, ...data.styles];
     for (const button of options) {
-      const option = entries.find(item => item.key === button.dataset.filter);
-      const group = button.parentElement!.dataset.group as Group;
-      const total = option?.count ?? data[`${group}_total`];
+      const { count: total, example } = entries.find(item => item.key === keyOf(button))!;
       button.querySelector('.count')!.textContent = number.format(total);
-      const glyph = button.querySelector('.kao');
-      if (glyph) glyph.textContent = option?.example ?? '';
+      button.querySelector('.kao')!.textContent = example ?? '';
+      button.classList.toggle('is-empty', !total);
     }
     const total = number.format(data.total);
-    count.textContent = draft.length ? t.apply(total) : t.applyAll(total);
-    commit.disabled = false;
+    // Without AI, a search keeps only its matches, so its total is not the whole collection.
+    const partial = draft.length || data.mode === 'lexical-fallback';
+    count.textContent = data.total ? (partial ? t.apply : t.applyAll)(total) : draft.length ? t.undo : t.close;
+    // Name the picks too: a surprise would otherwise only be heard as a number.
+    live.textContent = [...draft.map(key => byId(`label-${key}`).firstElementChild!.textContent), data.total ? t.count(total) : t.empty].join(', ');
+    const faces = items.map(item => item.text).filter(text => estimateDisplayCells(text) <= PEEK_CELLS);
+    peeks.replaceChildren(...(faces.length ? faces : [items[0]?.text ?? '( ´•ᴗ•;ก)']).map((text, i) => {
+      const face = document.createElement('span');
+      face.className = 'kao';
+      face.textContent = text;
+      face.style.setProperty('--i', String(i));
+      return face;
+    }));
     dialog.dataset.pending = 'false';
+    describe();
     fitExamples();
+    if (queued) surprise();
   }
 
-  async function refresh() {
+  async function refresh(recover = false) {
     active?.abort();
+    recovering = recover;
+    counts = undefined;
+    queued = false;
     error.hidden = true;
-    description.hidden = false;
-    reset.disabled = !draft.length;
-    for (const tab of tabs) {
-      const badge = tab.querySelector<HTMLElement>('.chosen')!;
-      const n = draft.filter(key => groupOf(key) === tab.dataset.group).length;
-      badge.hidden = !n;
-      badge.textContent = String(n);
-    }
+    guide.hidden = false;
+    reset.hidden = !draft.length;
+    describe();
     for (const button of options) {
-      const key = button.dataset.filter as Filter;
-      const on = key ? draft.includes(key) : !draft.some(key => groupOf(key) === button.parentElement!.dataset.group);
-      button.setAttribute('aria-pressed', String(on));
-      if (button.classList.contains('option')) button.tabIndex = on ? 0 : -1;
+      // One Tab stop per shelf: its first pick, or its first face.
+      const shelf = options.filter(item => item.parentElement === button.parentElement);
+      const stop = shelf.find(item => draft.includes(keyOf(item))) ?? shelf[0];
+      button.tabIndex = button === stop ? 0 : -1;
+      button.setAttribute('aria-pressed', String(draft.includes(keyOf(button))));
     }
-    if (current.browse && current.query === query && current.route?.filters === draft) return showCounts(current.browse);
+    if (current.browse && current.query === query && current.route?.filters === draft) return show(current.browse, current.items);
     const controller = active = new AbortController();
-    commit.disabled = true;
     dialog.dataset.pending = 'true';
-    count.textContent = t.loading;
+    // Quick replies swap one number for the next. Slow ones must not leave the old number up.
+    const late = setTimeout(() => { count.textContent = t.loading; }, 140);
     try {
-      const data = await requestCounts(draft, {
-        lang: query ? lang : locale, locale, signal: controller.signal,
+      const { browse, items } = await requestBrowse({ filters: draft, page: 1 }, {
+        lang: query ? lang : locale, locale, signal: controller.signal, preview: true,
         query: scrubTelemetryQuery(query) ?? boundedUncacheableQuery(query),
       });
-      if (!controller.signal.aborted) showCounts(data);
+      if (!controller.signal.aborted) show(browse, items);
     } catch {
       if (controller.signal.aborted) return;
       error.hidden = false;
-      description.hidden = true;
+      guide.hidden = true;
       count.textContent = SEARCH[locale].retryLabel;
-      commit.disabled = false;
+      dialog.dataset.pending = 'false';
+    } finally {
+      clearTimeout(late);
     }
   }
 
-  for (const [i, tab] of tabs.entries()) {
-    tab.addEventListener('click', () => switchTab(tab.dataset.group as Group));
-    tab.addEventListener('keydown', event => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
-        : (i + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-      tabs[next]!.focus();
-      tabs[next]!.click();
-    });
+  function choose(key: Filter) {
+    draft = toggleFilter(draft, key);
+    void refresh();
   }
+
+  function undo() {
+    draft = draft.slice(0, -1);
+    void refresh(true);
+  }
+
+  const reveal = (key: Filter, behavior?: ScrollBehavior) =>
+    options.find(button => keyOf(button) === key)!.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior });
+
+  function close(event: MouseEvent) {
+    markMoved();
+    dialog.close();
+    if (!event.detail) return;
+    // WebKit draws a focus ring on the button it returns to, even after a tap.
+    const opener = document.activeElement as HTMLElement;
+    opener.blur();
+    opener.focus({ preventScroll: true, focusVisible: false });
+  }
+
+  function surprise() {
+    if (!counts) {
+      if (!error.hidden) void refresh();
+      queued = true;
+      return;
+    }
+    // These counts already include the other picks, so any of these swaps leaves something to look at.
+    const pool = [...counts.categories, ...counts.topics].filter(({ key, count: n }) => n && !draft.includes(key));
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (!pick) return undo();
+    choose(pick.key);
+    reveal(pick.key);
+  }
+
   for (const button of options) {
-    const key = button.dataset.filter as Filter;
-    button.addEventListener('click', () => {
-      if (!button.classList.contains('option')) switchTab(groupOf(key));
-      draft = key ? toggleFilter(draft, key) : draft.filter(item => groupOf(item) !== selected);
-      describe(key);
-      void refresh();
-    });
-    button.addEventListener('focus', () => describe(key));
-    button.addEventListener('pointermove', () => describe(key));
+    const key = keyOf(button);
+    button.addEventListener('click', () => choose(key));
+    button.addEventListener('focus', () => { if (button.matches(':focus-visible')) describe(key); });
+    button.addEventListener('blur', () => describe());
+    button.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') describe(key); });
     button.addEventListener('pointerleave', () => describe());
     button.addEventListener('keydown', event => {
       if (!event.key.startsWith('Arrow')) return;
       event.preventDefault();
-      const list = [...button.parentElement!.querySelectorAll('button')];
-      const next = moveIndex(list.indexOf(button), event.key, list);
-      if (next === 'up') byId(`tab-${selected}`).focus();
-      else list[next]?.focus();
+      const next = moveIndex(options.indexOf(button), event.key, options);
+      if (next !== 'up') options[next]?.focus();
     });
   }
+  shuffle.addEventListener('click', surprise);
   reset.addEventListener('click', () => {
     draft = [];
-    describe();
     void refresh();
+    // This button is gone now. Keep the keyboard inside the sheet.
+    options[0]!.focus({ preventScroll: true });
   });
-  commit.addEventListener('click', () => {
-    if (!error.hidden) return void refresh();
-    dialog.close();
+  function press(event: MouseEvent) {
+    const repeated = event.timeStamp - pressedAt < REPEAT_MS;
+    pressedAt = event.timeStamp;
+    if (!error.hidden) return void refresh(true);
+    if (counts?.total === 0 && draft.length) return undo();
+    if (repeated || (recovering && !counts)) return;
+    close(event);
     if (current.route?.filters.length === draft.length && draft.every(key => current.route!.filters.includes(key))) return;
     apply({ filters: draft, page: 1 });
-  });
-  byId('browse-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close();
-  });
+  }
+  commit.addEventListener('click', press);
+  peeks.addEventListener('click', press);
+  byId('browse-close').addEventListener('click', close);
+  // A press that starts inside and ends on the backdrop also reports a click on the dialog.
+  let outside = false;
+  dialog.addEventListener('pointerdown', event => { outside = event.target === dialog; });
+  dialog.addEventListener('click', event => { if (outside && event.target === dialog) close(event); });
   dialog.addEventListener('close', () => { if (!dialog.open) active?.abort(); });
 
   return {
     dialog,
-    open(state: SearchViewState, input: string, display: string) {
+    open(state: SearchViewState, input: string, display: string, keyboard: boolean) {
+      markMoved();
       current = state;
       draft = state.route?.filters ?? [];
       query = input.trim();
       lang = display;
+      count.textContent = t.loading;
       dialog.showModal();
-      switchTab(draft.length ? groupOf(draft.at(-1)!) : 'category');
-      byId(`tab-${selected}`).focus({ preventScroll: true });
       void refresh();
+      for (const shelf of dialog.querySelectorAll('.shelf, .shelves')) shelf.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+      for (const key of draft) reveal(key, 'instant');
+      dialog.querySelector<HTMLButtonElement>('.option[tabindex="0"]')!.focus({ preventScroll: true, focusVisible: keyboard });
     },
   };
 }

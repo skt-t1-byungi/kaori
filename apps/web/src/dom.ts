@@ -19,3 +19,14 @@ export function moveIndex(from: number, key: string, list: HTMLButtonElement[]):
   }
   return next;
 }
+
+/** A second press this soon was meant for the first target, not for what has since moved under the pointer or focus. */
+export const REPEAT_MS = 400;
+let movedAt = -REPEAT_MS;
+export const markMoved = () => { movedAt = performance.now(); };
+export const justMoved = () => performance.now() - movedAt < REPEAT_MS;
+
+declare global {
+  /** In browsers, but not in TypeScript's DOM types yet. */
+  interface FocusOptions { focusVisible?: boolean }
+}

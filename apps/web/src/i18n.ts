@@ -275,7 +275,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     footerStatus: 'サービス状況 ↗',
     credits: 'データ出典',
     privacy: '検索とプライバシー',
-    dataUse: '検索語はKaoriのサーバーに送信され、意味検索にはCloudflare Workers AIを使用します。検索品質の確認のため、通常の検索語やコピーした項目のIDを記録する場合があります。絞り込みの統計には検索語を保存しません。ブラウザからDNTまたはGPCの信号が送られると、この統計には記録されません。個人情報やパスワードは入力しないでください。',
+    dataUse: '検索語はKaoriのサーバーに送信され、意味検索にはCloudflare Workers AIを使用します。検索品質の確認のため、通常の検索語やコピーした項目のIDを記録する場合があります。「見て回る」の統計には検索語を保存しません。ブラウザからDNTまたはGPCの信号が送られると、この統計には記録されません。個人情報やパスワードは入力しないでください。',
   },
   'zh-hans': {
     title: 'kaori — 写下心情，颜文字就来找你',
@@ -336,7 +336,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     footerStatus: '服务状态 ↗',
     credits: '数据来源',
     privacy: '搜索与隐私',
-    dataUse: '搜索词会发送到 Kaori 服务器，语义搜索使用 Cloudflare Workers AI。为了评估搜索质量，Kaori 可能会记录普通搜索词和已复制的条目 ID。浏览统计不保存搜索词。浏览器发送 DNT 或 GPC 信号时，这些数据不会计入统计。请勿输入个人信息或密码。',
+    dataUse: '搜索词会发送到 Kaori 服务器，语义搜索使用 Cloudflare Workers AI。为了评估搜索质量，Kaori 可能会记录普通搜索词和已复制的条目 ID。“逛一逛”的统计不保存搜索词。浏览器发送 DNT 或 GPC 信号时，这些数据不会计入统计。请勿输入个人信息或密码。',
   },
   'zh-hant': {
     title: 'kaori — 寫下心情，顏文字就來找你',
@@ -397,7 +397,7 @@ export const COPY: Record<Locale, LocaleCopy> = {
     footerStatus: '服務狀態 ↗',
     credits: '資料來源',
     privacy: '搜尋與隱私',
-    dataUse: '搜尋詞會傳送到 Kaori 伺服器，語意搜尋使用 Cloudflare Workers AI。為了評估搜尋品質，Kaori 可能會記錄一般搜尋詞和已複製的項目 ID。瀏覽統計不會儲存搜尋詞。瀏覽器傳送 DNT 或 GPC 訊號時，這些資料不會納入統計。請勿輸入個人資料或密碼。',
+    dataUse: '搜尋詞會傳送到 Kaori 伺服器，語意搜尋使用 Cloudflare Workers AI。為了評估搜尋品質，Kaori 可能會記錄一般搜尋詞和已複製的項目 ID。「逛一逛」的統計不會儲存搜尋詞。瀏覽器傳送 DNT 或 GPC 訊號時，這些資料不會納入統計。請勿輸入個人資料或密碼。',
   },
 };
 
@@ -540,16 +540,19 @@ export const SEARCH: Record<Locale, SearchCopy> = {
 };
 
 interface BrowseCopy {
+  /** Button above the results. */
+  open: string;
   title: string;
-  quick: string;
+  guide: string;
   category: string;
   topic: string;
   style: string;
   all: string;
-  one: string;
-  many: string;
   close: string;
   reset: string;
+  shuffle: string;
+  /** Replaces the counter when nothing matches. */
+  undo: string;
   clear: string;
   loading: string;
   apply: (n: string) => string;
@@ -568,9 +571,10 @@ interface BrowseCopy {
 
 export const BROWSE: Record<Locale, BrowseCopy> = {
   ko: {
-    title: '둘러보기', quick: '빠른 선택', category: '대표', topic: '주제', style: '스타일', all: '전체',
-    one: '하나만 골라 주세요', many: '여러 개를 함께 고를 수 있어요', close: '닫기',
-    reset: '초기화', clear: '필터 해제', loading: '개수 확인 중…', apply: n => `${n}개 보기`, applyAll: n => `전체 ${n}개 보기`,
+    open: '둘러보기', title: '어떤 카모지를 만나 볼까요?', guide: '마음 가는 얼굴을 골라 보세요. 섞어도 좋아요.',
+    category: '기분', topic: '주제', style: '스타일', all: '전체', close: '닫기',
+    reset: '다시 고르기', shuffle: '아무거나', undo: '마지막 선택 빼기', clear: '모두 해제', loading: '카모지를 부르는 중…',
+    apply: n => `${n}개 구경하기`, applyAll: n => `전체 ${n}개 구경하기`,
     within: '선택한 조건 안에서 검색', remove: label => `${label} 해제`, count: n => `카모지 ${n}개`,
     ranked: (q, n) => `${n}개 중 ‘${q}’에 가까운 순`,
     pages: '페이지 이동', prev: '이전', next: '다음',
@@ -578,9 +582,10 @@ export const BROWSE: Record<Locale, BrowseCopy> = {
     restarted: '목록이 바뀌어 첫 페이지로 돌아왔어요',
   },
   en: {
-    title: 'Browse', quick: 'Quick picks', category: 'Mood', topic: 'Topic', style: 'Style', all: 'All',
-    one: 'Pick one', many: 'Mix and match styles', close: 'Close',
-    reset: 'Reset', clear: 'Clear filters', loading: 'Counting…', apply: n => `Show ${n}`, applyAll: n => `See all ${n}`,
+    open: 'Browse', title: 'Which faces will you meet?', guide: 'Pick any face you like, or mix and match.',
+    category: 'Mood', topic: 'Topic', style: 'Style', all: 'All', close: 'Close',
+    reset: 'Reset', shuffle: 'Surprise me', undo: 'Undo last pick', clear: 'Clear all', loading: 'Calling the kaomoji…',
+    apply: n => `Meet ${n} kaomoji`, applyAll: n => `Meet all ${n}`,
     within: 'Search these kaomoji', remove: label => `Remove ${label}`, count: n => `${n} kaomoji`,
     ranked: (q, n) => `${n} kaomoji sorted by relevance to “${q}”`,
     pages: 'Browse pages', prev: 'Previous', next: 'Next',
@@ -588,9 +593,10 @@ export const BROWSE: Record<Locale, BrowseCopy> = {
     restarted: 'The list changed, so you’re back on the first page',
   },
   ja: {
-    title: '絞り込み', quick: 'おすすめ', category: '気分', topic: 'テーマ', style: 'スタイル', all: 'すべて',
-    one: 'ひとつ選べます', many: '複数のスタイルを組み合わせられます', close: '閉じる',
-    reset: 'リセット', clear: '絞り込みを解除', loading: '集計中…', apply: n => `${n}件を見る`, applyAll: n => `全${n}件を見る`,
+    open: '見て回る', title: 'どんな顔文字に会いたい？', guide: '気になる顔をどうぞ。組み合わせも自由です。',
+    category: '気分', topic: 'テーマ', style: 'スタイル', all: 'すべて', close: '閉じる',
+    reset: '選び直す', shuffle: 'おまかせ', undo: '最後の選択を外す', clear: 'すべて解除', loading: '顔文字を呼んでいます…',
+    apply: n => `${n}件を見にいく`, applyAll: n => `全${n}件を見にいく`,
     within: 'この条件で検索', remove: label => `「${label}」を解除`, count: n => `顔文字 ${n}件`,
     ranked: (q, n) => `${n}件を「${q}」に近い順に表示`,
     pages: 'ページ移動', prev: '前へ', next: '次へ',
@@ -598,9 +604,10 @@ export const BROWSE: Record<Locale, BrowseCopy> = {
     restarted: '一覧が変わったため、最初のページに戻りました',
   },
   'zh-hans': {
-    title: '浏览', quick: '快速选择', category: '心情', topic: '主题', style: '风格', all: '全部',
-    one: '单选', many: '可同时选择多种风格', close: '关闭',
-    reset: '重置', clear: '清除筛选', loading: '统计中…', apply: n => `查看 ${n} 个`, applyAll: n => `查看全部 ${n} 个`,
+    open: '逛一逛', title: '想遇见哪种颜文字？', guide: '喜欢哪张脸就点哪张，也可以混搭。',
+    category: '心情', topic: '主题', style: '风格', all: '全部', close: '关闭',
+    reset: '重新选', shuffle: '随机看看', undo: '取消上一个选择', clear: '全部清除', loading: '正在召集颜文字…',
+    apply: n => `去看看这 ${n} 个`, applyAll: n => `全部 ${n} 个都看看`,
     within: '在筛选结果中搜索', remove: label => `移除“${label}”`, count: n => `${n} 个颜文字`,
     ranked: (q, n) => `${n} 个颜文字按与“${q}”的相关性排序`,
     pages: '翻页', prev: '上一页', next: '下一页',
@@ -608,9 +615,10 @@ export const BROWSE: Record<Locale, BrowseCopy> = {
     restarted: '列表已更新，已返回第一页',
   },
   'zh-hant': {
-    title: '瀏覽', quick: '快速選擇', category: '心情', topic: '主題', style: '風格', all: '全部',
-    one: '單選', many: '可同時選擇多種風格', close: '關閉',
-    reset: '重設', clear: '清除篩選', loading: '統計中…', apply: n => `查看 ${n} 個`, applyAll: n => `查看全部 ${n} 個`,
+    open: '逛一逛', title: '想遇見哪種顏文字？', guide: '喜歡哪張臉就點哪張，也可以混搭。',
+    category: '心情', topic: '主題', style: '風格', all: '全部', close: '關閉',
+    reset: '重新選', shuffle: '隨機看看', undo: '取消上一個選擇', clear: '全部清除', loading: '正在召集顏文字…',
+    apply: n => `去看看這 ${n} 個`, applyAll: n => `全部 ${n} 個都看看`,
     within: '在篩選結果中搜尋', remove: label => `移除「${label}」`, count: n => `${n} 個顏文字`,
     ranked: (q, n) => `${n} 個顏文字依「${q}」的相關程度排序`,
     pages: '翻頁', prev: '上一頁', next: '下一頁',

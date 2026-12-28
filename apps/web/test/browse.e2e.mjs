@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright-core';
 import { CATEGORY_LABELS, STYLE_LABELS, TOPIC_LABELS } from '@kaori/contract/client';
 import { createApp } from '../../api/src/app.ts';
+import { REPEAT_MS } from '../src/dom.ts';
 
 const data = path => readFileSync(new URL(`../../../data/${path}`, import.meta.url));
 const json = path => JSON.parse(data(path));
@@ -36,6 +37,7 @@ async function run(locale, touch) {
   });
   page.setDefaultTimeout(4000);
   const errors = [];
+  let delay = 0;
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(forceFetch => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.lastCopy = text; } } });
@@ -47,6 +49,7 @@ async function run(locale, touch) {
     const url = new URL(request.url());
     if (url.origin !== origin) return route.abort();
     if (url.pathname.startsWith('/v1/')) {
+      if (delay) await new Promise(resolve => setTimeout(resolve, delay));
       const res = await app.fetch(new Request(url, { method: request.method(), body: request.postData() }), {});
       return route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) });
     }
@@ -54,46 +57,62 @@ async function run(locale, touch) {
     return route.fulfill({ path: 'dist' + path });
   });
 
+  const home = origin + (locale === 'ko' ? '/' : `/${locale}/`);
   const click = selector => touch ? page.tap(selector) : page.click(selector);
-  const settled = () => page.waitForSelector('#cards-grid[aria-busy="false"]');
+  // Presses right after the view moved count as the second half of a double press.
+  const pause = () => page.waitForTimeout(REPEAT_MS + 20);
+  const settled = async () => {
+    await page.waitForSelector('#cards-grid[aria-busy="false"]');
+    await pause();
+  };
+  const ready = () => page.waitForSelector('#browse[data-pending="false"]');
+  const openSheet = async () => {
+    await click('#browse-open');
+    await ready();
+    await pause();
+  };
   const glyphs = () => page.locator('.kao-card:visible .kao-glyph').allTextContents();
   const choose = async filters => {
-    await page.goto(origin + (locale === 'ko' ? '/' : `/${locale}/`));
+    await page.goto(home);
     await settled();
     assert.equal((await glyphs()).length, 12);
-    await click('#browse-open');
-    await page.waitForSelector('#browse-apply:enabled');
+    await openSheet();
     if (!touch && !filters.length) {
+      await page.waitForSelector('[data-filter="happy"]:focus');
       await page.keyboard.press('ArrowRight');
-      await page.waitForSelector('#tab-topic:focus');
+      await page.waitForSelector('[data-filter="playful"]:focus');
+      // Each shelf is one Tab stop.
       await page.keyboard.press('Tab');
-      await page.keyboard.press('ArrowRight');
+      await page.waitForSelector('[data-filter="animal"]:focus');
+      await page.keyboard.press('ArrowUp');
+      await page.waitForSelector('[data-filter="celebration"]:focus');
+      await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
-      await page.waitForSelector('#panel-topic [data-filter="animal"][aria-pressed="true"]');
+      await page.waitForSelector('[data-filter="animal"][aria-pressed="true"]');
       await page.keyboard.press('Escape');
       await page.waitForSelector('#browse-open:focus');
       assert.equal(new URL(page.url()).search, '');
-      await click('#browse-open');
-      await page.waitForSelector('#browse-apply:enabled');
-      assert.equal(await page.getAttribute('#panel-topic [data-filter="animal"]', 'aria-pressed'), 'false');
+      await openSheet();
+      assert.equal(await page.getAttribute('[data-filter="animal"]', 'aria-pressed'), 'false');
     }
     for (const [axis, labels] of [['category', CATEGORY_LABELS], ['topic', TOPIC_LABELS], ['style', STYLE_LABELS]]) {
-      const rendered = await page.locator(`#panel-${axis} .option-label > span:first-child`).allTextContents();
-      assert.deepEqual(rendered.slice(1), Object.values(labels[locale]));
+      const rendered = await page.locator(`[data-group="${axis}"] .option-label > span:first-child`).allTextContents();
+      assert.deepEqual(rendered, Object.values(labels[locale]));
     }
     for (const key of filters) {
-      const axis = key in CATEGORY_LABELS.ko ? 'category' : key in TOPIC_LABELS.ko ? 'topic' : 'style';
-      await click(`#tab-${axis}`);
       await click(`.option[data-filter="${key}"]`);
-      await page.waitForSelector('#browse-apply:enabled');
+      await ready();
       assert.equal(await page.getAttribute(`.option[data-filter="${key}"]`, 'aria-pressed'), 'true');
     }
-    const total = Number((await page.textContent('#browse-count')).replace(/\D/g, ''));
+    const label = await page.textContent('#browse-count');
+    assert.equal(await page.getByRole('button', { name: label, exact: true }).count(), 1, 'The counter must name its button');
+    const total = Number(label.replace(/\D/g, ''));
     await click('#browse-apply');
     await settled();
     assert.equal(await page.inputValue('#search-input'), '');
     assert.equal(await page.isVisible('#status-reset'), false);
     assert.equal(await page.isVisible('#clear-filters'), filters.length > 1);
+    assert.equal(await page.locator('.chips-row button:visible').count(), 5, 'Browsing must not change the search area');
     return total;
   };
   const copy = async (rows, number = 1) => {
@@ -131,11 +150,95 @@ async function run(locale, touch) {
     await copy(expected);
   }
   assert.ok(empty, 'Need an empty category/topic pair');
-  assert.equal(await choose(empty), 0);
+  // The sheet takes back the last pick instead of applying an empty mix. Shared links can still show one.
+  await page.goto(`${home}?category=${empty[0]}&topic=${empty[1]}`);
+  await settled();
+  await openSheet();
+  assert.equal(await page.getAttribute(`.option[data-filter="${empty[1]}"]`, 'aria-pressed'), 'true');
+  await click('#browse-apply');
+  await page.waitForSelector(`.option[data-filter="${empty[1]}"][aria-pressed="false"]`);
+  await ready();
+  assert.equal(Number((await page.textContent('#browse-count')).replace(/\D/g, '')), catalog.filter(row => row.category === empty[0]).length);
+  // A slow reply must neither leave the old number up nor swallow a surprise pick.
+  delay = 400;
+  await click('.option[data-filter="plain"]');
+  await click('#browse-shuffle');
+  await page.waitForFunction(() => !/\d/.test(document.getElementById('browse-count').textContent));
+  await page.waitForFunction(() => document.getElementById('browse').dataset.pending === 'false' && /\d/.test(document.getElementById('browse-count').textContent));
+  const surprised = await page.locator('.option[aria-pressed="true"]').evaluateAll(list => list.map(b => b.dataset.filter));
+  assert.ok(surprised.includes('plain') && surprised.some(key => key !== 'plain' && key !== empty[0]), `No surprise in ${surprised}`);
+  delay = 0;
+  await page.keyboard.press('Escape');
+
+  // Double presses must neither copy the card that slides under the pointer nor run undo on into apply.
+  const twice = async selector => {
+    const box = await page.locator(selector).boundingBox();
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    for (let i = 0; i < 2; i++) {
+      await (touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+      await page.waitForTimeout(150);
+    }
+  };
+  await page.evaluate(() => { window.lastCopy = undefined; });
+  await openSheet();
+  await twice('#browse-apply');
+  assert.equal(await page.isVisible('#browse'), true, 'Undo ran on into apply');
+  await page.keyboard.press('Escape');
+  await twice('#browse-open');
+  assert.equal(await page.isVisible('#browse'), true);
+  assert.equal(await page.locator('.option[aria-pressed="true"]').count(), 2);
+  await page.keyboard.press('Escape');
+  // Undo on a slow connection, pressed again before the count arrives.
+  delay = 800;
+  await pause();
+  await click('#browse-open');
+  await pause();
+  await click('#browse-apply');
+  await page.waitForTimeout(500);
+  await click('#browse-apply');
+  assert.equal(await page.isVisible('#browse'), true, 'A slow undo ran on into apply');
+  await ready();
+  delay = 0;
+  await page.keyboard.press('Escape');
+  // Leaving the picks as they are only closes the sheet, but cards still take the button's place.
+  await page.goto(`${home}?category=love&topic=animal&style=short`);
+  await settled();
+  await openSheet();
+  await twice('#browse-apply');
+  await pause();
+  assert.equal(await page.isVisible('#browse'), false);
+  await twice('#active-filters button:first-child');
+  await settled();
+  assert.equal(new URL(page.url()).search, '?topic=animal&style=short');
+  await page.goto(`${home}?category=love`);
+  await settled();
+  await page.locator('#browse-next').scrollIntoViewIfNeeded();
+  await twice('#browse-next');
+  await settled();
+  assert.equal(new URL(page.url()).searchParams.get('page'), '2');
+  assert.equal(await page.evaluate(() => window.lastCopy), undefined, 'A double press copied a card');
+  await page.goto(`${home}?category=${empty[0]}&topic=${empty[1]}`);
+  await settled();
+
   await click('#empty-actions button:first-child');
   await settled();
   assert.equal(new URL(page.url()).searchParams.get('topic'), null);
   await copy(catalog.filter(row => row.category === empty[0]));
+
+  // Surprise picks change one choice at a time and must always leave a face to meet.
+  await openSheet();
+  for (let i = 0; i < 12; i++) {
+    const before = await page.locator('.option[aria-pressed="true"]').evaluateAll(list => list.map(b => b.dataset.filter));
+    await click('#browse-shuffle');
+    await ready();
+    const picks = await page.locator('.option[aria-pressed="true"]').evaluateAll(list => list.map(b => b.dataset.filter));
+    assert.equal(picks.filter(key => !before.includes(key)).length, 1);
+    const [category, topic] = [CATEGORY_LABELS, TOPIC_LABELS].map(labels => picks.find(key => key in labels.ko));
+    const rows = catalog.filter(row => (!category || row.category === category) && (!topic || row.topics?.includes(topic)));
+    assert.ok(rows.length, `Nothing to meet for ${picks}`);
+    for (const face of await page.locator('#browse-peeks .kao').allTextContents()) assert.ok(rows.some(row => row.text === face));
+  }
+  await page.keyboard.press('Escape');
 
   assert.equal(await choose([]), catalog.length);
   const first = await glyphs();
@@ -172,7 +275,7 @@ async function run(locale, touch) {
     const home = await glyphs();
     await click('.nav-link');
     await page.waitForURL(origin + '/#anywhere');
-    await click('#browse-open');
+    await openSheet();
     await click('.option[data-filter="happy"]');
     await click('#browse-apply');
     await settled();
@@ -212,12 +315,11 @@ async function run(locale, touch) {
     assert.equal(new URL(page.url()).search, '?category=happy');
     assert.notDeepEqual(await glyphs(), matches);
 
-    await click('#browse-open');
-    await page.waitForSelector('#browse-apply:enabled');
-    const top = async () => (await page.locator('#tab-topic').boundingBox()).y;
+    await openSheet();
+    const top = async () => (await page.locator('#shelf-category').boundingBox()).y;
     const start = await top();
     await click('#browse-reset');
-    await page.waitForSelector('#browse-apply:enabled');
+    await ready();
     assert.equal(await top(), start);
     const total = Number((await page.textContent('#browse-count')).replace(/\D/g, ''));
     assert.ok(total > 40);
