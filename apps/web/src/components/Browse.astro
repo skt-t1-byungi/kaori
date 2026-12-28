@@ -1,0 +1,227 @@
+---
+import { CATEGORY_DESCRIPTIONS, TOPIC_DESCRIPTIONS, STYLE_DESCRIPTIONS } from '@kaori/contract/client';
+import { groups, toneOf, type Filter, type Group } from '../browse';
+import { BROWSE, SEARCH, type Locale } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = BROWSE[locale];
+const descriptions: Record<string, string> = { ...CATEGORY_DESCRIPTIONS[locale], ...TOPIC_DESCRIPTIONS[locale], ...STYLE_DESCRIPTIONS[locale] };
+---
+<dialog id="browse" aria-labelledby="browse-title">
+  <span class="search-sticker host" aria-hidden="true">|•ω•`)っ</span>
+  <div class="sheet">
+    <header>
+      <h2 id="browse-title" class="display">{t.title}</h2>
+      <button type="button" id="browse-close" aria-label={t.close}><Icon name="close" size={18} /></button>
+      <div class="guide">
+        <p id="browse-guide">{t.guide}</p>
+        <p id="browse-error" role="alert" hidden>{SEARCH[locale].emptyOffline}</p>
+        <button type="button" id="browse-reset" hidden>{t.reset}</button>
+      </div>
+    </header>
+    <div class="shelves">
+      {(Object.keys(groups) as Group[]).map(group => (
+        <h3 id={`shelf-${group}`}>{t[group]}</h3>
+        <div class="shelf" role="group" aria-labelledby={`shelf-${group}`} data-group={group}>
+          {Object.entries(groups[group][locale]).map(([key, label]) => (
+            <button type="button" class={`option tone-${toneOf(key as Filter)}`} data-filter={key} aria-pressed="false" aria-labelledby={`label-${key}`} aria-describedby={`about-${key}`}>
+              <span class="example" aria-hidden="true"><span class="kao"></span></span>
+              <span class="option-label" id={`label-${key}`}><span>{label}</span> <span class="count"></span></span>
+              <span class="check" aria-hidden="true"><Icon name="check" size={13} /></span>
+              <span hidden id={`about-${key}`}>{descriptions[key]}</span>
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+    <footer>
+      <div id="browse-peeks" aria-hidden="true"></div>
+      <button type="button" class="candy-chip tone-plain" id="browse-shuffle"><span class="candy-face"><Icon name="dice" size={18} /><span class="shuffle-label">{t.shuffle}</span></span></button>
+      <button type="button" class="candy-chip" id="browse-apply" aria-controls="cards-grid">
+        <span class="candy-face" id="browse-count">{t.loading}</span>
+      </button>
+      <p class="sr-only" id="browse-live" role="status"></p>
+    </footer>
+  </div>
+</dialog>
+
+<style>
+  /* Classic scrollbars leave a gutter that the backdrop cannot cover, so it takes the dimmed color itself. */
+  :global(html:has(#browse[open])) { overflow: hidden; scrollbar-gutter: stable; background: color-mix(in srgb, var(--cream) 60%, var(--ink)); }
+  dialog {
+    --edge: 26px;
+    width: min(960px, calc(100% - 32px));
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    border: 2px solid var(--ink);
+    border-radius: 26px;
+    color: var(--ink);
+    background: var(--cream);
+    box-shadow: 6px 6px 0 var(--pink-shadow);
+  }
+  dialog::backdrop { background: rgb(56 40 41 / 40%); }
+  dialog[open], dialog[open]::backdrop { animation: fade 160ms ease-out; }
+  dialog[open] .sheet { animation: arrive 260ms var(--ease); }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes arrive { from { transform: translateY(10px); } }
+
+  /* The face that peeked out of the button is the host here. */
+  .host { left: 20px; }
+  .sheet { display: flex; flex-direction: column; max-height: calc(100dvh - 72px); overflow: hidden; border-radius: 24px; }
+
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 24px var(--edge) 10px; }
+  h2 { margin: 0; font-size: 28px; line-height: 1.2; word-break: keep-all; text-wrap: balance; }
+  #browse-close { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin: -8px -8px -4px 0; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+  .guide { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; min-height: 30px; font-size: 15px; color: var(--ink-soft); }
+  .guide p { margin: 0; line-height: 1.35; }
+  #browse-error { color: #a42651; }
+  #browse-reset { flex: none; margin-left: auto; padding: 4px 0; border: 0; background: transparent; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+  .shelves { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 26px; scroll-padding-block: 8px 26px; }
+  h3 { margin: 0; padding: 0 var(--edge); font-size: 15px; font-weight: 800; line-height: 1.4; }
+  .shelf { display: grid; gap: 9px; padding: 8px var(--edge) 16px; scroll-padding-inline: 44px; }
+  [data-group='category'] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  [data-group='topic'] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  [data-group='style'] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  .option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 66px;
+    padding: 5px 4px;
+    border: 1.5px solid var(--card-sh);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--card-sh) 16%, var(--white));
+    box-shadow: 0 3px 0 var(--card-sh);
+    transition: transform 160ms var(--ease), box-shadow 160ms var(--ease), background-color 120ms ease, border-color 120ms ease;
+  }
+  .option:nth-child(odd) { --tilt: -1.5deg; }
+  .option:nth-child(even) { --tilt: 1.5deg; }
+  .option.is-empty:not([aria-pressed='true']) { opacity: 0.45; }
+  .option:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--card-sh); transition-duration: 60ms; }
+  .option[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: color-mix(in srgb, var(--card-sh) 62%, var(--white));
+    box-shadow: 0 1px 0 var(--ink), inset 0 0 0 0.5px var(--ink);
+    animation: pop 260ms var(--ease);
+  }
+  @keyframes pop { 40% { transform: scale(1.07) rotate(var(--tilt)); } }
+  .example { display: flex; align-items: center; justify-content: center; width: 100%; height: 25px; }
+  .example .kao { flex: none; font-size: 18px; line-height: 1; white-space: pre; transition: opacity 180ms ease; }
+  .example .kao:empty { opacity: 0; }
+  .option-label { font-size: 13px; font-weight: 750; line-height: 1.25; }
+  .option-label > span:first-child { hyphens: auto; overflow-wrap: anywhere; text-wrap: balance; }
+  /* A line of its own, so new numbers never change the height of a shelf. */
+  .count { display: block; height: 13px; font-size: 11px; line-height: 13px; font-weight: 550; font-variant-numeric: tabular-nums; color: var(--ink-mute); }
+  .check {
+    position: absolute;
+    top: -7px;
+    right: -6px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--pink);
+  }
+  .option[aria-pressed='true'] .check { display: flex; }
+  .option[aria-pressed='true'] .count { color: var(--ink); }
+
+  /* Matching faces peek over the counter. */
+  footer { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; padding: 4px var(--edge) 18px; background: var(--peach); }
+  footer::before { content: ''; position: absolute; left: 0; right: 0; top: -15px; height: 16px; background: var(--scallop) repeat-x top center; pointer-events: none; }
+  #browse-peeks { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 10px; grid-column: 1 / -1; height: 74px; margin-bottom: -24px; padding-top: 8px; overflow: hidden; cursor: pointer; transition: opacity 160ms ease; mask-image: linear-gradient(#000 calc(100% - 20px), transparent calc(100% - 4px)); }
+  [data-pending='true'] #browse-peeks { opacity: 0.4; transition-delay: 140ms; }
+  #browse-peeks :global(.kao) {
+    height: 76px;
+    max-width: 100%;
+    padding: 9px 12px;
+    overflow: hidden;
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    background: var(--white);
+    font-size: 17px;
+    line-height: 1.2;
+    white-space: pre;
+    animation: peek 300ms var(--ease) backwards;
+    animation-delay: calc(var(--i) * 24ms);
+  }
+  @keyframes peek { from { transform: translateY(66px); } }
+  footer .candy-chip { position: relative; }
+  footer .candy-face { justify-content: center; gap: 7px; width: 100%; min-height: 48px; line-height: 1.15; text-wrap: balance; }
+  #browse-apply { --chip-bg: var(--pink); --chip-sh: #df8aa5; }
+  #browse-apply .candy-face { font-size: 16px; font-variant-numeric: tabular-nums; }
+
+  @media (hover: hover) and (pointer: fine) {
+    #browse-close:hover { background: var(--pink-blush); }
+    .option:hover { border-color: var(--ink); transform: translateY(-2px) rotate(var(--tilt)); box-shadow: 0 5px 0 var(--card-sh); }
+    #browse-apply:hover { --chip-bg: var(--pink-hover); }
+    #browse-shuffle:hover :global(svg) { transform: rotate(90deg); }
+  }
+  #browse-shuffle :global(svg) { transition: transform 240ms var(--ease); }
+
+  @media (min-width: 861px) {
+    :global(html[lang='en']) [data-group='category'] .option { padding-inline: 2px; }
+    :global(html[lang='en']) [data-group='category'] .option-label { font-size: 12px; }
+  }
+  @media (min-width: 861px) and (max-height: 840px) {
+    .sheet { max-height: calc(100dvh - 56px); }
+    header { padding-top: 20px; }
+    .shelf { gap: 7px 9px; padding-block: 6px 11px; }
+    .option { min-height: 60px; padding-block: 2px; }
+  }
+  @media (max-width: 860px) {
+    [data-group] { --face: 104px; }
+    :global(html[lang='en']) [data-group] { --face: 122px; }
+    .shelves [data-group] { grid-template-columns: repeat(auto-fill, minmax(var(--face), 1fr)); }
+  }
+  /* On touch screens every shelf fits on one screen and slides sideways. Half a face at the edge says so. */
+  @media (max-width: 860px) and (hover: none) {
+    [data-group] { --face: calc((100vw - 107px) / 5.5); }
+    :global(html[lang='en']) [data-group] { --face: calc((100vw - 98px) / 4.5); }
+    .shelf { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .shelves [data-group='category'] { grid-template-columns: repeat(8, var(--face)); }
+    .shelves [data-group='topic'] { grid-template-columns: repeat(6, var(--face)); }
+    .shelves [data-group='style'] { grid-template-columns: repeat(5, var(--face)); }
+  }
+  @media (max-width: 640px) {
+    dialog { --edge: 16px; margin: auto 0 0; width: 100%; border-width: 2px 0 0; border-radius: 26px 26px 0 0; box-shadow: none; }
+    dialog[open] { animation: slide 280ms var(--ease); }
+    dialog[open] .sheet { animation: none; }
+    @keyframes slide { from { transform: translateY(60px); opacity: 0; } }
+    .sheet { max-height: calc(100dvh - 40px); border-radius: 24px 24px 0 0; }
+    header { padding-block: 20px 8px; }
+    h2 { font-size: 24px; }
+    .guide, #browse-reset { font-size: 13px; }
+    .guide { min-height: 36px; }
+    footer { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+    footer .candy-face { padding-inline: 14px; }
+  }
+  @media (max-width: 640px) and (hover: none) {
+    /* Three faces and a piece of the next one. */
+    [data-group] { --face: calc((100vw - 43px) / 3.3); }
+    :global(html[lang='en']) [data-group] { --face: max(120px, calc((100vw - 34px) / 2.6)); }
+  }
+  @media (max-width: 350px) {
+    h2 { font-size: 21px; }
+    .shuffle-label { position: absolute; clip-path: inset(50%); }
+  }
+  @media (max-height: 620px) {
+    .sheet { max-height: calc(100dvh - 36px); }
+    header { padding-block: 16px 4px; }
+    #browse-peeks { display: none; }
+    footer { padding-block: 10px 12px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shelf, .shelves { scroll-behavior: smooth; }
+  }
+</style>

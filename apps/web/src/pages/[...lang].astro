@@ -1,5 +1,8 @@
 ---
-import { COPY, SEARCH, languages, localePath } from '../i18n';
+import { TAXONOMY_VERSION } from '@kaori/contract/client';
+import manifest from '../../../../data/published/manifest.json';
+import { BROWSE, COPY, SEARCH, languages, localePath } from '../i18n';
+import Browse from '../components/Browse.astro';
 import Icon from '../components/Icon.astro';
 import Examples from '../components/Examples.astro';
 import '../style.css';
@@ -14,6 +17,8 @@ export function getStaticPaths() {
 const { locale } = Astro.props;
 const c = COPY[locale];
 const search = SEARCH[locale];
+const browse = BROWSE[locale];
+const canBrowse = process.env.KAORI_BROWSE !== '0' && 'taxonomy_version' in manifest && manifest.taxonomy_version === TAXONOMY_VERSION;
 const [intro, arrows, select, enter] = search.hint;
 const canonical = new URL(localePath(locale), Astro.site);
 ---
@@ -144,19 +149,23 @@ const canonical = new URL(localePath(locale), Astro.site);
             </div>
           </section>
 
-          <section id="results" aria-label={c.resultsLabel}>
+          <section id="results" aria-label={c.resultsLabel} tabindex="-1">
             <div class="status-row">
               <div class="status-left">
                 <p class="status" id="status" role="status" aria-live="polite">{search.statusIdle}</p>
                 <button type="button" class="status-reset" id="status-reset" hidden>{search.resetLabel}</button>
               </div>
-              <p class="hint" id="kbd-hint">{intro}<kbd>{arrows}</kbd>{select}<kbd>{enter}</kbd></p>
+              <p class="hint" id="kbd-hint"><span>{intro}<kbd>{arrows}</kbd>{select}<kbd>{enter}</kbd></span></p>
               <button type="button" id="show-captions" aria-pressed="false" aria-controls="cards-grid">{search.showCaptions}</button>
               <select id="result-lang" aria-label={search.resultLang} title={search.resultLang} autocomplete="off" hidden>
                 <option value="auto">{search.auto}</option>
                 {languages.map(({ code, label }) => <option value={code} lang={code}>{label}</option>)}
               </select>
+              <button type="button" class="candy-chip tone-plain" id="browse-open" aria-haspopup="dialog" aria-controls="browse" hidden={!canBrowse}>
+                <span class="candy-face"><span class="peek kao" aria-hidden="true">|•ω•`)</span>{browse.open}</span>
+              </button>
             </div>
+            <div id="active-filters" hidden></div>
             <div class="cards-grid" id="cards-grid">
               <div class="empty-card" id="empty-card" hidden>
                 <p class="empty-face" aria-hidden="true">( ´•ᴗ•;ก)</p>
@@ -167,6 +176,15 @@ const canonical = new URL(localePath(locale), Astro.site);
             </div>
             <div class="more-row">
               <button type="button" class="candy-chip tone-plain" id="show-more" aria-controls="cards-grid" hidden><span class="candy-face"></span></button>
+              <nav id="browse-pages" aria-label={browse.pages} hidden>
+                <button type="button" class="candy-chip tone-plain" id="browse-prev" aria-controls="cards-grid">
+                  <span class="candy-face"><Icon name="prev" />{browse.prev}</span>
+                </button>
+                <span id="page-number"></span>
+                <button type="button" class="candy-chip tone-plain" id="browse-next" aria-controls="cards-grid">
+                  <span class="candy-face">{browse.next}<Icon name="next" /></span>
+                </button>
+              </nav>
             </div>
           </section>
         </div>
@@ -207,6 +225,7 @@ const canonical = new URL(localePath(locale), Astro.site);
       </section>
     </div>
 
+    <Browse locale={locale} />
     <p id="sr-live" class="sr-only" aria-live="polite"></p>
     <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" data-visible="false"></div>
     <template id="copy-icon"><Icon name="copy" size={15} /></template>

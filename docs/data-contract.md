@@ -20,13 +20,17 @@ The [builder](../tools/factory/build-bundle.mjs) reads one record per line from 
 | --- | --- |
 | `id` | Unique string of 1–64 characters. Treat it as opaque. |
 | `text` | The face to copy, 1–64 characters. Both the original text and the text with all whitespace removed must be unique. |
-| `category` | A label of 1–32 characters. The catalog defines the available categories. |
+| `category` | One primary intent. Taxonomy `1` defines 24 stable keys. Legacy bundles allow arbitrary labels of 1–32 characters. |
+| `topics` | Zero or more distinct subjects from the 12 [topic keys](../packages/contract/src/display.ts). An empty array records a reviewed face with no specific subject. |
+| `styles` | Distinct visual labels `multi` (several faces) and/or `decorated` (prominent ornamentation). The other three styles come from traits. |
 | `tags` | A map from locale to arrays of nonempty strings. The schema requires nonempty `ko`, `en` and `ja` arrays and accepts additional locales. The builder also requires `zh-hans`. |
 | `caption` | A bilingual description in the form `<Korean>. <English>.`, 8–320 characters. The validator checks uniqueness after trimming and lowercasing. |
 | `traits` | Boolean `has_emoji` and `rich_unicode`, integer `display_cells` (1–40) and `chat_width_px` (1–220). These describe the expected rendering. Actual width depends on the font. |
 | `source` | A source label of 1–32 characters. |
 
 String lengths in the schema use JavaScript UTF-16 code units. The search query limit below uses Unicode code points.
+
+The manifest's `taxonomy_version: "1"` requires both arrays on every item. Older bundles omit the version and both arrays throughout. The original 16 category keys remain valid. Celebration, encouragement, comfort, greeting, apology, fear, pride (`proud`) and being flustered (`embarrassed`) have their own keys. The same ID can now have a different category. Use the ID to identify a face. Categories, topics and styles are excluded from document embeddings.
 
 The builder converts Simplified Chinese tags with OpenCC (`cn → twp`), merges in any original `zh-hant` tags, removes duplicates and then applies lookup terms. The resulting tags are available for display, exact matches and keyword search. Only the original tags go into the document embedding, including any original Traditional Chinese tags.
 
@@ -54,7 +58,7 @@ The factory separately records `artifacts.source_sha256`, the SHA-256 of the **e
 
 The [evaluator](../tools/factory/eval-bundle.mjs) stores exact-item Hit@1, Hit@5 and MRR@10 under `eval_scores`. Locale-specific Hit@5 also uses item IDs. Fields prefixed with `category_` accept any result in a gold category. An `unscored` bundle with zero questions has no measured accuracy.
 
-- `eval_set_sha256` hashes the JSON serialization of the ordered [evaluation records](../data/factory/eval_golden.jsonl), including questions and accepted answers.
+- `eval_set_sha256` hashes the JSON serialization of the ordered [evaluation records](../data/factory/eval_golden.jsonl), including questions and accepted answers. Taxonomy `1` applies [versioned category answers](../tools/factory/fixtures/category-intents-v1.json) before computing this hash. The query texts, order, ID answers and frozen query vectors stay unchanged. Compare category scores within the same rubric.
 - `protocol_sha256` hashes the serialized protocol version, search mode and embedding settings. The [regression check](../tools/factory/eval-gate.mjs) allows different catalog sizes only for matching multilingual evaluation protocols and question sets. Historical scores without a protocol hash require the same scope.
 
 ## HTTP API
@@ -95,6 +99,26 @@ All three modes return HTTP 200. Read `X-Kaori-Mode` or the body to distinguish 
 
 A hit can reuse a pending or completed query vector in the same Worker isolate or from the [edge cache](architecture.md#how-the-worker-handles-a-search). Ranking, tag selection, captions, result count and telemetry opt-out are specific to each request. A timeout drops the pending entry and lets a later search retry. It cannot guarantee cancellation of work at the model provider.
 
+### `GET /v1/categories` and `GET /v1/browse`
+
+Use the first route to preview filter counts and the second to get those counts plus a page of localized results. Both routes return 503 for a legacy catalog without taxonomy version `1`. Existing search routes still work with that catalog.
+
+```sh
+curl -sG 'http://127.0.0.1:8787/v1/browse' \
+  --data 'lang=ko' --data 'category=grateful' --data 'topic=animal' \
+  --data 'style=plain' --data 'style=short' -H 'DNT: 1'
+```
+
+Both endpoints accept the localized search parameters `q`, `lang` and `locale`. Omit any unwanted filter. Select at most one `category` and one `topic`. Combine multiple `style` keys with repeated parameters or commas. Criteria intersect. Use `style=plain` to exclude emoji or `style=emoji` to require them. The `short` option includes up to 12 display cells with or without emoji. Use `multi` and `decorated` independently. Unknown keys, conflicting emoji filters and repeated scalar parameters return 400.
+
+The optional flags `entry` and `dnt` accept only `0` and `1`. Send `dnt=1` to opt out of telemetry. On a page request, `entry=1` identifies an entry into browse and `entry=0` or omission identifies a view.
+
+The response contains `bundle_version`, `taxonomy_version`, `display_lang`, `total`, `categories`, `topics` and `styles`. Each option has a key, localized label and description, a count and an optional illustrative example from the catalog. A category or topic count replaces the current choice on that axis. The two emoji choices replace each other. Other style counts include all current criteria plus that style. The `category_total`, `topic_total` and `style_total` fields each clear that entire axis while retaining other selections. Counts refer to unique faces. Topic counts can overlap.
+
+An empty search rotates among categories and shapes without calling AI. A semantic search ranks every matching ID, including those outside the first 40 global results. Its total counts the full selection, without a similarity cutoff. A keyword fallback counts only lexical matches among the selected IDs. The routes share query vectors with search and send `Cache-Control: no-store`.
+
+`/v1/browse` adds `mode`, `page`, `page_size` (12), `results` and optional `prev` and `next` cursors. Repeat the same search and filters, passing a cursor unchanged as `cursor`. Alternatively use a one-based `page` to reopen a position in the current catalog. Invalid pages, an incompatible cursor or both pagination parameters together return 400. A new bundle, taxonomy or recomputed vector can invalidate the ranking (409). Restart at page one with the same filters. A semantic continuation with no available vector returns 503. A keyword cursor continues in keyword mode.
+
 ### `GET /v1/raycast`
 
 Internal to the [Raycast extension](../apps/raycast/README.md). Extension updates wait for Store review, so the Worker decides the page size, how to group and title the faces, and where the list ends. Other clients should use `/v1/search`.
@@ -115,13 +139,17 @@ Returns `{ status, bundle_version, count, model, dims, ai_binding }` with `Cache
 
 Send a JSON body with a known catalog `id`, an integer `rank` from 1 to 50 and optional `query` (up to 128 UTF-16 code units, default empty) and `mode` (default `semantic`). Invalid JSON, invalid fields and unknown IDs return 400. Bodies larger than 4,096 bytes return 413. A valid request returns 204 even if the Worker skips or fails to store the event.
 
+Browse copies use a separate strict body with only `surface: "browse"`, `id`, `mode`, one-based `page` and `position` (1–12). A position beyond the full catalog is invalid.
+
 <a id="telemetry"></a>
 
 ## Telemetry and privacy
 
 **Avoid entering personal information and secrets.** Search text travels in the GET URL. The Worker can send eligible queries to Workers AI and store normalized queries as text. Filtering is best effort.
 
-Send `DNT: 1` or `Sec-GPC: 1` on a request to suppress Kaori's search or copy telemetry for that request. These headers leave search processing, AI and caching unchanged. The CLI sends `DNT: 1` when `DO_NOT_TRACK=1`. Raycast 2 always sends it and issues no copy events.
+Send `DNT: 1`, `Sec-GPC: 1` or the `dnt=1` parameter to suppress Kaori's search, browse or copy telemetry for that request. These leave search processing, AI and caching unchanged. The CLI sends `DNT: 1` when `DO_NOT_TRACK=1`. Raycast 2 always sends it and issues no copy events.
+
+The separate [browse table](../apps/api/migrations/0002_browse.sql) records entries (`entry=1`), page views and copies. View data includes filters, locale and total. Copy data includes the item ID and page position. Neither includes the query or cursor. Preview counts generate no event. Each copy goes to exactly one event stream. Search text can still travel in API requests even though the web page URL contains only filters and page number.
 
 - The [filter](../packages/contract/src/query.ts) checks the original NFC input for hidden control and format characters, then checks the trimmed length against 64 code points. It tests patterns for emails, URLs, phone numbers and common credentials, including a second pass without tabs and line breaks. Flagged nonempty searches bypass Workers AI, shared caches and search telemetry.
 - A nonempty copy query that fails the filter causes the Worker to skip that event. Empty copy queries are allowed for suggestions. The [web client](../packages/contract/src/client.ts) replaces flagged copy queries with an empty string, so an event can still record the item and rank.

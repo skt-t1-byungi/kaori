@@ -181,7 +181,7 @@ export function searchIndex(catalog: CatalogItem[]) {
 }
 
 type Scored = { item: CatalogItem; score: number };
-const byScore = (a: Scored, b: Scored) => b.score - a.score || compareCatalogIds(a.item.id, b.item.id);
+export const byScore = (a: Scored, b: Scored) => b.score - a.score || compareCatalogIds(a.item.id, b.item.id);
 
 export function present(
   scored: readonly Scored[],
@@ -216,7 +216,9 @@ export function rankPacked(
   return present(bestMatches(bundle, query, limit, normalizedQuery), limit, lang);
 }
 
-function bestMatches(bundle: KaoriBundle, query: Int8Array, limit: number, normalizedQuery: string): Scored[] {
+export function bestMatches(
+  bundle: KaoriBundle, query: Int8Array, limit: number, normalizedQuery: string, allowed?: ReadonlySet<number>,
+): Scored[] {
   const count = bundle.catalog.length;
   const { dims, exact_tag_boost = 0 } = bundle.manifest.embedding;
   if (query.length !== dims) throw new Error('Query dimensions do not match the bundle');
@@ -235,7 +237,8 @@ function bestMatches(bundle: KaoriBundle, query: Int8Array, limit: number, norma
       score += exact_tag_boost;
       match++;
     }
-    if (score < floor) continue;
+    // Consume every exact hit above, including excluded rows, so the boost stays aligned.
+    if (score < floor || (allowed && !allowed.has(i))) continue;
     scored.push({ item: bundle.catalog[i]!, score });
     if (scored.length >= 2 * limit) {
       scored.sort(byScore);
@@ -259,19 +262,20 @@ export function rankLexicalFallback(
   return present(scored.sort(byScore), limit, lang);
 }
 
-function collectRoundRobin(items: readonly CatalogItem[], target: CatalogItem[], limit: number): void {
-  const byCat = new Map<string, CatalogItem[]>();
+export function collectRoundRobin<T>(items: readonly T[], target: T[], limit: number, group: (item: T) => string): void {
+  const byCat = new Map<string, T[]>();
   for (const item of items) {
-    const list = byCat.get(item.category);
+    const key = group(item);
+    const list = byCat.get(key);
     if (list) list.push(item);
-    else byCat.set(item.category, [item]);
+    else byCat.set(key, [item]);
   }
   const buckets = [...byCat.values()];
   for (let depth = 0, added = true; target.length < limit && added; depth++) {
     added = false;
     for (const bucket of buckets) {
       const item = bucket[depth];
-      if (!item) continue;
+      if (item === undefined) continue;
       target.push(item);
       added = true;
       if (target.length >= limit) break;
@@ -303,8 +307,8 @@ export function pickDefaultResults(
   }
   const kept = bundle.catalog.filter(it => it.source === 'wave0a_keep' && !featured.has(it.id));
   const rest = bundle.catalog.filter(it => it.source !== 'wave0a_keep' && !featured.has(it.id));
-  collectRoundRobin(kept, picked, limit);
-  collectRoundRobin(rest, picked, limit);
+  collectRoundRobin(kept, picked, limit, item => item.category);
+  collectRoundRobin(rest, picked, limit, item => item.category);
   const rows = present(picked.map(item => ({ item, score: 1 })), limit, display);
   for (const row of rows) if (featured.has(row.id)) row.meme = featured.get(row.id);
   return rows;

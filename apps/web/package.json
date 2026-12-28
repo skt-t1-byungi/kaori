@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "test": "vitest run",
+    "test:browse": "astro build && node --import tsx test/browse.e2e.mjs",
     "preview": "astro preview",
     "typecheck": "astro check"
   },

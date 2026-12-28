@@ -1,5 +1,44 @@
 # Kaori search benchmark
 
+## December 28, 2026 · 7,000 faces
+
+The [candidate bundle](../data/published/manifest.json) takes [4,965 faces at bf95c92](https://github.com/skt-t1-byungi/kaori/tree/bf95c92/data/published), including the five revised memes, to 7,000. The [health endpoint](https://kaori.byungi.dev/v1/health) identifies the deployed version.
+
+### Familiar faces
+
+All 216 queries, query vectors and accepted IDs stayed fixed. Reclassifying the original faces alone preserved the ordered top ten and their scores in both modes. For the category columns only, both catalogs use the same [24-category interpretation of the questions](../tools/factory/fixtures/category-intents-v1.json). Older category scores below use a different rubric.
+
+| Mode | Faces | Correct first | In top five | MRR@10 | Category in top five | Category MRR@10 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Semantic | 4,965 | 167 | 202 | 0.8316 | 207 | 0.8670 |
+| Semantic | 7,000 | 167 | 202 | 0.8316 | 208 | 0.8687 |
+| Keyword | 4,965 | 151 | 194 | 0.7795 | 195 | 0.7773 |
+| Keyword | 7,000 | 151 | 194 | 0.7794 | 197 | 0.7828 |
+
+No previously successful query lost all accepted IDs from its top five. On keyword query `q_012` (신나), the first accepted result moved from seventh to eighth. Every face could be found in the first five keyword results using at least one of its tags in each locale (35,000 pairs). Restricting the check to the first four tags missed 86 pairs, all on older faces.
+
+### New situations
+
+The fixed queries and 150 development prompts informed selection. We reserved 60 other situations in five languages for a single final comparison. For each situation, an AI grader saw the pooled faces without their rank, tags or catalog version. A success required a face judged ready to paste. Short, text-only requests also had to fit in 12 display cells without emoji.
+
+| Mode | 4,965 reclassified | 4,965 with additional aliases | 7,000 | Newly solved vs aliases | Lost vs aliases |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Semantic, top five | 138/300 | 138/300 | 204/300 | 74 | 8 |
+| Keyword, top five | 62/300 | 61/300 | 91/300 | 32 | 2 |
+
+First-result successes rose from 88 to 139 for semantic search and from 38 to 61 for keyword search. Grouping the five translations together, semantic top-five coverage improved for 18 situations, tied for 37 and declined for five. Animals gained the most (+18 out of 50 prompts) and mixed emotions gained the least (+2). These deliberately difficult prompts measure coverage. They do not estimate how often people will copy a result.
+
+### Local ranking cost
+
+On macOS arm64, Node.js 24.22.1, we alternated the two bundles on each of the 216 queries, reversing the starting order on successive passes. We warmed each mode for one pass and report the median of the next three passes' percentiles. Both use the same rankers as [the benchmark](../tools/factory/benchmark.mjs) with a ten-result limit. This includes presentation and excludes startup, inference, storage and network time.
+
+| Faces | Semantic median | Semantic p95 | Keyword median | Keyword p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 4,965 | 0.310 ms | 0.387 ms | 0.812 ms | 3.290 ms |
+| 7,000 | 0.425 ms | 0.525 ms | 1.243 ms | 4.564 ms |
+
+Three separate `pnpm benchmark` runs on the 7,000-face bundle also verified SIMD scores against portable scoring on every query. These single-pass runs included first-use costs and varied with machine load. Median ranking times ranged from 0.661 to 0.893 ms for semantic search and 2.320 to 7.179 ms for keyword search. Measure request CPU and latency again on the deployed Worker.
+
 ## December 14, 2026 · 4,938 faces
 
 This run used [bundle `2026.12.14.4938`](https://github.com/skt-t1-byungi/kaori/blob/153fc00f70c7e6a24f5a12885aeaae88b36ae288/data/published/manifest.json). The release added 71 evergreen memes and revised seven recent entries. Use [the health endpoint](https://kaori.byungi.dev/v1/health) to check which version is live.

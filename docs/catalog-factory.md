@@ -41,6 +41,10 @@ When source and settings match, the builder checks the reconstructed catalog and
 
 ## Regression checks
 
+The source and bundle must agree on the [browse taxonomy](data-contract.md#source-and-catalog-fields). For taxonomy `1`, review a face's main reply intent, visible topics and visual styles separately. Keep a topic list empty when a plain reaction has no specific subject. Reserve `meme` for verified titles. A person shown before and after can qualify as `multi` without `interaction`. A single heart does not by itself qualify as `decorated`. The Worker derives the text-only, emoji and short filters from traits at serving time.
+
+The [category rubric](../tools/factory/fixtures/category-intents-v1.json) overrides only the allowed categories on the canonical ordered set of 216 questions. The original golden file and frozen vectors stay intact. For a taxonomy change, evaluate the old catalog with the new annotations and rubric before adding faces. Check ID retrieval separately against the original release. Comparing a pre-taxonomy manifest directly with a new one should fail the question-set check.
+
 The [gate](../tools/factory/eval-gate.mjs) compares exact-item and category Hit@5 and MRR@10. By default, a drop of more than one percentage point in any of these four scores fails the check. The gate runs before stamping.
 
 - `--gate` alone compares the computed scores with the input bundle's own manifest. For a changed catalog, pass the previous scored manifest via `--baseline` as in the example above.

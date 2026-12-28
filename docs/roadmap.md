@@ -12,7 +12,9 @@ The December 14 release added older memes such as `ㄴㅇㄱ`, `Absolute Cinema`
 
 [Biweekly updates](growth.md#hosted-biweekly-updates) scan [live sources in all five locales](growth.md#pipeline-architecture-s1s7) over a rolling 14-day window. GitHub Actions can publish qualifying entries to the web and API. The [run history](https://github.com/skt-t1-byungi/kaori/actions/workflows/biweekly.yml) shows source coverage for every run that scans. Dry runs skip generation and deployment.
 
-The goal is five to ten distinct new names per month across all locales. Each title qualifies independently. The two initial 14-day trials covered overlapping dates, so their counts cannot establish a monthly rate. Catalog growth can continue past 5,000 faces.
+The goal is five to ten distinct new names per month across all locales. Each title qualifies independently. The two initial 14-day trials covered overlapping dates, so their counts cannot establish a monthly rate.
+
+The 7,000-face candidate adds web browsing by 24 intents, 12 topics and five styles. It keeps the regular meme collection on its existing cadence. See [the measurements](benchmark.md) and [browse API](data-contract.md#get-v1categories-and-get-v1browse).
 
 See the [release checklist](release.md) for deployment, client distribution and rollback.
 
